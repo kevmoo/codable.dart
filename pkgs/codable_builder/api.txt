@@ -12,18 +12,18 @@ dart:async:
   FutureOr (referenced)
 dart:core:
   String (referenced)
-package:analyzer/dart/element/element.dart:
+package:analyzer/dart/element/element.dart (^14.0.0):
   Element (referenced)
-package:build/src/build_step.dart:
+package:build/src/build_step.dart (^4.0.11):
   BuildStep (referenced)
-package:build/src/builder.dart:
+package:build/src/builder.dart (^4.0.11):
   Builder (referenced)
   BuilderOptions (referenced)
-package:codable/src/contracts/codable.dart:
+package:codable/src/contracts/codable.dart (^2.0.0-wip):
   Codable (referenced)
-package:source_gen/src/constants/reader.dart:
+package:source_gen/src/constants/reader.dart (^4.0.0):
   ConstantReader (referenced)
-package:source_gen/src/generator_for_annotation.dart:
+package:source_gen/src/generator_for_annotation.dart (^4.0.0):
   GeneratorForAnnotation (referenced)
-package:source_gen/src/library.dart:
+package:source_gen/src/library.dart (^4.0.0):
   LibraryReader (referenced)

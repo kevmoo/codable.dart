@@ -2,8 +2,8 @@ environment:
   sdk: ^3.13.0
 package:codable_cbor/codable_cbor.dart:
   CborCodableDecoder (class extends Object implements Decoder, final):
-    decode (static method: T Function<T>(Uint8List, Decodable<T>, {Map<Object, Object?> userInfo}))
-    fromBytes (constructor: CborCodableDecoder Function(Uint8List, {Map<Object, Object?> userInfo}))
+    decode (static method: T Function<T>(Uint8List, Decodable<T>, {Map<Object, Object?> userInfo = {}}))
+    fromBytes (constructor: CborCodableDecoder Function(Uint8List, {Map<Object, Object?> userInfo = {}}))
     isHumanReadable (getter: bool)
     payload (getter: Uint8List?)
     userInfo (getter: Map<Object, Object?>)
@@ -15,8 +15,8 @@ package:codable_cbor/codable_cbor.dart:
     singleValue (method: SingleValueDecoder Function())
     unkeyed (method: UnkeyedDecoder Function())
   CborCodableEncoder (class extends Object implements Encoder, final):
-    encode (static method: Uint8List Function<T>(T, Encodable<T>, {int initialCapacity, Map<Object, Object?> userInfo}))
-    new (constructor: CborCodableEncoder Function({int initialCapacity, Map<Object, Object?> userInfo}))
+    encode (static method: Uint8List Function<T>(T, Encodable<T>, {int initialCapacity = 256, Map<Object, Object?> userInfo = {}}))
+    new (constructor: CborCodableEncoder Function({int initialCapacity = 256, Map<Object, Object?> userInfo = {}}))
     isHumanReadable (getter: bool)
     userInfo (getter: Map<Object, Object?>)
     keyed (method: KeyedEncoder Function({int? length, KeyOptions? options}))
@@ -34,10 +34,10 @@ dart:core:
 dart:typed_data:
   Float64List (referenced)
   Uint8List (referenced)
-package:codable/src/contracts/codable.dart:
+package:codable/src/contracts/codable.dart (^2.0.0-wip):
   Decodable (referenced)
   Encodable (referenced)
-package:codable/src/contracts/decoder.dart:
+package:codable/src/contracts/decoder.dart (^2.0.0-wip):
   Decoder (referenced)
   KeyedDecoder (referenced)
   MapDecoder (referenced)
@@ -45,11 +45,11 @@ package:codable/src/contracts/decoder.dart:
   SingleValueDecoder (referenced)
   UnkeyedDecoder (referenced)
   ValueKind (referenced)
-package:codable/src/contracts/encoder.dart:
+package:codable/src/contracts/encoder.dart (^2.0.0-wip):
   Encoder (referenced)
   KeyedEncoder (referenced)
   MapEncoder (referenced)
   SingleValueEncoder (referenced)
   UnkeyedEncoder (referenced)
-package:codable/src/contracts/static_key.dart:
+package:codable/src/contracts/static_key.dart (^2.0.0-wip):
   KeyOptions (referenced)

@@ -2,8 +2,8 @@ environment:
   sdk: ^3.13.0
 package:codable_yaml/codable_yaml.dart:
   YamlCodableDecoder (class extends Object implements Decoder, final):
-    decode (static method: T Function<T>(String, Decodable<T>, {Uri? sourceUrl, Map<Object, Object?> userInfo}))
-    fromNode (constructor: YamlCodableDecoder Function(YamlNode, {Map<Object, Object?> userInfo}))
+    decode (static method: T Function<T>(String, Decodable<T>, {Uri? sourceUrl, Map<Object, Object?> userInfo = {}}))
+    fromNode (constructor: YamlCodableDecoder Function(YamlNode, {Map<Object, Object?> userInfo = {}}))
     isHumanReadable (getter: bool)
     payload (getter: Uint8List?)
     userInfo (getter: Map<Object, Object?>)
@@ -15,8 +15,8 @@ package:codable_yaml/codable_yaml.dart:
     singleValue (method: SingleValueDecoder Function())
     unkeyed (method: UnkeyedDecoder Function())
   YamlCodableEncoder (class extends Object implements Encoder, final):
-    encode (static method: String Function<T>(T, Encodable<T>, {bool flow, Map<Object, Object?> userInfo}))
-    new (constructor: YamlCodableEncoder Function({bool flow, Map<Object, Object?> userInfo}))
+    encode (static method: String Function<T>(T, Encodable<T>, {bool flow = false, Map<Object, Object?> userInfo = {}}))
+    new (constructor: YamlCodableEncoder Function({bool flow = false, Map<Object, Object?> userInfo = {}}))
     flow (getter: bool)
     isHumanReadable (getter: bool)
     userInfo (getter: Map<Object, Object?>)
@@ -26,7 +26,7 @@ package:codable_yaml/codable_yaml.dart:
     toYamlString (method: String Function())
     unkeyed (method: UnkeyedEncoder Function({int? length}))
   YamlCodableException (class extends SourceSpanFormatException implements CodableException, final):
-    new (constructor: YamlCodableException Function(String, SourceSpan?, {Object? actualValue, List<Object> path, Object? source, Object? underlyingError}))
+    new (constructor: YamlCodableException Function(String, SourceSpan?, {Object? actualValue, List<Object> path = [], Object? source, Object? underlyingError}))
     actualValue (getter: Object?)
     formattedPath (getter: String)
     path (getter: List<Object>)
@@ -43,10 +43,10 @@ dart:core:
 dart:typed_data:
   Float64List (referenced)
   Uint8List (referenced)
-package:codable/src/contracts/codable.dart:
+package:codable/src/contracts/codable.dart (^2.0.0-wip):
   Decodable (referenced)
   Encodable (referenced)
-package:codable/src/contracts/decoder.dart:
+package:codable/src/contracts/decoder.dart (^2.0.0-wip):
   Decoder (referenced)
   KeyedDecoder (referenced)
   MapDecoder (referenced)
@@ -54,19 +54,19 @@ package:codable/src/contracts/decoder.dart:
   SingleValueDecoder (referenced)
   UnkeyedDecoder (referenced)
   ValueKind (referenced)
-package:codable/src/contracts/encoder.dart:
+package:codable/src/contracts/encoder.dart (^2.0.0-wip):
   Encoder (referenced)
   KeyedEncoder (referenced)
   MapEncoder (referenced)
   SingleValueEncoder (referenced)
   UnkeyedEncoder (referenced)
-package:codable/src/contracts/exceptions.dart:
+package:codable/src/contracts/exceptions.dart (^2.0.0-wip):
   CodableException (referenced)
-package:codable/src/contracts/static_key.dart:
+package:codable/src/contracts/static_key.dart (^2.0.0-wip):
   KeyOptions (referenced)
-package:source_span/src/span.dart:
+package:source_span/src/span.dart (^1.10.0):
   SourceSpan (referenced)
-package:source_span/src/span_exception.dart:
+package:source_span/src/span_exception.dart (^1.10.0):
   SourceSpanFormatException (referenced)
-package:yaml/src/yaml_node.dart:
+package:yaml/src/yaml_node.dart (^3.1.2):
   YamlNode (referenced)
