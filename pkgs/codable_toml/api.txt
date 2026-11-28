@@ -2,10 +2,10 @@ environment:
   sdk: ^3.13.0
 package:codable_toml/codable_toml.dart:
   TomlCodableDecoder (class extends Object implements Decoder, TomlNativeDateTimeSource, final):
-    decode (static method: T Function<T>(String, Decodable<T>, {Map<Object, Object?> userInfo}))
-    decodeBytes (static method: T Function<T>(Uint8List, Decodable<T>, {Map<Object, Object?> userInfo}))
-    fromBytes (constructor: TomlCodableDecoder Function(Uint8List, {Map<Object, Object?> userInfo}))
-    fromString (constructor: TomlCodableDecoder Function(String, {Map<Object, Object?> userInfo}))
+    decode (static method: T Function<T>(String, Decodable<T>, {Map<Object, Object?> userInfo = {}}))
+    decodeBytes (static method: T Function<T>(Uint8List, Decodable<T>, {Map<Object, Object?> userInfo = {}}))
+    fromBytes (constructor: TomlCodableDecoder Function(Uint8List, {Map<Object, Object?> userInfo = {}}))
+    fromString (constructor: TomlCodableDecoder Function(String, {Map<Object, Object?> userInfo = {}}))
     isHumanReadable (getter: bool)
     payload (getter: Uint8List?)
     userInfo (getter: Map<Object, Object?>)
@@ -18,9 +18,9 @@ package:codable_toml/codable_toml.dart:
     tryReadTomlDateTime (method: TomlDateTime? Function())
     unkeyed (method: UnkeyedDecoder Function())
   TomlCodableEncoder (class extends Object implements Encoder, final):
-    encode (static method: String Function<T>(T, Encodable<T>, {Map<Object, Object?> userInfo}))
-    toBytes (static method: Uint8List Function<T>(T, Encodable<T>, {Map<Object, Object?> userInfo}))
-    new (constructor: TomlCodableEncoder Function({Map<Object, Object?> userInfo}))
+    encode (static method: String Function<T>(T, Encodable<T>, {Map<Object, Object?> userInfo = {}}))
+    toBytes (static method: Uint8List Function<T>(T, Encodable<T>, {Map<Object, Object?> userInfo = {}}))
+    new (constructor: TomlCodableEncoder Function({Map<Object, Object?> userInfo = {}}))
     isHumanReadable (getter: bool)
     userInfo (getter: Map<Object, Object?>)
     keyed (method: KeyedEncoder Function({int? length, KeyOptions? options}))
@@ -29,7 +29,7 @@ package:codable_toml/codable_toml.dart:
     toTomlString (method: String Function())
     unkeyed (method: UnkeyedEncoder Function({int? length}))
   TomlCodableException (class extends CodableException, final):
-    new (const constructor: TomlCodableException Function(String, {Object? actualValue, int? column, int? line, List<Object> path, Object? underlyingError}))
+    new (const constructor: TomlCodableException Function(String, {Object? actualValue, int? column, int? line, List<Object> path = [], Object? underlyingError}))
     column (getter: int?)
     line (getter: int?)
     toString (method: String Function())
@@ -71,11 +71,11 @@ dart:core:
 dart:typed_data:
   Float64List (referenced)
   Uint8List (referenced)
-package:codable/src/contracts/codable.dart:
+package:codable/src/contracts/codable.dart (^2.0.0-wip):
   Codable (referenced)
   Decodable (referenced)
   Encodable (referenced)
-package:codable/src/contracts/decoder.dart:
+package:codable/src/contracts/decoder.dart (^2.0.0-wip):
   Decoder (referenced)
   KeyedDecoder (referenced)
   MapDecoder (referenced)
@@ -83,13 +83,13 @@ package:codable/src/contracts/decoder.dart:
   SingleValueDecoder (referenced)
   UnkeyedDecoder (referenced)
   ValueKind (referenced)
-package:codable/src/contracts/encoder.dart:
+package:codable/src/contracts/encoder.dart (^2.0.0-wip):
   Encoder (referenced)
   KeyedEncoder (referenced)
   MapEncoder (referenced)
   SingleValueEncoder (referenced)
   UnkeyedEncoder (referenced)
-package:codable/src/contracts/exceptions.dart:
+package:codable/src/contracts/exceptions.dart (^2.0.0-wip):
   CodableException (referenced)
-package:codable/src/contracts/static_key.dart:
+package:codable/src/contracts/static_key.dart (^2.0.0-wip):
   KeyOptions (referenced)
