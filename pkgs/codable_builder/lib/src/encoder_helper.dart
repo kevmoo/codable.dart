@@ -371,7 +371,7 @@ final class EncoderGeneratorHelper {
       return;
     }
 
-    final elemTypeStr = elemType.getDisplayString();
+    final elemTypeStr = renderTypeSource(elemType, model.element.library);
     buffer.writeln(
       '${indent}keyed.encodeList($keyExpr, $access, '
       'Encodable.fromFunction(($elemTypeStr item, e) {',

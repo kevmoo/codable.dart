@@ -135,7 +135,7 @@ final class ModelVisitor {
       final bound = tp.bound;
       final boundCode =
           bound != null && !(bound.isDartCoreObject && bound.isNullableType)
-          ? bound.getDisplayString()
+          ? renderTypeSource(bound, element.library)
           : null;
       result.add(
         TypeParameterDescriptor(
@@ -215,13 +215,26 @@ final class ModelVisitor {
     final customName = keyReader?.peek('name')?.stringValue;
     final aliases = _extractAliases(keyReader);
     final ignore = keyReader?.peek('ignore')?.boolValue ?? false;
-    final codableSpec = _extractCodecSpec(keyReader, 'codable');
-    final customDecoderSpec = _extractCodecSpec(keyReader, 'customDecoder');
-    final customEncoderSpec = _extractCodecSpec(keyReader, 'customEncoder');
+    final codableSpec = _extractCodecSpec(
+      keyReader,
+      'codable',
+      element.library,
+    );
+    final customDecoderSpec = _extractCodecSpec(
+      keyReader,
+      'customDecoder',
+      element.library,
+    );
+    final customEncoderSpec = _extractCodecSpec(
+      keyReader,
+      'customEncoder',
+      element.library,
+    );
     final customDefaultValue = _extractDefaultValue(
       keyElementAnnotation,
       keyReader,
       param,
+      element.library,
     );
     final tupleLength = tupleReader?.peek('length')?.intValue;
 
@@ -371,11 +384,17 @@ final class ModelVisitor {
     ElementAnnotation? keyAnnotation,
     ConstantReader? keyReader,
     FormalParameterElement param,
+    LibraryElement library,
   ) {
     if (keyReader == null) return null;
     final valueReader = keyReader.peek('defaultValue');
     if (valueReader != null) {
-      return _formatConstantReader(valueReader, nested: false, param: param);
+      return _formatConstantReader(
+        valueReader,
+        nested: false,
+        param: param,
+        library: library,
+      );
     }
     if (!_hasAnnotationArgument(keyAnnotation, 'defaultValue')) {
       return null;
@@ -383,8 +402,8 @@ final class ModelVisitor {
     if (!param.type.isNullableType) {
       throw InvalidGenerationSourceError(
         'Parameter "${param.name}" of non-nullable type '
-        '"${param.type.getDisplayString()}" cannot specify '
-        '@CodableKey(defaultValue: null).',
+        '"${renderTypeSource(param.type, library, allowUnresolvable: true)}" '
+        'cannot specify @CodableKey(defaultValue: null).',
         element: param,
       );
     }
@@ -417,42 +436,55 @@ final class ModelVisitor {
     DartObject object, {
     required bool nested,
     required FormalParameterElement param,
+    required LibraryElement library,
   }) => _formatConstantReader(
     ConstantReader(object),
     nested: nested,
     param: param,
+    library: library,
   );
 
   static String _formatConstantReader(
     ConstantReader reader, {
     required bool nested,
     required FormalParameterElement param,
+    required LibraryElement library,
   }) {
-    final scalar = _tryFormatScalarConstant(reader);
+    final scalar = _tryFormatScalarConstant(reader, library);
     if (scalar != null) return scalar;
     final collection = _tryFormatCollectionConstant(
       reader,
       nested: nested,
       param: param,
+      library: library,
     );
     if (collection != null) return collection;
     final record = _tryFormatRecordConstant(
       reader.objectValue,
       nested: nested,
       param: param,
+      library: library,
     );
     if (record != null) return record;
-    return _formatRevivableConstant(reader, nested: nested, param: param);
+    return _formatRevivableConstant(
+      reader,
+      nested: nested,
+      param: param,
+      library: library,
+    );
   }
 
-  static String? _tryFormatScalarConstant(ConstantReader reader) {
+  static String? _tryFormatScalarConstant(
+    ConstantReader reader,
+    LibraryElement library,
+  ) {
     if (reader.isNull) return 'null';
     if (reader.isBool) return '${reader.boolValue}';
     if (reader.isInt) return '${reader.intValue}';
     if (reader.isDouble) return _formatDoubleLiteral(reader.doubleValue);
     if (reader.isString) return escapeDartString(reader.stringValue);
     if (reader.isSymbol) return '#${reader.objectValue.toSymbolValue()}';
-    if (reader.isType) return reader.typeValue.getDisplayString();
+    if (reader.isType) return renderTypeSource(reader.typeValue, library);
     return null;
   }
 
@@ -464,24 +496,43 @@ final class ModelVisitor {
     return '$value';
   }
 
-  static String _typeArgDisplayAt(DartType? type, int index) =>
-      type is InterfaceType && type.typeArguments.length > index
-      ? type.typeArguments[index].getDisplayString()
+  static String _typeArgDisplayAt(
+    DartType? type,
+    int index,
+    LibraryElement library,
+  ) => type is InterfaceType && type.typeArguments.length > index
+      ? renderTypeSource(type.typeArguments[index], library)
       : 'dynamic';
 
   static String? _tryFormatCollectionConstant(
     ConstantReader reader, {
     required bool nested,
     required FormalParameterElement param,
+    required LibraryElement library,
   }) {
     if (reader.isList) {
-      return _formatListConstant(reader, nested: nested, param: param);
+      return _formatListConstant(
+        reader,
+        nested: nested,
+        param: param,
+        library: library,
+      );
     }
     if (reader.isSet) {
-      return _formatSetConstant(reader, nested: nested, param: param);
+      return _formatSetConstant(
+        reader,
+        nested: nested,
+        param: param,
+        library: library,
+      );
     }
     if (reader.isMap) {
-      return _formatMapConstant(reader, nested: nested, param: param);
+      return _formatMapConstant(
+        reader,
+        nested: nested,
+        param: param,
+        library: library,
+      );
     }
     return null;
   }
@@ -490,13 +541,14 @@ final class ModelVisitor {
     ConstantReader reader, {
     required bool nested,
     required FormalParameterElement param,
+    required LibraryElement library,
   }) {
     final items = [
       for (final item in reader.listValue)
-        _formatDartObject(item, nested: true, param: param),
+        _formatDartObject(item, nested: true, param: param, library: library),
     ];
     if (items.isEmpty && nested) {
-      final elem = _typeArgDisplayAt(reader.objectValue.type, 0);
+      final elem = _typeArgDisplayAt(reader.objectValue.type, 0, library);
       return '<$elem>[]';
     }
     final prefix = nested ? '' : 'const ';
@@ -507,13 +559,14 @@ final class ModelVisitor {
     ConstantReader reader, {
     required bool nested,
     required FormalParameterElement param,
+    required LibraryElement library,
   }) {
     final items = [
       for (final item in reader.setValue)
-        _formatDartObject(item, nested: true, param: param),
+        _formatDartObject(item, nested: true, param: param, library: library),
     ];
     if (items.isEmpty && nested) {
-      final elem = _typeArgDisplayAt(reader.objectValue.type, 0);
+      final elem = _typeArgDisplayAt(reader.objectValue.type, 0, library);
       return '<$elem>{}';
     }
     final prefix = nested ? '' : 'const ';
@@ -524,17 +577,18 @@ final class ModelVisitor {
     ConstantReader reader, {
     required bool nested,
     required FormalParameterElement param,
+    required LibraryElement library,
   }) {
     final entries = <String>[
       for (final MapEntry(:key, :value) in reader.mapValue.entries)
         if (key != null && value != null)
-          '${_formatDartObject(key, nested: true, param: param)}: '
-              '${_formatDartObject(value, nested: true, param: param)}',
+          '${_formatDartObject(key, nested: true, param: param, library: library)}: '
+              '${_formatDartObject(value, nested: true, param: param, library: library)}',
     ];
     if (entries.isEmpty && nested) {
       final objType = reader.objectValue.type;
-      final key = _typeArgDisplayAt(objType, 0);
-      final val = _typeArgDisplayAt(objType, 1);
+      final key = _typeArgDisplayAt(objType, 0, library);
+      final val = _typeArgDisplayAt(objType, 1, library);
       return '<$key, $val>{}';
     }
     final prefix = nested ? '' : 'const ';
@@ -545,16 +599,17 @@ final class ModelVisitor {
     DartObject object, {
     required bool nested,
     required FormalParameterElement param,
+    required LibraryElement library,
   }) {
     final record = object.toRecordValue();
     if (record == null) return null;
     final pos = [
       for (final item in record.positional)
-        _formatDartObject(item, nested: true, param: param),
+        _formatDartObject(item, nested: true, param: param, library: library),
     ];
     final named = [
       for (final entry in record.named.entries)
-        '${entry.key}: ${_formatDartObject(entry.value, nested: true, param: param)}',
+        '${entry.key}: ${_formatDartObject(entry.value, nested: true, param: param, library: library)}',
     ];
     final trailingComma = pos.length == 1 && named.isEmpty ? ',' : '';
     final prefix = nested ? '' : 'const ';
@@ -565,6 +620,7 @@ final class ModelVisitor {
     ConstantReader reader, {
     required bool nested,
     required FormalParameterElement param,
+    required LibraryElement library,
   }) {
     final revivable = reader.revive();
     if (revivable.isPrivate) {
@@ -576,20 +632,27 @@ final class ModelVisitor {
         element: param,
       );
     }
+    final objType = reader.objectValue.type;
+    if (objType != null && objType.isEnum) {
+      final enumValueName = reader.objectValue.variable?.name;
+      if (enumValueName != null) {
+        return '${renderStaticTargetSource(objType, library)}.$enumValueName';
+      }
+    }
     if (revivable.source.fragment.isEmpty && revivable.accessor.isNotEmpty) {
       return revivable.accessor;
     }
-    final rawType =
-        reader.objectValue.type?.getDisplayString().replaceAll('?', '') ??
-        revivable.source.fragment;
+    final rawType = objType != null
+        ? renderConstructorTargetSource(objType, library)
+        : revivable.source.fragment;
     final ctor = revivable.accessor.isEmpty ? '' : '.${revivable.accessor}';
     final pos = [
       for (final arg in revivable.positionalArguments)
-        _formatDartObject(arg, nested: true, param: param),
+        _formatDartObject(arg, nested: true, param: param, library: library),
     ];
     final named = [
       for (final entry in revivable.namedArguments.entries)
-        '${entry.key}: ${_formatDartObject(entry.value, nested: true, param: param)}',
+        '${entry.key}: ${_formatDartObject(entry.value, nested: true, param: param, library: library)}',
     ];
     final prefix = nested ? '' : 'const ';
     return '$prefix$rawType$ctor(${[...pos, ...named].join(', ')})';
@@ -1087,6 +1150,7 @@ final class ModelVisitor {
   ({String code, DartType? type})? _extractCodecSpec(
     ConstantReader? reader,
     String fieldName,
+    LibraryElement library,
   ) {
     if (reader == null) return null;
     final argReader = reader.peek(fieldName);
@@ -1094,7 +1158,10 @@ final class ModelVisitor {
 
     if (argReader.isType) {
       final type = argReader.typeValue;
-      return (code: 'const ${type.getDisplayString()}()', type: type);
+      return (
+        code: 'const ${renderConstructorTargetSource(type, library)}()',
+        type: type,
+      );
     }
 
     final objType = argReader.objectValue.type;
@@ -1103,8 +1170,8 @@ final class ModelVisitor {
       return (code: revivable.accessor, type: objType);
     }
 
-    final typeName = objType?.getDisplayString();
-    if (typeName != null) {
+    if (objType != null) {
+      final typeName = renderConstructorTargetSource(objType, library);
       final accessor = revivable.accessor.isEmpty
           ? ''
           : '.${revivable.accessor}';

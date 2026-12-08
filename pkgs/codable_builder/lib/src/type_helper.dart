@@ -36,6 +36,155 @@ DartType? typeArgAt(DartType type, int index) =>
     ? type.typeArguments[index]
     : null;
 
+DartType _makeNullable(DartType type, LibraryElement library) {
+  if (type.alias case final alias?) {
+    return alias.element.instantiate(
+      typeArguments: alias.typeArguments,
+      nullabilitySuffix: NullabilitySuffix.question,
+    );
+  }
+  return library.typeSystem.leastUpperBound(
+    type,
+    library.typeProvider.nullType,
+  );
+}
+
+DartType _promoteNonNullablePreservingAlias(
+  DartType type,
+  LibraryElement library,
+) {
+  if (type.alias case final alias?
+      when type.nullabilitySuffix == NullabilitySuffix.question &&
+          !alias.element.aliasedType.isNullableType) {
+    return alias.element.instantiate(
+      typeArguments: alias.typeArguments,
+      nullabilitySuffix: NullabilitySuffix.none,
+    );
+  }
+  return library.typeSystem.promoteToNonNull(type);
+}
+
+String _stripTypeArguments(String code) {
+  final genericStart = code.indexOf('<');
+  return genericStart == -1 ? code : code.substring(0, genericStart);
+}
+
+Never _throwUnresolvable(Element element, LibraryElement library) {
+  final name = element.displayName;
+  final source = switch (element.library?.uri) {
+    final uri? => ' from `$uri`',
+    null => '',
+  };
+  final hint = element.isPrivate
+      ? '`$name` is private to its declaring library.'
+      : library.firstFragment.scope.lookup(name).getter != null
+      ? 'Add a prefixed import for `$name`.'
+      : 'Add an import for `$name`.';
+  throw InvalidGenerationSourceError(
+    'Cannot refer to `$name`$source in `${library.uri}`. $hint',
+    element: element,
+  );
+}
+
+/// Unwraps any leading type alias whose target is a type parameter.
+///
+/// Dart forbids constructor invocation and static member access on such aliases
+/// (`instantiate_type_alias_expands_to_type_parameter`).
+DartType unwrapTypeParameterAlias(DartType type) {
+  var current = type;
+  while (true) {
+    final alias = current.alias;
+    if (alias == null) return current;
+    if (alias.element.aliasedType case final TypeParameterType aliasedParam) {
+      final index = alias.element.typeParameters.indexOf(aliasedParam.element);
+      if (index >= 0) {
+        current = alias.typeArguments[index];
+        continue;
+      }
+    }
+    return current;
+  }
+}
+
+/// Renders Dart source for [type] that is valid in [library] (including its
+/// `part` files).
+///
+/// When [allowUnresolvable] is `false` (the default, for emitted Dart source),
+/// throws [InvalidGenerationSourceError] if a referenced declaration cannot be
+/// referred to in [library]. Pass `allowUnresolvable: true` when formatting
+/// types for diagnostic error messages.
+String renderTypeSource(
+  DartType type,
+  LibraryElement library, {
+  bool forceNullable = false,
+  bool allowUnresolvable = false,
+}) {
+  final target = forceNullable ? _makeNullable(type, library) : type;
+  try {
+    return typeToSource(
+      target,
+      library: library,
+      onUnresolvable: allowUnresolvable
+          ? (element) => element.displayName
+          : (element) => _throwUnresolvable(element, library),
+    );
+    // ignore: avoid_catching_errors
+  } on UnsupportedError {
+    if (allowUnresolvable) {
+      return target.getDisplayString();
+    }
+    rethrow;
+  }
+}
+
+/// Renders a non-nullable, library-scoped constructor target for [type]
+/// (preserving type arguments and unwrapping type-parameter aliases).
+String renderConstructorTargetSource(DartType type, LibraryElement library) {
+  final nonNull = _promoteNonNullablePreservingAlias(
+    unwrapTypeParameterAlias(type),
+    library,
+  );
+  return renderTypeSource(nonNull, library);
+}
+
+/// Renders a non-nullable, library-scoped static member target for [type]
+/// (stripping type arguments and unwrapping type-parameter aliases).
+///
+/// For enum types whose declaration is directly visible in [library], prefers
+/// the enum declaration itself over an alias, falling back to [type] when the
+/// enum is only reachable through an alias.
+String renderStaticTargetSource(DartType type, LibraryElement library) {
+  if (type.element case final EnumElement enumElement) {
+    final direct = _tryRenderStaticTargetSource(enumElement.thisType, library);
+    if (direct != null) return direct;
+  }
+  return _stripTypeArguments(renderConstructorTargetSource(type, library));
+}
+
+String? _tryRenderStaticTargetSource(DartType type, LibraryElement library) {
+  final nonNull = _promoteNonNullablePreservingAlias(
+    unwrapTypeParameterAlias(type),
+    library,
+  );
+  var resolvable = true;
+  final code = typeToSource(
+    nonNull,
+    library: library,
+    onUnresolvable: (element) {
+      resolvable = false;
+      return element.displayName;
+    },
+  );
+  return resolvable ? _stripTypeArguments(code) : null;
+}
+
+/// Renders the library-scoped `*Codable` companion class name for
+/// [targetClass] (e.g. `AddressCodable` or `models.AddressCodable`).
+String renderCompanionClassSource(
+  ClassElement targetClass,
+  LibraryElement library,
+) => '${renderStaticTargetSource(targetClass.thisType, library)}Codable';
+
 /// TypeChecker for [@Codable].
 const codableTypeChecker = TypeChecker.fromUrl(
   'package:codable/src/contracts/codable.dart#Codable',

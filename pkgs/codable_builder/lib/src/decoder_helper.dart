@@ -40,6 +40,8 @@ final class DecoderGeneratorHelper {
 
   DecoderGeneratorHelper(this.model);
 
+  LibraryElement get _library => model.element.library;
+
   /// Renders inline statements decoding a value of [type] from [decoderExpr]
   /// into a newly declared `final $targetVar` binding.
   String inlineValueDecodeCode(
@@ -49,7 +51,7 @@ final class DecoderGeneratorHelper {
     required String indent,
   }) => _decoderValueCode(type, (
     target: targetVar,
-    declareType: type.getDisplayString(),
+    declareType: renderTypeSource(type, _library),
     decoderExpr: decoderExpr,
     indent: indent,
     depth: 0,
@@ -366,13 +368,19 @@ final class DecoderGeneratorHelper {
 
   void _writeLocalVarDeclarations(StringBuffer buffer) {
     for (final field in model.fields) {
-      final typeStr = field.type.getDisplayString();
       if (field.hasDefaultValue && field.defaultValueCode != null) {
+        final typeStr = renderTypeSource(field.type, _library);
         _writeDefaultVarDeclaration(buffer, field, typeStr);
       } else if (field.isNullable) {
+        final typeStr = renderTypeSource(field.type, _library);
         buffer.writeln('  $typeStr ${field.name};');
       } else {
-        buffer.writeln('  $typeStr? ${field.name};');
+        final typeStr = renderTypeSource(
+          field.type,
+          _library,
+          forceNullable: true,
+        );
+        buffer.writeln('  $typeStr ${field.name};');
       }
     }
   }
@@ -414,7 +422,7 @@ final class DecoderGeneratorHelper {
     buffer.writeln();
     for (final reqField in model.requiredFields) {
       if (reqField.isUnboundedTypeParameter) {
-        final typeStr = reqField.type.getDisplayString();
+        final typeStr = renderTypeSource(reqField.type, _library);
         buffer.writeln('  if (null is $typeStr) {');
         buffer.writeln('    seen |= $schemaName.${reqField.name};');
         buffer.writeln('  }');
@@ -454,7 +462,7 @@ final class DecoderGeneratorHelper {
       _writeKeyedFieldRead(buffer, field, indent: '          ');
       buffer.writeln('        }');
     } else if (field.isUnboundedTypeParameter) {
-      final typeStr = field.type.getDisplayString();
+      final typeStr = renderTypeSource(field.type, _library);
       buffer.writeln('        if (keyed.isNextNull() && null is $typeStr) {');
       buffer.writeln('          keyed.readNull();');
       buffer.writeln('          ${field.name} = null as $typeStr;');
@@ -563,14 +571,16 @@ final class DecoderGeneratorHelper {
     buffer.writeln('$indent}');
   }
 
-  static String _tupleDecodeExpr(DartType type) {
+  String _tupleDecodeExpr(DartType type) {
     final tdKind = classifyTypedDataKind(type);
     if (tdKind == TypedDataKind.float64) return 'keyed.decodeFloat64List()';
     if (tdKind == TypedDataKind.float32) {
-      return 'Float32List.fromList(keyed.decodeDoubleList())';
+      final target = renderStaticTargetSource(type, _library);
+      return '$target.fromList(keyed.decodeDoubleList())';
     }
     if (tdKind != null) {
-      return '${type.element!.name}.fromList(keyed.decodeIntList())';
+      final target = renderStaticTargetSource(type, _library);
+      return '$target.fromList(keyed.decodeIntList())';
     }
     if (isIntegerTupleTargetType(type)) return 'keyed.decodeIntList()';
     return 'keyed.decodeDoubleList()';
@@ -582,9 +592,7 @@ final class DecoderGeneratorHelper {
     String schemaName, {
     required String indent,
   }) {
-    final typeStr =
-        field.type.element?.name ??
-        field.type.getDisplayString().replaceAll('?', '');
+    final typeStr = renderStaticTargetSource(field.type, _library);
     buffer.writeln(
       '${indent}final enumIndex = '
       'keyed.selectStringIndex($schemaName.${field.name}KeyOptions);',
@@ -680,9 +688,12 @@ final class DecoderGeneratorHelper {
     final expr = switch (kind) {
       TypedDataKind.uint8Bytes => 'keyed.readBytes()',
       TypedDataKind.float64 => 'keyed.decodeFloat64List()',
-      TypedDataKind.float32 => 'Float32List.fromList(keyed.decodeDoubleList())',
+      TypedDataKind.float32 =>
+        '${renderStaticTargetSource(field.type, _library)}'
+            '.fromList(keyed.decodeDoubleList())',
       TypedDataKind.intList =>
-        '${field.type.element!.name}.fromList(keyed.decodeIntList())',
+        '${renderStaticTargetSource(field.type, _library)}'
+            '.fromList(keyed.decodeIntList())',
     };
     buffer.writeln('$indent${field.name} = $expr;');
     return true;
@@ -729,18 +740,23 @@ final class DecoderGeneratorHelper {
     return false;
   }
 
-  static (String, String)? _unkeyedTypedLoopSpec(DartType elemType) {
+  (String, String)? _unkeyedTypedLoopSpec(DartType elemType) {
     final kind = classifyTypedDataKind(elemType);
     if (kind == null) return null;
-    final name = elemType.element!.name!;
+    final typeStr = renderTypeSource(elemType, _library);
     return switch (kind) {
-      TypedDataKind.uint8Bytes => (name, 'u.readBytes()'),
-      TypedDataKind.float64 => (name, 'u.decodeFloat64List()'),
+      TypedDataKind.uint8Bytes => (typeStr, 'u.readBytes()'),
+      TypedDataKind.float64 => (typeStr, 'u.decodeFloat64List()'),
       TypedDataKind.float32 => (
-        name,
-        'Float32List.fromList(u.decodeDoubleList())',
+        typeStr,
+        '${renderStaticTargetSource(elemType, _library)}'
+            '.fromList(u.decodeDoubleList())',
       ),
-      TypedDataKind.intList => (name, '$name.fromList(u.decodeIntList())'),
+      TypedDataKind.intList => (
+        typeStr,
+        '${renderStaticTargetSource(elemType, _library)}'
+            '.fromList(u.decodeIntList())',
+      ),
     };
   }
 
@@ -779,16 +795,16 @@ final class DecoderGeneratorHelper {
     _writeUnkeyedLoopListRead(
       buffer,
       field.name,
-      elemType.getDisplayString(),
+      renderTypeSource(elemType, _library),
       decodeExpr,
       indent: indent,
     );
   }
 
-  static (String, String)? _nestedFastListSpec(DartType inner) {
+  (String, String)? _nestedFastListSpec(DartType inner) {
     final fastCall = _fastPrimitiveListCall(inner);
     if (fastCall != null) {
-      return ('List<${inner.getDisplayString()}>', 'u.$fastCall');
+      return ('List<${renderTypeSource(inner, _library)}>', 'u.$fastCall');
     }
     return null;
   }
@@ -836,34 +852,35 @@ final class DecoderGeneratorHelper {
     DartType elemType, {
     required String indent,
   }) {
-    final enumName = elemType.element!.name;
     buffer.writeln(
       '$indent${field.name} = keyed.decodeList('
-      '${_enumDecodableExpr(enumName!, isNullable: elemType.isNullableType)});',
+      '${_enumDecodableExpr(elemType)});',
     );
   }
 
-  String _enumDecodableExpr(String enumName, {required bool isNullable}) {
-    final optRef = '_\$${model.className}Schema.enum${enumName}KeyOptions';
-    if (isNullable) {
+  String _enumDecodableExpr(DartType enumType) {
+    final enumId = enumType.element!.name!;
+    final enumCode = renderStaticTargetSource(enumType, _library);
+    final optRef = '_\$${model.className}Schema.enum${enumId}KeyOptions';
+    if (enumType.isNullableType) {
       return 'Decodable.fromFunction((d) { '
           'final raw = d.singleValue().readNullableString(); '
           'if (raw == null) return null; '
           'final idx = $optRef.indexOf(raw); '
           'if (idx < 0) { '
-          "throw CodableException('Unknown $enumName value: \"\$raw\"', "
+          "throw CodableException('Unknown $enumCode value: \"\$raw\"', "
           'actualValue: raw); '
           '} '
-          'return $enumName.values[idx]; })';
+          'return $enumCode.values[idx]; })';
     }
     return 'Decodable.fromFunction((d) { '
         'final raw = d.singleValue().readString(); '
         'final idx = $optRef.indexOf(raw); '
         'if (idx < 0) { '
-        "throw CodableException('Unknown $enumName value: \"\$raw\"', "
+        "throw CodableException('Unknown $enumCode value: \"\$raw\"', "
         'actualValue: raw); '
         '} '
-        'return $enumName.values[idx]; })';
+        'return $enumCode.values[idx]; })';
   }
 
   void _writeDecodableCollectionRead(
@@ -874,7 +891,7 @@ final class DecoderGeneratorHelper {
     required bool isSet,
   }) {
     final typeSystem = model.element.library.typeSystem;
-    final elemDisplay = elemType.getDisplayString();
+    final elemDisplay = renderTypeSource(elemType, _library);
     if (elemType.isNullableType) {
       final nonNull = typeSystem.promoteToNonNull(elemType);
       final codecExpr = _codecHelper.forType(nonNull, CodecMode.decodable);
@@ -947,7 +964,7 @@ final class DecoderGeneratorHelper {
   }) {
     final methods = _primitiveSingleValueMethods(elemType);
     if (methods == null) return false;
-    final typeStr = elemType.getDisplayString();
+    final typeStr = renderTypeSource(elemType, _library);
     buffer.writeln(
       '$indent${field.name} = keyed.decodeList<$typeStr>('
       'Decodable.fromFunction((d) => d.singleValue().${methods.$2}()));',
@@ -962,7 +979,7 @@ final class DecoderGeneratorHelper {
     if (_isMapSetOrTypedList(type)) {
       final body = _decoderValueCode(type, (
         target: 'res',
-        declareType: type.getDisplayString(),
+        declareType: renderTypeSource(type, _library),
         decoderExpr: 'd',
         indent: '  ',
         depth: 0,
@@ -976,10 +993,7 @@ final class DecoderGeneratorHelper {
       return _unkeyedDecodableElementExpr(type);
     }
     if (type.element is EnumElement) {
-      return _enumDecodableExpr(
-        type.element!.name!,
-        isNullable: type.isNullableType,
-      );
+      return _enumDecodableExpr(type);
     }
     return _generatePrimitiveUnkeyedElementExpr(type);
   }
@@ -995,7 +1009,7 @@ final class DecoderGeneratorHelper {
     }
     final codecExpr = _codecHelper.forType(type, CodecMode.decodable);
     if (type is TypeParameterType && typeSystem.isPotentiallyNullable(type)) {
-      final typeStr = type.getDisplayString();
+      final typeStr = renderTypeSource(type, _library);
       return 'Decodable.fromFunction((d) { '
           'if (null is $typeStr) { final sv = d.singleValue(); '
           'if (sv.isNull()) { sv.readNull(); return null as $typeStr; } } '
@@ -1079,10 +1093,7 @@ final class DecoderGeneratorHelper {
       return;
     }
     if (elemType.element is EnumElement) {
-      final decExpr = _enumDecodableExpr(
-        elemType.element!.name!,
-        isNullable: elemType.isNullableType,
-      );
+      final decExpr = _enumDecodableExpr(elemType);
       buffer.writeln(
         '$indent${field.name} = keyed.decodeList($decExpr).toSet();',
       );
@@ -1106,7 +1117,7 @@ final class DecoderGeneratorHelper {
     );
   }
 
-  static String? _tryFastOrPrimitiveSetLine(
+  String? _tryFastOrPrimitiveSetLine(
     String fieldName,
     DartType elemType,
     String indent,
@@ -1117,7 +1128,7 @@ final class DecoderGeneratorHelper {
     }
     final svMethod = _primitiveSingleValueReadMethod(elemType);
     if (svMethod != null) {
-      final elemTypeStr = elemType.getDisplayString();
+      final elemTypeStr = renderTypeSource(elemType, _library);
       return '$indent$fieldName = keyed.decodeList<$elemTypeStr>('
           'Decodable.fromFunction((d) => d.singleValue().$svMethod())).toSet();';
     }
@@ -1165,7 +1176,7 @@ final class DecoderGeneratorHelper {
     final kVar = 'k$sfx';
     final mapVar = 'm$sfx';
     final keyVar = 'key$sfx';
-    final valTypeStr = valType.getDisplayString();
+    final valTypeStr = renderTypeSource(valType, _library);
     final indent = slot.indent;
     final out = StringBuffer();
     if (slot.declareType != null) {
@@ -1208,7 +1219,7 @@ final class DecoderGeneratorHelper {
     if (!type.isNullableType) {
       if (type is TypeParameterType &&
           model.element.library.typeSystem.isPotentiallyNullable(type)) {
-        final typeStr = type.getDisplayString();
+        final typeStr = renderTypeSource(type, _library);
         final indent = slot.indent;
         final out = StringBuffer()
           ..writeln('${indent}if (null is $typeStr && $kVar.isNextNull()) {')
@@ -1270,9 +1281,10 @@ final class DecoderGeneratorHelper {
     String kVar,
     _DecoderSlot slot,
   ) {
-    final enumName = type.element!.name!;
+    final enumId = type.element!.name!;
+    final enumCode = renderStaticTargetSource(type, _library);
     final schemaName = '_\$${model.className}Schema';
-    final optRef = '$schemaName.enum${enumName}KeyOptions';
+    final optRef = '$schemaName.enum${enumId}KeyOptions';
     final indent = slot.indent;
     final sfx = _slotSuffix(slot);
     final rawVar = 'rawEnum$sfx';
@@ -1280,20 +1292,22 @@ final class DecoderGeneratorHelper {
     return '${indent}final $rawVar = $kVar.readString();\n'
         '${indent}final $idxVar = $optRef.indexOf($rawVar);\n'
         '${indent}if ($idxVar < 0) {\n'
-        "$indent  throw CodableException('Unknown $enumName value: \"\$$rawVar\"', actualValue: $rawVar);\n"
+        "$indent  throw CodableException('Unknown $enumCode value: \"\$$rawVar\"', actualValue: $rawVar);\n"
         '$indent}\n'
-        '$indent${slot.target} = $enumName.values[$idxVar];\n';
+        '$indent${slot.target} = $enumCode.values[$idxVar];\n';
   }
 
-  static String? _keyedDirectCollectionDecodeExpr(DartType type, String kVar) {
+  String? _keyedDirectCollectionDecodeExpr(DartType type, String kVar) {
     final tdKind = classifyTypedDataKind(type);
     if (tdKind != null && tdKind != TypedDataKind.uint8Bytes) {
-      final name = type.element!.name!;
       return switch (tdKind) {
         TypedDataKind.float64 => '$kVar.decodeFloat64List()',
         TypedDataKind.float32 =>
-          'Float32List.fromList($kVar.decodeDoubleList())',
-        TypedDataKind.intList => '$name.fromList($kVar.decodeIntList())',
+          '${renderStaticTargetSource(type, _library)}'
+              '.fromList($kVar.decodeDoubleList())',
+        TypedDataKind.intList =>
+          '${renderStaticTargetSource(type, _library)}'
+              '.fromList($kVar.decodeIntList())',
         TypedDataKind.uint8Bytes => null,
       };
     }
@@ -1318,8 +1332,8 @@ final class DecoderGeneratorHelper {
     final mDecVar = 'mDecoder$sfx';
     final mapVar = 'm$sfx';
     final keyVar = 'key$sfx';
-    final keyTypeStr = keyType.getDisplayString();
-    final valTypeStr = valType.getDisplayString();
+    final keyTypeStr = renderTypeSource(keyType, _library);
+    final valTypeStr = renderTypeSource(valType, _library);
     final indent = slot.indent;
     final bodyIndent = '$indent    ';
     final out = StringBuffer();
@@ -1416,7 +1430,7 @@ final class DecoderGeneratorHelper {
     final decVar = 'dec$sfx';
     final svVar = 'sv$sfx';
     final indent = slot.indent;
-    final typeStr = type.getDisplayString();
+    final typeStr = renderTypeSource(type, _library);
     final codecExpr = _codecHelper.forType(type, CodecMode.decodable);
     final out = StringBuffer();
     if (slot.declareType != null) {
@@ -1439,9 +1453,10 @@ final class DecoderGeneratorHelper {
   }
 
   String _enumDecoderValueCode(DartType type, _DecoderSlot slot) {
-    final enumName = type.element!.name!;
+    final enumId = type.element!.name!;
+    final enumCode = renderStaticTargetSource(type, _library);
     final schemaName = '_\$${model.className}Schema';
-    final optRef = '$schemaName.enum${enumName}KeyOptions';
+    final optRef = '$schemaName.enum${enumId}KeyOptions';
     final indent = slot.indent;
     final sfx = _slotSuffix(slot);
     final rawVar = 'rawEnum$sfx';
@@ -1454,9 +1469,9 @@ final class DecoderGeneratorHelper {
           '${slot.decoderExpr}.singleValue().readString();\n'
           '${indent}final $idxVar = $optRef.indexOf($rawVar);\n'
           '${indent}if ($idxVar < 0) {\n'
-          "$indent  throw CodableException('Unknown $enumName value: \"\$$rawVar\"', actualValue: $rawVar);\n"
+          "$indent  throw CodableException('Unknown $enumCode value: \"\$$rawVar\"', actualValue: $rawVar);\n"
           '$indent}\n'
-          '$indent$assignLhs = $enumName.values[$idxVar];\n';
+          '$indent$assignLhs = $enumCode.values[$idxVar];\n';
     }
     final out = StringBuffer();
     if (slot.declareType != null) {
@@ -1473,10 +1488,10 @@ final class DecoderGeneratorHelper {
       ..writeln('$indent  final $idxVar = $optRef.indexOf($rawVar);')
       ..writeln('$indent  if ($idxVar < 0) {')
       ..writeln(
-        "$indent    throw CodableException('Unknown $enumName value: \"\$$rawVar\"', actualValue: $rawVar);",
+        "$indent    throw CodableException('Unknown $enumCode value: \"\$$rawVar\"', actualValue: $rawVar);",
       )
       ..writeln('$indent  }')
-      ..writeln('$indent  ${slot.target} = $enumName.values[$idxVar];')
+      ..writeln('$indent  ${slot.target} = $enumCode.values[$idxVar];')
       ..writeln('$indent}');
     return out.toString();
   }
@@ -1540,10 +1555,10 @@ final class DecoderGeneratorHelper {
         const TypeClassifier().isCodableElement(inner.element!);
   }
 
-  static String? _tryTypedDataDecodeCode(DartType type, _DecoderSlot slot) {
+  String? _tryTypedDataDecodeCode(DartType type, _DecoderSlot slot) {
     final tdKind = classifyTypedDataKind(type);
     if (tdKind == null || tdKind == TypedDataKind.uint8Bytes) return null;
-    final name = type.element!.name!;
+    final target = renderStaticTargetSource(type, _library);
     final spec = switch (tdKind) {
       TypedDataKind.float64 ||
       TypedDataKind.float32 => ('double', 'readDouble()'),
@@ -1565,7 +1580,7 @@ final class DecoderGeneratorHelper {
       ..writeln('$indent  while ($uVar.moveNext()) {')
       ..writeln('$indent    $lVar.add($uVar.${spec.$2});')
       ..writeln('$indent  }')
-      ..writeln('$indent  ${slot.target} = $name.fromList($lVar);')
+      ..writeln('$indent  ${slot.target} = $target.fromList($lVar);')
       ..writeln('$indent}');
     return out.toString();
   }
@@ -1594,7 +1609,7 @@ final class DecoderGeneratorHelper {
     final sfx = _slotSuffix(slot, emptyAtZero: true);
     final uVar = 'u$sfx';
     final colVar = isSet ? 's$sfx' : 'l$sfx';
-    final innerStr = inner.getDisplayString();
+    final innerStr = renderTypeSource(inner, _library);
     final literal = isSet ? '<$innerStr>{}' : '<$innerStr>[]';
     final indent = slot.indent;
     final directExpr = _unkeyedDirectReadExpr(inner, uVar);
@@ -1646,7 +1661,7 @@ final class DecoderGeneratorHelper {
       final argValue = isNullableOrHasDefault
           ? field.name
           : (field.isUnboundedTypeParameter
-                ? '${field.name} as ${field.type.getDisplayString()}'
+                ? '${field.name} as ${renderTypeSource(field.type, _library)}'
                 : '${field.name}!');
 
       if (field.isPositional) {

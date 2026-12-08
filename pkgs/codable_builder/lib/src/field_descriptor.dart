@@ -215,21 +215,26 @@ final class PolymorphicSubtypeDescriptor {
   /// empty for `Err extends Result<Never>`).
   final List<DartType> typeArguments;
 
+  final String? _renderedTypeCode;
+
   const PolymorphicSubtypeDescriptor({
     required this.element,
     required this.className,
     required this.discriminatorValue,
     required this.schemaSuffix,
     this.typeArguments = const [],
-  });
+    String? instantiatedTypeCode,
+  }) : _renderedTypeCode = instantiatedTypeCode;
 
   /// Type application suffix (`''` or `'<T>'`).
   String get typeArgsCode => typeArguments.isEmpty
       ? ''
       : '<${typeArguments.map((t) => t.getDisplayString()).join(', ')}>';
 
-  /// Instantiated Dart type name (e.g. `Car` or `Ok<T>`).
-  String get instantiatedTypeCode => '$className$typeArgsCode';
+  /// Instantiated Dart type name valid in the polymorphic base's library
+  /// (e.g. `Car`, `models.Car`, or `Ok<T>`).
+  String get instantiatedTypeCode =>
+      _renderedTypeCode ?? '$className$typeArgsCode';
 }
 
 /// Metadata descriptor for a `@Codable()` annotated class.

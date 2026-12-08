@@ -234,6 +234,13 @@ final class PolymorphicModelVisitor {
       );
 
       final mappedTypeArgs = _resolveSubtypeTypeArguments(baseElement, sub);
+      final instantiatedTypeCode = renderTypeSource(
+        sub.instantiate(
+          typeArguments: mappedTypeArgs,
+          nullabilitySuffix: NullabilitySuffix.none,
+        ),
+        baseElement.library,
+      );
       final suffix = allocateUniqueSuffix(
         toSafeIdentifierSuffix(subName),
         usedSuffixes,
@@ -245,6 +252,7 @@ final class PolymorphicModelVisitor {
           discriminatorValue: discVal,
           schemaSuffix: suffix,
           typeArguments: mappedTypeArgs,
+          instantiatedTypeCode: instantiatedTypeCode,
         ),
       );
     }
@@ -348,7 +356,8 @@ final class PolymorphicModelVisitor {
         throw InvalidGenerationSourceError(
           'Subtype "${sub.name}" must forward type parameters directly or '
           'pass Never when extending generic @Codable base '
-          '"${baseElement.name}" (got "${asBase.getDisplayString()}").',
+          '"${baseElement.name}" (got '
+          '"${renderTypeSource(asBase, baseElement.library, allowUnresolvable: true)}").',
           element: sub,
         );
       }
@@ -396,8 +405,10 @@ final class PolymorphicModelVisitor {
       if (!typeSystem.isSubtypeOf(mapped, expectedBound)) {
         throw InvalidGenerationSourceError(
           'Type parameter "${sp.name}" on subtype "${sub.name}" tightens '
-          'bound to "${bound.getDisplayString()}", which is not satisfied by '
-          'polymorphic @Codable base "${baseElement.name}".',
+          'bound to '
+          '"${renderTypeSource(bound, baseElement.library, allowUnresolvable: true)}", '
+          'which is not satisfied by polymorphic @Codable base '
+          '"${baseElement.name}".',
           element: sub,
         );
       }
