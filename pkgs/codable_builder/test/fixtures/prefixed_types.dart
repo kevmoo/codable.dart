@@ -30,8 +30,29 @@ typedef HiddenEnumAlias = _HiddenEnum;
 
 typedef PrefixedNestedAlias = PrefixedNested;
 
+typedef NullablePrefixedNestedAlias = PrefixedNested?;
+
+const kDefaultNested = PrefixedNested('default');
+
+const prefixedDurationCodable = PrefixedDurationCodable();
+
 class PrefixedDurationCodable implements Codable<Duration> {
   const PrefixedDurationCodable();
+
+  @override
+  Duration decode(Decoder decoder) =>
+      Duration(milliseconds: decoder.singleValue().readInt());
+
+  @override
+  void encode(Duration value, Encoder encoder) {
+    encoder.singleValue().encodeInt(value.inMilliseconds);
+  }
+}
+
+class PrefixedStaticCodable implements Codable<Duration> {
+  static const instance = PrefixedStaticCodable();
+
+  const PrefixedStaticCodable();
 
   @override
   Duration decode(Decoder decoder) =>

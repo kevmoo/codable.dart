@@ -132,16 +132,10 @@ final class ModelVisitor {
         rawCamel.isEmpty ? 't' : rawCamel,
         usedNames,
       );
-      final bound = tp.bound;
-      final boundCode =
-          bound != null && !(bound.isDartCoreObject && bound.isNullableType)
-          ? renderTypeSource(bound, element.library)
-          : null;
       result.add(
         TypeParameterDescriptor(
           element: tp,
           name: tpName,
-          boundCode: boundCode,
           codecFieldName: '_\$$fieldSuffix',
         ),
       );
@@ -622,6 +616,20 @@ final class ModelVisitor {
     required FormalParameterElement param,
     required LibraryElement library,
   }) {
+    final objType = reader.objectValue.type;
+    if (reader.objectValue.variable case final variable?
+        when variable is TopLevelVariableElement ||
+            (variable is FieldElement && variable.isStatic)) {
+      if (tryElementToSource(variable, library: library) case final ref?) {
+        return ref;
+      }
+      if (objType != null && objType.isEnum && variable.name != null) {
+        final enumType = param.type.element == objType.element
+            ? param.type
+            : objType;
+        return '${renderStaticTargetSource(enumType, library)}.${variable.name}';
+      }
+    }
     final revivable = reader.revive();
     if (revivable.isPrivate) {
       throw InvalidGenerationSourceError(
@@ -632,15 +640,15 @@ final class ModelVisitor {
         element: param,
       );
     }
-    final objType = reader.objectValue.type;
-    if (objType != null && objType.isEnum) {
-      final enumValueName = reader.objectValue.variable?.name;
-      if (enumValueName != null) {
-        return '${renderStaticTargetSource(objType, library)}.$enumValueName';
-      }
-    }
     if (revivable.source.fragment.isEmpty && revivable.accessor.isNotEmpty) {
-      return revivable.accessor;
+      if (reader.objectValue.variable case final variable?) {
+        return elementToSource(
+          variable,
+          library: library,
+          onUnresolvable: (e) => throwUnresolvableElement(e, library),
+        );
+      }
+      return _resolveRevivableAccessor(revivable, objType, library);
     }
     final rawType = objType != null
         ? renderConstructorTargetSource(objType, library)
@@ -1165,9 +1173,25 @@ final class ModelVisitor {
     }
 
     final objType = argReader.objectValue.type;
+    if (argReader.objectValue.variable case final variable?
+        when variable is TopLevelVariableElement ||
+            (variable is FieldElement && variable.isStatic)) {
+      return (
+        code: elementToSource(
+          variable,
+          library: library,
+          onUnresolvable: (e) => throwUnresolvableElement(e, library),
+        ),
+        type: objType,
+      );
+    }
+
     final revivable = argReader.revive();
     if (revivable.source.fragment.isEmpty && revivable.accessor.isNotEmpty) {
-      return (code: revivable.accessor, type: objType);
+      return (
+        code: _resolveRevivableAccessor(revivable, objType, library),
+        type: objType,
+      );
     }
 
     if (objType != null) {
@@ -1182,6 +1206,32 @@ final class ModelVisitor {
       return (code: revivable.accessor, type: objType);
     }
     return null;
+  }
+
+  static String _resolveRevivableAccessor(
+    Revivable revivable,
+    DartType? objType,
+    LibraryElement library,
+  ) {
+    final accessor = revivable.accessor;
+    final dot = accessor.indexOf('.');
+    if (dot != -1) {
+      if (objType?.element case final InterfaceElement owner) {
+        final memberName = accessor.substring(dot + 1);
+        final member =
+            owner.getField(memberName) ?? owner.getGetter(memberName);
+        if (member case final Element resolved
+            when (resolved is FieldElement && resolved.isStatic) ||
+                (resolved is GetterElement && resolved.isStatic)) {
+          return elementToSource(
+            resolved,
+            library: library,
+            onUnresolvable: (e) => throwUnresolvableElement(e, library),
+          );
+        }
+      }
+    }
+    return accessor;
   }
 }
 

@@ -375,11 +375,7 @@ final class DecoderGeneratorHelper {
         final typeStr = renderTypeSource(field.type, _library);
         buffer.writeln('  $typeStr ${field.name};');
       } else {
-        final typeStr = renderTypeSource(
-          field.type,
-          _library,
-          forceNullable: true,
-        );
+        final typeStr = renderTypeSource(field.type, _library, nullable: true);
         buffer.writeln('  $typeStr ${field.name};');
       }
     }
