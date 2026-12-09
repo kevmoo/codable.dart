@@ -356,8 +356,7 @@ final class PolymorphicModelVisitor {
         throw InvalidGenerationSourceError(
           'Subtype "${sub.name}" must forward type parameters directly or '
           'pass Never when extending generic @Codable base '
-          '"${baseElement.name}" (got '
-          '"${renderTypeSource(asBase, baseElement.library, allowUnresolvable: true)}").',
+          '"${baseElement.name}" (got "${asBase.getDisplayString()}").',
           element: sub,
         );
       }
@@ -405,10 +404,8 @@ final class PolymorphicModelVisitor {
       if (!typeSystem.isSubtypeOf(mapped, expectedBound)) {
         throw InvalidGenerationSourceError(
           'Type parameter "${sp.name}" on subtype "${sub.name}" tightens '
-          'bound to '
-          '"${renderTypeSource(bound, baseElement.library, allowUnresolvable: true)}", '
-          'which is not satisfied by polymorphic @Codable base '
-          '"${baseElement.name}".',
+          'bound to "${bound.getDisplayString()}", which is not satisfied by '
+          'polymorphic @Codable base "${baseElement.name}".',
           element: sub,
         );
       }

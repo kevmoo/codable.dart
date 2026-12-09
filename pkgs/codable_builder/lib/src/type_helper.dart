@@ -37,35 +37,18 @@ DartType? typeArgAt(DartType type, int index) =>
     : null;
 
 /// Renders Dart source for [type] that is valid in [library] (including its
-/// `part` files).
-///
-/// When [allowUnresolvable] is `false` (the default, for emitted Dart source),
-/// throws [InvalidGenerationSourceError] if a referenced declaration cannot be
-/// referred to in [library]. Pass `allowUnresolvable: true` when formatting
-/// types for diagnostic error messages.
+/// `part` files), throwing [InvalidGenerationSourceError] if a referenced
+/// declaration cannot be referred to in [library].
 String renderTypeSource(
   DartType type,
   LibraryElement library, {
   bool? nullable,
-  bool allowUnresolvable = false,
-}) {
-  try {
-    return typeToSource(
-      type,
-      library: library,
-      nullable: nullable,
-      onUnresolvable: allowUnresolvable
-          ? (element) => element.displayName
-          : (element) => throwUnresolvableElement(element, library),
-    );
-    // ignore: avoid_catching_errors
-  } on UnsupportedError {
-    if (allowUnresolvable) {
-      return type.getDisplayString();
-    }
-    rethrow;
-  }
-}
+}) => typeToSource(
+  type,
+  library: library,
+  nullable: nullable,
+  onUnresolvable: (element) => throwUnresolvableElement(element, library),
+);
 
 /// Renders a library-scoped constructor target for [type] (preserving type
 /// arguments and unwrapping type-parameter aliases).

@@ -77,12 +77,9 @@ void main() {
       check(output)
           .contains('  p.NullablePrefixedNestedAlias nullableAliasedNested;');
       check(output).not(.it()..contains('p.NullablePrefixedNestedAlias?'));
-      check(output)
-          .contains('  p.PrefixedNested defaultNested = p.kDefaultNested;');
       check(output).contains('  p.PrefixedBox<p.PrefixedNested>? boxed;');
       check(output).contains('  p.PrefixedEnum kind = p.PrefixedEnum.beta;');
-      check(output)
-          .contains('  p.HiddenEnumAlias hiddenKind = p.HiddenEnumAlias.one;');
+      check(output).contains('  p.HiddenEnumAlias? hiddenKind;');
       check(output).contains('  IdentityAlias<p.PrefixedEnum>? identityKind;');
       check(output).contains('  td.Float32List? floats;');
       check(output).contains('  td.Int32List? ints;');
@@ -104,14 +101,8 @@ void main() {
       check(output).contains('<String, p.PrefixedEnum>{}');
       check(output).contains('<int, p.PrefixedEnum>{}');
 
-      // Custom codec expressions qualify prefixed classes, top-level consts,
-      // and static const fields (including constructor calls canonicalized to
-      // a static const field by revive()).
+      // Custom codec expression qualifies prefixed class.
       check(output).contains('const p.PrefixedDurationCodable()');
-      check(output).contains('keyed.decodeValue(p.prefixedDurationCodable)');
-      check(output)
-          .contains('keyed.decodeValue(p.PrefixedStaticCodable.instance)');
-      check(output).not(.it()..contains(' PrefixedStaticCodable.instance'));
 
       // Prefixed dart:typed_data uses prefixed static .fromList calls and
       // list element types.

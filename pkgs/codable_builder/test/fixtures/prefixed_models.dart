@@ -19,13 +19,10 @@ import 'prefixed_types.dart'
         PrefixedEnum,
         PrefixedNested,
         PrefixedNestedAlias,
-        PrefixedStaticCodable,
         PrefixedSub,
         PrivateNestedBase,
         UnimportedAliasBase,
-        UnimportedNestedBase,
-        kDefaultNested,
-        prefixedDurationCodable;
+        UnimportedNestedBase;
 import 'prefixed_types.dart' as alt show PrefixedBound;
 
 typedef IdentityAlias<T> = T;
@@ -36,13 +33,10 @@ class PrefixedHost {
   final p.PrefixedNested? optionalNested;
   final p.PrefixedNestedAlias aliasedNested;
   final p.NullablePrefixedNestedAlias nullableAliasedNested;
-  @CodableKey(defaultValue: p.kDefaultNested)
-  final p.PrefixedNested defaultNested;
   final p.PrefixedBox<p.PrefixedNested> boxed;
   @CodableKey(defaultValue: p.PrefixedEnum.beta)
   final p.PrefixedEnum kind;
-  @CodableKey(defaultValue: p.HiddenEnumAlias.one)
-  final p.HiddenEnumAlias hiddenKind;
+  final p.HiddenEnumAlias? hiddenKind;
   final IdentityAlias<p.PrefixedEnum> identityKind;
   final List<p.PrefixedEnum> kinds;
   final Set<p.PrefixedEnum> kindSet;
@@ -50,12 +44,6 @@ class PrefixedHost {
   final Map<int, p.PrefixedEnum> kindById;
   @CodableKey(codable: p.PrefixedDurationCodable())
   final Duration duration;
-  @CodableKey(codable: p.prefixedDurationCodable)
-  final Duration topLevelCodecDuration;
-  @CodableKey(codable: p.PrefixedStaticCodable.instance)
-  final Duration staticCodecDuration;
-  @CodableKey(codable: p.PrefixedStaticCodable())
-  final Duration canonicalizedStaticCodecDuration;
   final td.Float32List floats;
   final td.Int32List ints;
   final List<td.Int32List> nestedInts;
@@ -66,19 +54,15 @@ class PrefixedHost {
     this.optionalNested,
     required this.aliasedNested,
     this.nullableAliasedNested,
-    this.defaultNested = p.kDefaultNested,
     required this.boxed,
     this.kind = p.PrefixedEnum.beta,
-    this.hiddenKind = p.HiddenEnumAlias.one,
+    this.hiddenKind,
     required this.identityKind,
     required this.kinds,
     required this.kindSet,
     required this.kindByName,
     required this.kindById,
     required this.duration,
-    required this.topLevelCodecDuration,
-    required this.staticCodecDuration,
-    required this.canonicalizedStaticCodecDuration,
     required this.floats,
     required this.ints,
     required this.nestedInts,

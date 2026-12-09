@@ -231,8 +231,7 @@ final class CodecExpressionHelper {
     final field = model.codecFieldFor(type.element);
     if (field == null) {
       throw StateError(
-        'Unbound type parameter '
-        '"${renderTypeSource(type, _library, allowUnresolvable: true)}" on '
+        'Unbound type parameter "${type.getDisplayString()}" on '
         '"${model.className}".',
       );
     }
@@ -265,11 +264,7 @@ final class CodecExpressionHelper {
     required CodecMode requiredMode,
     required Element errorElement,
   }) {
-    final diagTypeStr = renderTypeSource(
-      type,
-      _library,
-      allowUnresolvable: true,
-    );
+    final diagTypeStr = type.getDisplayString();
     if (!availableDec && !availableEnc) {
       throw InvalidGenerationSourceError(
         'Class "$diagTypeStr" disables both createDecoder and createEncoder '
@@ -380,8 +375,7 @@ final class CodecExpressionHelper {
     final builder = encodeBuilder;
     if (builder == null) {
       throw StateError(
-        'Missing encodeBuilder for nested type '
-        '"${renderTypeSource(type, _library, allowUnresolvable: true)}".',
+        'Missing encodeBuilder for nested type "${type.getDisplayString()}".',
       );
     }
     final typeStr = renderTypeSource(type, _library);

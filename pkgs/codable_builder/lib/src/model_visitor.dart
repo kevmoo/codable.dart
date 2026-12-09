@@ -383,12 +383,7 @@ final class ModelVisitor {
     if (keyReader == null) return null;
     final valueReader = keyReader.peek('defaultValue');
     if (valueReader != null) {
-      return _formatConstantReader(
-        valueReader,
-        nested: false,
-        param: param,
-        library: library,
-      );
+      return _ConstantFormatter(library, param).formatReader(valueReader);
     }
     if (!_hasAnnotationArgument(keyAnnotation, 'defaultValue')) {
       return null;
@@ -396,8 +391,8 @@ final class ModelVisitor {
     if (!param.type.isNullableType) {
       throw InvalidGenerationSourceError(
         'Parameter "${param.name}" of non-nullable type '
-        '"${renderTypeSource(param.type, library, allowUnresolvable: true)}" '
-        'cannot specify @CodableKey(defaultValue: null).',
+        '"${param.type.getDisplayString()}" cannot specify '
+        '@CodableKey(defaultValue: null).',
         element: param,
       );
     }
@@ -424,277 +419,6 @@ final class ModelVisitor {
       }
     }
     return false;
-  }
-
-  static String _formatDartObject(
-    DartObject object, {
-    required bool nested,
-    required FormalParameterElement param,
-    required LibraryElement library,
-  }) => _formatConstantReader(
-    ConstantReader(object),
-    nested: nested,
-    param: param,
-    library: library,
-  );
-
-  static String _formatConstantReader(
-    ConstantReader reader, {
-    required bool nested,
-    required FormalParameterElement param,
-    required LibraryElement library,
-  }) {
-    final scalar = _tryFormatScalarConstant(reader, library);
-    if (scalar != null) return scalar;
-    final collection = _tryFormatCollectionConstant(
-      reader,
-      nested: nested,
-      param: param,
-      library: library,
-    );
-    if (collection != null) return collection;
-    final record = _tryFormatRecordConstant(
-      reader.objectValue,
-      nested: nested,
-      param: param,
-      library: library,
-    );
-    if (record != null) return record;
-    return _formatRevivableConstant(
-      reader,
-      nested: nested,
-      param: param,
-      library: library,
-    );
-  }
-
-  static String? _tryFormatScalarConstant(
-    ConstantReader reader,
-    LibraryElement library,
-  ) {
-    if (reader.isNull) return 'null';
-    if (reader.isBool) return '${reader.boolValue}';
-    if (reader.isInt) return '${reader.intValue}';
-    if (reader.isDouble) return _formatDoubleLiteral(reader.doubleValue);
-    if (reader.isString) return escapeDartString(reader.stringValue);
-    if (reader.isSymbol) return '#${reader.objectValue.toSymbolValue()}';
-    if (reader.isType) return renderTypeSource(reader.typeValue, library);
-    return null;
-  }
-
-  static String _formatDoubleLiteral(double value) {
-    if (value.isNaN) return 'double.nan';
-    if (value.isInfinite) {
-      return value.isNegative ? 'double.negativeInfinity' : 'double.infinity';
-    }
-    return '$value';
-  }
-
-  static String _typeArgDisplayAt(
-    DartType? type,
-    int index,
-    LibraryElement library,
-  ) => type is InterfaceType && type.typeArguments.length > index
-      ? renderTypeSource(type.typeArguments[index], library)
-      : 'dynamic';
-
-  static String? _tryFormatCollectionConstant(
-    ConstantReader reader, {
-    required bool nested,
-    required FormalParameterElement param,
-    required LibraryElement library,
-  }) {
-    if (reader.isList) {
-      return _formatListConstant(
-        reader,
-        nested: nested,
-        param: param,
-        library: library,
-      );
-    }
-    if (reader.isSet) {
-      return _formatSetConstant(
-        reader,
-        nested: nested,
-        param: param,
-        library: library,
-      );
-    }
-    if (reader.isMap) {
-      return _formatMapConstant(
-        reader,
-        nested: nested,
-        param: param,
-        library: library,
-      );
-    }
-    return null;
-  }
-
-  static String _formatListConstant(
-    ConstantReader reader, {
-    required bool nested,
-    required FormalParameterElement param,
-    required LibraryElement library,
-  }) {
-    final items = [
-      for (final item in reader.listValue)
-        _formatDartObject(item, nested: true, param: param, library: library),
-    ];
-    if (items.isEmpty && nested) {
-      final elem = _typeArgDisplayAt(reader.objectValue.type, 0, library);
-      return '<$elem>[]';
-    }
-    final prefix = nested ? '' : 'const ';
-    return '$prefix[${items.join(', ')}]';
-  }
-
-  static String _formatSetConstant(
-    ConstantReader reader, {
-    required bool nested,
-    required FormalParameterElement param,
-    required LibraryElement library,
-  }) {
-    final items = [
-      for (final item in reader.setValue)
-        _formatDartObject(item, nested: true, param: param, library: library),
-    ];
-    if (items.isEmpty && nested) {
-      final elem = _typeArgDisplayAt(reader.objectValue.type, 0, library);
-      return '<$elem>{}';
-    }
-    final prefix = nested ? '' : 'const ';
-    return '$prefix{${items.join(', ')}}';
-  }
-
-  static String _formatMapConstant(
-    ConstantReader reader, {
-    required bool nested,
-    required FormalParameterElement param,
-    required LibraryElement library,
-  }) {
-    final entries = <String>[
-      for (final MapEntry(:key, :value) in reader.mapValue.entries)
-        if (key != null && value != null)
-          '${_formatDartObject(key, nested: true, param: param, library: library)}: '
-              '${_formatDartObject(value, nested: true, param: param, library: library)}',
-    ];
-    if (entries.isEmpty && nested) {
-      final objType = reader.objectValue.type;
-      final key = _typeArgDisplayAt(objType, 0, library);
-      final val = _typeArgDisplayAt(objType, 1, library);
-      return '<$key, $val>{}';
-    }
-    final prefix = nested ? '' : 'const ';
-    return '$prefix{${entries.join(', ')}}';
-  }
-
-  static String? _tryFormatRecordConstant(
-    DartObject object, {
-    required bool nested,
-    required FormalParameterElement param,
-    required LibraryElement library,
-  }) {
-    final record = object.toRecordValue();
-    if (record == null) return null;
-    final pos = [
-      for (final item in record.positional)
-        _formatDartObject(item, nested: true, param: param, library: library),
-    ];
-    final named = [
-      for (final entry in record.named.entries)
-        '${entry.key}: ${_formatDartObject(entry.value, nested: true, param: param, library: library)}',
-    ];
-    final trailingComma = pos.length == 1 && named.isEmpty ? ',' : '';
-    final prefix = nested ? '' : 'const ';
-    return '$prefix(${[...pos, ...named].join(', ')}$trailingComma)';
-  }
-
-  static String _formatRevivableConstant(
-    ConstantReader reader, {
-    required bool nested,
-    required FormalParameterElement param,
-    required LibraryElement library,
-  }) {
-    final objType = reader.objectValue.type;
-    final variableRef = _tryFormatConstantVariable(
-      reader.objectValue.variable,
-      objType: objType,
-      param: param,
-      library: library,
-    );
-    if (variableRef != null) return variableRef;
-
-    final revivable = reader.revive();
-    if (revivable.isPrivate) {
-      throw InvalidGenerationSourceError(
-        'Cannot revive private constant "$revivable" for '
-        '@CodableKey(defaultValue:) on parameter "${param.name}". '
-        'Use a constructor default value (${param.name} = ...) or a constant '
-        'with a public constructor.',
-        element: param,
-      );
-    }
-    if (revivable.source.fragment.isEmpty && revivable.accessor.isNotEmpty) {
-      return _resolveUnfragmentedRevivable(
-        revivable,
-        variable: reader.objectValue.variable,
-        objType: objType,
-        library: library,
-      );
-    }
-    final rawType = objType != null
-        ? renderConstructorTargetSource(objType, library)
-        : revivable.source.fragment;
-    final ctor = revivable.accessor.isEmpty ? '' : '.${revivable.accessor}';
-    final pos = [
-      for (final arg in revivable.positionalArguments)
-        _formatDartObject(arg, nested: true, param: param, library: library),
-    ];
-    final named = [
-      for (final entry in revivable.namedArguments.entries)
-        '${entry.key}: ${_formatDartObject(entry.value, nested: true, param: param, library: library)}',
-    ];
-    final prefix = nested ? '' : 'const ';
-    return '$prefix$rawType$ctor(${[...pos, ...named].join(', ')})';
-  }
-
-  static String? _tryFormatConstantVariable(
-    VariableElement? variable, {
-    required DartType? objType,
-    required FormalParameterElement param,
-    required LibraryElement library,
-  }) {
-    final isTopLevelOrStatic =
-        variable is TopLevelVariableElement ||
-        (variable is FieldElement && variable.isStatic);
-    if (!isTopLevelOrStatic) return null;
-    if (tryElementToSource(variable!, library: library) case final ref?) {
-      return ref;
-    }
-    if (objType != null && objType.isEnum && variable.name != null) {
-      final enumType = param.type.element == objType.element
-          ? param.type
-          : objType;
-      return '${renderStaticTargetSource(enumType, library)}.${variable.name}';
-    }
-    return null;
-  }
-
-  static String _resolveUnfragmentedRevivable(
-    Revivable revivable, {
-    required VariableElement? variable,
-    required DartType? objType,
-    required LibraryElement library,
-  }) {
-    if (variable != null) {
-      return elementToSource(
-        variable,
-        library: library,
-        onUnresolvable: (e) => throwUnresolvableElement(e, library),
-      );
-    }
-    return _resolveRevivableAccessor(revivable, objType, library);
   }
 
   static void _validateTupleAnnotation(
@@ -1204,25 +928,9 @@ final class ModelVisitor {
     }
 
     final objType = argReader.objectValue.type;
-    if (argReader.objectValue.variable case final variable?
-        when variable is TopLevelVariableElement ||
-            (variable is FieldElement && variable.isStatic)) {
-      return (
-        code: elementToSource(
-          variable,
-          library: library,
-          onUnresolvable: (e) => throwUnresolvableElement(e, library),
-        ),
-        type: objType,
-      );
-    }
-
     final revivable = argReader.revive();
     if (revivable.source.fragment.isEmpty && revivable.accessor.isNotEmpty) {
-      return (
-        code: _resolveRevivableAccessor(revivable, objType, library),
-        type: objType,
-      );
+      return (code: revivable.accessor, type: objType);
     }
 
     if (objType != null) {
@@ -1238,31 +946,128 @@ final class ModelVisitor {
     }
     return null;
   }
+}
 
-  static String _resolveRevivableAccessor(
-    Revivable revivable,
-    DartType? objType,
-    LibraryElement library,
-  ) {
-    final accessor = revivable.accessor;
-    final dot = accessor.indexOf('.');
-    if (dot != -1) {
-      if (objType?.element case final InterfaceElement owner) {
-        final memberName = accessor.substring(dot + 1);
-        final member =
-            owner.getField(memberName) ?? owner.getGetter(memberName);
-        if (member case final Element resolved
-            when (resolved is FieldElement && resolved.isStatic) ||
-                (resolved is GetterElement && resolved.isStatic)) {
-          return elementToSource(
-            resolved,
-            library: library,
-            onUnresolvable: (e) => throwUnresolvableElement(e, library),
-          );
-        }
+final class _ConstantFormatter {
+  final LibraryElement library;
+  final FormalParameterElement param;
+
+  const _ConstantFormatter(this.library, this.param);
+
+  String formatObject(DartObject object, {bool nested = true}) =>
+      formatReader(ConstantReader(object), nested: nested);
+
+  String formatReader(ConstantReader reader, {bool nested = false}) =>
+      _tryScalar(reader) ??
+      _tryCollection(reader, nested: nested) ??
+      _tryRecord(reader.objectValue, nested: nested) ??
+      _formatRevivable(reader, nested: nested);
+
+  String? _tryScalar(ConstantReader reader) {
+    if (reader.isNull) return 'null';
+    if (reader.isBool) return '${reader.boolValue}';
+    if (reader.isInt) return '${reader.intValue}';
+    if (reader.isDouble) return _formatDouble(reader.doubleValue);
+    if (reader.isString) return escapeDartString(reader.stringValue);
+    if (reader.isSymbol) return '#${reader.objectValue.toSymbolValue()}';
+    if (reader.isType) return renderTypeSource(reader.typeValue, library);
+    return null;
+  }
+
+  static String _formatDouble(double value) {
+    if (value.isNaN) return 'double.nan';
+    if (value.isInfinite) {
+      return value.isNegative ? 'double.negativeInfinity' : 'double.infinity';
+    }
+    return '$value';
+  }
+
+  String _typeArgAt(DartType? type, int index) =>
+      type is InterfaceType && type.typeArguments.length > index
+      ? renderTypeSource(type.typeArguments[index], library)
+      : 'dynamic';
+
+  String? _tryCollection(ConstantReader reader, {required bool nested}) {
+    if (reader.isList) return _formatList(reader, nested: nested);
+    if (reader.isSet) return _formatSet(reader, nested: nested);
+    if (reader.isMap) return _formatMap(reader, nested: nested);
+    return null;
+  }
+
+  String _formatList(ConstantReader reader, {required bool nested}) {
+    final items = [for (final item in reader.listValue) formatObject(item)];
+    if (items.isEmpty && nested) {
+      return '<${_typeArgAt(reader.objectValue.type, 0)}>[]';
+    }
+    return '${nested ? '' : 'const '}[${items.join(', ')}]';
+  }
+
+  String _formatSet(ConstantReader reader, {required bool nested}) {
+    final items = [for (final item in reader.setValue) formatObject(item)];
+    if (items.isEmpty && nested) {
+      return '<${_typeArgAt(reader.objectValue.type, 0)}>{}';
+    }
+    return '${nested ? '' : 'const '}{${items.join(', ')}}';
+  }
+
+  String _formatMap(ConstantReader reader, {required bool nested}) {
+    final entries = [
+      for (final MapEntry(:key, :value) in reader.mapValue.entries)
+        if (key != null && value != null)
+          '${formatObject(key)}: ${formatObject(value)}',
+    ];
+    if (entries.isEmpty && nested) {
+      final objType = reader.objectValue.type;
+      return '<${_typeArgAt(objType, 0)}, ${_typeArgAt(objType, 1)}>{}';
+    }
+    return '${nested ? '' : 'const '}{${entries.join(', ')}}';
+  }
+
+  String? _tryRecord(DartObject object, {required bool nested}) {
+    final record = object.toRecordValue();
+    if (record == null) return null;
+    final pos = [for (final item in record.positional) formatObject(item)];
+    final named = [
+      for (final entry in record.named.entries)
+        '${entry.key}: ${formatObject(entry.value)}',
+    ];
+    final trailingComma = pos.length == 1 && named.isEmpty ? ',' : '';
+    return '${nested ? '' : 'const '}(${[...pos, ...named].join(', ')}$trailingComma)';
+  }
+
+  String _formatRevivable(ConstantReader reader, {required bool nested}) {
+    final revivable = reader.revive();
+    if (revivable.isPrivate) {
+      throw InvalidGenerationSourceError(
+        'Cannot revive private constant "$revivable" for '
+        '@CodableKey(defaultValue:) on parameter "${param.name}". '
+        'Use a constructor default value (${param.name} = ...) or a constant '
+        'with a public constructor.',
+        element: param,
+      );
+    }
+    final objType = reader.objectValue.type;
+    if (objType != null && objType.isEnum) {
+      final enumValueName = reader.objectValue.variable?.name;
+      if (enumValueName != null) {
+        return '${renderStaticTargetSource(objType, library)}.$enumValueName';
       }
     }
-    return accessor;
+    if (revivable.source.fragment.isEmpty && revivable.accessor.isNotEmpty) {
+      return revivable.accessor;
+    }
+    final rawType = objType != null
+        ? renderConstructorTargetSource(objType, library)
+        : revivable.source.fragment;
+    final ctor = revivable.accessor.isEmpty ? '' : '.${revivable.accessor}';
+    final pos = [
+      for (final arg in revivable.positionalArguments) formatObject(arg),
+    ];
+    final named = [
+      for (final entry in revivable.namedArguments.entries)
+        '${entry.key}: ${formatObject(entry.value)}',
+    ];
+    return '${nested ? '' : 'const '}$rawType$ctor(${[...pos, ...named].join(', ')})';
   }
 }
 
