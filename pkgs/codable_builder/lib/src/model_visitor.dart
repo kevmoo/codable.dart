@@ -617,19 +617,14 @@ final class ModelVisitor {
     required LibraryElement library,
   }) {
     final objType = reader.objectValue.type;
-    if (reader.objectValue.variable case final variable?
-        when variable is TopLevelVariableElement ||
-            (variable is FieldElement && variable.isStatic)) {
-      if (tryElementToSource(variable, library: library) case final ref?) {
-        return ref;
-      }
-      if (objType != null && objType.isEnum && variable.name != null) {
-        final enumType = param.type.element == objType.element
-            ? param.type
-            : objType;
-        return '${renderStaticTargetSource(enumType, library)}.${variable.name}';
-      }
-    }
+    final variableRef = _tryFormatConstantVariable(
+      reader.objectValue.variable,
+      objType: objType,
+      param: param,
+      library: library,
+    );
+    if (variableRef != null) return variableRef;
+
     final revivable = reader.revive();
     if (revivable.isPrivate) {
       throw InvalidGenerationSourceError(
@@ -641,14 +636,12 @@ final class ModelVisitor {
       );
     }
     if (revivable.source.fragment.isEmpty && revivable.accessor.isNotEmpty) {
-      if (reader.objectValue.variable case final variable?) {
-        return elementToSource(
-          variable,
-          library: library,
-          onUnresolvable: (e) => throwUnresolvableElement(e, library),
-        );
-      }
-      return _resolveRevivableAccessor(revivable, objType, library);
+      return _resolveUnfragmentedRevivable(
+        revivable,
+        variable: reader.objectValue.variable,
+        objType: objType,
+        library: library,
+      );
     }
     final rawType = objType != null
         ? renderConstructorTargetSource(objType, library)
@@ -664,6 +657,44 @@ final class ModelVisitor {
     ];
     final prefix = nested ? '' : 'const ';
     return '$prefix$rawType$ctor(${[...pos, ...named].join(', ')})';
+  }
+
+  static String? _tryFormatConstantVariable(
+    VariableElement? variable, {
+    required DartType? objType,
+    required FormalParameterElement param,
+    required LibraryElement library,
+  }) {
+    final isTopLevelOrStatic =
+        variable is TopLevelVariableElement ||
+        (variable is FieldElement && variable.isStatic);
+    if (!isTopLevelOrStatic) return null;
+    if (tryElementToSource(variable!, library: library) case final ref?) {
+      return ref;
+    }
+    if (objType != null && objType.isEnum && variable.name != null) {
+      final enumType = param.type.element == objType.element
+          ? param.type
+          : objType;
+      return '${renderStaticTargetSource(enumType, library)}.${variable.name}';
+    }
+    return null;
+  }
+
+  static String _resolveUnfragmentedRevivable(
+    Revivable revivable, {
+    required VariableElement? variable,
+    required DartType? objType,
+    required LibraryElement library,
+  }) {
+    if (variable != null) {
+      return elementToSource(
+        variable,
+        library: library,
+        onUnresolvable: (e) => throwUnresolvableElement(e, library),
+      );
+    }
+    return _resolveRevivableAccessor(revivable, objType, library);
   }
 
   static void _validateTupleAnnotation(
