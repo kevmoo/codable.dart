@@ -369,7 +369,7 @@ void main() {
         check(envelope.instantiatedClassName).equals('Envelope<T>');
         check(envelope.typeParamsDeclaration).equals('<T>');
         check(envelope.typeParameters.single.codecFieldName).equals('_\$t');
-        check(envelope.typeParameters.single.boundCode).isNull;
+        check(envelope.typeParameters.single.element.bound).isNull;
         final dataField = envelope.fields.firstWhere((f) => f.name == 'data');
         check(dataField.category).equals(TypeCategory.typeParameter);
         check(dataField.isUnboundedTypeParameter).isTrue;

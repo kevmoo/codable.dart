@@ -234,6 +234,13 @@ final class PolymorphicModelVisitor {
       );
 
       final mappedTypeArgs = _resolveSubtypeTypeArguments(baseElement, sub);
+      final instantiatedTypeCode = renderTypeSource(
+        sub.instantiate(
+          typeArguments: mappedTypeArgs,
+          nullabilitySuffix: NullabilitySuffix.none,
+        ),
+        baseElement.library,
+      );
       final suffix = allocateUniqueSuffix(
         toSafeIdentifierSuffix(subName),
         usedSuffixes,
@@ -245,6 +252,7 @@ final class PolymorphicModelVisitor {
           discriminatorValue: discVal,
           schemaSuffix: suffix,
           typeArguments: mappedTypeArgs,
+          instantiatedTypeCode: instantiatedTypeCode,
         ),
       );
     }

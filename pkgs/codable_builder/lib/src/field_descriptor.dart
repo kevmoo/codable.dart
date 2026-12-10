@@ -5,6 +5,7 @@
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:codable/codable.dart';
+import 'package:source_helper/source_helper.dart';
 
 import 'utils.dart';
 
@@ -175,10 +176,6 @@ final class TypeParameterDescriptor {
   /// The type parameter identifier (e.g. `T`).
   final String name;
 
-  /// Explicit non-`Object?` bound display string (e.g. `num`), or `null` if
-  /// unbounded.
-  final String? boundCode;
-
   /// Private codec field identifier on the generated companion class (e.g.
   /// `_$t`).
   final String codecFieldName;
@@ -186,13 +183,8 @@ final class TypeParameterDescriptor {
   const TypeParameterDescriptor({
     required this.element,
     required this.name,
-    this.boundCode,
     required this.codecFieldName,
   });
-
-  /// Formal type parameter declaration fragment (e.g. `T` or `T extends num`).
-  String get declarationCode =>
-      boundCode == null ? name : '$name extends $boundCode';
 }
 
 /// Metadata descriptor for a concrete subtype of a polymorphic `@Codable()`
@@ -215,21 +207,26 @@ final class PolymorphicSubtypeDescriptor {
   /// empty for `Err extends Result<Never>`).
   final List<DartType> typeArguments;
 
+  final String? _renderedTypeCode;
+
   const PolymorphicSubtypeDescriptor({
     required this.element,
     required this.className,
     required this.discriminatorValue,
     required this.schemaSuffix,
     this.typeArguments = const [],
-  });
+    String? instantiatedTypeCode,
+  }) : _renderedTypeCode = instantiatedTypeCode;
 
   /// Type application suffix (`''` or `'<T>'`).
   String get typeArgsCode => typeArguments.isEmpty
       ? ''
       : '<${typeArguments.map((t) => t.getDisplayString()).join(', ')}>';
 
-  /// Instantiated Dart type name (e.g. `Car` or `Ok<T>`).
-  String get instantiatedTypeCode => '$className$typeArgsCode';
+  /// Instantiated Dart type name valid in the polymorphic base's library
+  /// (e.g. `Car`, `models.Car`, or `Ok<T>`).
+  String get instantiatedTypeCode =>
+      _renderedTypeCode ?? '$className$typeArgsCode';
 }
 
 /// Metadata descriptor for a `@Codable()` annotated class.
@@ -284,6 +281,12 @@ final class ModelDescriptor {
 
   final Map<String, String> _closedCodecRefByKey = {};
 
+  /// Type parameter declaration clause (`''` or `'<T, U extends num>'`).
+  final String typeParamsDeclaration;
+
+  /// Type argument application clause (`''` or `'<T, U>'`).
+  final String typeArgsApplication;
+
   ModelDescriptor({
     required this.element,
     required this.className,
@@ -299,23 +302,24 @@ final class ModelDescriptor {
     this.discriminatorKey,
     this.polymorphicSubtypes = const [],
     this.isSealed = false,
-  });
+  }) : typeParamsDeclaration = typeParameters.isEmpty
+           ? ''
+           : typeParameterListCode(
+               element,
+               withBounds: true,
+               library: element.library,
+               onUnresolvable: (e) =>
+                   throwUnresolvableElement(e, element.library),
+             ),
+       typeArgsApplication = typeParameters.isEmpty
+           ? ''
+           : typeParameterListCode(element, withBounds: false);
 
   /// Whether this class declares generic type parameters.
   bool get isGeneric => typeParameters.isNotEmpty;
 
   /// Whether this class is a polymorphic discriminator base class.
   bool get isPolymorphic => discriminatorKey != null;
-
-  /// Type parameter declaration clause (`''` or `'<T, U extends num>'`).
-  String get typeParamsDeclaration => typeParameters.isEmpty
-      ? ''
-      : '<${typeParameters.map((p) => p.declarationCode).join(', ')}>';
-
-  /// Type argument application clause (`''` or `'<T, U>'`).
-  String get typeArgsApplication => typeParameters.isEmpty
-      ? ''
-      : '<${typeParameters.map((p) => p.name).join(', ')}>';
 
   /// Instantiated class name (`Point` or `Envelope<T>`).
   String get instantiatedClassName => '$className$typeArgsApplication';

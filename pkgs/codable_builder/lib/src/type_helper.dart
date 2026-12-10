@@ -36,6 +36,46 @@ DartType? typeArgAt(DartType type, int index) =>
     ? type.typeArguments[index]
     : null;
 
+/// Renders Dart source for [type] that is valid in [library] (including its
+/// `part` files), throwing [InvalidGenerationSourceError] if a referenced
+/// declaration cannot be referred to in [library].
+String renderTypeSource(
+  DartType type,
+  LibraryElement library, {
+  bool? nullable,
+}) => typeToSource(
+  type,
+  library: library,
+  nullable: nullable,
+  onUnresolvable: (element) => throwUnresolvableElement(element, library),
+);
+
+/// Renders a library-scoped constructor target for [type] (preserving type
+/// arguments and unwrapping type-parameter aliases).
+String renderConstructorTargetSource(DartType type, LibraryElement library) =>
+    constructorTargetToSource(
+      type,
+      library: library,
+      onUnresolvable: (element) => throwUnresolvableElement(element, library),
+    );
+
+/// Renders a library-scoped static member target for [type] (omitting type
+/// arguments and unwrapping type-parameter aliases).
+String renderStaticTargetSource(DartType type, LibraryElement library) =>
+    staticTargetToSource(
+      type,
+      library: library,
+      onUnresolvable: (element) => throwUnresolvableElement(element, library),
+    );
+
+/// Renders the library-scoped `*Codable` companion class name for
+/// [targetClass] (e.g. `AddressCodable` or `models.AddressCodable`).
+String renderCompanionClassSource(
+  ClassElement targetClass,
+  LibraryElement library,
+) =>
+    '${elementToSource(targetClass, library: library, onUnresolvable: (element) => throwUnresolvableElement(element, library))}Codable';
+
 /// TypeChecker for [@Codable].
 const codableTypeChecker = TypeChecker.fromUrl(
   'package:codable/src/contracts/codable.dart#Codable',

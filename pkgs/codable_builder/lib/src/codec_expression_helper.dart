@@ -88,6 +88,8 @@ final class CodecExpressionHelper {
     this.encodeBuilder,
   });
 
+  LibraryElement get _library => model.element.library;
+
   /// Returns a Dart expression implementing [mode] for [type], hoisting closed
   /// non-`const` codecs onto `_$<Model>Schema`.
   String forType(DartType type, CodecMode mode) {
@@ -123,7 +125,7 @@ final class CodecExpressionHelper {
         type.typeArguments.length == 1) {
       final directElem = _tryDirectCodecExpr(type.typeArguments.first, mode);
       if (directElem != null) {
-        final listTypeStr = type.getDisplayString();
+        final listTypeStr = renderTypeSource(type, _library);
         final effectiveMode = directElem.isBidirectional
             ? CodecMode.codable
             : mode;
@@ -146,7 +148,7 @@ final class CodecExpressionHelper {
     CodecMode requiredMode,
   ) {
     final (createsDec, createsEnc) = readCodableFlags(targetClass);
-    final companionName = '${targetClass.name}Codable';
+    final companionName = renderCompanionClassSource(targetClass, _library);
     final isBidir = createsDec && createsEnc;
     if (typeArguments.isEmpty) {
       return _adaptIfNeeded(
@@ -169,7 +171,7 @@ final class CodecExpressionHelper {
     final allConst = argExprs.every((e) => e.isConst);
     final anyTypeParams = argExprs.any((e) => e.usesTypeParams);
     final typeArgsCode =
-        '<${typeArguments.map((t) => t.getDisplayString()).join(', ')}>';
+        '<${typeArguments.map((t) => renderTypeSource(t, _library)).join(', ')}>';
     final renderedArgs = argExprs
         .map((e) => allConst ? e.body : e.code)
         .join(', ');
@@ -202,7 +204,7 @@ final class CodecExpressionHelper {
       final effectiveMode = inner.isBidirectional ? CodecMode.codable : mode;
       return CodecExpr(
         body: '${inner.code}.nullable',
-        staticTypeCode: effectiveMode.typeFor(type.getDisplayString()),
+        staticTypeCode: effectiveMode.typeFor(renderTypeSource(type, _library)),
         isConst: false,
         usesTypeParams: inner.usesTypeParams,
         isBidirectional: inner.isBidirectional,
@@ -241,7 +243,7 @@ final class CodecExpressionHelper {
     return _adaptIfNeeded(
       CodecExpr(
         body: field,
-        staticTypeCode: companionMode.typeFor(type.getDisplayString()),
+        staticTypeCode: companionMode.typeFor(renderTypeSource(type, _library)),
         isConst: false,
         usesTypeParams: true,
         isBidirectional: isBidir,
@@ -254,7 +256,7 @@ final class CodecExpressionHelper {
     );
   }
 
-  static CodecExpr _adaptIfNeeded(
+  CodecExpr _adaptIfNeeded(
     CodecExpr expr,
     DartType type, {
     required bool availableDec,
@@ -262,25 +264,25 @@ final class CodecExpressionHelper {
     required CodecMode requiredMode,
     required Element errorElement,
   }) {
-    final typeStr = type.getDisplayString();
+    final diagTypeStr = type.getDisplayString();
     if (!availableDec && !availableEnc) {
       throw InvalidGenerationSourceError(
-        'Class "$typeStr" disables both createDecoder and createEncoder and '
-        'has no generated *Codable companion.',
+        'Class "$diagTypeStr" disables both createDecoder and createEncoder '
+        'and has no generated *Codable companion.',
         element: errorElement,
       );
     }
     if (requiredMode == CodecMode.decodable && !availableDec) {
       throw InvalidGenerationSourceError(
-        'Type "$typeStr" sets createDecoder: false, which cannot satisfy a '
-        'required Decodable codec.',
+        'Type "$diagTypeStr" sets createDecoder: false, which cannot satisfy '
+        'a required Decodable codec.',
         element: errorElement,
       );
     }
     if (requiredMode == CodecMode.encodable && !availableEnc) {
       throw InvalidGenerationSourceError(
-        'Type "$typeStr" sets createEncoder: false, which cannot satisfy a '
-        'required Encodable codec.',
+        'Type "$diagTypeStr" sets createEncoder: false, which cannot satisfy '
+        'a required Encodable codec.',
         element: errorElement,
       );
     }
@@ -288,7 +290,7 @@ final class CodecExpressionHelper {
       return expr;
     }
     final ref = expr.code;
-    final codableType = 'Codable<$typeStr>';
+    final codableType = 'Codable<${renderTypeSource(type, _library)}>';
     if (availableDec) {
       return CodecExpr(
         body:
@@ -314,7 +316,7 @@ final class CodecExpressionHelper {
   }
 
   CodecExpr _buildClosureCodecExpr(DartType type, CodecMode mode) {
-    final typeStr = type.getDisplayString();
+    final typeStr = renderTypeSource(type, _library);
     final staticType = mode.typeFor(typeStr);
     final usesTp = _containsEnclosingTypeParam(type);
     return switch (mode) {
@@ -376,7 +378,7 @@ final class CodecExpressionHelper {
         'Missing encodeBuilder for nested type "${type.getDisplayString()}".',
       );
     }
-    final typeStr = type.getDisplayString();
+    final typeStr = renderTypeSource(type, _library);
     final body = builder(type, valueExpr: 'v', encoderExpr: 'e', indent: '  ');
     return '($typeStr v, e) {\n$body}';
   }
