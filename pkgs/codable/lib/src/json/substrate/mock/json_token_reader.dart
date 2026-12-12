@@ -90,6 +90,16 @@ final class _MockJsonTokenReader implements JsonTokenReader {
 
   _MockJsonTokenReader(this._bytes);
 
+  bool _matchesRawAscii(String cached, int start, int len) {
+    for (var i = 0; i < len; i++) {
+      final b = _bytes[start + i];
+      if (b < 0x20 || b > 0x7F || b == 0x5C || b != cached.codeUnitAt(i)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   String _decodeCachedString(int start, int end) {
     final len = end - start;
     if (len == 0) return '';
@@ -103,18 +113,10 @@ final class _MockJsonTokenReader implements JsonTokenReader {
     }
     final slot = h & _stringCacheMask;
     final cached = _stringCache[slot];
-    if (cached != null && cached.length == len) {
-      var match = true;
-      for (var i = 0; i < len; i++) {
-        final b = _bytes[start + i];
-        if (b > 0x7F || b != cached.codeUnitAt(i)) {
-          match = false;
-          break;
-        }
-      }
-      if (match) {
-        return cached;
-      }
+    if (cached != null &&
+        cached.length == len &&
+        _matchesRawAscii(cached, start, len)) {
+      return cached;
     }
 
     final s = decodeStringUtf8(_bytes, start, end);
@@ -245,9 +247,9 @@ final class _MockJsonTokenReader implements JsonTokenReader {
   JsonTokenType peek() {
     _skipWs();
     if (_offset >= _bytes.length) {
-      if (_stackLength > 0 && _topState == 3) {
+      if (_stackLength > 0) {
         throw FormatException(
-          'Unexpected end of document after comma',
+          'Unexpected end of document inside container',
           _bytes,
           _offset,
         );

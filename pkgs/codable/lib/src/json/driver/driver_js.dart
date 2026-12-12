@@ -38,7 +38,7 @@ final _extractors = <String, JSFunction>{};
 final _extractorsFailed = <String>{};
 
 JSFunction? _getExtractor(List<List<String>> propertyAliases) {
-  final cacheKey = propertyAliases.map((a) => a.join(',')).join('|');
+  final cacheKey = jsonEncode(propertyAliases);
   if (_extractorsFailed.contains(cacheKey)) return null;
   var fn = _extractors[cacheKey];
   if (fn != null) return fn;
@@ -51,7 +51,10 @@ JSFunction? _getExtractor(List<List<String>> propertyAliases) {
   body.writeln('let idx = 0;');
   body.writeln('for (let i = 0; i < len; i++) {');
   body.writeln('  const o = arr[i];');
-  body.writeln('  if (!o || typeof o !== "object") return null;');
+  body.writeln(
+    '  if (!o || typeof o !== "object" || Array.isArray(o) || '
+    'ArrayBuffer.isView(o)) return null;',
+  );
   for (var k = 0; k < kCount; k++) {
     final aliases = propertyAliases[k];
     final conditions = aliases.map((String a) {
@@ -112,6 +115,25 @@ Float64List? _extractUniformFloat64Array(
   return null;
 }
 
+bool _isJsPlainObject(JSAny? val) =>
+    val != null &&
+    val.isA<JSObject>() &&
+    !val.isA<JSArray>() &&
+    !val.isA<JSUint8Array>();
+
+double? _readUniformProperty(JSObject obj, List<String> aliases) {
+  for (final alias in aliases) {
+    final jsKey = alias.toJS;
+    if (_objectHasOwn(obj, jsKey).toDart) {
+      final propVal = obj.getProperty<JSAny?>(jsKey);
+      if (propVal == null || !propVal.isA<JSNumber>()) return null;
+      final numVal = (propVal as JSNumber).toDartDouble;
+      return numVal.isNaN ? null : numVal;
+    }
+  }
+  return null;
+}
+
 Float64List? _extractUniformStaticFallback(
   JSArray arr,
   List<List<String>> propertyAliases,
@@ -122,20 +144,11 @@ Float64List? _extractUniformStaticFallback(
   var idx = 0;
   for (var i = 0; i < len; i++) {
     final elem = arr.getProperty<JSAny?>(i.toJS);
-    if (elem == null || !elem.isA<JSObject>()) return null;
+    if (!_isJsPlainObject(elem)) return null;
     final obj = elem as JSObject;
     for (var k = 0; k < kCount; k++) {
-      JSAny? propVal;
-      for (final alias in propertyAliases[k]) {
-        final jsKey = alias.toJS;
-        if (_objectHasOwn(obj, jsKey).toDart) {
-          propVal = obj.getProperty<JSAny?>(jsKey);
-          break;
-        }
-      }
-      if (propVal == null || !propVal.isA<JSNumber>()) return null;
-      final numVal = (propVal as JSNumber).toDartDouble;
-      if (numVal.isNaN) return null;
+      final numVal = _readUniformProperty(obj, propertyAliases[k]);
+      if (numVal == null) return null;
       out[idx++] = numVal;
     }
   }
@@ -732,7 +745,7 @@ final class JsonCodableDecoder implements Decoder {
         JsonTokenReader.fromBytes(bytes),
         bytes,
         userInfo: userInfo,
-        streamingTracker: StreamingPathTracker(sourceBytes: bytes),
+        streamingTracker: StreamingPathTracker.acquire(bytes),
       );
     }
     final decoded = _decodeAndParseJsJsonBytes(bytes);
@@ -754,23 +767,12 @@ final class JsonCodableDecoder implements Decoder {
   static T _runDecode<T>(JsonCodableDecoder decoder, Decodable<T> decodable) {
     final tracker = decoder._streamingTracker;
     if (tracker != null) {
-      try {
-        return decodable.decode(decoder);
-      } on CodableException catch (e) {
-        final alreadyAttributed =
-            tracker.mappedErrorState?.attributedError ??
-            tracker.attributedError;
-        final enriched = enrichCodableException(
-          e,
-          alreadyAttributed: alreadyAttributed,
-          containerPath: tracker.buildContainerPath,
-          leafPath: tracker.buildLeafPath,
-        );
-        if (identical(enriched, e)) rethrow;
-        throw enriched;
-      } on FormatException catch (e) {
-        rethrowStreamingFormatException(decoder._reader!, tracker, e);
-      }
+      return streaming_driver.runStreamingDecodeWithTracker(
+        decoder,
+        decoder._reader!,
+        tracker,
+        decodable,
+      );
     }
     final root = decoder._rootOrigin;
     try {
@@ -871,11 +873,7 @@ final class JsonCodableDecoder implements Decoder {
       );
     }
     _setJsContainer();
-    return _JsonCodableMappedKeyedDecoder(
-      this,
-      _requireJsObject('keyed'),
-      options,
-    );
+    return _JsonCodableMappedKeyedDecoder(this, _requireJsObject('keyed'));
   }
 
   @override
@@ -1262,15 +1260,14 @@ final class _JsonCodableMappedKeyedDecoder
   @override
   final JsonCodableDecoder _rootDecoder;
   final JSObject _map;
-  KeyOptions? _options;
-  List<String>? _keys;
+  JSArray<JSAny?>? _keys;
   int _propertyIndex = 0;
   String? _activeKey;
   String? _lastKey;
   JSAny? _activeValue;
   bool _hasActiveValue = false;
 
-  _JsonCodableMappedKeyedDecoder(this._rootDecoder, this._map, [this._options]);
+  _JsonCodableMappedKeyedDecoder(this._rootDecoder, this._map);
 
   @override
   Object? _currentJsSegment() => _lastKey;
@@ -1289,24 +1286,12 @@ final class _JsonCodableMappedKeyedDecoder
     return false;
   }
 
-  bool _advanceToNextMatchingProperty() {
+  bool _advanceProperty() {
     if (_hasActiveValue) return true;
-    if (_options != null) {
-      final keys = _options!.keys;
-      while (_propertyIndex < keys.length) {
-        final key = keys[_propertyIndex++];
-        final jsKey = key.toJS;
-        if (_objectHasOwn(_map, jsKey).toDart) {
-          _activateProperty(key, _map.getProperty<JSAny?>(jsKey));
-          return true;
-        }
-      }
-      return _finishProperties();
-    }
-    _keys ??= _getKeys(_map);
-    if (_propertyIndex < _keys!.length) {
-      final key = _keys![_propertyIndex++];
-      _activateProperty(key, _map.getProperty<JSAny?>(key.toJS));
+    final keys = _keys ??= _objectKeys(_map);
+    if (_propertyIndex < keys.length) {
+      final jsKey = keys.getProperty<JSString>((_propertyIndex++).toJS);
+      _activateProperty(jsKey.toDart, _map.getProperty<JSAny?>(jsKey));
       return true;
     }
     return _finishProperties();
@@ -1315,7 +1300,7 @@ final class _JsonCodableMappedKeyedDecoder
   @override
   @pragma('dart2js:prefer-inline')
   @pragma('wasm:prefer-inline')
-  bool moveNextKey() => _hasActiveValue || _advanceToNextMatchingProperty();
+  bool moveNextKey() => _hasActiveValue || _advanceProperty();
 
   @override
   @pragma('dart2js:prefer-inline')
@@ -1362,12 +1347,6 @@ final class _JsonCodableMappedKeyedDecoder
   @pragma('dart2js:prefer-inline')
   @pragma('wasm:prefer-inline')
   int selectKeyIndex(KeyOptions options) {
-    if (_options == null &&
-        _keys == null &&
-        _propertyIndex == 0 &&
-        !_hasActiveValue) {
-      _options = options;
-    }
     if (!moveNextKey()) return -1;
     return options.indexOf(_activeKey!);
   }
@@ -1744,7 +1723,6 @@ final class _JsonCodableJsMapValueDecoder
   KeyedDecoder keyed({KeyOptions? options}) => _JsonCodableMappedKeyedDecoder(
     _entryContainerDecoder(),
     _requireJsObjectValue(_val, 'keyed', _rootDecoder, _entryKey),
-    options,
   );
 
   @override
@@ -2121,9 +2099,8 @@ final class JsonCodableEncoder implements Encoder {
 
   @override
   UnkeyedEncoder unkeyed({int? length}) {
-    final array = length != null
-        ? JSArray<JSAny?>.withLength(length)
-        : JSArray<JSAny?>();
+    if (length != null) RangeError.checkNotNegative(length, 'length');
+    final array = JSArray<JSAny?>();
     _setRoot(array);
     return _JsonCodableJsUnkeyedEncoder(this, array);
   }
@@ -2401,9 +2378,8 @@ final class _JsonCodableJsMapValueEncoder
   @pragma('dart2js:prefer-inline')
   @pragma('wasm:prefer-inline')
   UnkeyedEncoder unkeyed({int? length}) {
-    final array = length != null
-        ? JSArray<JSAny?>.withLength(length)
-        : JSArray<JSAny?>();
+    if (length != null) RangeError.checkNotNegative(length, 'length');
+    final array = JSArray<JSAny?>();
     _writeValue(array);
     return _JsonCodableJsUnkeyedEncoder(_rootEncoder, array);
   }

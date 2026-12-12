@@ -240,10 +240,13 @@ final class StreamingPathTracker {
   Int32List _ints = Int32List(8 * _stride);
   List<Object?> _objs = List<Object?>.filled(8 * _objStride, null);
   int _depth = 0;
+  int _highWaterDepth = 0;
   int activePrimKind = 0;
+  FormatException? activePrimError;
   bool atSyntaxBoundary = false;
   JsonKeyOptions? uniformOptions;
   List<List<String>>? uniformAliases;
+  FormatException? uniformError;
   DartObjectErrorState? mappedErrorState;
   CodableException? attributedError;
 
@@ -263,35 +266,49 @@ final class StreamingPathTracker {
 
   @pragma('vm:prefer-inline')
   @pragma('wasm:prefer-inline')
+  void clearPendingReadErrors() {
+    activePrimKind = 0;
+    activePrimError = null;
+    uniformOptions = null;
+    uniformAliases = null;
+    uniformError = null;
+  }
+
+  @pragma('vm:prefer-inline')
+  @pragma('wasm:prefer-inline')
   void release() {
     sourceBytes = null;
-    final clearLen = (_depth + 2) * _objStride;
-    final limit = clearLen < _objs.length ? clearLen : _objs.length;
+    final clearCount = _highWaterDepth * _objStride;
+    final limit = clearCount < _objs.length ? clearCount : _objs.length;
     for (var i = 0; i < limit; i++) {
       _objs[i] = null;
     }
     _depth = 0;
-    activePrimKind = 0;
+    _highWaterDepth = 0;
+    clearPendingReadErrors();
     atSyntaxBoundary = false;
-    uniformOptions = null;
-    uniformAliases = null;
     if (mappedErrorState != null) clearMappedHandoff();
     attributedError = null;
     _pool = this;
   }
 
-  @pragma('vm:prefer-inline')
-  @pragma('wasm:prefer-inline')
-  void beginUniform(JsonKeyOptions options, List<List<String>> aliases) {
-    uniformOptions = options;
-    uniformAliases = aliases;
+  @pragma('vm:never-inline')
+  @pragma('wasm:never-inline')
+  void recordPrimitiveListError(int kind, FormatException error) {
+    activePrimKind = kind;
+    activePrimError = error;
   }
 
-  @pragma('vm:prefer-inline')
-  @pragma('wasm:prefer-inline')
-  void endUniform() {
-    uniformOptions = null;
-    uniformAliases = null;
+  @pragma('vm:never-inline')
+  @pragma('wasm:never-inline')
+  void recordUniformError(
+    JsonKeyOptions options,
+    List<List<String>> aliases,
+    FormatException error,
+  ) {
+    uniformOptions = options;
+    uniformAliases = aliases;
+    uniformError = error;
   }
 
   CodableException record(CodableException error) {
@@ -325,6 +342,7 @@ final class StreamingPathTracker {
     _objs[ob] = options;
     _objs[ob + 1] = null;
     _depth = f + 1;
+    if (_depth > _highWaterDepth) _highWaterDepth = _depth;
     return f;
   }
 
@@ -339,12 +357,26 @@ final class StreamingPathTracker {
   @pragma('wasm:prefer-inline')
   void popFrame(int frame) {
     atSyntaxBoundary = false;
-    if (_depth > frame) _depth = frame;
+    if (activePrimKind != 0 || uniformError != null) {
+      clearPendingReadErrors();
+    }
+    final prev = _depth;
+    if (prev > frame) {
+      for (var f = frame; f < prev; f++) {
+        final ob = f * _objStride;
+        _objs[ob] = null;
+        _objs[ob + 1] = null;
+      }
+      _depth = frame;
+    }
   }
 
   @pragma('vm:prefer-inline')
   @pragma('wasm:prefer-inline')
   void beforeMoveNextKey(int frame) {
+    if (activePrimKind != 0 || uniformError != null) {
+      clearPendingReadErrors();
+    }
     if (_depth != frame + 1) _depth = frame + 1;
     atSyntaxBoundary = true;
     final base = frame * _stride;
@@ -380,6 +412,9 @@ final class StreamingPathTracker {
   @pragma('vm:prefer-inline')
   @pragma('wasm:prefer-inline')
   void beforeMoveNextElem(int frame, bool hadChild) {
+    if (activePrimKind != 0 || uniformError != null) {
+      clearPendingReadErrors();
+    }
     atSyntaxBoundary = true;
     if (_depth != frame + 1) _depth = frame + 1;
     if (hadChild) {
@@ -399,6 +434,9 @@ final class StreamingPathTracker {
   @pragma('vm:prefer-inline')
   @pragma('wasm:prefer-inline')
   void beginMoveNextMapEntry(int frame) {
+    if (activePrimKind != 0 || uniformError != null) {
+      clearPendingReadErrors();
+    }
     atSyntaxBoundary = true;
     if (_depth != frame + 1) _depth = frame + 1;
     _ints[frame * _stride + 5] = _flagStarted;
@@ -441,6 +479,14 @@ final class StreamingPathTracker {
   }
 
   int get topDepth => _depth;
+
+  int get startedFrameCount {
+    var count = 0;
+    for (var f = 0; f < _depth; f++) {
+      if ((_ints[f * _stride + 5] & _flagStarted) != 0) count++;
+    }
+    return count;
+  }
 
   bool get isTopStarted =>
       _depth > 0 && (_ints[(_depth - 1) * _stride + 5] & _flagStarted) != 0;
@@ -676,7 +722,7 @@ Never rethrowStreamingFormatException(
   final rescan = JsonTokenReader.fromBytes(reader.bytes);
   tracker.replayToActivePosition(rescan);
   final primKind = tracker.topPrimitiveListKind;
-  if (primKind != 0) {
+  if (primKind != 0 && identical(tracker.activePrimError, error)) {
     _rethrowPrimitiveListFormatException(rescan, tracker, primKind, error);
   }
   final (found, scalar) = _consumeAndDescribeValidToken(rescan, error);
@@ -686,6 +732,68 @@ Never rethrowStreamingFormatException(
     actualValue: scalar,
     underlyingError: error,
   );
+}
+
+bool _hasNonWhitespace(Uint8List bytes) {
+  for (var i = 0; i < bytes.length; i++) {
+    final b = bytes[i];
+    if (b != 0x20 && b != 0x0A && b != 0x0D && b != 0x09) return true;
+  }
+  return false;
+}
+
+/// Verifies that no trailing non-whitespace tokens remain after a root
+/// streaming decode, draining any unread root value or early-exited container
+/// first so valid partial or no-op decodes match `JSON.parse`.
+@pragma('vm:prefer-inline')
+@pragma('wasm:prefer-inline')
+void verifyStreamingEndOfDocument(
+  JsonTokenReader reader,
+  StreamingPathTracker tracker,
+) {
+  final token = reader.peek();
+  if (token == JsonTokenType.endOfDocument && tracker.topDepth == 0) {
+    if (_hasNonWhitespace(reader.bytes)) return;
+    throw const FormatException('Unexpected end of input');
+  }
+  _drainAndVerifyEndOfDocument(reader, tracker, token);
+}
+
+@pragma('vm:never-inline')
+@pragma('wasm:never-inline')
+void _drainAndVerifyEndOfDocument(
+  JsonTokenReader reader,
+  StreamingPathTracker tracker,
+  JsonTokenType initialToken,
+) {
+  var remainingContainers = tracker.startedFrameCount;
+  var token = initialToken;
+  while (token != JsonTokenType.endOfDocument) {
+    switch (token) {
+      case JsonTokenType.endObject:
+        reader.endObject();
+        remainingContainers--;
+      case JsonTokenType.endArray:
+        reader.endArray();
+        remainingContainers--;
+      case JsonTokenType.propertyName:
+        reader.nextName();
+        reader.skipValue();
+      case JsonTokenType.none:
+        throw const FormatException(
+          'Unexpected trailing characters after root value',
+        );
+      default:
+        reader.skipValue();
+    }
+    token = reader.peek();
+  }
+  if (remainingContainers > 0) {
+    throw const FormatException('Unexpected end of document inside container');
+  }
+  if (!_hasNonWhitespace(reader.bytes)) {
+    throw const FormatException('Unexpected end of input');
+  }
 }
 
 int _activeMappedBufferCount = 0;
@@ -779,7 +887,7 @@ mixin _JsonPrimitiveDecoderMixin {
 
   @pragma('vm:prefer-inline')
   @pragma('wasm:prefer-inline')
-  void _setPrimitiveListKind(int kind) {}
+  void _recordPrimitiveListError(int kind, FormatException error) {}
 
   @pragma('vm:prefer-inline')
   @pragma('wasm:prefer-inline')
@@ -954,56 +1062,68 @@ mixin _JsonPrimitiveDecoderMixin {
 mixin _JsonListDecoderMixin on _JsonPrimitiveDecoderMixin {
   List<int> decodeIntList() {
     _ensureStarted();
-    _setPrimitiveListKind(1);
     final list = <int>[];
-    _reader.beginArray();
-    while (_reader.moveNext()) {
-      list.add(_reader.readInt());
+    try {
+      _reader.beginArray();
+      while (_reader.moveNext()) {
+        list.add(_reader.readInt());
+      }
+      _reader.endArray();
+      return list;
+    } on FormatException catch (e) {
+      _recordPrimitiveListError(1, e);
+      rethrow;
     }
-    _reader.endArray();
-    _setPrimitiveListKind(0);
-    return list;
   }
 
   List<double> decodeDoubleList() {
     _ensureStarted();
-    _setPrimitiveListKind(2);
     final list = <double>[];
-    _reader.beginArray();
-    while (_reader.moveNext()) {
-      list.add(_reader.readDouble());
+    try {
+      _reader.beginArray();
+      while (_reader.moveNext()) {
+        list.add(_reader.readDouble());
+      }
+      _reader.endArray();
+      return list;
+    } on FormatException catch (e) {
+      _recordPrimitiveListError(2, e);
+      rethrow;
     }
-    _reader.endArray();
-    _setPrimitiveListKind(0);
-    return list;
   }
 
   Float64List decodeFloat64List() => Float64List.fromList(decodeDoubleList());
 
   List<String> decodeStringList() {
     _ensureStarted();
-    _setPrimitiveListKind(3);
     final list = <String>[];
-    _reader.beginArray();
-    while (_reader.moveNext()) {
-      list.add(_reader.readString());
+    try {
+      _reader.beginArray();
+      while (_reader.moveNext()) {
+        list.add(_reader.readString());
+      }
+      _reader.endArray();
+      return list;
+    } on FormatException catch (e) {
+      _recordPrimitiveListError(3, e);
+      rethrow;
     }
-    _reader.endArray();
-    _setPrimitiveListKind(0);
-    return list;
   }
 
   List<bool> decodeBoolList() {
     _ensureStarted();
-    _setPrimitiveListKind(4);
     final list = <bool>[];
-    _reader.beginArray();
-    while (_reader.moveNext()) {
-      list.add(_reader.readBool());
+    try {
+      _reader.beginArray();
+      while (_reader.moveNext()) {
+        list.add(_reader.readBool());
+      }
+      _reader.endArray();
+      return list;
+    } on FormatException catch (e) {
+      _recordPrimitiveListError(4, e);
+      rethrow;
     }
-    _reader.endArray();
-    _setPrimitiveListKind(0);
-    return list;
   }
 }
 
@@ -1069,10 +1189,8 @@ final class StreamingKeyedDecoder
   StreamingPathTracker? get _pathTracker => _tracker;
 
   @override
-  @pragma('vm:prefer-inline')
-  @pragma('wasm:prefer-inline')
-  void _setPrimitiveListKind(int kind) {
-    _tracker?.activePrimKind = kind;
+  void _recordPrimitiveListError(int kind, FormatException error) {
+    _tracker?.recordPrimitiveListError(kind, error);
   }
 
   @override
@@ -1464,10 +1582,8 @@ final class StreamingUnkeyedDecoder
   int? get length => null;
 
   @override
-  @pragma('vm:prefer-inline')
-  @pragma('wasm:prefer-inline')
-  void _setPrimitiveListKind(int kind) {
-    _tracker?.activePrimKind = kind;
+  void _recordPrimitiveListError(int kind, FormatException error) {
+    _tracker?.recordPrimitiveListError(kind, error);
   }
 
   @override

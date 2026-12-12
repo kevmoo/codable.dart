@@ -62,8 +62,9 @@ dart run build_runner build --delete-conflicting-outputs
 Then decode and encode using the generated `const PersonCodable()` companion:
 
 ```dart
-final person = const PersonCodable().decode(
-  JsonCodableDecoder.fromBytes(utf8Bytes),
+final person = JsonCodableDecoder.decodeBytes(
+  utf8Bytes,
+  const PersonCodable(),
 );
 final outBytes = JsonCodableEncoder.toBytes(person, const PersonCodable());
 ```
