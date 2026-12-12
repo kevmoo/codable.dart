@@ -340,6 +340,7 @@ final class MsgPackCodableEncoder implements Encoder {
   final bool requireKnownLength;
 
   _MsgPackCloseable? _activeContainer;
+  bool _consumed = false;
 
   @override
   final Map<Object, Object?> userInfo;
@@ -391,39 +392,51 @@ final class MsgPackCodableEncoder implements Encoder {
     userInfo: userInfo,
   );
 
+  void _ensureNotConsumed() {
+    if (_consumed) {
+      throw const CodableException(
+        'MessagePack encoder has already encoded a value at this scope',
+      );
+    }
+  }
+
   @override
   bool get isHumanReadable => false;
 
   @override
   KeyedEncoder keyed({KeyOptions? options, int? length}) {
-    _finish();
+    _ensureNotConsumed();
     checkMsgPackDepth(_depth);
     final container = _MsgPackKeyedEncoder(this, _writer, length: length);
+    _consumed = true;
     _activeContainer = container;
     return container;
   }
 
   @override
   UnkeyedEncoder unkeyed({int? length}) {
-    _finish();
+    _ensureNotConsumed();
     checkMsgPackDepth(_depth);
     final container = _MsgPackUnkeyedEncoder(this, _writer, length: length);
+    _consumed = true;
     _activeContainer = container;
     return container;
   }
 
   @override
   MapEncoder map({int? length}) {
-    _finish();
+    _ensureNotConsumed();
     checkMsgPackDepth(_depth);
     final container = _MsgPackMapEncoder(this, _writer, length: length);
+    _consumed = true;
     _activeContainer = container;
     return container;
   }
 
   @override
   SingleValueEncoder singleValue() {
-    _finish();
+    _ensureNotConsumed();
+    _consumed = true;
     return _MsgPackSingleValueEncoder(this, _writer);
   }
 }
@@ -719,28 +732,63 @@ final class _MsgPackSingleValueEncoder
     implements SingleValueEncoder {
   final MsgPackCodableEncoder _parent;
   final _MsgPackWriter _writer;
+  bool _used = false;
 
   _MsgPackSingleValueEncoder(this._parent, this._writer);
 
-  @override
-  void encodeInt(int value) => _writer.writeInt(value);
+  void _markUsed() {
+    if (_used) {
+      throw const CodableException(
+        'MessagePack SingleValueEncoder has already encoded a value',
+      );
+    }
+    _used = true;
+  }
 
   @override
-  void encodeDouble(double value) => _writer.writeDouble(value);
+  void encodeInt(int value) {
+    _markUsed();
+    _writer.writeInt(value);
+  }
 
   @override
-  void encodeString(String value) => _writer.writeTextString(value);
+  void encodeDouble(double value) {
+    _markUsed();
+    _writer.writeDouble(value);
+  }
 
   @override
-  void encodeBool(bool value) => _writer.writeBool(value);
+  void encodeString(String value) {
+    _markUsed();
+    _writer.writeTextString(value);
+  }
 
   @override
-  void encodeBytes(Uint8List value) => _writer.writeBytes(value);
+  void encodeBool(bool value) {
+    _markUsed();
+    _writer.writeBool(value);
+  }
 
   @override
-  void encodeNull() => _writer.writeNull();
+  void encodeBytes(Uint8List value) {
+    _markUsed();
+    _writer.writeBytes(value);
+  }
 
   @override
-  void encode<T>(T value, Encodable<T> encodable) =>
+  void encodeNull() {
+    _markUsed();
+    _writer.writeNull();
+  }
+
+  @override
+  void encode<T>(T value, Encodable<T> encodable) {
+    _markUsed();
+    _parent._consumed = false;
+    try {
       encodable.encode(value, _parent);
+    } finally {
+      _parent._consumed = true;
+    }
+  }
 }

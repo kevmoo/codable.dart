@@ -8,34 +8,22 @@ part of 'tuple_example.dart';
 // CodableGenerator
 // **************************************************************************
 
-// ignore_for_file: omit_local_variable_types
+// ignore_for_file: type=lint
 
 // =============================================================================
 // 1. Unified Schema Descriptor for CoordinatePair
 // =============================================================================
 extension type const _$CoordinatePairSchema(int _value) {
   // String Name Constants
-  static const String nameLocation = 'location';
+  static const String _$name$Location = 'location';
 
   // Key Indices for selectKeyIndex()
-  static const int keyLocation = 0;
+  static const int _$key$Location = 0;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$CoordinatePairSchema.nameLocation,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$CoordinatePairSchema._$name$Location,
   ]);
-  static final KeyOptions keyOptions = options;
-
-  // Bitmask Flags strictly for Required Fields
-  static const _$CoordinatePairSchema none = _$CoordinatePairSchema(0);
-
-  @pragma('vm:prefer-inline')
-  _$CoordinatePairSchema operator |(_$CoordinatePairSchema other) =>
-      _$CoordinatePairSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void validate() {}
 }
 
 // =============================================================================
@@ -45,63 +33,64 @@ final class CoordinatePairCodable implements KeyedCodable<CoordinatePair> {
   const CoordinatePairCodable();
 
   @override
-  CoordinatePair decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$CoordinatePairSchema.keyOptions);
+  CoordinatePair decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$CoordinatePairSchema._$keyOptions,
+    );
 
-    Float64List? location;
-    var seen = _$CoordinatePairSchema.none;
-
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$CoordinatePairSchema.keyOptions)) {
-        case _$CoordinatePairSchema.keyLocation:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            location = null;
+    Float64List? _$v$Location;
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$CoordinatePairSchema._$keyOptions)) {
+        case _$CoordinatePairSchema._$key$Location:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$Location = null;
           } else {
-            location = keyed.decodeFloat64List();
-            if (location.length != 2) {
+            _$v$Location = _$keyed.decodeFloat64List();
+            if (_$v$Location.length != 2) {
               throw CodableException(
-                'Expected tuple of length 2 for "location", got ${location.length}',
-                actualValue: location.length,
+                'Expected tuple of length 2 for "location", got ${_$v$Location.length}',
+                actualValue: _$v$Location.length,
               );
             }
           }
-          break;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
-    // Inlined fast-path check
-    seen.validate();
-
-    return CoordinatePair(location: location);
+    return CoordinatePair(location: _$v$Location);
   }
 
   @override
-  int encodedFieldCount(CoordinatePair instance) {
-    var count$ = 0;
-    if (instance.location != null) count$++;
-    return count$;
+  int encodedFieldCount(CoordinatePair _$instance) {
+    var _$count = 0;
+    if (_$instance.location != null) _$count++;
+    return _$count;
   }
 
   @override
-  void encodeFields(CoordinatePair instance, KeyedEncoder keyed) {
-    final v$Location = instance.location;
-    if (v$Location != null) {
-      keyed.encodeDoubleList(_$CoordinatePairSchema.nameLocation, v$Location);
+  void encodeFields(CoordinatePair _$instance, KeyedEncoder _$keyed) {
+    final _$v$Location = _$instance.location;
+    if (_$v$Location != null) {
+      _$keyed.encodeDoubleList(
+        _$CoordinatePairSchema._$name$Location,
+        _$v$Location,
+      );
     }
   }
 
   @override
-  void encode(CoordinatePair instance, Encoder encoder) {
-    var count$ = 0;
-    final v$Location = instance.location;
-    if (v$Location != null) count$++;
-    final keyed = encoder.keyed(length: count$);
-    if (v$Location != null) {
-      keyed.encodeDoubleList(_$CoordinatePairSchema.nameLocation, v$Location);
+  void encode(CoordinatePair _$instance, Encoder _$encoder) {
+    var _$count = 0;
+    final _$v$Location = _$instance.location;
+    if (_$v$Location != null) _$count++;
+    final _$keyed = _$encoder.keyed(length: _$count);
+    if (_$v$Location != null) {
+      _$keyed.encodeDoubleList(
+        _$CoordinatePairSchema._$name$Location,
+        _$v$Location,
+      );
     }
   }
 }

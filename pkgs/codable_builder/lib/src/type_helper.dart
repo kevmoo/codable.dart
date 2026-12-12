@@ -68,6 +68,15 @@ String renderStaticTargetSource(DartType type, LibraryElement library) =>
       onUnresolvable: (element) => throwUnresolvableElement(element, library),
     );
 
+/// Renders the library-scoped source reference for [element] (such as a
+/// top-level constant or static member).
+String renderElementSource(Element element, LibraryElement library) =>
+    elementToSource(
+      element,
+      library: library,
+      onUnresolvable: (e) => throwUnresolvableElement(e, library),
+    );
+
 /// Renders the library-scoped `*Codable` companion class name for
 /// [targetClass] (e.g. `AddressCodable` or `models.AddressCodable`).
 String renderCompanionClassSource(
@@ -145,7 +154,7 @@ TypedDataKind? classifyTypedDataKind(DartType? type) {
 bool isNumericTupleTargetType(DartType type) {
   final tdKind = classifyTypedDataKind(type);
   if (tdKind != null) return tdKind != TypedDataKind.uint8Bytes;
-  if (!type.isDartCoreList && type.element?.name != 'List') return false;
+  if (!type.isDartCoreList) return false;
   final elem = type is InterfaceType && type.typeArguments.length == 1
       ? type.typeArguments.first
       : null;
@@ -161,7 +170,7 @@ bool isIntegerTupleTargetType(DartType type) {
   if (tdKind != null) {
     return tdKind == TypedDataKind.intList;
   }
-  if (!type.isDartCoreList && type.element?.name != 'List') return false;
+  if (!type.isDartCoreList) return false;
   final elem = type is InterfaceType && type.typeArguments.length == 1
       ? type.typeArguments.first
       : null;
@@ -217,7 +226,7 @@ final class TypeClassifier {
     if (enumClassification != null) return enumClassification;
 
     final element = type.element;
-    final collection = _classifyCollection(type, element);
+    final collection = _classifyCollection(type);
     if (collection != null) {
       return _applyTupleToCollection(collection, type, tupleLength);
     }
@@ -286,16 +295,11 @@ final class TypeClassifier {
     );
   }
 
-  static TypeClassification? _classifyCollection(
-    DartType type,
-    Element? element,
-  ) =>
-      _classifyList(type, element) ??
-      _classifySet(type, element) ??
-      _classifyMap(type, element);
+  static TypeClassification? _classifyCollection(DartType type) =>
+      _classifyList(type) ?? _classifySet(type) ?? _classifyMap(type);
 
-  static TypeClassification? _classifyList(DartType type, Element? element) {
-    if (type.isDartCoreList || element?.name == 'List') {
+  static TypeClassification? _classifyList(DartType type) {
+    if (type.isDartCoreList) {
       final elemType = type is InterfaceType && type.typeArguments.isNotEmpty
           ? type.typeArguments.first
           : null;
@@ -311,8 +315,8 @@ final class TypeClassifier {
     return null;
   }
 
-  static TypeClassification? _classifySet(DartType type, Element? element) {
-    if (type.isDartCoreSet || element?.name == 'Set') {
+  static TypeClassification? _classifySet(DartType type) {
+    if (type.isDartCoreSet) {
       final elemType = type is InterfaceType && type.typeArguments.isNotEmpty
           ? type.typeArguments.first
           : null;
@@ -328,8 +332,8 @@ final class TypeClassifier {
     return null;
   }
 
-  static TypeClassification? _classifyMap(DartType type, Element? element) {
-    if (type.isDartCoreMap || element?.name == 'Map') {
+  static TypeClassification? _classifyMap(DartType type) {
+    if (type.isDartCoreMap) {
       final keyType = type is InterfaceType && type.typeArguments.isNotEmpty
           ? type.typeArguments[0]
           : null;

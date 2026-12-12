@@ -572,7 +572,7 @@ void _registerCompiledKeyOptionsTests() {
         const OpenApiSpecModelCodable(),
       );
 
-      final sharedOptions = _$OpenApiSpecModelSchema.keyOptions;
+      final sharedOptions = _$OpenApiSpecModelSchema._$keyOptions;
       var probeCompiles = 0;
       _ProbeCompiledTable compileProbe(List<String> keys) {
         probeCompiles++;

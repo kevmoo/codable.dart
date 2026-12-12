@@ -952,11 +952,11 @@ final class VehicleCodable implements Codable<Vehicle> {
     keyed.encodeString('type', value.type);
     switch (value) {
       case Car():
-        keyed.encodeInt(_$CarSchema.nameMaxSpeed, value.maxSpeed);
-        keyed.encodeInt(_$CarSchema.nameDoors, value.doors);
+        keyed.encodeInt(_$CarSchema._$name$MaxSpeed, value.maxSpeed);
+        keyed.encodeInt(_$CarSchema._$name$Doors, value.doors);
       case Bicycle():
-        keyed.encodeInt(_$BicycleSchema.nameMaxSpeed, value.maxSpeed);
-        keyed.encodeBool(_$BicycleSchema.nameHasBell, value.hasBell);
+        keyed.encodeInt(_$BicycleSchema._$name$MaxSpeed, value.maxSpeed);
+        keyed.encodeBool(_$BicycleSchema._$name$HasBell, value.hasBell);
     }
   }
 }

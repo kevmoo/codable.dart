@@ -9,6 +9,9 @@ import 'package:yaml/yaml.dart';
 
 import 'yaml_exception.dart';
 
+const int _maxYamlDepth = 64;
+const int _maxYamlAliasVisits = 10000;
+
 List<Object> _resolveYamlErrorPath(_YamlTrace trace, CodableException e) {
   if (identical(e, trace.attributedError)) {
     return List<Object>.unmodifiable(e.path);
@@ -70,7 +73,81 @@ ValueKind _yamlNodeKind(YamlNode node) => switch (node) {
   _ => throw CodableException('Unsupported YAML node: ${node.runtimeType}'),
 };
 
-Object? _scalarValue(YamlNode node) => node is YamlScalar ? node.value : node;
+void _pushYamlContainerChildren(
+  YamlNode node,
+  int depth,
+  bool isAlias,
+  List<(YamlNode, int, bool)> stack,
+  String? source,
+) {
+  if (node is! YamlList && node is! YamlMap) return;
+  final nextDepth = depth + 1;
+  if (nextDepth > _maxYamlDepth) {
+    throw YamlCodableException(
+      'YAML nesting depth exceeds limit of $_maxYamlDepth',
+      node.span,
+      source: source,
+    );
+  }
+  if (node is YamlList) {
+    final items = node.nodes;
+    for (var i = items.length - 1; i >= 0; i--) {
+      stack.add((items[i], nextDepth, isAlias));
+    }
+    return;
+  }
+  for (final entry in (node as YamlMap).nodes.entries) {
+    stack.add((entry.value, nextDepth, isAlias));
+    if (entry.key case final YamlNode keyNode) {
+      stack.add((keyNode, nextDepth, isAlias));
+    }
+  }
+}
+
+void _validateYamlTree(YamlNode root, {String? source}) {
+  final seen = Set<YamlNode>.identity();
+  final stack = <(YamlNode, int, bool)>[(root, 0, false)];
+  var aliasVisits = 0;
+
+  while (stack.isNotEmpty) {
+    final (node, depth, inAlias) = stack.removeLast();
+    final isAlias = inAlias || !seen.add(node);
+    if (isAlias && ++aliasVisits > _maxYamlAliasVisits) {
+      throw YamlCodableException(
+        'YAML alias expansion exceeds limit of '
+        '$_maxYamlAliasVisits node visits',
+        node.span,
+        source: source,
+      );
+    }
+    _pushYamlContainerChildren(node, depth, isAlias, stack, source);
+  }
+}
+
+Object? _scalarValue(YamlNode node) => node is YamlScalar ? node.value : null;
+
+CodableException _yamlTypeMismatch(
+  Type expectedType,
+  YamlNode node, {
+  List<Object> path = const [],
+}) {
+  if (node is YamlScalar) {
+    return CodableException.typeMismatch(
+      expectedType: expectedType,
+      actualValue: node.value,
+      path: path,
+    );
+  }
+  final actualType = switch (node) {
+    YamlMap() => 'YamlMap',
+    YamlList() => 'YamlList',
+    _ => '${node.runtimeType}',
+  };
+  return CodableException(
+    'Expected value of type $expectedType but got $actualType',
+    path: path,
+  );
+}
 
 const int _yamlTwoPow32 = 0x100000000;
 const int _yamlJsMaxSafeInt = 0x1fffff * _yamlTwoPow32 + 0xffffffff;
@@ -220,7 +297,7 @@ int _readYamlInt(YamlNode node, {bool coerceString = false}) {
     return v;
   }
   if (coerceString && v is String) return _coerceYamlStringToInt(v);
-  throw CodableException.typeMismatch(expectedType: int, actualValue: v);
+  throw _yamlTypeMismatch(int, node);
 }
 
 double _readYamlDouble(YamlNode node, {bool coerceString = false}) {
@@ -230,23 +307,43 @@ double _readYamlDouble(YamlNode node, {bool coerceString = false}) {
     final parsed = double.tryParse(v);
     if (parsed != null) return parsed;
   }
-  throw CodableException.typeMismatch(expectedType: double, actualValue: v);
+  throw _yamlTypeMismatch(double, node);
+}
+
+num _coerceYamlStringToNum(String v) {
+  final parsed = num.tryParse(v);
+  if (parsed == null) {
+    throw CodableException.typeMismatch(expectedType: num, actualValue: v);
+  }
+  if (identical(1.0, 1)) {
+    final big = BigInt.tryParse(v);
+    if (big != null && (big < _bigJsMinSafeInt || big > _bigJsMaxSafeInt)) {
+      throw CodableException(
+        'YAML integer $v exceeds JavaScript 53-bit safe integer range '
+        '[$_yamlJsMinSafeInt, $_yamlJsMaxSafeInt]',
+        actualValue: v,
+      );
+    }
+  }
+  return parsed;
 }
 
 num _readYamlNum(YamlNode node, {bool coerceString = false}) {
   final v = _scalarValue(node);
-  if (v is num) return v;
-  if (coerceString && v is String) {
-    final parsed = num.tryParse(v);
-    if (parsed != null) return parsed;
+  if (v is num) {
+    if (identical(1.0, 1) && v is int && !_isPlainYamlFloatOnJs(node)) {
+      _checkJsYamlSafeInt(node, v);
+    }
+    return v;
   }
-  throw CodableException.typeMismatch(expectedType: num, actualValue: v);
+  if (coerceString && v is String) return _coerceYamlStringToNum(v);
+  throw _yamlTypeMismatch(num, node);
 }
 
 String _readYamlString(YamlNode node) {
   final v = _scalarValue(node);
   if (v is String) return v;
-  throw CodableException.typeMismatch(expectedType: String, actualValue: v);
+  throw _yamlTypeMismatch(String, node);
 }
 
 bool _readYamlBool(YamlNode node, {bool coerceString = false}) {
@@ -256,7 +353,7 @@ bool _readYamlBool(YamlNode node, {bool coerceString = false}) {
     if (v == 'true') return true;
     if (v == 'false') return false;
   }
-  throw CodableException.typeMismatch(expectedType: bool, actualValue: v);
+  throw _yamlTypeMismatch(bool, node);
 }
 
 /// YAML format [Decoder] wrapping `package:yaml`'s [YamlNode] tree with
@@ -272,6 +369,13 @@ final class YamlCodableDecoder implements Decoder {
 
   /// Creates a [YamlCodableDecoder] positioned at an already-parsed [_node].
   YamlCodableDecoder.fromNode(this._node, {this.userInfo = const {}})
+    : _path = const [],
+      _trace = _YamlTrace(_node),
+      _isMapKey = false {
+    _validateYamlTree(_node);
+  }
+
+  YamlCodableDecoder._validated(this._node, {this.userInfo = const {}})
     : _path = const [],
       _trace = _YamlTrace(_node),
       _isMapKey = false;
@@ -304,7 +408,8 @@ final class YamlCodableDecoder implements Decoder {
         source: yaml,
       );
     }
-    final decoder = YamlCodableDecoder.fromNode(rootNode, userInfo: userInfo);
+    _validateYamlTree(rootNode, source: yaml);
+    final decoder = YamlCodableDecoder._validated(rootNode, userInfo: userInfo);
     try {
       return decodable.decode(decoder);
     } on YamlCodableException {
@@ -337,13 +442,7 @@ final class YamlCodableDecoder implements Decoder {
     _trace.setContainer(_node, _path);
     return switch (_node) {
       final YamlMap map => map,
-      final node => _trace.fail(
-        CodableException.typeMismatch(
-          expectedType: YamlMap,
-          actualValue: _scalarValue(node),
-          path: _path,
-        ),
-      ),
+      final node => _trace.fail(_yamlTypeMismatch(YamlMap, node, path: _path)),
     };
   }
 
@@ -363,13 +462,7 @@ final class YamlCodableDecoder implements Decoder {
     _trace.setContainer(_node, _path);
     return switch (_node) {
       final YamlList list => _YamlUnkeyedDecoder(list, _path, _trace, userInfo),
-      final node => _trace.fail(
-        CodableException.typeMismatch(
-          expectedType: YamlList,
-          actualValue: _scalarValue(node),
-          path: _path,
-        ),
-      ),
+      final node => _trace.fail(_yamlTypeMismatch(YamlList, node, path: _path)),
     };
   }
 
@@ -422,13 +515,8 @@ mixin _YamlSequentialCursorMixin {
 
   void readNull() {
     final node = _peekNode();
-    if (_scalarValue(node) != null) {
-      _trace.fail(
-        CodableException.typeMismatch(
-          expectedType: Null,
-          actualValue: _scalarValue(node),
-        ),
-      );
+    if (node is! YamlScalar || node.value != null) {
+      _trace.fail(_yamlTypeMismatch(Null, node));
     }
     _consumeCurrent();
   }
@@ -564,12 +652,7 @@ final class _YamlKeyedDecoder
       return key;
     }
     _trace.setContainer(_activeKeyNode!, _parentPath);
-    _trace.fail(
-      CodableException.typeMismatch(
-        expectedType: String,
-        actualValue: _scalarValue(_activeKeyNode!),
-      ),
-    );
+    _trace.fail(_yamlTypeMismatch(String, _activeKeyNode!));
   }
 
   @override
@@ -838,7 +921,7 @@ final class _YamlSingleValueDecoder
       _trace.fail(
         CodableException(
           'Expected base64 string or byte list, got $kind',
-          actualValue: node is YamlScalar ? node.value : null,
+          actualValue: _scalarValue(node),
         ),
       );
     }

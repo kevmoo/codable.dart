@@ -78,44 +78,12 @@ final class JsonCodableDecoder implements Decoder {
       userInfo: userInfo,
       pathTracker: tracker,
     );
-    final result = _runDecodeWithTracker(decoder, tracker, decodable);
-    tracker.release();
-    return result;
-  }
-
-  static T _runDecodeWithTracker<T>(
-    JsonCodableDecoder decoder,
-    StreamingPathTracker tracker,
-    Decodable<T> decodable,
-  ) {
-    try {
-      return decodable.decode(decoder);
-    } on CodableException catch (e) {
-      final alreadyAttributed =
-          tracker.mappedErrorState?.attributedError ?? tracker.attributedError;
-      final enriched = enrichCodableException(
-        e,
-        alreadyAttributed: alreadyAttributed,
-        containerPath: tracker.buildContainerPath,
-        leafPath: tracker.buildLeafPath,
-      );
-      if (identical(enriched, e)) rethrow;
-      throw enriched;
-    } on FormatException catch (e) {
-      final uniformAliases = tracker.uniformAliases;
-      final uniformOptions = tracker.uniformOptions;
-      if (uniformAliases != null && uniformOptions != null) {
-        tracker.endUniform();
-        _rethrowUniformFormatException(
-          decoder._reader,
-          tracker,
-          uniformOptions,
-          uniformAliases,
-          e,
-        );
-      }
-      rethrowStreamingFormatException(decoder._reader, tracker, e);
-    }
+    return runStreamingDecodeWithTracker(
+      decoder,
+      decoder._reader,
+      tracker,
+      decodable,
+    );
   }
 
   /// Decodes a JSON [source] string into [T] using [decodable].
@@ -152,8 +120,12 @@ final class JsonCodableDecoder implements Decoder {
         userInfo: userInfo,
         pathTracker: tracker,
       );
-      final value = _runDecodeWithTracker(decoder, tracker, decodable);
-      tracker.release();
+      final value = runStreamingDecodeWithTracker(
+        decoder,
+        decoder._reader,
+        tracker,
+        decodable,
+      );
       return (value, canPool: !decoder._payloadEscaped);
     });
   }
@@ -493,6 +465,63 @@ Float64List _trimUniformBuffer(Float64List out, int outLen) {
   return out.sublist(0, outLen);
 }
 
+/// Executes [decodable] against a streaming [decoder]/[reader] pair with
+/// [tracker], enriching `CodableException` and `FormatException` paths,
+/// verifying no trailing tokens remain, and guaranteeing pool cleanup.
+T runStreamingDecodeWithTracker<T>(
+  Decoder decoder,
+  JsonTokenReader reader,
+  StreamingPathTracker tracker,
+  Decodable<T> decodable,
+) {
+  try {
+    final result = _decodeAndEnrich(decoder, reader, tracker, decodable);
+    verifyStreamingEndOfDocument(reader, tracker);
+    return result;
+  } finally {
+    clearStreamingBufferedObject(decoder, tracker);
+    tracker.release();
+  }
+}
+
+T _decodeAndEnrich<T>(
+  Decoder decoder,
+  JsonTokenReader reader,
+  StreamingPathTracker tracker,
+  Decodable<T> decodable,
+) {
+  try {
+    return decodable.decode(decoder);
+  } on CodableException catch (e) {
+    final alreadyAttributed =
+        tracker.mappedErrorState?.attributedError ?? tracker.attributedError;
+    final enriched = enrichCodableException(
+      e,
+      alreadyAttributed: alreadyAttributed,
+      containerPath: tracker.buildContainerPath,
+      leafPath: tracker.buildLeafPath,
+    );
+    if (identical(enriched, e)) rethrow;
+    throw enriched;
+  } on FormatException catch (e) {
+    final uniformAliases = tracker.uniformAliases;
+    final uniformOptions = tracker.uniformOptions;
+    if (uniformAliases != null &&
+        uniformOptions != null &&
+        identical(tracker.uniformError, e)) {
+      tracker.clearPendingReadErrors();
+      _rethrowUniformFormatException(
+        reader,
+        tracker,
+        uniformOptions,
+        uniformAliases,
+        e,
+      );
+    }
+    rethrowStreamingFormatException(reader, tracker, e);
+  }
+}
+
 /// Decodes a uniform array of numeric objects directly from [reader] into a
 /// flat [Float64List] without per-element [KeyedDecoder] allocations.
 Float64List? decodeUniformDoubleListFromReader(
@@ -502,12 +531,30 @@ Float64List? decodeUniformDoubleListFromReader(
 ]) {
   final compiled = _compileUniformAliases(propertyAliases);
   if (compiled == null) return null;
+  try {
+    return _readUniformDoubleRows(
+      reader,
+      compiled.options,
+      compiled.fieldMap,
+      propertyAliases,
+      tracker,
+    );
+  } on FormatException catch (e) {
+    tracker?.recordUniformError(compiled.options, propertyAliases, e);
+    rethrow;
+  }
+}
+
+Float64List _readUniformDoubleRows(
+  JsonTokenReader reader,
+  JsonKeyOptions options,
+  Int32List fieldMap,
+  List<List<String>> propertyAliases,
+  StreamingPathTracker? tracker,
+) {
   final kCount = propertyAliases.length;
-  final options = compiled.options;
-  final fieldMap = compiled.fieldMap;
   final expectedMask = (1 << kCount) - 1;
 
-  tracker?.beginUniform(options, propertyAliases);
   reader.beginArray();
   final estimatedRows = (reader.bytes.length ~/ (10 * kCount + 8)).clamp(
     256,
@@ -529,7 +576,6 @@ Float64List? decodeUniformDoubleListFromReader(
       final fieldIdx = fieldMap[keyIdx];
       final bit = 1 << fieldIdx;
       if ((seenMask & bit) != 0) {
-        tracker?.endUniform();
         _throwUniformDuplicateField(
           tracker,
           propertyAliases,
@@ -543,7 +589,6 @@ Float64List? decodeUniformDoubleListFromReader(
       seenMask |= bit;
     }
     if (seenMask != expectedMask) {
-      tracker?.endUniform();
       _throwUniformMissingFields(
         tracker,
         propertyAliases,
@@ -560,7 +605,6 @@ Float64List? decodeUniformDoubleListFromReader(
     }
   }
   reader.endArray();
-  tracker?.endUniform();
   return _trimUniformBuffer(out, outLen);
 }
 
@@ -660,6 +704,7 @@ final class JsonCodableEncoder implements Encoder {
   @pragma('vm:prefer-inline')
   @pragma('wasm:prefer-inline')
   UnkeyedEncoder unkeyed({int? length}) {
+    if (length != null) RangeError.checkNotNegative(length, 'length');
     _wroteRoot = true;
     final enc = _JsonCodableUnkeyedEncoder(this, _writer);
     _active = enc;
@@ -1026,6 +1071,7 @@ final class _JsonMapValueEncoder implements Encoder, SingleValueEncoder {
   @pragma('vm:prefer-inline')
   @pragma('wasm:prefer-inline')
   UnkeyedEncoder unkeyed({int? length}) {
+    if (length != null) RangeError.checkNotNegative(length, 'length');
     _markValueWritten();
     final enc = _JsonCodableUnkeyedEncoder(_rootEncoder, _writer);
     _active = enc;

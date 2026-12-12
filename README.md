@@ -51,8 +51,9 @@ void main() {
   );
 
   // Decode directly from UTF-8 bytes without intermediate Map allocation:
-  final user = const UserCodable().decode(
-    JsonCodableDecoder.fromBytes(inputBytes),
+  final user = JsonCodableDecoder.decodeBytes(
+    inputBytes,
+    const UserCodable(),
   );
 
   // Encode directly back to UTF-8 bytes:

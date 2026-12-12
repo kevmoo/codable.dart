@@ -8,68 +8,51 @@ part of 'codable_msgpack_example.dart';
 // CodableGenerator
 // **************************************************************************
 
-// ignore_for_file: omit_local_variable_types
+// ignore_for_file: type=lint
 
 // =============================================================================
 // 1. Unified Schema Descriptor for TelemetryCoordinate
 // =============================================================================
 extension type const _$TelemetryCoordinateSchema(int _value) {
   // String Name Constants
-  static const String nameRack = 'rack';
-  static const String nameSlot = 'slot';
+  static const String _$name$Rack = 'rack';
+  static const String _$name$Slot = 'slot';
 
   // Key Indices for selectKeyIndex()
-  static const int keyRack = 0;
-  static const int keySlot = 1;
+  static const int _$key$Rack = 0;
+  static const int _$key$Slot = 1;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$TelemetryCoordinateSchema.nameRack,
-    _$TelemetryCoordinateSchema.nameSlot,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$TelemetryCoordinateSchema._$name$Rack,
+    _$TelemetryCoordinateSchema._$name$Slot,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$TelemetryCoordinateSchema none = _$TelemetryCoordinateSchema(
-    0,
-  );
-  static const int _rackBit = 1 << 0;
-  static const _$TelemetryCoordinateSchema rack = _$TelemetryCoordinateSchema(
-    _rackBit,
-  );
-  static const int _slotBit = 1 << 1;
-  static const _$TelemetryCoordinateSchema slot = _$TelemetryCoordinateSchema(
-    _slotBit,
-  );
+  static const int _$bit$Rack = 1 << 0;
+  static const int _$bit$Slot = 1 << 1;
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$TelemetryCoordinateSchema golden = _$TelemetryCoordinateSchema(
-    _rackBit | _slotBit,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Rack | _$bit$Slot;
 
   @pragma('vm:prefer-inline')
-  _$TelemetryCoordinateSchema operator |(_$TelemetryCoordinateSchema other) =>
-      _$TelemetryCoordinateSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _rackBit) == 0) {
-      missing.add(nameRack);
+  static Never _$throwMissingFields(int _$seen0) {
+    final _$missing = <String>[];
+    if ((_$seen0 & _$bit$Rack) == 0) {
+      _$missing.add(_$name$Rack);
     }
-    if ((_value & _slotBit) == 0) {
-      missing.add(nameSlot);
+    if ((_$seen0 & _$bit$Slot) == 0) {
+      _$missing.add(_$name$Slot);
     }
     throw CodableException(
-      'Missing required fields for TelemetryCoordinate: ${missing.join(", ")}',
+      'Missing required fields for TelemetryCoordinate: ${_$missing.join(", ")}',
     );
   }
 }
@@ -82,55 +65,54 @@ final class TelemetryCoordinateCodable
   const TelemetryCoordinateCodable();
 
   @override
-  TelemetryCoordinate decode(Decoder decoder) {
-    final keyed = decoder.keyed(
-      options: _$TelemetryCoordinateSchema.keyOptions,
+  TelemetryCoordinate decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$TelemetryCoordinateSchema._$keyOptions,
     );
 
-    int? rack;
-    int? slot;
-    var seen = _$TelemetryCoordinateSchema.none;
+    int? _$v$Rack;
+    int? _$v$Slot;
+    var _$seen0 = 0;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$TelemetryCoordinateSchema.keyOptions)) {
-        case _$TelemetryCoordinateSchema.keyRack:
-          if ((seen._value & _$TelemetryCoordinateSchema.rack._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(
+        _$TelemetryCoordinateSchema._$keyOptions,
+      )) {
+        case _$TelemetryCoordinateSchema._$key$Rack:
+          if ((_$seen0 & _$TelemetryCoordinateSchema._$bit$Rack) != 0) {
             throw const CodableException('Duplicate field "rack"');
           }
-          rack = keyed.readInt();
-          seen |= _$TelemetryCoordinateSchema.rack;
-          break;
-        case _$TelemetryCoordinateSchema.keySlot:
-          if ((seen._value & _$TelemetryCoordinateSchema.slot._value) != 0) {
+          _$v$Rack = _$keyed.readInt();
+          _$seen0 |= _$TelemetryCoordinateSchema._$bit$Rack;
+        case _$TelemetryCoordinateSchema._$key$Slot:
+          if ((_$seen0 & _$TelemetryCoordinateSchema._$bit$Slot) != 0) {
             throw const CodableException('Duplicate field "slot"');
           }
-          slot = keyed.readInt();
-          seen |= _$TelemetryCoordinateSchema.slot;
-          break;
+          _$v$Slot = _$keyed.readInt();
+          _$seen0 |= _$TelemetryCoordinateSchema._$bit$Slot;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$TelemetryCoordinateSchema._$validate(_$seen0);
 
-    return TelemetryCoordinate(rack!, slot!);
+    return TelemetryCoordinate(_$v$Rack!, _$v$Slot!);
   }
 
   @override
-  int encodedFieldCount(TelemetryCoordinate instance) => 2;
+  int encodedFieldCount(TelemetryCoordinate _$instance) => 2;
 
   @override
-  void encodeFields(TelemetryCoordinate instance, KeyedEncoder keyed) {
-    keyed.encodeInt(_$TelemetryCoordinateSchema.nameRack, instance.rack);
-    keyed.encodeInt(_$TelemetryCoordinateSchema.nameSlot, instance.slot);
+  void encodeFields(TelemetryCoordinate _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeInt(_$TelemetryCoordinateSchema._$name$Rack, _$instance.rack);
+    _$keyed.encodeInt(_$TelemetryCoordinateSchema._$name$Slot, _$instance.slot);
   }
 
   @override
-  void encode(TelemetryCoordinate instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 2));
+  void encode(TelemetryCoordinate _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 2));
   }
 }
 
@@ -139,72 +121,54 @@ final class TelemetryCoordinateCodable
 // =============================================================================
 extension type const _$TelemetryBatchSchema(int _value) {
   // String Name Constants
-  static const String nameBatchId = 'batchId';
-  static const String nameRawSample = 'rawSample';
-  static const String nameReadings = 'readings';
-  static const String nameCalibrationOffsets = 'calibrationOffsets';
+  static const String _$name$BatchId = 'batchId';
+  static const String _$name$RawSample = 'rawSample';
+  static const String _$name$Readings = 'readings';
+  static const String _$name$CalibrationOffsets = 'calibrationOffsets';
 
   // Key Indices for selectKeyIndex()
-  static const int keyBatchId = 0;
-  static const int keyRawSample = 1;
-  static const int keyReadings = 2;
-  static const int keyCalibrationOffsets = 3;
+  static const int _$key$BatchId = 0;
+  static const int _$key$RawSample = 1;
+  static const int _$key$Readings = 2;
+  static const int _$key$CalibrationOffsets = 3;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$TelemetryBatchSchema.nameBatchId,
-    _$TelemetryBatchSchema.nameRawSample,
-    _$TelemetryBatchSchema.nameReadings,
-    _$TelemetryBatchSchema.nameCalibrationOffsets,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$TelemetryBatchSchema._$name$BatchId,
+    _$TelemetryBatchSchema._$name$RawSample,
+    _$TelemetryBatchSchema._$name$Readings,
+    _$TelemetryBatchSchema._$name$CalibrationOffsets,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$TelemetryBatchSchema none = _$TelemetryBatchSchema(0);
-  static const int _batchIdBit = 1 << 0;
-  static const _$TelemetryBatchSchema batchId = _$TelemetryBatchSchema(
-    _batchIdBit,
-  );
-  static const int _rawSampleBit = 1 << 1;
-  static const _$TelemetryBatchSchema rawSample = _$TelemetryBatchSchema(
-    _rawSampleBit,
-  );
-  static const int _readingsBit = 1 << 2;
-  static const _$TelemetryBatchSchema readings = _$TelemetryBatchSchema(
-    _readingsBit,
-  );
+  static const int _$bit$BatchId = 1 << 0;
+  static const int _$bit$RawSample = 1 << 1;
+  static const int _$bit$Readings = 1 << 2;
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$TelemetryBatchSchema golden = _$TelemetryBatchSchema(
-    _batchIdBit | _rawSampleBit | _readingsBit,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$BatchId | _$bit$RawSample | _$bit$Readings;
 
   @pragma('vm:prefer-inline')
-  _$TelemetryBatchSchema operator |(_$TelemetryBatchSchema other) =>
-      _$TelemetryBatchSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _batchIdBit) == 0) {
-      missing.add(nameBatchId);
+  static Never _$throwMissingFields(int _$seen0) {
+    final _$missing = <String>[];
+    if ((_$seen0 & _$bit$BatchId) == 0) {
+      _$missing.add(_$name$BatchId);
     }
-    if ((_value & _rawSampleBit) == 0) {
-      missing.add(nameRawSample);
+    if ((_$seen0 & _$bit$RawSample) == 0) {
+      _$missing.add(_$name$RawSample);
     }
-    if ((_value & _readingsBit) == 0) {
-      missing.add(nameReadings);
+    if ((_$seen0 & _$bit$Readings) == 0) {
+      _$missing.add(_$name$Readings);
     }
     throw CodableException(
-      'Missing required fields for TelemetryBatch: ${missing.join(", ")}',
+      'Missing required fields for TelemetryBatch: ${_$missing.join(", ")}',
     );
   }
 }
@@ -216,92 +180,98 @@ final class TelemetryBatchCodable implements KeyedCodable<TelemetryBatch> {
   const TelemetryBatchCodable();
 
   @override
-  TelemetryBatch decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$TelemetryBatchSchema.keyOptions);
+  TelemetryBatch decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$TelemetryBatchSchema._$keyOptions,
+    );
 
-    int? batchId;
-    Uint8List? rawSample;
-    Float64List? readings;
-    Map<TelemetryCoordinate, double> calibrationOffsets = const {};
-    var seen = _$TelemetryBatchSchema.none;
+    int? _$v$BatchId;
+    Uint8List? _$v$RawSample;
+    Float64List? _$v$Readings;
+    Map<TelemetryCoordinate, double> _$v$CalibrationOffsets = const {};
+    var _$seen0 = 0;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$TelemetryBatchSchema.keyOptions)) {
-        case _$TelemetryBatchSchema.keyBatchId:
-          if ((seen._value & _$TelemetryBatchSchema.batchId._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$TelemetryBatchSchema._$keyOptions)) {
+        case _$TelemetryBatchSchema._$key$BatchId:
+          if ((_$seen0 & _$TelemetryBatchSchema._$bit$BatchId) != 0) {
             throw const CodableException('Duplicate field "batchId"');
           }
-          batchId = keyed.readInt();
-          seen |= _$TelemetryBatchSchema.batchId;
-          break;
-        case _$TelemetryBatchSchema.keyRawSample:
-          if ((seen._value & _$TelemetryBatchSchema.rawSample._value) != 0) {
+          _$v$BatchId = _$keyed.readInt();
+          _$seen0 |= _$TelemetryBatchSchema._$bit$BatchId;
+        case _$TelemetryBatchSchema._$key$RawSample:
+          if ((_$seen0 & _$TelemetryBatchSchema._$bit$RawSample) != 0) {
             throw const CodableException('Duplicate field "rawSample"');
           }
-          rawSample = keyed.readBytes();
-          seen |= _$TelemetryBatchSchema.rawSample;
-          break;
-        case _$TelemetryBatchSchema.keyReadings:
-          if ((seen._value & _$TelemetryBatchSchema.readings._value) != 0) {
+          _$v$RawSample = _$keyed.readBytes();
+          _$seen0 |= _$TelemetryBatchSchema._$bit$RawSample;
+        case _$TelemetryBatchSchema._$key$Readings:
+          if ((_$seen0 & _$TelemetryBatchSchema._$bit$Readings) != 0) {
             throw const CodableException('Duplicate field "readings"');
           }
-          readings = keyed.decodeFloat64List();
-          seen |= _$TelemetryBatchSchema.readings;
-          break;
-        case _$TelemetryBatchSchema.keyCalibrationOffsets:
+          _$v$Readings = _$keyed.decodeFloat64List();
+          _$seen0 |= _$TelemetryBatchSchema._$bit$Readings;
+        case _$TelemetryBatchSchema._$key$CalibrationOffsets:
           {
-            final mDecoder = keyed.nestedDecoder().map();
-            final m = <TelemetryCoordinate, double>{};
-            while (mDecoder.moveNextEntry()) {
-              final key = const TelemetryCoordinateCodable().decode(
-                mDecoder.keyDecoder(),
+            final _$mDecoder = _$keyed.nestedDecoder().map();
+            final _$m = <TelemetryCoordinate, double>{};
+            while (_$mDecoder.moveNextEntry()) {
+              final _$key = const TelemetryCoordinateCodable().decode(
+                _$mDecoder.keyDecoder(),
               );
-              m[key] = mDecoder.valueDecoder().singleValue().readDouble();
+              _$m[_$key] = _$mDecoder.valueDecoder().singleValue().readDouble();
             }
-            calibrationOffsets = m;
+            _$v$CalibrationOffsets = _$m;
           }
-          break;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$TelemetryBatchSchema._$validate(_$seen0);
 
     return TelemetryBatch(
-      batchId: batchId!,
-      rawSample: rawSample!,
-      readings: readings!,
-      calibrationOffsets: calibrationOffsets,
+      batchId: _$v$BatchId!,
+      rawSample: _$v$RawSample!,
+      readings: _$v$Readings!,
+      calibrationOffsets: _$v$CalibrationOffsets,
     );
   }
 
   @override
-  int encodedFieldCount(TelemetryBatch instance) => 4;
+  int encodedFieldCount(TelemetryBatch _$instance) => 4;
 
   @override
-  void encodeFields(TelemetryBatch instance, KeyedEncoder keyed) {
-    keyed.encodeInt(_$TelemetryBatchSchema.nameBatchId, instance.batchId);
-    keyed.encodeBytes(_$TelemetryBatchSchema.nameRawSample, instance.rawSample);
-    keyed.encodeDoubleList(
-      _$TelemetryBatchSchema.nameReadings,
-      instance.readings,
+  void encodeFields(TelemetryBatch _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeInt(
+      _$TelemetryBatchSchema._$name$BatchId,
+      _$instance.batchId,
+    );
+    _$keyed.encodeBytes(
+      _$TelemetryBatchSchema._$name$RawSample,
+      _$instance.rawSample,
+    );
+    _$keyed.encodeDoubleList(
+      _$TelemetryBatchSchema._$name$Readings,
+      _$instance.readings,
     );
     {
-      final m = keyed
-          .nestedEncoder(_$TelemetryBatchSchema.nameCalibrationOffsets)
-          .map(length: instance.calibrationOffsets.length);
-      for (final entry in instance.calibrationOffsets.entries) {
-        const TelemetryCoordinateCodable().encode(entry.key, m.keyEncoder());
-        m.valueEncoder().singleValue().encodeDouble(entry.value);
+      final _$m = _$keyed
+          .nestedEncoder(_$TelemetryBatchSchema._$name$CalibrationOffsets)
+          .map(length: _$instance.calibrationOffsets.length);
+      for (final _$entry in _$instance.calibrationOffsets.entries) {
+        const TelemetryCoordinateCodable().encode(
+          _$entry.key,
+          _$m.keyEncoder(),
+        );
+        _$m.valueEncoder().singleValue().encodeDouble(_$entry.value);
       }
     }
   }
 
   @override
-  void encode(TelemetryBatch instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 4));
+  void encode(TelemetryBatch _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 4));
   }
 }

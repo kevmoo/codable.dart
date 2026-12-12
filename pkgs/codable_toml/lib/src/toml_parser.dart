@@ -127,9 +127,15 @@ final class TomlTable extends TomlNode {
   final Map<String, TomlEntry> entries = <String, TomlEntry>{};
   _TomlTableOrigin _origin;
   int scopeId;
+  final int depth;
   bool isSealed = false;
 
-  TomlTable._(this._origin, {required super.offset, required this.scopeId});
+  TomlTable._(
+    this._origin, {
+    required super.offset,
+    required this.scopeId,
+    required this.depth,
+  });
 }
 
 final class _KeySegment {
@@ -270,7 +276,12 @@ final class _TomlParser {
   TomlTable parse() {
     // Strip optional leading UTF-8 BOM (U+FEFF) if present in a raw string.
     if (_peek() == 0xfeff) _offset++;
-    final root = TomlTable._(_TomlTableOrigin.root, offset: 0, scopeId: 0);
+    final root = TomlTable._(
+      _TomlTableOrigin.root,
+      offset: 0,
+      scopeId: 0,
+      depth: 0,
+    );
     var activeTable = root;
     var activeScope = 0;
 
@@ -282,7 +293,7 @@ final class _TomlParser {
         activeTable = _parseTableHeader(root, nextScope);
         activeScope = nextScope;
       } else {
-        _parseKeyValueInto(activeTable, activeScope, depth: 0);
+        _parseKeyValueInto(activeTable, activeScope, depth: activeTable.depth);
         _expectEndOfStatement();
       }
     }
@@ -335,10 +346,15 @@ final class _TomlParser {
     int nextScope,
   ) {
     if (existing == null) {
+      final nextDepth = curr.depth + 1;
+      if (nextDepth >= maxTomlDepth) {
+        _fail('TOML nesting depth exceeds limit of $maxTomlDepth', seg.offset);
+      }
       final created = TomlTable._(
         _TomlTableOrigin.implicitHeader,
         offset: seg.offset,
         scopeId: nextScope,
+        depth: nextDepth,
       );
       curr.entries[seg.name] = TomlEntry(
         key: seg.name,
@@ -369,10 +385,15 @@ final class _TomlParser {
     final last = path.last;
     final existing = parent.entries[last.name]?.value;
     if (existing == null) {
+      final nextDepth = parent.depth + 1;
+      if (nextDepth >= maxTomlDepth) {
+        _fail('TOML nesting depth exceeds limit of $maxTomlDepth', last.offset);
+      }
       final table = TomlTable._(
         _TomlTableOrigin.explicitHeader,
         offset: headerOffset,
         scopeId: nextScope,
+        depth: nextDepth,
       );
       parent.entries[last.name] = TomlEntry(
         key: last.name,
@@ -400,6 +421,10 @@ final class _TomlParser {
   ) {
     final parent = _traverseHeaderPrefix(root, path, nextScope);
     final last = path.last;
+    final elemDepth = parent.depth + 2;
+    if (elemDepth >= maxTomlDepth) {
+      _fail('TOML nesting depth exceeds limit of $maxTomlDepth', last.offset);
+    }
     final existing = parent.entries[last.name]?.value;
     final TomlArray array;
     if (existing == null) {
@@ -423,6 +448,7 @@ final class _TomlParser {
       _TomlTableOrigin.explicitHeader,
       offset: headerOffset,
       scopeId: nextScope,
+      depth: elemDepth,
     );
     array.items.add(element);
     return element;
@@ -460,6 +486,7 @@ final class _TomlParser {
           _TomlTableOrigin.dottedKey,
           offset: seg.offset,
           scopeId: scopeId,
+          depth: curr.depth + 1,
         );
         curr.entries[seg.name] = TomlEntry(
           key: seg.name,
@@ -594,6 +621,7 @@ final class _TomlParser {
       _TomlTableOrigin.inline,
       offset: start,
       scopeId: inlineScope,
+      depth: depth + 1,
     );
     _skipInlineWhitespace();
     if (_peek() == 0x7d) {

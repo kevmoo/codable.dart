@@ -725,58 +725,54 @@ inside inline""" },
 
 void _registerDecoderContainerAndPolymorphicTests() {
   group('TomlCodableDecoder containers, KeyOptions, MapDecoder, and SuperDecodable', () {
-    test(
-      'exposes driver metadata, userInfo, and KeyOptions.compiled lookup',
-      () {
-        final dec = TomlCodableDecoder.fromString(
-          'alpha = "one"\nbeta = [1, 2, 3]\ngamma = [1.5, 2.5]\nflags = [true, false]\nwords = ["a", "b"]\n',
-          userInfo: const <Object, Object?>{'env': 'test'},
-        );
-        check(dec.isHumanReadable).isTrue;
-        check(dec.payload).isNull;
-        check(dec.decodeUniformDoubleList(const <List<String>>[])).isNull;
-        check(dec.userInfo['env']).equals('test');
-        check(dec.peekKind()).equals(ValueKind.map);
+    test('exposes driver metadata, userInfo, and KeyOptions lookup', () {
+      final dec = TomlCodableDecoder.fromString(
+        'alpha = "one"\nbeta = [1, 2, 3]\ngamma = [1.5, 2.5]\nflags = [true, false]\nwords = ["a", "b"]\n',
+        userInfo: const <Object, Object?>{'env': 'test'},
+      );
+      check(dec.isHumanReadable).isTrue;
+      check(dec.payload).isNull;
+      check(dec.decodeUniformDoubleList(const <List<String>>[])).isNull;
+      check(dec.userInfo['env']).equals('test');
+      check(dec.peekKind()).equals(ValueKind.map);
 
-        final opts = KeyOptions.of(const <String>[
-          'alpha',
-          'beta',
-          'gamma',
-          'flags',
-          'words',
-        ]);
-        final enumOpts = KeyOptions.of(const <String>['zero', 'one', 'two']);
-        final keyed = dec.keyed(options: opts);
-        check(keyed.peekKey()).equals('alpha');
-        check(keyed.readStringSpan).throws<UnsupportedError>();
-        check(keyed.selectKeyIndex(opts)).equals(0);
-        check(keyed.selectStringIndex(enumOpts)).equals(1);
-        check(keyed.selectKeyIndex(opts)).equals(1);
-        check(keyed.decodeIntList()).deepEquals(<int>[1, 2, 3]);
-        check(keyed.selectKeyIndex(opts)).equals(2);
-        check(keyed.decodeFloat64List()).deepEquals(<double>[1.5, 2.5]);
-        check(keyed.selectKeyIndex(opts)).equals(3);
-        check(keyed.decodeBoolList()).deepEquals(<bool>[true, false]);
-        check(keyed.selectKeyIndex(opts)).equals(4);
-        check(keyed.decodeStringList()).deepEquals(<String>['a', 'b']);
-        check(keyed.moveNextKey()).isFalse;
+      final opts = KeyOptions.of(const <String>[
+        'alpha',
+        'beta',
+        'gamma',
+        'flags',
+        'words',
+      ]);
+      final enumOpts = KeyOptions.of(const <String>['zero', 'one', 'two']);
+      final keyed = dec.keyed(options: opts);
+      check(keyed.peekKey()).equals('alpha');
+      check(keyed.readStringSpan).throws<UnsupportedError>();
+      check(keyed.selectKeyIndex(opts)).equals(0);
+      check(keyed.selectStringIndex(enumOpts)).equals(1);
+      check(keyed.selectKeyIndex(opts)).equals(1);
+      check(keyed.decodeIntList()).deepEquals(<int>[1, 2, 3]);
+      check(keyed.selectKeyIndex(opts)).equals(2);
+      check(keyed.decodeFloat64List()).deepEquals(<double>[1.5, 2.5]);
+      check(keyed.selectKeyIndex(opts)).equals(3);
+      check(keyed.decodeBoolList()).deepEquals(<bool>[true, false]);
+      check(keyed.selectKeyIndex(opts)).equals(4);
+      check(keyed.decodeStringList()).deepEquals(<String>['a', 'b']);
+      check(keyed.moveNextKey()).isFalse;
 
-        // Non-consuming peekKind() and isNextNull() after moveNextKey() must
-        // preserve the active key for nextKey() and selectKeyIndex().
-        final peekDec = TomlCodableDecoder.fromString('a = 1\nb = "two"\n')
-            .keyed();
-        check(peekDec.moveNextKey()).isTrue;
-        check(peekDec.peekKind()).equals(ValueKind.number);
-        check(peekDec.isNextNull()).isFalse;
-        check(peekDec.nextKey()).equals('a');
-        check(peekDec.readInt()).equals(1);
-        check(peekDec.moveNextKey()).isTrue;
-        check(peekDec.peekKind()).equals(ValueKind.string);
-        check(peekDec.selectKeyIndex(KeyOptions.of(const ['a', 'b'])))
-            .equals(1);
-        check(peekDec.readString()).equals('two');
-      },
-    );
+      // Non-consuming peekKind() and isNextNull() after moveNextKey() must
+      // preserve the active key for nextKey() and selectKeyIndex().
+      final peekDec = TomlCodableDecoder.fromString('a = 1\nb = "two"\n')
+          .keyed();
+      check(peekDec.moveNextKey()).isTrue;
+      check(peekDec.peekKind()).equals(ValueKind.number);
+      check(peekDec.isNextNull()).isFalse;
+      check(peekDec.nextKey()).equals('a');
+      check(peekDec.readInt()).equals(1);
+      check(peekDec.moveNextKey()).isTrue;
+      check(peekDec.peekKind()).equals(ValueKind.string);
+      check(peekDec.selectKeyIndex(KeyOptions.of(const ['a', 'b']))).equals(1);
+      check(peekDec.readString()).equals('two');
+    });
 
     test('supports SuperDecodable when discriminator is after fields or subtable', () {
       const circleToml = '''
@@ -936,6 +932,67 @@ list_of_bytes = ["AAEC", [10, 20]]
           'v = ${List<String>.filled(65, '{ a = ').join()}1${'}' * 65}\n';
       check(() => TomlCodableDecoder.fromString(overLimitInline))
           .throws<TomlCodableException>();
+
+      // Propagates activeTable header depth into key/value parsing so header +
+      // dotted keys / arrays / inline tables cannot bypass the depth-64 cap.
+      final header63 =
+          '[${List<String>.filled(63, 'a').join('.')}]\nleaf = 42\n';
+      Decoder headerCursor = TomlCodableDecoder.fromString(header63);
+      for (var i = 0; i < 63; i++) {
+        headerCursor = headerCursor.mapped().nestedDecoder('a');
+      }
+      check(headerCursor.mapped().readInt('leaf')).equals(42);
+
+      final header64 = '[${List<String>.filled(64, 'a').join('.')}]\nb = 1\n';
+      check(() => TomlCodableDecoder.fromString(header64))
+          .throws<TomlCodableException>();
+
+      final header40PlusArrays =
+          '[${List<String>.filled(40, 'a').join('.')}]\n'
+          'b = ${'[' * 25}1${']' * 25}\n';
+      check(() => TomlCodableDecoder.fromString(header40PlusArrays))
+          .throws<TomlCodableException>();
+
+      final header40PlusDotted =
+          '[${List<String>.filled(40, 'a').join('.')}]\n'
+          '${List<String>.filled(25, 'k').join('.')} = 1\n';
+      check(() => TomlCodableDecoder.fromString(header40PlusDotted))
+          .throws<TomlCodableException>();
+
+      final deepArrayOfTables = StringBuffer();
+      for (var i = 1; i <= 32; i++) {
+        deepArrayOfTables.writeln(
+          '[[${List<String>.generate(i, (j) => 't$j').join('.')}]]',
+        );
+      }
+      check(() => TomlCodableDecoder.fromString(deepArrayOfTables.toString()))
+          .throws<TomlCodableException>();
+    });
+
+    test('does not poison KeyOptions.compiled<Map<String, int>> cache', () {
+      final opts = KeyOptions.of(const <String>['alpha', 'beta']);
+      final enumOpts = KeyOptions.of(const <String>['one', 'two']);
+      final dec = TomlCodableDecoder.fromString('alpha = "two"\n')
+          .keyed(options: opts);
+      check(dec.moveNextKey()).isTrue;
+      check(dec.selectKeyIndex(opts)).equals(0);
+      check(dec.selectStringIndex(enumOpts)).equals(1);
+
+      var builtKeyCache = false;
+      final sentinel = opts.compiled<Map<String, int>>((_) {
+        builtKeyCache = true;
+        return const <String, int>{'sentinel': 999};
+      });
+      check(builtKeyCache).isTrue;
+      check(sentinel['sentinel']).equals(999);
+
+      var builtEnumCache = false;
+      final enumSentinel = enumOpts.compiled<Map<String, int>>((_) {
+        builtEnumCache = true;
+        return const <String, int>{'sentinel': 777};
+      });
+      check(builtEnumCache).isTrue;
+      check(enumSentinel['sentinel']).equals(777);
     });
   });
 }
@@ -954,6 +1011,21 @@ void _registerDiagnosticsAndFuzzerTests() {
           check(synErr.line).equals(3);
           check(synErr.column).equals(8);
           check(synErr.toString()).contains('line 3, column 8');
+          check(synErr.toString()).not(.it()..contains('CodableException:'));
+
+          const formattedWithPath = TomlCodableException(
+            'Bad port',
+            line: 2,
+            column: 14,
+            path: ['server', 'ports', 1],
+          );
+          check(formattedWithPath.toString()).equals(
+            'TomlCodableException (line 2, column 14): '
+            'Bad port at path server.ports[1]',
+          );
+          const formattedNoLoc = TomlCodableException('Bad root');
+          check(formattedNoLoc.toString())
+              .equals('TomlCodableException: Bad root');
 
           const typeBad = '''
 [server]

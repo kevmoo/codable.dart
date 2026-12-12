@@ -8,84 +8,66 @@ part of 'small.dart';
 // CodableGenerator
 // **************************************************************************
 
-// ignore_for_file: omit_local_variable_types
+// ignore_for_file: type=lint
 
 // =============================================================================
 // 1. Unified Schema Descriptor for SmallLocation
 // =============================================================================
 extension type const _$SmallLocationSchema(int _value) {
   // String Name Constants
-  static const String nameLatitude = 'latitude';
-  static const String nameLongitude = 'longitude';
-  static const String nameCity = 'city';
-  static const String nameCountry = 'country';
+  static const String _$name$Latitude = 'latitude';
+  static const String _$name$Longitude = 'longitude';
+  static const String _$name$City = 'city';
+  static const String _$name$Country = 'country';
 
   // Key Indices for selectKeyIndex()
-  static const int keyLatitude = 0;
-  static const int keyLongitude = 1;
-  static const int keyCity = 2;
-  static const int keyCountry = 3;
+  static const int _$key$Latitude = 0;
+  static const int _$key$Longitude = 1;
+  static const int _$key$City = 2;
+  static const int _$key$Country = 3;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$SmallLocationSchema.nameLatitude,
-    _$SmallLocationSchema.nameLongitude,
-    _$SmallLocationSchema.nameCity,
-    _$SmallLocationSchema.nameCountry,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$SmallLocationSchema._$name$Latitude,
+    _$SmallLocationSchema._$name$Longitude,
+    _$SmallLocationSchema._$name$City,
+    _$SmallLocationSchema._$name$Country,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$SmallLocationSchema none = _$SmallLocationSchema(0);
-  static const int _latitudeBit = 1 << 0;
-  static const _$SmallLocationSchema latitude = _$SmallLocationSchema(
-    _latitudeBit,
-  );
-  static const int _longitudeBit = 1 << 1;
-  static const _$SmallLocationSchema longitude = _$SmallLocationSchema(
-    _longitudeBit,
-  );
-  static const int _cityBit = 1 << 2;
-  static const _$SmallLocationSchema city = _$SmallLocationSchema(_cityBit);
-  static const int _countryBit = 1 << 3;
-  static const _$SmallLocationSchema country = _$SmallLocationSchema(
-    _countryBit,
-  );
+  static const int _$bit$Latitude = 1 << 0;
+  static const int _$bit$Longitude = 1 << 1;
+  static const int _$bit$City = 1 << 2;
+  static const int _$bit$Country = 1 << 3;
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$SmallLocationSchema golden = _$SmallLocationSchema(
-    _latitudeBit | _longitudeBit | _cityBit | _countryBit,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 =
+      _$bit$Latitude | _$bit$Longitude | _$bit$City | _$bit$Country;
 
   @pragma('vm:prefer-inline')
-  _$SmallLocationSchema operator |(_$SmallLocationSchema other) =>
-      _$SmallLocationSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _latitudeBit) == 0) {
-      missing.add(nameLatitude);
+  static Never _$throwMissingFields(int _$seen0) {
+    final _$missing = <String>[];
+    if ((_$seen0 & _$bit$Latitude) == 0) {
+      _$missing.add(_$name$Latitude);
     }
-    if ((_value & _longitudeBit) == 0) {
-      missing.add(nameLongitude);
+    if ((_$seen0 & _$bit$Longitude) == 0) {
+      _$missing.add(_$name$Longitude);
     }
-    if ((_value & _cityBit) == 0) {
-      missing.add(nameCity);
+    if ((_$seen0 & _$bit$City) == 0) {
+      _$missing.add(_$name$City);
     }
-    if ((_value & _countryBit) == 0) {
-      missing.add(nameCountry);
+    if ((_$seen0 & _$bit$Country) == 0) {
+      _$missing.add(_$name$Country);
     }
     throw CodableException(
-      'Missing required fields for SmallLocation: ${missing.join(", ")}',
+      'Missing required fields for SmallLocation: ${_$missing.join(", ")}',
     );
   }
 }
@@ -97,76 +79,82 @@ final class SmallLocationCodable implements KeyedCodable<SmallLocation> {
   const SmallLocationCodable();
 
   @override
-  SmallLocation decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$SmallLocationSchema.keyOptions);
+  SmallLocation decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$SmallLocationSchema._$keyOptions,
+    );
 
-    double? latitude;
-    double? longitude;
-    String? city;
-    String? country;
-    var seen = _$SmallLocationSchema.none;
+    double? _$v$Latitude;
+    double? _$v$Longitude;
+    String? _$v$City;
+    String? _$v$Country;
+    var _$seen0 = 0;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$SmallLocationSchema.keyOptions)) {
-        case _$SmallLocationSchema.keyLatitude:
-          if ((seen._value & _$SmallLocationSchema.latitude._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$SmallLocationSchema._$keyOptions)) {
+        case _$SmallLocationSchema._$key$Latitude:
+          if ((_$seen0 & _$SmallLocationSchema._$bit$Latitude) != 0) {
             throw const CodableException('Duplicate field "latitude"');
           }
-          latitude = keyed.readDouble();
-          seen |= _$SmallLocationSchema.latitude;
-          break;
-        case _$SmallLocationSchema.keyLongitude:
-          if ((seen._value & _$SmallLocationSchema.longitude._value) != 0) {
+          _$v$Latitude = _$keyed.readDouble();
+          _$seen0 |= _$SmallLocationSchema._$bit$Latitude;
+        case _$SmallLocationSchema._$key$Longitude:
+          if ((_$seen0 & _$SmallLocationSchema._$bit$Longitude) != 0) {
             throw const CodableException('Duplicate field "longitude"');
           }
-          longitude = keyed.readDouble();
-          seen |= _$SmallLocationSchema.longitude;
-          break;
-        case _$SmallLocationSchema.keyCity:
-          if ((seen._value & _$SmallLocationSchema.city._value) != 0) {
+          _$v$Longitude = _$keyed.readDouble();
+          _$seen0 |= _$SmallLocationSchema._$bit$Longitude;
+        case _$SmallLocationSchema._$key$City:
+          if ((_$seen0 & _$SmallLocationSchema._$bit$City) != 0) {
             throw const CodableException('Duplicate field "city"');
           }
-          city = keyed.readString();
-          seen |= _$SmallLocationSchema.city;
-          break;
-        case _$SmallLocationSchema.keyCountry:
-          if ((seen._value & _$SmallLocationSchema.country._value) != 0) {
+          _$v$City = _$keyed.readString();
+          _$seen0 |= _$SmallLocationSchema._$bit$City;
+        case _$SmallLocationSchema._$key$Country:
+          if ((_$seen0 & _$SmallLocationSchema._$bit$Country) != 0) {
             throw const CodableException('Duplicate field "country"');
           }
-          country = keyed.readString();
-          seen |= _$SmallLocationSchema.country;
-          break;
+          _$v$Country = _$keyed.readString();
+          _$seen0 |= _$SmallLocationSchema._$bit$Country;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$SmallLocationSchema._$validate(_$seen0);
 
     return SmallLocation(
-      latitude: latitude!,
-      longitude: longitude!,
-      city: city!,
-      country: country!,
+      latitude: _$v$Latitude!,
+      longitude: _$v$Longitude!,
+      city: _$v$City!,
+      country: _$v$Country!,
     );
   }
 
   @override
-  int encodedFieldCount(SmallLocation instance) => 4;
+  int encodedFieldCount(SmallLocation _$instance) => 4;
 
   @override
-  void encodeFields(SmallLocation instance, KeyedEncoder keyed) {
-    keyed.encodeDouble(_$SmallLocationSchema.nameLatitude, instance.latitude);
-    keyed.encodeDouble(_$SmallLocationSchema.nameLongitude, instance.longitude);
-    keyed.encodeString(_$SmallLocationSchema.nameCity, instance.city);
-    keyed.encodeString(_$SmallLocationSchema.nameCountry, instance.country);
+  void encodeFields(SmallLocation _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeDouble(
+      _$SmallLocationSchema._$name$Latitude,
+      _$instance.latitude,
+    );
+    _$keyed.encodeDouble(
+      _$SmallLocationSchema._$name$Longitude,
+      _$instance.longitude,
+    );
+    _$keyed.encodeString(_$SmallLocationSchema._$name$City, _$instance.city);
+    _$keyed.encodeString(
+      _$SmallLocationSchema._$name$Country,
+      _$instance.country,
+    );
   }
 
   @override
-  void encode(SmallLocation instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 4));
+  void encode(SmallLocation _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 4));
   }
 }
 
@@ -175,69 +163,52 @@ final class SmallLocationCodable implements KeyedCodable<SmallLocation> {
 // =============================================================================
 extension type const _$SmallMetadataSchema(int _value) {
   // String Name Constants
-  static const String nameLoginCount = 'loginCount';
-  static const String nameLastLogin = 'lastLogin';
-  static const String nameLocation = 'location';
+  static const String _$name$LoginCount = 'loginCount';
+  static const String _$name$LastLogin = 'lastLogin';
+  static const String _$name$Location = 'location';
 
   // Key Indices for selectKeyIndex()
-  static const int keyLoginCount = 0;
-  static const int keyLastLogin = 1;
-  static const int keyLocation = 2;
+  static const int _$key$LoginCount = 0;
+  static const int _$key$LastLogin = 1;
+  static const int _$key$Location = 2;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$SmallMetadataSchema.nameLoginCount,
-    _$SmallMetadataSchema.nameLastLogin,
-    _$SmallMetadataSchema.nameLocation,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$SmallMetadataSchema._$name$LoginCount,
+    _$SmallMetadataSchema._$name$LastLogin,
+    _$SmallMetadataSchema._$name$Location,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$SmallMetadataSchema none = _$SmallMetadataSchema(0);
-  static const int _loginCountBit = 1 << 0;
-  static const _$SmallMetadataSchema loginCount = _$SmallMetadataSchema(
-    _loginCountBit,
-  );
-  static const int _lastLoginBit = 1 << 1;
-  static const _$SmallMetadataSchema lastLogin = _$SmallMetadataSchema(
-    _lastLoginBit,
-  );
-  static const int _locationBit = 1 << 2;
-  static const _$SmallMetadataSchema location = _$SmallMetadataSchema(
-    _locationBit,
-  );
+  static const int _$bit$LoginCount = 1 << 0;
+  static const int _$bit$LastLogin = 1 << 1;
+  static const int _$bit$Location = 1 << 2;
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$SmallMetadataSchema golden = _$SmallMetadataSchema(
-    _loginCountBit | _lastLoginBit | _locationBit,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 =
+      _$bit$LoginCount | _$bit$LastLogin | _$bit$Location;
 
   @pragma('vm:prefer-inline')
-  _$SmallMetadataSchema operator |(_$SmallMetadataSchema other) =>
-      _$SmallMetadataSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _loginCountBit) == 0) {
-      missing.add(nameLoginCount);
+  static Never _$throwMissingFields(int _$seen0) {
+    final _$missing = <String>[];
+    if ((_$seen0 & _$bit$LoginCount) == 0) {
+      _$missing.add(_$name$LoginCount);
     }
-    if ((_value & _lastLoginBit) == 0) {
-      missing.add(nameLastLogin);
+    if ((_$seen0 & _$bit$LastLogin) == 0) {
+      _$missing.add(_$name$LastLogin);
     }
-    if ((_value & _locationBit) == 0) {
-      missing.add(nameLocation);
+    if ((_$seen0 & _$bit$Location) == 0) {
+      _$missing.add(_$name$Location);
     }
     throw CodableException(
-      'Missing required fields for SmallMetadata: ${missing.join(", ")}',
+      'Missing required fields for SmallMetadata: ${_$missing.join(", ")}',
     );
   }
 }
@@ -249,70 +220,76 @@ final class SmallMetadataCodable implements KeyedCodable<SmallMetadata> {
   const SmallMetadataCodable();
 
   @override
-  SmallMetadata decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$SmallMetadataSchema.keyOptions);
+  SmallMetadata decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$SmallMetadataSchema._$keyOptions,
+    );
 
-    int? loginCount;
-    String? lastLogin;
-    SmallLocation? location;
-    var seen = _$SmallMetadataSchema.none;
+    int? _$v$LoginCount;
+    String? _$v$LastLogin;
+    SmallLocation? _$v$Location;
+    var _$seen0 = 0;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$SmallMetadataSchema.keyOptions)) {
-        case _$SmallMetadataSchema.keyLoginCount:
-          if ((seen._value & _$SmallMetadataSchema.loginCount._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$SmallMetadataSchema._$keyOptions)) {
+        case _$SmallMetadataSchema._$key$LoginCount:
+          if ((_$seen0 & _$SmallMetadataSchema._$bit$LoginCount) != 0) {
             throw const CodableException('Duplicate field "loginCount"');
           }
-          loginCount = keyed.readInt();
-          seen |= _$SmallMetadataSchema.loginCount;
-          break;
-        case _$SmallMetadataSchema.keyLastLogin:
-          if ((seen._value & _$SmallMetadataSchema.lastLogin._value) != 0) {
+          _$v$LoginCount = _$keyed.readInt();
+          _$seen0 |= _$SmallMetadataSchema._$bit$LoginCount;
+        case _$SmallMetadataSchema._$key$LastLogin:
+          if ((_$seen0 & _$SmallMetadataSchema._$bit$LastLogin) != 0) {
             throw const CodableException('Duplicate field "lastLogin"');
           }
-          lastLogin = keyed.readString();
-          seen |= _$SmallMetadataSchema.lastLogin;
-          break;
-        case _$SmallMetadataSchema.keyLocation:
-          if ((seen._value & _$SmallMetadataSchema.location._value) != 0) {
+          _$v$LastLogin = _$keyed.readString();
+          _$seen0 |= _$SmallMetadataSchema._$bit$LastLogin;
+        case _$SmallMetadataSchema._$key$Location:
+          if ((_$seen0 & _$SmallMetadataSchema._$bit$Location) != 0) {
             throw const CodableException('Duplicate field "location"');
           }
-          location = const SmallLocationCodable().decode(keyed.nestedDecoder());
-          seen |= _$SmallMetadataSchema.location;
-          break;
+          _$v$Location = const SmallLocationCodable().decode(
+            _$keyed.nestedDecoder(),
+          );
+          _$seen0 |= _$SmallMetadataSchema._$bit$Location;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$SmallMetadataSchema._$validate(_$seen0);
 
     return SmallMetadata(
-      loginCount: loginCount!,
-      lastLogin: lastLogin!,
-      location: location!,
+      loginCount: _$v$LoginCount!,
+      lastLogin: _$v$LastLogin!,
+      location: _$v$Location!,
     );
   }
 
   @override
-  int encodedFieldCount(SmallMetadata instance) => 3;
+  int encodedFieldCount(SmallMetadata _$instance) => 3;
 
   @override
-  void encodeFields(SmallMetadata instance, KeyedEncoder keyed) {
-    keyed.encodeInt(_$SmallMetadataSchema.nameLoginCount, instance.loginCount);
-    keyed.encodeString(_$SmallMetadataSchema.nameLastLogin, instance.lastLogin);
-    keyed.encodeValue(
-      _$SmallMetadataSchema.nameLocation,
-      instance.location,
+  void encodeFields(SmallMetadata _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeInt(
+      _$SmallMetadataSchema._$name$LoginCount,
+      _$instance.loginCount,
+    );
+    _$keyed.encodeString(
+      _$SmallMetadataSchema._$name$LastLogin,
+      _$instance.lastLogin,
+    );
+    _$keyed.encodeValue(
+      _$SmallMetadataSchema._$name$Location,
+      _$instance.location,
       const SmallLocationCodable(),
     );
   }
 
   @override
-  void encode(SmallMetadata instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 3));
+  void encode(SmallMetadata _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 3));
   }
 }
 
@@ -321,134 +298,110 @@ final class SmallMetadataCodable implements KeyedCodable<SmallMetadata> {
 // =============================================================================
 extension type const _$SmallDocumentSchema(int _value) {
   // String Name Constants
-  static const String nameId = 'id';
-  static const String nameUuid = 'uuid';
-  static const String nameName = 'name';
-  static const String nameEmail = 'email';
-  static const String nameIsActive = 'isActive';
-  static const String nameBalance = 'balance';
-  static const String nameAge = 'age';
-  static const String nameRoles = 'roles';
-  static const String nameMetadata = 'metadata';
-  static const String nameTags = 'tags';
+  static const String _$name$Id = 'id';
+  static const String _$name$Uuid = 'uuid';
+  static const String _$name$Name = 'name';
+  static const String _$name$Email = 'email';
+  static const String _$name$IsActive = 'isActive';
+  static const String _$name$Balance = 'balance';
+  static const String _$name$Age = 'age';
+  static const String _$name$Roles = 'roles';
+  static const String _$name$Metadata = 'metadata';
+  static const String _$name$Tags = 'tags';
 
   // Key Indices for selectKeyIndex()
-  static const int keyId = 0;
-  static const int keyUuid = 1;
-  static const int keyName = 2;
-  static const int keyEmail = 3;
-  static const int keyIsActive = 4;
-  static const int keyBalance = 5;
-  static const int keyAge = 6;
-  static const int keyRoles = 7;
-  static const int keyMetadata = 8;
-  static const int keyTags = 9;
+  static const int _$key$Id = 0;
+  static const int _$key$Uuid = 1;
+  static const int _$key$Name = 2;
+  static const int _$key$Email = 3;
+  static const int _$key$IsActive = 4;
+  static const int _$key$Balance = 5;
+  static const int _$key$Age = 6;
+  static const int _$key$Roles = 7;
+  static const int _$key$Metadata = 8;
+  static const int _$key$Tags = 9;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$SmallDocumentSchema.nameId,
-    _$SmallDocumentSchema.nameUuid,
-    _$SmallDocumentSchema.nameName,
-    _$SmallDocumentSchema.nameEmail,
-    _$SmallDocumentSchema.nameIsActive,
-    _$SmallDocumentSchema.nameBalance,
-    _$SmallDocumentSchema.nameAge,
-    _$SmallDocumentSchema.nameRoles,
-    _$SmallDocumentSchema.nameMetadata,
-    _$SmallDocumentSchema.nameTags,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$SmallDocumentSchema._$name$Id,
+    _$SmallDocumentSchema._$name$Uuid,
+    _$SmallDocumentSchema._$name$Name,
+    _$SmallDocumentSchema._$name$Email,
+    _$SmallDocumentSchema._$name$IsActive,
+    _$SmallDocumentSchema._$name$Balance,
+    _$SmallDocumentSchema._$name$Age,
+    _$SmallDocumentSchema._$name$Roles,
+    _$SmallDocumentSchema._$name$Metadata,
+    _$SmallDocumentSchema._$name$Tags,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$SmallDocumentSchema none = _$SmallDocumentSchema(0);
-  static const int _idBit = 1 << 0;
-  static const _$SmallDocumentSchema id = _$SmallDocumentSchema(_idBit);
-  static const int _uuidBit = 1 << 1;
-  static const _$SmallDocumentSchema uuid = _$SmallDocumentSchema(_uuidBit);
-  static const int _nameBit = 1 << 2;
-  static const _$SmallDocumentSchema name = _$SmallDocumentSchema(_nameBit);
-  static const int _emailBit = 1 << 3;
-  static const _$SmallDocumentSchema email = _$SmallDocumentSchema(_emailBit);
-  static const int _isActiveBit = 1 << 4;
-  static const _$SmallDocumentSchema isActive = _$SmallDocumentSchema(
-    _isActiveBit,
-  );
-  static const int _balanceBit = 1 << 5;
-  static const _$SmallDocumentSchema balance = _$SmallDocumentSchema(
-    _balanceBit,
-  );
-  static const int _ageBit = 1 << 6;
-  static const _$SmallDocumentSchema age = _$SmallDocumentSchema(_ageBit);
-  static const int _rolesBit = 1 << 7;
-  static const _$SmallDocumentSchema roles = _$SmallDocumentSchema(_rolesBit);
-  static const int _metadataBit = 1 << 8;
-  static const _$SmallDocumentSchema metadata = _$SmallDocumentSchema(
-    _metadataBit,
-  );
-  static const int _tagsBit = 1 << 9;
-  static const _$SmallDocumentSchema tags = _$SmallDocumentSchema(_tagsBit);
+  static const int _$bit$Id = 1 << 0;
+  static const int _$bit$Uuid = 1 << 1;
+  static const int _$bit$Name = 1 << 2;
+  static const int _$bit$Email = 1 << 3;
+  static const int _$bit$IsActive = 1 << 4;
+  static const int _$bit$Balance = 1 << 5;
+  static const int _$bit$Age = 1 << 6;
+  static const int _$bit$Roles = 1 << 7;
+  static const int _$bit$Metadata = 1 << 8;
+  static const int _$bit$Tags = 1 << 9;
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$SmallDocumentSchema golden = _$SmallDocumentSchema(
-    _idBit |
-        _uuidBit |
-        _nameBit |
-        _emailBit |
-        _isActiveBit |
-        _balanceBit |
-        _ageBit |
-        _rolesBit |
-        _metadataBit |
-        _tagsBit,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 =
+      _$bit$Id |
+      _$bit$Uuid |
+      _$bit$Name |
+      _$bit$Email |
+      _$bit$IsActive |
+      _$bit$Balance |
+      _$bit$Age |
+      _$bit$Roles |
+      _$bit$Metadata |
+      _$bit$Tags;
 
   @pragma('vm:prefer-inline')
-  _$SmallDocumentSchema operator |(_$SmallDocumentSchema other) =>
-      _$SmallDocumentSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _idBit) == 0) {
-      missing.add(nameId);
+  static Never _$throwMissingFields(int _$seen0) {
+    final _$missing = <String>[];
+    if ((_$seen0 & _$bit$Id) == 0) {
+      _$missing.add(_$name$Id);
     }
-    if ((_value & _uuidBit) == 0) {
-      missing.add(nameUuid);
+    if ((_$seen0 & _$bit$Uuid) == 0) {
+      _$missing.add(_$name$Uuid);
     }
-    if ((_value & _nameBit) == 0) {
-      missing.add(nameName);
+    if ((_$seen0 & _$bit$Name) == 0) {
+      _$missing.add(_$name$Name);
     }
-    if ((_value & _emailBit) == 0) {
-      missing.add(nameEmail);
+    if ((_$seen0 & _$bit$Email) == 0) {
+      _$missing.add(_$name$Email);
     }
-    if ((_value & _isActiveBit) == 0) {
-      missing.add(nameIsActive);
+    if ((_$seen0 & _$bit$IsActive) == 0) {
+      _$missing.add(_$name$IsActive);
     }
-    if ((_value & _balanceBit) == 0) {
-      missing.add(nameBalance);
+    if ((_$seen0 & _$bit$Balance) == 0) {
+      _$missing.add(_$name$Balance);
     }
-    if ((_value & _ageBit) == 0) {
-      missing.add(nameAge);
+    if ((_$seen0 & _$bit$Age) == 0) {
+      _$missing.add(_$name$Age);
     }
-    if ((_value & _rolesBit) == 0) {
-      missing.add(nameRoles);
+    if ((_$seen0 & _$bit$Roles) == 0) {
+      _$missing.add(_$name$Roles);
     }
-    if ((_value & _metadataBit) == 0) {
-      missing.add(nameMetadata);
+    if ((_$seen0 & _$bit$Metadata) == 0) {
+      _$missing.add(_$name$Metadata);
     }
-    if ((_value & _tagsBit) == 0) {
-      missing.add(nameTags);
+    if ((_$seen0 & _$bit$Tags) == 0) {
+      _$missing.add(_$name$Tags);
     }
     throw CodableException(
-      'Missing required fields for SmallDocument: ${missing.join(", ")}',
+      'Missing required fields for SmallDocument: ${_$missing.join(", ")}',
     );
   }
 }
@@ -460,139 +413,144 @@ final class SmallDocumentCodable implements KeyedCodable<SmallDocument> {
   const SmallDocumentCodable();
 
   @override
-  SmallDocument decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$SmallDocumentSchema.keyOptions);
+  SmallDocument decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$SmallDocumentSchema._$keyOptions,
+    );
 
-    int? id;
-    String? uuid;
-    String? name;
-    String? email;
-    bool? isActive;
-    double? balance;
-    int? age;
-    List<String>? roles;
-    SmallMetadata? metadata;
-    List<String>? tags;
-    var seen = _$SmallDocumentSchema.none;
+    int? _$v$Id;
+    String? _$v$Uuid;
+    String? _$v$Name;
+    String? _$v$Email;
+    bool? _$v$IsActive;
+    double? _$v$Balance;
+    int? _$v$Age;
+    List<String>? _$v$Roles;
+    SmallMetadata? _$v$Metadata;
+    List<String>? _$v$Tags;
+    var _$seen0 = 0;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$SmallDocumentSchema.keyOptions)) {
-        case _$SmallDocumentSchema.keyId:
-          if ((seen._value & _$SmallDocumentSchema.id._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$SmallDocumentSchema._$keyOptions)) {
+        case _$SmallDocumentSchema._$key$Id:
+          if ((_$seen0 & _$SmallDocumentSchema._$bit$Id) != 0) {
             throw const CodableException('Duplicate field "id"');
           }
-          id = keyed.readInt();
-          seen |= _$SmallDocumentSchema.id;
-          break;
-        case _$SmallDocumentSchema.keyUuid:
-          if ((seen._value & _$SmallDocumentSchema.uuid._value) != 0) {
+          _$v$Id = _$keyed.readInt();
+          _$seen0 |= _$SmallDocumentSchema._$bit$Id;
+        case _$SmallDocumentSchema._$key$Uuid:
+          if ((_$seen0 & _$SmallDocumentSchema._$bit$Uuid) != 0) {
             throw const CodableException('Duplicate field "uuid"');
           }
-          uuid = keyed.readString();
-          seen |= _$SmallDocumentSchema.uuid;
-          break;
-        case _$SmallDocumentSchema.keyName:
-          if ((seen._value & _$SmallDocumentSchema.name._value) != 0) {
+          _$v$Uuid = _$keyed.readString();
+          _$seen0 |= _$SmallDocumentSchema._$bit$Uuid;
+        case _$SmallDocumentSchema._$key$Name:
+          if ((_$seen0 & _$SmallDocumentSchema._$bit$Name) != 0) {
             throw const CodableException('Duplicate field "name"');
           }
-          name = keyed.readString();
-          seen |= _$SmallDocumentSchema.name;
-          break;
-        case _$SmallDocumentSchema.keyEmail:
-          if ((seen._value & _$SmallDocumentSchema.email._value) != 0) {
+          _$v$Name = _$keyed.readString();
+          _$seen0 |= _$SmallDocumentSchema._$bit$Name;
+        case _$SmallDocumentSchema._$key$Email:
+          if ((_$seen0 & _$SmallDocumentSchema._$bit$Email) != 0) {
             throw const CodableException('Duplicate field "email"');
           }
-          email = keyed.readString();
-          seen |= _$SmallDocumentSchema.email;
-          break;
-        case _$SmallDocumentSchema.keyIsActive:
-          if ((seen._value & _$SmallDocumentSchema.isActive._value) != 0) {
+          _$v$Email = _$keyed.readString();
+          _$seen0 |= _$SmallDocumentSchema._$bit$Email;
+        case _$SmallDocumentSchema._$key$IsActive:
+          if ((_$seen0 & _$SmallDocumentSchema._$bit$IsActive) != 0) {
             throw const CodableException('Duplicate field "isActive"');
           }
-          isActive = keyed.readBool();
-          seen |= _$SmallDocumentSchema.isActive;
-          break;
-        case _$SmallDocumentSchema.keyBalance:
-          if ((seen._value & _$SmallDocumentSchema.balance._value) != 0) {
+          _$v$IsActive = _$keyed.readBool();
+          _$seen0 |= _$SmallDocumentSchema._$bit$IsActive;
+        case _$SmallDocumentSchema._$key$Balance:
+          if ((_$seen0 & _$SmallDocumentSchema._$bit$Balance) != 0) {
             throw const CodableException('Duplicate field "balance"');
           }
-          balance = keyed.readDouble();
-          seen |= _$SmallDocumentSchema.balance;
-          break;
-        case _$SmallDocumentSchema.keyAge:
-          if ((seen._value & _$SmallDocumentSchema.age._value) != 0) {
+          _$v$Balance = _$keyed.readDouble();
+          _$seen0 |= _$SmallDocumentSchema._$bit$Balance;
+        case _$SmallDocumentSchema._$key$Age:
+          if ((_$seen0 & _$SmallDocumentSchema._$bit$Age) != 0) {
             throw const CodableException('Duplicate field "age"');
           }
-          age = keyed.readInt();
-          seen |= _$SmallDocumentSchema.age;
-          break;
-        case _$SmallDocumentSchema.keyRoles:
-          if ((seen._value & _$SmallDocumentSchema.roles._value) != 0) {
+          _$v$Age = _$keyed.readInt();
+          _$seen0 |= _$SmallDocumentSchema._$bit$Age;
+        case _$SmallDocumentSchema._$key$Roles:
+          if ((_$seen0 & _$SmallDocumentSchema._$bit$Roles) != 0) {
             throw const CodableException('Duplicate field "roles"');
           }
-          roles = keyed.decodeStringList();
-          seen |= _$SmallDocumentSchema.roles;
-          break;
-        case _$SmallDocumentSchema.keyMetadata:
-          if ((seen._value & _$SmallDocumentSchema.metadata._value) != 0) {
+          _$v$Roles = _$keyed.decodeStringList();
+          _$seen0 |= _$SmallDocumentSchema._$bit$Roles;
+        case _$SmallDocumentSchema._$key$Metadata:
+          if ((_$seen0 & _$SmallDocumentSchema._$bit$Metadata) != 0) {
             throw const CodableException('Duplicate field "metadata"');
           }
-          metadata = const SmallMetadataCodable().decode(keyed.nestedDecoder());
-          seen |= _$SmallDocumentSchema.metadata;
-          break;
-        case _$SmallDocumentSchema.keyTags:
-          if ((seen._value & _$SmallDocumentSchema.tags._value) != 0) {
+          _$v$Metadata = const SmallMetadataCodable().decode(
+            _$keyed.nestedDecoder(),
+          );
+          _$seen0 |= _$SmallDocumentSchema._$bit$Metadata;
+        case _$SmallDocumentSchema._$key$Tags:
+          if ((_$seen0 & _$SmallDocumentSchema._$bit$Tags) != 0) {
             throw const CodableException('Duplicate field "tags"');
           }
-          tags = keyed.decodeStringList();
-          seen |= _$SmallDocumentSchema.tags;
-          break;
+          _$v$Tags = _$keyed.decodeStringList();
+          _$seen0 |= _$SmallDocumentSchema._$bit$Tags;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$SmallDocumentSchema._$validate(_$seen0);
 
     return SmallDocument(
-      id: id!,
-      uuid: uuid!,
-      name: name!,
-      email: email!,
-      isActive: isActive!,
-      balance: balance!,
-      age: age!,
-      roles: roles!,
-      metadata: metadata!,
-      tags: tags!,
+      id: _$v$Id!,
+      uuid: _$v$Uuid!,
+      name: _$v$Name!,
+      email: _$v$Email!,
+      isActive: _$v$IsActive!,
+      balance: _$v$Balance!,
+      age: _$v$Age!,
+      roles: _$v$Roles!,
+      metadata: _$v$Metadata!,
+      tags: _$v$Tags!,
     );
   }
 
   @override
-  int encodedFieldCount(SmallDocument instance) => 10;
+  int encodedFieldCount(SmallDocument _$instance) => 10;
 
   @override
-  void encodeFields(SmallDocument instance, KeyedEncoder keyed) {
-    keyed.encodeInt(_$SmallDocumentSchema.nameId, instance.id);
-    keyed.encodeString(_$SmallDocumentSchema.nameUuid, instance.uuid);
-    keyed.encodeString(_$SmallDocumentSchema.nameName, instance.name);
-    keyed.encodeString(_$SmallDocumentSchema.nameEmail, instance.email);
-    keyed.encodeBool(_$SmallDocumentSchema.nameIsActive, instance.isActive);
-    keyed.encodeDouble(_$SmallDocumentSchema.nameBalance, instance.balance);
-    keyed.encodeInt(_$SmallDocumentSchema.nameAge, instance.age);
-    keyed.encodeStringList(_$SmallDocumentSchema.nameRoles, instance.roles);
-    keyed.encodeValue(
-      _$SmallDocumentSchema.nameMetadata,
-      instance.metadata,
+  void encodeFields(SmallDocument _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeInt(_$SmallDocumentSchema._$name$Id, _$instance.id);
+    _$keyed.encodeString(_$SmallDocumentSchema._$name$Uuid, _$instance.uuid);
+    _$keyed.encodeString(_$SmallDocumentSchema._$name$Name, _$instance.name);
+    _$keyed.encodeString(_$SmallDocumentSchema._$name$Email, _$instance.email);
+    _$keyed.encodeBool(
+      _$SmallDocumentSchema._$name$IsActive,
+      _$instance.isActive,
+    );
+    _$keyed.encodeDouble(
+      _$SmallDocumentSchema._$name$Balance,
+      _$instance.balance,
+    );
+    _$keyed.encodeInt(_$SmallDocumentSchema._$name$Age, _$instance.age);
+    _$keyed.encodeStringList(
+      _$SmallDocumentSchema._$name$Roles,
+      _$instance.roles,
+    );
+    _$keyed.encodeValue(
+      _$SmallDocumentSchema._$name$Metadata,
+      _$instance.metadata,
       const SmallMetadataCodable(),
     );
-    keyed.encodeStringList(_$SmallDocumentSchema.nameTags, instance.tags);
+    _$keyed.encodeStringList(
+      _$SmallDocumentSchema._$name$Tags,
+      _$instance.tags,
+    );
   }
 
   @override
-  void encode(SmallDocument instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 10));
+  void encode(SmallDocument _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 10));
   }
 }

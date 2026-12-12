@@ -99,7 +99,7 @@ final class PolymorphicModelVisitor {
     final reader = annotation.peek('subtypes');
     if (reader == null || reader.isNull) return null;
     final result = <ClassElement>[];
-    final seen = <ClassElement>{};
+    final seen = <Element>{};
     for (final obj in reader.listValue) {
       final type = obj.toTypeValue();
       final subEl = type?.element;
@@ -110,7 +110,14 @@ final class PolymorphicModelVisitor {
           element: baseElement,
         );
       }
-      if (seen.add(subEl)) result.add(subEl);
+      if (subEl.baseElement == baseElement.baseElement) {
+        throw InvalidGenerationSourceError(
+          'Class "${baseElement.name}" cannot list itself in '
+          '@Codable(subtypes: ...).',
+          element: baseElement,
+        );
+      }
+      if (seen.add(subEl.baseElement)) result.add(subEl);
     }
     return result;
   }
@@ -462,12 +469,12 @@ final class PolymorphicGeneratorHelper {
       )
       ..writeln('extension type const $schemaName(int _value) {')
       ..writeln(
-        '  static const String discriminatorKey = '
+        '  static const String _\$discriminatorKey = '
         '${escapeDartString(model.discriminatorKey!)};',
       );
     for (final sub in model.polymorphicSubtypes) {
       buffer.writeln(
-        '  static const String subtype${sub.schemaSuffix} = '
+        '  static const String _\$subtype\$${sub.schemaSuffix} = '
         '${escapeDartString(sub.discriminatorValue)};',
       );
     }
@@ -482,19 +489,22 @@ final class PolymorphicGeneratorHelper {
     final targetType = model.instantiatedClassName;
     final out = StringBuffer()
       ..writeln('  @override')
-      ..writeln('  $targetType decode(Decoder decoder) {')
-      ..writeln('    final mapped = decoder.mapped();')
-      ..writeln('    if (!mapped.containsKey($schemaName.discriminatorKey) ||')
-      ..writeln('        mapped.isNull($schemaName.discriminatorKey)) {')
+      ..writeln('  $targetType decode(Decoder _\$decoder) {')
+      ..writeln('    final _\$mapped = _\$decoder.mapped();')
       ..writeln(
-        '      throw CodableException.missingKey($schemaName.discriminatorKey);',
+        '    if (!_\$mapped.containsKey($schemaName._\$discriminatorKey) ||',
+      )
+      ..writeln('        _\$mapped.isNull($schemaName._\$discriminatorKey)) {')
+      ..writeln(
+        '      throw CodableException.missingKey('
+        '$schemaName._\$discriminatorKey);',
       )
       ..writeln('    }')
       ..writeln(
-        '    final discriminator = '
-        'mapped.readString($schemaName.discriminatorKey);',
+        '    final _\$discriminator = '
+        '_\$mapped.readString($schemaName._\$discriminatorKey);',
       )
-      ..writeln('    return switch (discriminator) {');
+      ..writeln('    return switch (_\$discriminator) {');
     for (final sub in model.polymorphicSubtypes) {
       final codec = _codecHelper
           .buildClassCodecExpr(
@@ -504,14 +514,14 @@ final class PolymorphicGeneratorHelper {
           )
           .code;
       out.writeln(
-        '      $schemaName.subtype${sub.schemaSuffix} => '
-        '$codec.decode(decoder),',
+        '      $schemaName._\$subtype\$${sub.schemaSuffix} => '
+        '$codec.decode(_\$decoder),',
       );
     }
     out
       ..writeln('      _ => throw CodableException.unknownSubtype(')
-      ..writeln('        discriminatorKey: $schemaName.discriminatorKey,')
-      ..writeln('        subtypeValue: discriminator,')
+      ..writeln('        discriminatorKey: $schemaName._\$discriminatorKey,')
+      ..writeln('        subtypeValue: _\$discriminator,')
       ..writeln('      ),')
       ..writeln('    };')
       ..writeln('  }');
@@ -535,13 +545,13 @@ final class PolymorphicGeneratorHelper {
     final targetType = model.instantiatedClassName;
     final out = StringBuffer()
       ..writeln('  @override')
-      ..writeln('  int encodedFieldCount($targetType instance) =>')
-      ..writeln('      switch (instance) {');
+      ..writeln('  int encodedFieldCount($targetType _\$instance) =>')
+      ..writeln('      switch (_\$instance) {');
     for (final sub in model.polymorphicSubtypes) {
       final codec = _subtypeEncodableExpr(sub).code;
       out.writeln(
-        '        final ${sub.instantiatedTypeCode} sub => '
-        '1 + $codec.encodedFieldCount(sub),',
+        '        final ${sub.instantiatedTypeCode} _\$sub => '
+        '1 + $codec.encodedFieldCount(_\$sub),',
       );
     }
     if (!model.isSealed) {
@@ -557,19 +567,19 @@ final class PolymorphicGeneratorHelper {
     final out = StringBuffer()
       ..writeln('  @override')
       ..writeln(
-        '  void encodeFields($targetType instance, KeyedEncoder keyed) {',
+        '  void encodeFields($targetType _\$instance, KeyedEncoder _\$keyed) {',
       )
-      ..writeln('    switch (instance) {');
+      ..writeln('    switch (_\$instance) {');
     for (final sub in model.polymorphicSubtypes) {
       final codec = _subtypeEncodableExpr(sub).code;
       out
-        ..writeln('      case final ${sub.instantiatedTypeCode} sub:')
+        ..writeln('      case final ${sub.instantiatedTypeCode} _\$sub:')
         ..writeln(
-          '        keyed.encodeString('
-          '$schemaName.discriminatorKey, '
-          '$schemaName.subtype${sub.schemaSuffix});',
+          '        _\$keyed.encodeString('
+          '$schemaName._\$discriminatorKey, '
+          '$schemaName._\$subtype\$${sub.schemaSuffix});',
         )
-        ..writeln('        $codec.encodeFields(sub, keyed);');
+        ..writeln('        $codec.encodeFields(_\$sub, _\$keyed);');
     }
     if (!model.isSealed) {
       out
@@ -587,29 +597,29 @@ final class PolymorphicGeneratorHelper {
     final targetType = model.instantiatedClassName;
     final out = StringBuffer()
       ..writeln('  @override')
-      ..writeln('  void encode($targetType instance, Encoder encoder) {')
-      ..writeln('    switch (instance) {');
+      ..writeln('  void encode($targetType _\$instance, Encoder _\$encoder) {')
+      ..writeln('    switch (_\$instance) {');
     for (final sub in model.polymorphicSubtypes) {
       final codecExpr = _subtypeEncodableExpr(sub);
-      out.writeln('      case final ${sub.instantiatedTypeCode} sub:');
+      out.writeln('      case final ${sub.instantiatedTypeCode} _\$sub:');
       final String codecRef;
       if (codecExpr.isConst) {
         codecRef = codecExpr.code;
       } else {
-        out.writeln('        final subCodec = ${codecExpr.code};');
-        codecRef = 'subCodec';
+        out.writeln('        final _\$subCodec = ${codecExpr.code};');
+        codecRef = '_\$subCodec';
       }
       out
         ..writeln(
-          '        final keyed = encoder.keyed('
-          'length: 1 + $codecRef.encodedFieldCount(sub));',
+          '        final _\$keyed = _\$encoder.keyed('
+          'length: 1 + $codecRef.encodedFieldCount(_\$sub));',
         )
         ..writeln(
-          '        keyed.encodeString('
-          '$schemaName.discriminatorKey, '
-          '$schemaName.subtype${sub.schemaSuffix});',
+          '        _\$keyed.encodeString('
+          '$schemaName._\$discriminatorKey, '
+          '$schemaName._\$subtype\$${sub.schemaSuffix});',
         )
-        ..writeln('        $codecRef.encodeFields(sub, keyed);');
+        ..writeln('        $codecRef.encodeFields(_\$sub, _\$keyed);');
     }
     if (!model.isSealed) {
       out
@@ -633,7 +643,7 @@ final class PolymorphicGeneratorHelper {
     final discEscaped = escapeDartString(model.discriminatorKey!);
     final discBody = discEscaped.substring(1, discEscaped.length - 1);
     return "throw CodableException('No registered subtype for "
-        '\${instance.runtimeType} on discriminator "$discBody"\', '
-        'actualValue: instance)';
+        '\${_\$instance.runtimeType} on discriminator "$discBody"\', '
+        'actualValue: _\$instance)';
   }
 }

@@ -936,7 +936,249 @@ void _registerMalformedAndFuzzSmokeTests() {
         ),
       ).equals(7);
     });
+
+    test(
+      'rejects trailing garbage bytes after root value in decode()',
+      _testCborTrailingGarbageBytes,
+    );
+    test(
+      'restores CborReader.offset when mid-token read fails',
+      _testCborReaderOffsetRestore,
+    );
+    test(
+      'rejects invalid UTF-8 on unknown/skipped CBOR text keys while allowing raw bstr',
+      _testCborInvalidUtf8SkippedKeys,
+    );
+    test(
+      'rejects calling root container/singleValue twice on CborCodableEncoder',
+      _testCborDoubleRootEncodeRejected,
+    );
   });
+}
+
+void _testCborTrailingGarbageBytes() {
+  // {"a": 1} + trailing garbage 0xff, 0xff
+  final mapWithTrailing = Uint8List.fromList([
+    0xa1,
+    0x61,
+    0x61,
+    0x01,
+    0xff,
+    0xff,
+  ]);
+  final trailingCases = <(Uint8List, Object? Function(Decoder))>[
+    (mapWithTrailing, (d) => d.mapped().readInt('a')),
+    (
+      mapWithTrailing,
+      (d) {
+        final k = d.keyed();
+        check(k.nextKey()).equals('a');
+        return k.readInt();
+      },
+    ),
+    (Uint8List.fromList([0x01, 0x02]), (d) => d.singleValue().readInt()),
+    (
+      Uint8List.fromList([0x81, 0x01, 0x00]),
+      (d) => [for (final u = d.unkeyed(); u.moveNext();) u.readInt()],
+    ),
+  ];
+  for (final (payload, decode) in trailingCases) {
+    check(
+          () => CborCodableDecoder.decode<Object?>(
+            payload,
+            Decodable.fromFunction(decode),
+          ),
+        )
+        .throws<CodableException>()
+        .has('message', (e) => e.message)
+        .contains('trailing');
+  }
+
+  // Empty payload must be rejected even when Decodable does not touch decoder.
+  check(
+    () => CborCodableDecoder.decode<int>(
+      Uint8List(0),
+      Decodable.fromFunction((_) => 42),
+    ),
+  ).throws<CodableException>();
+}
+
+void _testCborReaderOffsetRestore() {
+  final truncInt = CborReader(Uint8List.fromList([0x01, 0x1a, 0x00, 0x01]));
+  check(truncInt.readInt()).equals(1);
+  check(truncInt.readInt).throws<CodableException>();
+  check(truncInt.offset).equals(1);
+
+  final badUtf8 = Uint8List.fromList([0x62, 0xff, 0xfe]);
+  final zeroOffsetCases = <(Uint8List, void Function(CborReader))>[
+    (Uint8List.fromList([0xfb, 0x3f, 0xf0]), (r) => r.readDouble()),
+    (Uint8List.fromList([0x9a, 0x00]), (r) => r.readContainerLength(4)),
+    (
+      Uint8List.fromList([
+        0x1b,
+        0xff,
+        0xff,
+        0xff,
+        0xff,
+        0xff,
+        0xff,
+        0xff,
+        0xff,
+      ]),
+      (r) => r.readInt(),
+    ),
+    // Byte-array fallback [1, 256] fails on out-of-range element 1.
+    (Uint8List.fromList([0x82, 0x01, 0x19, 0x01, 0x00]), (r) => r.readBytes()),
+    (badUtf8, (r) => r.readString()),
+    (badUtf8, (r) => r.selectString(KeyOptions.of(const ['a']))),
+    (badUtf8, (r) => r.readTextStringSpan()),
+    (badUtf8, (r) => r.skipItem()),
+  ];
+  for (final (payload, read) in zeroOffsetCases) {
+    final reader = CborReader(payload);
+    check(() => read(reader)).throws<CodableException>();
+    check(reader.offset).equals(0);
+  }
+}
+
+int _decodeKeyedFieldA(Decoder d, KeyOptions opts) {
+  final k = d.keyed(options: opts);
+  var a = 0;
+  while (k.moveNextKey()) {
+    if (k.selectKeyIndex(opts) == 0) {
+      a = k.readInt();
+    } else {
+      k.skipValue();
+    }
+  }
+  return a;
+}
+
+void _testCborInvalidUtf8SkippedKeys() {
+  final opts = KeyOptions.of(const ['a']);
+  final decodeA = Decodable<int>.fromFunction(
+    (d) => _decodeKeyedFieldA(d, opts),
+  );
+  final invalidPayloads = <Uint8List>[
+    // { <bad UTF-8>: 1 }
+    Uint8List.fromList([0xa1, 0x62, 0xff, 0xfe, 0x01]),
+    // { "skip": <bad UTF-8>, "a": 2 }
+    Uint8List.fromList([
+      0xa2,
+      0x64,
+      ...utf8.encode('skip'),
+      0x62,
+      0xff,
+      0xfe,
+      0x61,
+      0x61,
+      0x02,
+    ]),
+    // { "skip": [<bad UTF-8>], "a": 2 }
+    Uint8List.fromList([
+      0xa2,
+      0x64,
+      ...utf8.encode('skip'),
+      0x81,
+      0x62,
+      0xff,
+      0xfe,
+      0x61,
+      0x61,
+      0x02,
+    ]),
+    // { "skip": {<bad UTF-8>: 1}, "a": 2 }
+    Uint8List.fromList([
+      0xa2,
+      0x64,
+      ...utf8.encode('skip'),
+      0xa1,
+      0x62,
+      0xff,
+      0xfe,
+      0x01,
+      0x61,
+      0x61,
+      0x02,
+    ]),
+  ];
+  for (final payload in invalidPayloads) {
+    check(() => CborCodableDecoder.decode<int>(payload, decodeA))
+        .throws<CodableException>();
+  }
+
+  final badKeyThenGood = Uint8List.fromList([
+    0xa2,
+    0x62,
+    0xff,
+    0xfe,
+    0x01,
+    0x61,
+    0x61,
+    0x02,
+  ]);
+  check(
+    () => CborCodableDecoder.decode<int>(
+      badKeyThenGood,
+      Decodable.fromFunction((d) => d.mapped().readInt('a')),
+    ),
+  ).throws<CodableException>();
+
+  final validBinarySkip = Uint8List.fromList([
+    0xa2,
+    0x64,
+    ...utf8.encode('blob'),
+    0x42,
+    0xff,
+    0xfe,
+    0x61,
+    0x61,
+    0x07,
+  ]);
+  check(CborCodableDecoder.decode<int>(validBinarySkip, decodeA)).equals(7);
+}
+
+void _testCborDoubleRootEncodeRejected() {
+  final firstOpens = <void Function(CborCodableEncoder)>[
+    (e) => e.keyed(length: 1).encodeInt('a', 1),
+    (e) => e.unkeyed(length: 1).encodeInt(1),
+    (e) => e.map(length: 0),
+    (e) => e.singleValue().encodeInt(1),
+  ];
+  final secondOpens = <void Function(CborCodableEncoder)>[
+    (e) => e.keyed(length: 0),
+    (e) => e.unkeyed(length: 0),
+    (e) => e.map(length: 0),
+    (e) => e.singleValue(),
+  ];
+  for (final first in firstOpens) {
+    for (final second in secondOpens) {
+      final encoder = CborCodableEncoder();
+      first(encoder);
+      check(() => second(encoder)).throws<CodableException>();
+    }
+  }
+
+  final sv = CborCodableEncoder().singleValue()..encodeInt(1);
+  check(() => sv.encodeInt(2)).throws<CodableException>();
+
+  final delegated = CborCodableEncoder.encode<int>(
+    99,
+    Encodable.fromFunction(
+      (v, e) => e.singleValue().encode<int>(
+        v,
+        Encodable<int>.fromFunction(
+          (inner, ie) => ie.keyed(length: 1).encodeInt('v', inner),
+        ),
+      ),
+    ),
+  );
+  check(
+    CborCodableDecoder.decode<int>(
+      delegated,
+      Decodable.fromFunction((d) => d.mapped().readInt('v')),
+    ),
+  ).equals(99);
 }
 
 Object? _decodeAnyMalformedProbe(Decoder d) => switch (d.peekKind()) {

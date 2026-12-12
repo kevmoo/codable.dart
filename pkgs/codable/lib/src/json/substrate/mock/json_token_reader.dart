@@ -90,6 +90,18 @@ final class _MockJsonTokenReader implements JsonTokenReader {
 
   _MockJsonTokenReader(this._bytes);
 
+  @pragma('vm:prefer-inline')
+  @pragma('wasm:prefer-inline')
+  bool _matchesRawAscii(String cached, int start, int len) {
+    for (var i = 0; i < len; i++) {
+      final b = _bytes[start + i];
+      if (b > 0x7F || b == 0x5C || b != cached.codeUnitAt(i)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   String _decodeCachedString(int start, int end) {
     final len = end - start;
     if (len == 0) return '';
@@ -103,18 +115,10 @@ final class _MockJsonTokenReader implements JsonTokenReader {
     }
     final slot = h & _stringCacheMask;
     final cached = _stringCache[slot];
-    if (cached != null && cached.length == len) {
-      var match = true;
-      for (var i = 0; i < len; i++) {
-        final b = _bytes[start + i];
-        if (b > 0x7F || b != cached.codeUnitAt(i)) {
-          match = false;
-          break;
-        }
-      }
-      if (match) {
-        return cached;
-      }
+    if (cached != null &&
+        cached.length == len &&
+        _matchesRawAscii(cached, start, len)) {
+      return cached;
     }
 
     final s = decodeStringUtf8(_bytes, start, end);
@@ -245,9 +249,9 @@ final class _MockJsonTokenReader implements JsonTokenReader {
   JsonTokenType peek() {
     _skipWs();
     if (_offset >= _bytes.length) {
-      if (_stackLength > 0 && _topState == 3) {
+      if (_stackLength > 0) {
         throw FormatException(
-          'Unexpected end of document after comma',
+          'Unexpected end of document inside container',
           _bytes,
           _offset,
         );
@@ -809,48 +813,65 @@ final class _MockJsonTokenReader implements JsonTokenReader {
       return;
     }
 
+    if (_stackLength > 0 && _topType == 1 && _topState == 2) {
+      _beforeReadingValue();
+      if (_offset >= _bytes.length) {
+        throw FormatException(
+          'Unexpected end of document after comma',
+          _bytes,
+          _offset,
+        );
+      }
+    }
+
     final b = _bytes[_offset];
-    if (b == 123) {
-      beginObject();
-      while (moveNext()) {
-        nextName();
-        skipValue();
-      }
-      endObject();
-    } else if (b == 91) {
-      beginArray();
-      while (moveNext()) {
-        skipValue();
-      }
-      endArray();
+    if (b == 123 || b == 91) {
+      _skipObjectOrArray(b);
     } else if (b == 34) {
       _beforeReadingValue();
       final (start, end) = _scanStringSpan();
       decodeStringUtf8(_bytes, start, end); // validates
       _afterReadingValue();
     } else {
-      _beforeReadingValue();
-      final (start, end) = _peekValueSpan();
-      if (start == end) {
-        throw FormatException(
-          'Unexpected token at offset $start',
-          _bytes,
-          start,
-        );
-      }
-      if (!isNullUtf8(_bytes, start, end) &&
-          tryParseBoolUtf8(_bytes, start, end) == null &&
-          tryParseIntUtf8(_bytes, start, end) == null &&
-          tryParseDoubleUtf8(_bytes, start, end) == null) {
-        throw FormatException(
-          'Invalid JSON value in byte span [$start, $end)',
-          _bytes,
-          start,
-        );
-      }
-      _offset = end;
-      _afterReadingValue();
+      _skipScalarValue();
     }
+  }
+
+  void _skipObjectOrArray(int openByte) {
+    if (openByte == 123) {
+      beginObject();
+      while (moveNext()) {
+        nextName();
+        skipValue();
+      }
+      endObject();
+    } else {
+      beginArray();
+      while (moveNext()) {
+        skipValue();
+      }
+      endArray();
+    }
+  }
+
+  void _skipScalarValue() {
+    _beforeReadingValue();
+    final (start, end) = _peekValueSpan();
+    if (start == end) {
+      throw FormatException('Unexpected token at offset $start', _bytes, start);
+    }
+    if (!isNullUtf8(_bytes, start, end) &&
+        tryParseBoolUtf8(_bytes, start, end) == null &&
+        tryParseIntUtf8(_bytes, start, end) == null &&
+        tryParseDoubleUtf8(_bytes, start, end) == null) {
+      throw FormatException(
+        'Invalid JSON value in byte span [$start, $end)',
+        _bytes,
+        start,
+      );
+    }
+    _offset = end;
+    _afterReadingValue();
   }
 
   @override

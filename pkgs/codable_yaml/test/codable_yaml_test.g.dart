@@ -8,60 +8,51 @@ part of 'codable_yaml_test.dart';
 // CodableGenerator
 // **************************************************************************
 
-// ignore_for_file: omit_local_variable_types
+// ignore_for_file: type=lint
 
 // =============================================================================
 // 1. Unified Schema Descriptor for GridCoord
 // =============================================================================
 extension type const _$GridCoordSchema(int _value) {
   // String Name Constants
-  static const String nameRow = 'row';
-  static const String nameCol = 'col';
+  static const String _$name$Row = 'row';
+  static const String _$name$Col = 'col';
 
   // Key Indices for selectKeyIndex()
-  static const int keyRow = 0;
-  static const int keyCol = 1;
+  static const int _$key$Row = 0;
+  static const int _$key$Col = 1;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$GridCoordSchema.nameRow,
-    _$GridCoordSchema.nameCol,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$GridCoordSchema._$name$Row,
+    _$GridCoordSchema._$name$Col,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$GridCoordSchema none = _$GridCoordSchema(0);
-  static const int _rowBit = 1 << 0;
-  static const _$GridCoordSchema row = _$GridCoordSchema(_rowBit);
-  static const int _colBit = 1 << 1;
-  static const _$GridCoordSchema col = _$GridCoordSchema(_colBit);
+  static const int _$bit$Row = 1 << 0;
+  static const int _$bit$Col = 1 << 1;
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$GridCoordSchema golden = _$GridCoordSchema(_rowBit | _colBit);
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Row | _$bit$Col;
 
   @pragma('vm:prefer-inline')
-  _$GridCoordSchema operator |(_$GridCoordSchema other) =>
-      _$GridCoordSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _rowBit) == 0) {
-      missing.add(nameRow);
+  static Never _$throwMissingFields(int _$seen0) {
+    final _$missing = <String>[];
+    if ((_$seen0 & _$bit$Row) == 0) {
+      _$missing.add(_$name$Row);
     }
-    if ((_value & _colBit) == 0) {
-      missing.add(nameCol);
+    if ((_$seen0 & _$bit$Col) == 0) {
+      _$missing.add(_$name$Col);
     }
     throw CodableException(
-      'Missing required fields for GridCoord: ${missing.join(", ")}',
+      'Missing required fields for GridCoord: ${_$missing.join(", ")}',
     );
   }
 }
@@ -73,53 +64,50 @@ final class GridCoordCodable implements KeyedCodable<GridCoord> {
   const GridCoordCodable();
 
   @override
-  GridCoord decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$GridCoordSchema.keyOptions);
+  GridCoord decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$GridCoordSchema._$keyOptions);
 
-    int? row;
-    int? col;
-    var seen = _$GridCoordSchema.none;
+    int? _$v$Row;
+    int? _$v$Col;
+    var _$seen0 = 0;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$GridCoordSchema.keyOptions)) {
-        case _$GridCoordSchema.keyRow:
-          if ((seen._value & _$GridCoordSchema.row._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$GridCoordSchema._$keyOptions)) {
+        case _$GridCoordSchema._$key$Row:
+          if ((_$seen0 & _$GridCoordSchema._$bit$Row) != 0) {
             throw const CodableException('Duplicate field "row"');
           }
-          row = keyed.readInt();
-          seen |= _$GridCoordSchema.row;
-          break;
-        case _$GridCoordSchema.keyCol:
-          if ((seen._value & _$GridCoordSchema.col._value) != 0) {
+          _$v$Row = _$keyed.readInt();
+          _$seen0 |= _$GridCoordSchema._$bit$Row;
+        case _$GridCoordSchema._$key$Col:
+          if ((_$seen0 & _$GridCoordSchema._$bit$Col) != 0) {
             throw const CodableException('Duplicate field "col"');
           }
-          col = keyed.readInt();
-          seen |= _$GridCoordSchema.col;
-          break;
+          _$v$Col = _$keyed.readInt();
+          _$seen0 |= _$GridCoordSchema._$bit$Col;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$GridCoordSchema._$validate(_$seen0);
 
-    return GridCoord(row!, col!);
+    return GridCoord(_$v$Row!, _$v$Col!);
   }
 
   @override
-  int encodedFieldCount(GridCoord instance) => 2;
+  int encodedFieldCount(GridCoord _$instance) => 2;
 
   @override
-  void encodeFields(GridCoord instance, KeyedEncoder keyed) {
-    keyed.encodeInt(_$GridCoordSchema.nameRow, instance.row);
-    keyed.encodeInt(_$GridCoordSchema.nameCol, instance.col);
+  void encodeFields(GridCoord _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeInt(_$GridCoordSchema._$name$Row, _$instance.row);
+    _$keyed.encodeInt(_$GridCoordSchema._$name$Col, _$instance.col);
   }
 
   @override
-  void encode(GridCoord instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 2));
+  void encode(GridCoord _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 2));
   }
 }
 
@@ -128,101 +116,80 @@ final class GridCoordCodable implements KeyedCodable<GridCoord> {
 // =============================================================================
 extension type const _$ServiceSpecSchema(int _value) {
   // String Name Constants
-  static const String nameServiceName = 'service_name';
-  static const String aliasServiceNameName = 'name';
-  static const String nameLogLevel = 'log_level';
-  static const String nameMaxRetries = 'max_retries';
-  static const String nameSampleRate = 'sample_rate';
-  static const String nameTlsCertDer = 'tls_cert_der';
-  static const String nameBounds = 'bounds';
-  static const String nameTags = 'tags';
-  static const String nameFeatureQuotas = 'feature_quotas';
-  static const String nameHttpCodes = 'http_codes';
-  static const String nameAlertByLevel = 'alert_by_level';
-  static const String nameZoneLabels = 'zone_labels';
+  static const String _$name$ServiceName = 'service_name';
+  static const String _$alias$ServiceNameName = 'name';
+  static const String _$name$LogLevel = 'log_level';
+  static const String _$name$MaxRetries = 'max_retries';
+  static const String _$name$SampleRate = 'sample_rate';
+  static const String _$name$TlsCertDer = 'tls_cert_der';
+  static const String _$name$Bounds = 'bounds';
+  static const String _$name$Tags = 'tags';
+  static const String _$name$FeatureQuotas = 'feature_quotas';
+  static const String _$name$HttpCodes = 'http_codes';
+  static const String _$name$AlertByLevel = 'alert_by_level';
+  static const String _$name$ZoneLabels = 'zone_labels';
 
   // Key Indices for selectKeyIndex()
-  static const int keyServiceName = 0;
-  static const int aliasKeyServiceNameName = 1;
-  static const int keyLogLevel = 2;
-  static const int keyMaxRetries = 3;
-  static const int keySampleRate = 4;
-  static const int keyTlsCertDer = 5;
-  static const int keyBounds = 6;
-  static const int keyTags = 7;
-  static const int keyFeatureQuotas = 8;
-  static const int keyHttpCodes = 9;
-  static const int keyAlertByLevel = 10;
-  static const int keyZoneLabels = 11;
+  static const int _$key$ServiceName = 0;
+  static const int _$aliasKey$ServiceNameName = 1;
+  static const int _$key$LogLevel = 2;
+  static const int _$key$MaxRetries = 3;
+  static const int _$key$SampleRate = 4;
+  static const int _$key$TlsCertDer = 5;
+  static const int _$key$Bounds = 6;
+  static const int _$key$Tags = 7;
+  static const int _$key$FeatureQuotas = 8;
+  static const int _$key$HttpCodes = 9;
+  static const int _$key$AlertByLevel = 10;
+  static const int _$key$ZoneLabels = 11;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$ServiceSpecSchema.nameServiceName,
-    _$ServiceSpecSchema.aliasServiceNameName,
-    _$ServiceSpecSchema.nameLogLevel,
-    _$ServiceSpecSchema.nameMaxRetries,
-    _$ServiceSpecSchema.nameSampleRate,
-    _$ServiceSpecSchema.nameTlsCertDer,
-    _$ServiceSpecSchema.nameBounds,
-    _$ServiceSpecSchema.nameTags,
-    _$ServiceSpecSchema.nameFeatureQuotas,
-    _$ServiceSpecSchema.nameHttpCodes,
-    _$ServiceSpecSchema.nameAlertByLevel,
-    _$ServiceSpecSchema.nameZoneLabels,
-  ]);
-  static final KeyOptions keyOptions = options;
-
-  // Enum Options for logLevel
-  static final KeyOptions logLevelEnumOptions = KeyOptions.of(const [
-    'debug',
-    'info',
-    'warn',
-    'error',
-  ]);
-  static final KeyOptions logLevelKeyOptions = logLevelEnumOptions;
-
-  // Enum Options for LogLevel
-  static final KeyOptions enumLogLevelKeyOptions = KeyOptions.of(const [
-    'debug',
-    'info',
-    'warn',
-    'error',
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$ServiceSpecSchema._$name$ServiceName,
+    _$ServiceSpecSchema._$alias$ServiceNameName,
+    _$ServiceSpecSchema._$name$LogLevel,
+    _$ServiceSpecSchema._$name$MaxRetries,
+    _$ServiceSpecSchema._$name$SampleRate,
+    _$ServiceSpecSchema._$name$TlsCertDer,
+    _$ServiceSpecSchema._$name$Bounds,
+    _$ServiceSpecSchema._$name$Tags,
+    _$ServiceSpecSchema._$name$FeatureQuotas,
+    _$ServiceSpecSchema._$name$HttpCodes,
+    _$ServiceSpecSchema._$name$AlertByLevel,
+    _$ServiceSpecSchema._$name$ZoneLabels,
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$ServiceSpecSchema none = _$ServiceSpecSchema(0);
-  static const int _serviceNameBit = 1 << 0;
-  static const _$ServiceSpecSchema serviceName = _$ServiceSpecSchema(
-    _serviceNameBit,
-  );
+  static const int _$bit$ServiceName = 1 << 0;
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$ServiceSpecSchema golden = _$ServiceSpecSchema(
-    _serviceNameBit,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$ServiceName;
 
   @pragma('vm:prefer-inline')
-  _$ServiceSpecSchema operator |(_$ServiceSpecSchema other) =>
-      _$ServiceSpecSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _serviceNameBit) == 0) {
-      missing.add(nameServiceName);
+  static Never _$throwMissingFields(int _$seen0) {
+    final _$missing = <String>[];
+    if ((_$seen0 & _$bit$ServiceName) == 0) {
+      _$missing.add(_$name$ServiceName);
     }
     throw CodableException(
-      'Missing required fields for ServiceSpec: ${missing.join(", ")}',
+      'Missing required fields for ServiceSpec: ${_$missing.join(", ")}',
     );
   }
+
+  // Enum Options for LogLevel
+  static final KeyOptions _$enum$LogLevel = KeyOptions.of(const [
+    'debug',
+    'info',
+    'warn',
+    'error',
+  ]);
 }
 
 // =============================================================================
@@ -232,300 +199,307 @@ final class ServiceSpecCodable implements KeyedCodable<ServiceSpec> {
   const ServiceSpecCodable();
 
   @override
-  ServiceSpec decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$ServiceSpecSchema.keyOptions);
+  ServiceSpec decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$ServiceSpecSchema._$keyOptions);
 
-    String? serviceName;
-    LogLevel logLevel = LogLevel.info;
-    int maxRetries = 3;
-    double? sampleRate;
-    Uint8List? tlsCertDer;
-    Float64List? bounds;
-    List<String> tags = const [];
-    Map<String, int?> featureQuotas = const {};
-    Map<int, String> httpCodes = const {};
-    Map<LogLevel, bool> alertByLevel = const {};
-    Map<GridCoord, String> zoneLabels = const {};
-    var seen = _$ServiceSpecSchema.none;
+    String? _$v$ServiceName;
+    LogLevel _$v$LogLevel = LogLevel.info;
+    int _$v$MaxRetries = 3;
+    double? _$v$SampleRate;
+    Uint8List? _$v$TlsCertDer;
+    Float64List? _$v$Bounds;
+    List<String> _$v$Tags = const [];
+    Map<String, int?> _$v$FeatureQuotas = const {};
+    Map<int, String> _$v$HttpCodes = const {};
+    Map<LogLevel, bool> _$v$AlertByLevel = const {};
+    Map<GridCoord, String> _$v$ZoneLabels = const {};
+    var _$seen0 = 0;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$ServiceSpecSchema.keyOptions)) {
-        case _$ServiceSpecSchema.keyServiceName:
-        case _$ServiceSpecSchema.aliasKeyServiceNameName:
-          if ((seen._value & _$ServiceSpecSchema.serviceName._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$ServiceSpecSchema._$keyOptions)) {
+        case _$ServiceSpecSchema._$key$ServiceName:
+        case _$ServiceSpecSchema._$aliasKey$ServiceNameName:
+          if ((_$seen0 & _$ServiceSpecSchema._$bit$ServiceName) != 0) {
             throw const CodableException('Duplicate field "service_name"');
           }
-          serviceName = keyed.readString();
-          seen |= _$ServiceSpecSchema.serviceName;
-          break;
-        case _$ServiceSpecSchema.keyLogLevel:
-          final enumIndex = keyed.selectStringIndex(
-            _$ServiceSpecSchema.logLevelKeyOptions,
+          _$v$ServiceName = _$keyed.readString();
+          _$seen0 |= _$ServiceSpecSchema._$bit$ServiceName;
+        case _$ServiceSpecSchema._$key$LogLevel:
+          final _$enumIndex = _$keyed.selectStringIndex(
+            _$ServiceSpecSchema._$enum$LogLevel,
           );
-          if (enumIndex >= 0 && enumIndex < LogLevel.values.length) {
-            logLevel = LogLevel.values[enumIndex];
+          if (_$enumIndex >= 0 && _$enumIndex < LogLevel.values.length) {
+            _$v$LogLevel = LogLevel.values[_$enumIndex];
           } else {
             throw const CodableException('Unknown LogLevel value');
           }
-          break;
-        case _$ServiceSpecSchema.keyMaxRetries:
-          maxRetries = keyed.readInt();
-          break;
-        case _$ServiceSpecSchema.keySampleRate:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            sampleRate = null;
+        case _$ServiceSpecSchema._$key$MaxRetries:
+          _$v$MaxRetries = _$keyed.readInt();
+        case _$ServiceSpecSchema._$key$SampleRate:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$SampleRate = null;
           } else {
-            sampleRate = keyed.readDouble();
+            _$v$SampleRate = _$keyed.readDouble();
           }
-          break;
-        case _$ServiceSpecSchema.keyTlsCertDer:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            tlsCertDer = null;
+        case _$ServiceSpecSchema._$key$TlsCertDer:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$TlsCertDer = null;
           } else {
-            tlsCertDer = keyed.readBytes();
+            _$v$TlsCertDer = _$keyed.readBytes();
           }
-          break;
-        case _$ServiceSpecSchema.keyBounds:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            bounds = null;
+        case _$ServiceSpecSchema._$key$Bounds:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$Bounds = null;
           } else {
-            bounds = keyed.decodeFloat64List();
-            if (bounds.length != 2) {
+            _$v$Bounds = _$keyed.decodeFloat64List();
+            if (_$v$Bounds.length != 2) {
               throw CodableException(
-                'Expected tuple of length 2 for "bounds", got ${bounds.length}',
-                actualValue: bounds.length,
+                'Expected tuple of length 2 for "bounds", got ${_$v$Bounds.length}',
+                actualValue: _$v$Bounds.length,
               );
             }
           }
-          break;
-        case _$ServiceSpecSchema.keyTags:
-          tags = keyed.decodeStringList();
-          break;
-        case _$ServiceSpecSchema.keyFeatureQuotas:
+        case _$ServiceSpecSchema._$key$Tags:
+          _$v$Tags = _$keyed.decodeStringList();
+        case _$ServiceSpecSchema._$key$FeatureQuotas:
           {
-            final k = keyed.nestedDecoder().keyed();
-            final m = <String, int?>{};
-            while (k.moveNextKey()) {
-              final key = k.nextKey();
-              m[key] = k.readNullableInt();
+            final _$k = _$keyed.nestedDecoder().keyed();
+            final _$m = <String, int?>{};
+            while (_$k.moveNextKey()) {
+              final _$key = _$k.nextKey();
+              _$m[_$key] = _$k.readNullableInt();
             }
-            featureQuotas = m;
+            _$v$FeatureQuotas = _$m;
           }
-          break;
-        case _$ServiceSpecSchema.keyHttpCodes:
+        case _$ServiceSpecSchema._$key$HttpCodes:
           {
-            final mDecoder = keyed.nestedDecoder().map();
-            final m = <int, String>{};
-            while (mDecoder.moveNextEntry()) {
-              final key = mDecoder.keyDecoder().singleValue().readInt();
-              m[key] = mDecoder.valueDecoder().singleValue().readString();
+            final _$mDecoder = _$keyed.nestedDecoder().map();
+            final _$m = <int, String>{};
+            while (_$mDecoder.moveNextEntry()) {
+              final _$key = _$mDecoder.keyDecoder().singleValue().readInt();
+              _$m[_$key] = _$mDecoder.valueDecoder().singleValue().readString();
             }
-            httpCodes = m;
+            _$v$HttpCodes = _$m;
           }
-          break;
-        case _$ServiceSpecSchema.keyAlertByLevel:
+        case _$ServiceSpecSchema._$key$AlertByLevel:
           {
-            final mDecoder = keyed.nestedDecoder().map();
-            final m = <LogLevel, bool>{};
-            while (mDecoder.moveNextEntry()) {
-              final rawEnum1Key = mDecoder
+            final _$mDecoder = _$keyed.nestedDecoder().map();
+            final _$m = <LogLevel, bool>{};
+            while (_$mDecoder.moveNextEntry()) {
+              final _$rawEnum1Key = _$mDecoder
                   .keyDecoder()
                   .singleValue()
                   .readString();
-              final enumIdx1Key = _$ServiceSpecSchema.enumLogLevelKeyOptions
-                  .indexOf(rawEnum1Key);
-              if (enumIdx1Key < 0) {
+              final _$enumIdx1Key = _$ServiceSpecSchema._$enum$LogLevel.indexOf(
+                _$rawEnum1Key,
+              );
+              if (_$enumIdx1Key < 0) {
                 throw CodableException(
-                  'Unknown LogLevel value: "$rawEnum1Key"',
-                  actualValue: rawEnum1Key,
+                  'Unknown LogLevel value: "${_$rawEnum1Key}"',
+                  actualValue: _$rawEnum1Key,
                 );
               }
-              final key = LogLevel.values[enumIdx1Key];
-              m[key] = mDecoder.valueDecoder().singleValue().readBool();
+              final _$key = LogLevel.values[_$enumIdx1Key];
+              _$m[_$key] = _$mDecoder.valueDecoder().singleValue().readBool();
             }
-            alertByLevel = m;
+            _$v$AlertByLevel = _$m;
           }
-          break;
-        case _$ServiceSpecSchema.keyZoneLabels:
+        case _$ServiceSpecSchema._$key$ZoneLabels:
           {
-            final mDecoder = keyed.nestedDecoder().map();
-            final m = <GridCoord, String>{};
-            while (mDecoder.moveNextEntry()) {
-              final key = const GridCoordCodable().decode(
-                mDecoder.keyDecoder(),
+            final _$mDecoder = _$keyed.nestedDecoder().map();
+            final _$m = <GridCoord, String>{};
+            while (_$mDecoder.moveNextEntry()) {
+              final _$key = const GridCoordCodable().decode(
+                _$mDecoder.keyDecoder(),
               );
-              m[key] = mDecoder.valueDecoder().singleValue().readString();
+              _$m[_$key] = _$mDecoder.valueDecoder().singleValue().readString();
             }
-            zoneLabels = m;
+            _$v$ZoneLabels = _$m;
           }
-          break;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$ServiceSpecSchema._$validate(_$seen0);
 
     return ServiceSpec(
-      serviceName: serviceName!,
-      logLevel: logLevel,
-      maxRetries: maxRetries,
-      sampleRate: sampleRate,
-      tlsCertDer: tlsCertDer,
-      bounds: bounds,
-      tags: tags,
-      featureQuotas: featureQuotas,
-      httpCodes: httpCodes,
-      alertByLevel: alertByLevel,
-      zoneLabels: zoneLabels,
+      serviceName: _$v$ServiceName!,
+      logLevel: _$v$LogLevel,
+      maxRetries: _$v$MaxRetries,
+      sampleRate: _$v$SampleRate,
+      tlsCertDer: _$v$TlsCertDer,
+      bounds: _$v$Bounds,
+      tags: _$v$Tags,
+      featureQuotas: _$v$FeatureQuotas,
+      httpCodes: _$v$HttpCodes,
+      alertByLevel: _$v$AlertByLevel,
+      zoneLabels: _$v$ZoneLabels,
     );
   }
 
   @override
-  int encodedFieldCount(ServiceSpec instance) {
-    var count$ = 8;
-    if (instance.sampleRate != null) count$++;
-    if (instance.tlsCertDer != null) count$++;
-    if (instance.bounds != null) count$++;
-    return count$;
+  int encodedFieldCount(ServiceSpec _$instance) {
+    var _$count = 8;
+    if (_$instance.sampleRate != null) _$count++;
+    if (_$instance.tlsCertDer != null) _$count++;
+    if (_$instance.bounds != null) _$count++;
+    return _$count;
   }
 
   @override
-  void encodeFields(ServiceSpec instance, KeyedEncoder keyed) {
-    keyed.encodeString(
-      _$ServiceSpecSchema.nameServiceName,
-      instance.serviceName,
+  void encodeFields(ServiceSpec _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeString(
+      _$ServiceSpecSchema._$name$ServiceName,
+      _$instance.serviceName,
     );
-    keyed.encodeString(
-      _$ServiceSpecSchema.nameLogLevel,
-      instance.logLevel.name,
+    _$keyed.encodeString(
+      _$ServiceSpecSchema._$name$LogLevel,
+      _$instance.logLevel.name,
     );
-    keyed.encodeInt(_$ServiceSpecSchema.nameMaxRetries, instance.maxRetries);
-    final v$SampleRate = instance.sampleRate;
-    if (v$SampleRate != null) {
-      keyed.encodeDouble(_$ServiceSpecSchema.nameSampleRate, v$SampleRate);
+    _$keyed.encodeInt(
+      _$ServiceSpecSchema._$name$MaxRetries,
+      _$instance.maxRetries,
+    );
+    final _$v$SampleRate = _$instance.sampleRate;
+    if (_$v$SampleRate != null) {
+      _$keyed.encodeDouble(
+        _$ServiceSpecSchema._$name$SampleRate,
+        _$v$SampleRate,
+      );
     }
-    final v$TlsCertDer = instance.tlsCertDer;
-    if (v$TlsCertDer != null) {
-      keyed.encodeBytes(_$ServiceSpecSchema.nameTlsCertDer, v$TlsCertDer);
+    final _$v$TlsCertDer = _$instance.tlsCertDer;
+    if (_$v$TlsCertDer != null) {
+      _$keyed.encodeBytes(
+        _$ServiceSpecSchema._$name$TlsCertDer,
+        _$v$TlsCertDer,
+      );
     }
-    final v$Bounds = instance.bounds;
-    if (v$Bounds != null) {
-      keyed.encodeDoubleList(_$ServiceSpecSchema.nameBounds, v$Bounds);
+    final _$v$Bounds = _$instance.bounds;
+    if (_$v$Bounds != null) {
+      _$keyed.encodeDoubleList(_$ServiceSpecSchema._$name$Bounds, _$v$Bounds);
     }
-    keyed.encodeStringList(_$ServiceSpecSchema.nameTags, instance.tags);
+    _$keyed.encodeStringList(_$ServiceSpecSchema._$name$Tags, _$instance.tags);
     {
-      final k = keyed
-          .nestedEncoder(_$ServiceSpecSchema.nameFeatureQuotas)
-          .keyed(length: instance.featureQuotas.length);
-      for (final entry in instance.featureQuotas.entries) {
-        if (entry.value case final val1?) {
-          k.encodeInt(entry.key, val1);
+      final _$k = _$keyed
+          .nestedEncoder(_$ServiceSpecSchema._$name$FeatureQuotas)
+          .keyed(length: _$instance.featureQuotas.length);
+      for (final _$entry in _$instance.featureQuotas.entries) {
+        if (_$entry.value case final _$val1?) {
+          _$k.encodeInt(_$entry.key, _$val1);
         } else {
-          k.encodeNull(entry.key);
+          _$k.encodeNull(_$entry.key);
         }
       }
     }
     {
-      final m = keyed
-          .nestedEncoder(_$ServiceSpecSchema.nameHttpCodes)
-          .map(length: instance.httpCodes.length);
-      for (final entry in instance.httpCodes.entries) {
-        m.keyEncoder().singleValue().encodeInt(entry.key);
-        m.valueEncoder().singleValue().encodeString(entry.value);
+      final _$m = _$keyed
+          .nestedEncoder(_$ServiceSpecSchema._$name$HttpCodes)
+          .map(length: _$instance.httpCodes.length);
+      for (final _$entry in _$instance.httpCodes.entries) {
+        _$m.keyEncoder().singleValue().encodeInt(_$entry.key);
+        _$m.valueEncoder().singleValue().encodeString(_$entry.value);
       }
     }
     {
-      final m = keyed
-          .nestedEncoder(_$ServiceSpecSchema.nameAlertByLevel)
-          .map(length: instance.alertByLevel.length);
-      for (final entry in instance.alertByLevel.entries) {
-        m.keyEncoder().singleValue().encodeString(entry.key.name);
-        m.valueEncoder().singleValue().encodeBool(entry.value);
+      final _$m = _$keyed
+          .nestedEncoder(_$ServiceSpecSchema._$name$AlertByLevel)
+          .map(length: _$instance.alertByLevel.length);
+      for (final _$entry in _$instance.alertByLevel.entries) {
+        _$m.keyEncoder().singleValue().encodeString(_$entry.key.name);
+        _$m.valueEncoder().singleValue().encodeBool(_$entry.value);
       }
     }
     {
-      final m = keyed
-          .nestedEncoder(_$ServiceSpecSchema.nameZoneLabels)
-          .map(length: instance.zoneLabels.length);
-      for (final entry in instance.zoneLabels.entries) {
-        const GridCoordCodable().encode(entry.key, m.keyEncoder());
-        m.valueEncoder().singleValue().encodeString(entry.value);
+      final _$m = _$keyed
+          .nestedEncoder(_$ServiceSpecSchema._$name$ZoneLabels)
+          .map(length: _$instance.zoneLabels.length);
+      for (final _$entry in _$instance.zoneLabels.entries) {
+        const GridCoordCodable().encode(_$entry.key, _$m.keyEncoder());
+        _$m.valueEncoder().singleValue().encodeString(_$entry.value);
       }
     }
   }
 
   @override
-  void encode(ServiceSpec instance, Encoder encoder) {
-    var count$ = 8;
-    final v$SampleRate = instance.sampleRate;
-    if (v$SampleRate != null) count$++;
-    final v$TlsCertDer = instance.tlsCertDer;
-    if (v$TlsCertDer != null) count$++;
-    final v$Bounds = instance.bounds;
-    if (v$Bounds != null) count$++;
-    final keyed = encoder.keyed(length: count$);
-    keyed.encodeString(
-      _$ServiceSpecSchema.nameServiceName,
-      instance.serviceName,
+  void encode(ServiceSpec _$instance, Encoder _$encoder) {
+    var _$count = 8;
+    final _$v$SampleRate = _$instance.sampleRate;
+    if (_$v$SampleRate != null) _$count++;
+    final _$v$TlsCertDer = _$instance.tlsCertDer;
+    if (_$v$TlsCertDer != null) _$count++;
+    final _$v$Bounds = _$instance.bounds;
+    if (_$v$Bounds != null) _$count++;
+    final _$keyed = _$encoder.keyed(length: _$count);
+    _$keyed.encodeString(
+      _$ServiceSpecSchema._$name$ServiceName,
+      _$instance.serviceName,
     );
-    keyed.encodeString(
-      _$ServiceSpecSchema.nameLogLevel,
-      instance.logLevel.name,
+    _$keyed.encodeString(
+      _$ServiceSpecSchema._$name$LogLevel,
+      _$instance.logLevel.name,
     );
-    keyed.encodeInt(_$ServiceSpecSchema.nameMaxRetries, instance.maxRetries);
-    if (v$SampleRate != null) {
-      keyed.encodeDouble(_$ServiceSpecSchema.nameSampleRate, v$SampleRate);
+    _$keyed.encodeInt(
+      _$ServiceSpecSchema._$name$MaxRetries,
+      _$instance.maxRetries,
+    );
+    if (_$v$SampleRate != null) {
+      _$keyed.encodeDouble(
+        _$ServiceSpecSchema._$name$SampleRate,
+        _$v$SampleRate,
+      );
     }
-    if (v$TlsCertDer != null) {
-      keyed.encodeBytes(_$ServiceSpecSchema.nameTlsCertDer, v$TlsCertDer);
+    if (_$v$TlsCertDer != null) {
+      _$keyed.encodeBytes(
+        _$ServiceSpecSchema._$name$TlsCertDer,
+        _$v$TlsCertDer,
+      );
     }
-    if (v$Bounds != null) {
-      keyed.encodeDoubleList(_$ServiceSpecSchema.nameBounds, v$Bounds);
+    if (_$v$Bounds != null) {
+      _$keyed.encodeDoubleList(_$ServiceSpecSchema._$name$Bounds, _$v$Bounds);
     }
-    keyed.encodeStringList(_$ServiceSpecSchema.nameTags, instance.tags);
+    _$keyed.encodeStringList(_$ServiceSpecSchema._$name$Tags, _$instance.tags);
     {
-      final k = keyed
-          .nestedEncoder(_$ServiceSpecSchema.nameFeatureQuotas)
-          .keyed(length: instance.featureQuotas.length);
-      for (final entry in instance.featureQuotas.entries) {
-        if (entry.value case final val1?) {
-          k.encodeInt(entry.key, val1);
+      final _$k = _$keyed
+          .nestedEncoder(_$ServiceSpecSchema._$name$FeatureQuotas)
+          .keyed(length: _$instance.featureQuotas.length);
+      for (final _$entry in _$instance.featureQuotas.entries) {
+        if (_$entry.value case final _$val1?) {
+          _$k.encodeInt(_$entry.key, _$val1);
         } else {
-          k.encodeNull(entry.key);
+          _$k.encodeNull(_$entry.key);
         }
       }
     }
     {
-      final m = keyed
-          .nestedEncoder(_$ServiceSpecSchema.nameHttpCodes)
-          .map(length: instance.httpCodes.length);
-      for (final entry in instance.httpCodes.entries) {
-        m.keyEncoder().singleValue().encodeInt(entry.key);
-        m.valueEncoder().singleValue().encodeString(entry.value);
+      final _$m = _$keyed
+          .nestedEncoder(_$ServiceSpecSchema._$name$HttpCodes)
+          .map(length: _$instance.httpCodes.length);
+      for (final _$entry in _$instance.httpCodes.entries) {
+        _$m.keyEncoder().singleValue().encodeInt(_$entry.key);
+        _$m.valueEncoder().singleValue().encodeString(_$entry.value);
       }
     }
     {
-      final m = keyed
-          .nestedEncoder(_$ServiceSpecSchema.nameAlertByLevel)
-          .map(length: instance.alertByLevel.length);
-      for (final entry in instance.alertByLevel.entries) {
-        m.keyEncoder().singleValue().encodeString(entry.key.name);
-        m.valueEncoder().singleValue().encodeBool(entry.value);
+      final _$m = _$keyed
+          .nestedEncoder(_$ServiceSpecSchema._$name$AlertByLevel)
+          .map(length: _$instance.alertByLevel.length);
+      for (final _$entry in _$instance.alertByLevel.entries) {
+        _$m.keyEncoder().singleValue().encodeString(_$entry.key.name);
+        _$m.valueEncoder().singleValue().encodeBool(_$entry.value);
       }
     }
     {
-      final m = keyed
-          .nestedEncoder(_$ServiceSpecSchema.nameZoneLabels)
-          .map(length: instance.zoneLabels.length);
-      for (final entry in instance.zoneLabels.entries) {
-        const GridCoordCodable().encode(entry.key, m.keyEncoder());
-        m.valueEncoder().singleValue().encodeString(entry.value);
+      final _$m = _$keyed
+          .nestedEncoder(_$ServiceSpecSchema._$name$ZoneLabels)
+          .map(length: _$instance.zoneLabels.length);
+      for (final _$entry in _$instance.zoneLabels.entries) {
+        const GridCoordCodable().encode(_$entry.key, _$m.keyEncoder());
+        _$m.valueEncoder().singleValue().encodeString(_$entry.value);
       }
     }
   }

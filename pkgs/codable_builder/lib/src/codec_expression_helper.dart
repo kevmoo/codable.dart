@@ -242,7 +242,7 @@ final class CodecExpressionHelper {
     );
     return _adaptIfNeeded(
       CodecExpr(
-        body: field,
+        body: 'this.$field',
         staticTypeCode: companionMode.typeFor(renderTypeSource(type, _library)),
         isConst: false,
         usesTypeParams: true,
@@ -364,11 +364,11 @@ final class CodecExpressionHelper {
     }
     final body = builder(
       type,
-      targetVar: 'res',
-      decoderExpr: 'd',
+      targetVar: '_\$res',
+      decoderExpr: '_\$d',
       indent: '  ',
     );
-    return '(d) {\n$body  return res;\n}';
+    return '(_\$d) {\n$body  return _\$res;\n}';
   }
 
   String _encodeClosure(DartType type) {
@@ -379,8 +379,13 @@ final class CodecExpressionHelper {
       );
     }
     final typeStr = renderTypeSource(type, _library);
-    final body = builder(type, valueExpr: 'v', encoderExpr: 'e', indent: '  ');
-    return '($typeStr v, e) {\n$body}';
+    final body = builder(
+      type,
+      valueExpr: '_\$v',
+      encoderExpr: '_\$e',
+      indent: '  ',
+    );
+    return '($typeStr _\$v, _\$e) {\n$body}';
   }
 
   static CodecMode _modeForFlags(bool createDecoder, bool createEncoder) =>

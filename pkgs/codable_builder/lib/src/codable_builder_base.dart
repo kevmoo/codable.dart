@@ -25,7 +25,7 @@ class CodableGenerator extends GeneratorForAnnotation<Codable> {
   FutureOr<String> generate(LibraryReader library, BuildStep buildStep) async {
     final generated = await super.generate(library, buildStep);
     if (generated.isEmpty) return generated;
-    return '// ignore_for_file: omit_local_variable_types\n\n$generated';
+    return '// ignore_for_file: type=lint\n\n$generated';
   }
 
   @override
@@ -90,7 +90,11 @@ String generateForModel(ModelDescriptor model) {
         'final class ${model.className}Codable${model.typeParamsDeclaration} '
         'implements $interfaceName {',
       );
-    _writeCompanionFieldsAndConstructor(buffer, model);
+    _writeCompanionFieldsAndConstructor(
+      buffer,
+      model,
+      methodBodies: '$decodeMethods$encodeMethods',
+    );
     for (final section in [decodeMethods, encodeMethods]) {
       if (section.isNotEmpty) {
         buffer
@@ -106,8 +110,9 @@ String generateForModel(ModelDescriptor model) {
 
 void _writeCompanionFieldsAndConstructor(
   StringBuffer buffer,
-  ModelDescriptor model,
-) {
+  ModelDescriptor model, {
+  required String methodBodies,
+}) {
   if (!model.isGeneric) {
     buffer.writeln('  const ${model.className}Codable();');
     return;
@@ -121,6 +126,9 @@ void _writeCompanionFieldsAndConstructor(
     _ => 'Codable',
   };
   for (final tp in model.typeParameters) {
+    if (!methodBodies.contains(tp.codecFieldName)) {
+      buffer.writeln('  // ignore: unused_field');
+    }
     buffer.writeln(
       '  final $paramContractPrefix<${tp.name}> ${tp.codecFieldName};',
     );

@@ -6,6 +6,8 @@ import 'dart:typed_data';
 
 import 'package:codable/codable.dart';
 
+import 'alt_collision_types.dart' as alt;
+
 part 'test_models.g.dart';
 
 @Codable()
@@ -1286,4 +1288,606 @@ final class TightenedNumericSub<T extends num>
   final T number;
 
   const TightenedNumericSub(this.number);
+}
+
+// =============================================================================
+// Redteam Regression Fixtures (Fixes 1-8)
+// =============================================================================
+
+/// Fix 1: 35 required fields (2x 30-bit Smi-safe chunks, spans JS 32-bit edge).
+@Codable()
+final class WideModel35 {
+  final int f00;
+  final int f01;
+  final int f02;
+  final int f03;
+  final int f04;
+  final int f05;
+  final int f06;
+  final int f07;
+  final int f08;
+  final int f09;
+  final int f10;
+  final int f11;
+  final int f12;
+  final int f13;
+  final int f14;
+  final int f15;
+  final int f16;
+  final int f17;
+  final int f18;
+  final int f19;
+  final int f20;
+  final int f21;
+  final int f22;
+  final int f23;
+  final int f24;
+  final int f25;
+  final int f26;
+  final int f27;
+  final int f28;
+  final int f29;
+  final int f30;
+  final int f31;
+  final int f32;
+  final int f33;
+  final int f34;
+
+  const WideModel35({
+    required this.f00,
+    required this.f01,
+    required this.f02,
+    required this.f03,
+    required this.f04,
+    required this.f05,
+    required this.f06,
+    required this.f07,
+    required this.f08,
+    required this.f09,
+    required this.f10,
+    required this.f11,
+    required this.f12,
+    required this.f13,
+    required this.f14,
+    required this.f15,
+    required this.f16,
+    required this.f17,
+    required this.f18,
+    required this.f19,
+    required this.f20,
+    required this.f21,
+    required this.f22,
+    required this.f23,
+    required this.f24,
+    required this.f25,
+    required this.f26,
+    required this.f27,
+    required this.f28,
+    required this.f29,
+    required this.f30,
+    required this.f31,
+    required this.f32,
+    required this.f33,
+    required this.f34,
+  });
+}
+
+/// Fix 1: `useGoldenMask: false` must validate required & duplicate fields.
+@Codable(useGoldenMask: false)
+final class NoGoldenMaskModel {
+  final String id;
+  final String name;
+  final String? tag;
+
+  const NoGoldenMaskModel({required this.id, required this.name, this.tag});
+}
+
+@Codable(useGoldenMask: false)
+final class NoGoldenMaskGeneric<T> {
+  final int id;
+  final T data;
+
+  const NoGoldenMaskGeneric({required this.id, required this.data});
+}
+
+/// Fix 2: Parameterized custom codec revival (positional + named args + const).
+final class ClampedIntCodec implements Codable<int> {
+  final int min;
+  final int max;
+  final int offset;
+
+  const ClampedIntCodec(this.min, this.max, {this.offset = 0});
+
+  @override
+  int decode(Decoder decoder) {
+    final raw = decoder.singleValue().readInt() + offset;
+    return raw.clamp(min, max);
+  }
+
+  @override
+  void encode(int value, Encoder encoder) {
+    encoder.singleValue().encodeInt(value.clamp(min, max) - offset);
+  }
+}
+
+final class _PrivateCodec implements Codable<int> {
+  const _PrivateCodec();
+
+  @override
+  int decode(Decoder decoder) => decoder.singleValue().readInt();
+
+  @override
+  void encode(int value, Encoder encoder) {
+    encoder.singleValue().encodeInt(value);
+  }
+}
+
+final class PrivateCtorCodec implements Codable<int> {
+  const PrivateCtorCodec._();
+
+  @override
+  int decode(Decoder decoder) => decoder.singleValue().readInt();
+
+  @override
+  void encode(int value, Encoder encoder) {
+    encoder.singleValue().encodeInt(value);
+  }
+}
+
+final class NullableStringDecoder implements Decodable<String?> {
+  const NullableStringDecoder();
+
+  @override
+  String? decode(Decoder decoder) => decoder.singleValue().readNullableString();
+}
+
+@Codable()
+final class ParameterizedCodecModel {
+  @CodableKey(codable: ClampedIntCodec(1, 100, offset: 5))
+  final int score;
+
+  @CodableKey(codable: alt.kAltClampedIntCodec)
+  final int level;
+
+  const ParameterizedCodecModel({required this.score, required this.level});
+}
+
+@Codable()
+final class InvalidPrivateCodecModel {
+  @CodableKey(codable: _PrivateCodec())
+  final int value;
+
+  const InvalidPrivateCodecModel({required this.value});
+}
+
+@Codable()
+final class InvalidPrivateCtorCodecModel {
+  @CodableKey(codable: PrivateCtorCodec._())
+  final int value;
+
+  const InvalidPrivateCtorCodecModel({required this.value});
+}
+
+@Codable()
+final class InvalidIncompatibleCodableType {
+  @CodableKey(codable: ClampedIntCodec(0, 10))
+  final String wrongType;
+
+  const InvalidIncompatibleCodableType({required this.wrongType});
+}
+
+@Codable()
+final class InvalidIncompatibleDecoderType {
+  @CodableKey(customDecoder: EpochMsDateTimeDecoder())
+  final String wrongType;
+
+  const InvalidIncompatibleDecoderType({required this.wrongType});
+}
+
+@Codable()
+final class InvalidIncompatibleEncoderType {
+  @CodableKey(customEncoder: EpochMsDateTimeEncoder())
+  final String wrongType;
+
+  const InvalidIncompatibleEncoderType({required this.wrongType});
+}
+
+@Codable()
+final class InvalidNullableDecoderForNonNullField {
+  @CodableKey(customDecoder: NullableStringDecoder())
+  final String nonNull;
+
+  const InvalidNullableDecoderForNonNullField({required this.nonNull});
+}
+
+/// Fix 3: Colliding local & schema identifiers + same-named enums across libs.
+enum Status { open, closed }
+
+@Codable()
+final class CollidingIdentifiersModel {
+  final int seen;
+  final String keyed;
+  final String decoder;
+  final String encoder;
+  final String instance;
+  final String options;
+  final String keyOptions;
+  final String none;
+  final String golden;
+  final String validate;
+  final Map<String, int> m;
+  final Map<String, String> k;
+  final String key;
+  final List<List<int>> l;
+  final List<int> u;
+  final Set<String> s;
+  final UserRole enumIndex;
+  final int? count;
+
+  const CollidingIdentifiersModel({
+    required this.seen,
+    required this.keyed,
+    required this.decoder,
+    required this.encoder,
+    required this.instance,
+    required this.options,
+    required this.keyOptions,
+    required this.none,
+    required this.golden,
+    required this.validate,
+    required this.m,
+    required this.k,
+    required this.key,
+    required this.l,
+    required this.u,
+    required this.s,
+    required this.enumIndex,
+    this.count,
+  });
+}
+
+@Codable()
+final class DualEnumCollisionModel {
+  final Status localStatus;
+  final alt.Status altStatus;
+  final List<Status> localList;
+  final List<alt.Status> altList;
+  final Map<String, alt.Status> altMap;
+
+  const DualEnumCollisionModel({
+    required this.localStatus,
+    required this.altStatus,
+    required this.localList,
+    required this.altList,
+    required this.altMap,
+  });
+}
+
+@Codable()
+final class GenericShadowingBox<K extends Object, V> {
+  final Map<String, V> byName;
+  final Map<K, V> byKey;
+
+  const GenericShadowingBox({required this.byName, required this.byKey});
+}
+
+/// Fix 4: Named constructors, missing getter validation, zero-arg mutable guard.
+@Codable()
+final class NamedCtorModel {
+  final int id;
+  final String label;
+
+  const NamedCtorModel.create({required this.id, required this.label});
+}
+
+@Codable()
+final class NamedCtorPoint {
+  final double x;
+  final double y;
+
+  const NamedCtorPoint.xy(this.x, this.y);
+}
+
+@Codable()
+final class NamedCtorGeneric<T> {
+  final T value;
+
+  const NamedCtorGeneric.wrap(this.value);
+}
+
+@Codable()
+final class EmptyWithComputedGetter {
+  const EmptyWithComputedGetter();
+
+  int get version => 1;
+
+  @override
+  int get hashCode => 0;
+
+  @override
+  bool operator ==(Object other) => other is EmptyWithComputedGetter;
+}
+
+@Codable()
+final class EmptyWithIgnoredField {
+  @CodableKey(ignore: true)
+  final String cache = 'ok';
+
+  EmptyWithIgnoredField();
+}
+
+@Codable(createEncoder: false)
+final class DecodeOnlyComputedModel {
+  final int scaled;
+
+  const DecodeOnlyComputedModel(int rawValue) : scaled = rawValue * 2;
+}
+
+@Codable()
+final class InvalidMissingGetterModel {
+  final int scaled;
+
+  const InvalidMissingGetterModel(int rawValue) : scaled = rawValue * 2;
+}
+
+@Codable()
+final class InvalidMutableZeroArgModel {
+  String name = '';
+  int age = 0;
+
+  InvalidMutableZeroArgModel();
+}
+
+/// Fix 5: Enum `KeyOptions` emitted for encode-only & custom-decoded envelopes.
+@Codable(createDecoder: false)
+final class EncodeOnlyEnumEnvelopeModel {
+  final Envelope<UserRole> wrapped;
+
+  const EncodeOnlyEnumEnvelopeModel({required this.wrapped});
+}
+
+final class EnvelopeRoleDecoder implements Decodable<Envelope<UserRole>> {
+  const EnvelopeRoleDecoder();
+
+  @override
+  Envelope<UserRole> decode(Decoder decoder) {
+    final mapped = decoder.mapped();
+    final roleName = mapped.readString('data');
+    return Envelope<UserRole>(
+      status: mapped.readInt('status'),
+      data: UserRole.values.byName(roleName),
+    );
+  }
+}
+
+@Codable()
+final class CustomDecodedEnumEnvelopeModel {
+  @CodableKey(customDecoder: EnvelopeRoleDecoder())
+  final Envelope<UserRole> wrapped;
+
+  const CustomDecodedEnumEnvelopeModel({required this.wrapped});
+}
+
+/// Fix 6: Polymorphic self-inclusion guard & user classes named Map/Set/List.
+@Codable(
+  discriminatorKey: 'kind',
+  subtypes: [InvalidSelfPolymorphicBase, SelfPolySub],
+)
+class InvalidSelfPolymorphicBase {
+  const InvalidSelfPolymorphicBase();
+}
+
+@Codable()
+final class SelfPolySub extends InvalidSelfPolymorphicBase {
+  final String name;
+
+  const SelfPolySub({required this.name});
+}
+
+@Codable()
+final class ShadowedCollectionNamesModel {
+  final alt.Map customMap;
+  final alt.Set customSet;
+  final alt.List customList;
+  final List<alt.Map> customMapList;
+  final Map<String, alt.Set> mapOfCustomSet;
+
+  const ShadowedCollectionNamesModel({
+    required this.customMap,
+    required this.customSet,
+    required this.customList,
+    required this.customMapList,
+    required this.mapOfCustomSet,
+  });
+}
+
+/// Fix 7: `isUniformDoubleModel` safety guards (defaults & ignored params).
+@Codable()
+final class DoubleWithDefaultModel {
+  final double x;
+  final double y;
+  final double z;
+
+  const DoubleWithDefaultModel({
+    required this.x,
+    required this.y,
+    this.z = 0.0,
+  });
+}
+
+@Codable()
+final class DoubleWithIgnoredRequiredNamed {
+  final double x;
+  final double y;
+  final int hidden;
+
+  const DoubleWithIgnoredRequiredNamed({
+    required this.x,
+    required this.y,
+    @CodableKey(ignore: true, defaultValue: 7) required this.hidden,
+  });
+}
+
+@Codable()
+final class DoubleWithIgnoredPositional {
+  final double x;
+  final double y;
+  final int tag;
+
+  const DoubleWithIgnoredPositional(
+    this.x,
+    this.y, [
+    @CodableKey(ignore: true) this.tag = 9,
+  ]);
+}
+
+@Codable()
+final class DoubleWithIgnoredOptionalNamedDefault {
+  final double x;
+  final double y;
+  final int? hidden;
+
+  const DoubleWithIgnoredOptionalNamedDefault({
+    required this.x,
+    required this.y,
+    @CodableKey(ignore: true, defaultValue: 7) this.hidden,
+  });
+}
+
+// =============================================================================
+// Wave 4 Regression Fixtures (A7-A10)
+// =============================================================================
+
+int _decodeLocalPlusOne(Decoder decoder) => decoder.singleValue().readInt() + 1;
+
+void _encodeLocalMinusOne(int value, Encoder encoder) {
+  encoder.singleValue().encodeInt(value - 1);
+}
+
+const kLocalFromFunctionsCodec = Codable<int>.fromFunctions(
+  decode: _decodeLocalPlusOne,
+  encode: _encodeLocalMinusOne,
+);
+
+@Codable()
+final class FromFunctionsCodecModel {
+  @CodableKey(codable: kLocalFromFunctionsCodec)
+  final int localVal;
+
+  @CodableKey(codable: alt.kFromFunctionsIntCodec)
+  final int altVal;
+
+  const FromFunctionsCodecModel({required this.localVal, required this.altVal});
+}
+
+mixin AuditTimestampMixin {
+  final int createdAtMs = 12345;
+}
+
+class BaseEntity {
+  final String tag = 'base';
+
+  const BaseEntity();
+}
+
+@Codable()
+final class ZeroArgSubclassWithMixin extends BaseEntity
+    with AuditTimestampMixin {
+  final List<String> _cache = [];
+
+  ZeroArgSubclassWithMixin();
+
+  int get cacheLength => _cache.length;
+}
+
+@Codable()
+final class EmptyGeneric<T> {
+  const EmptyGeneric();
+}
+
+final class TransformIntCodec implements Codable<int> {
+  final int Function(int) fn;
+  final alt.AltRange range;
+
+  const TransformIntCodec(this.fn, {this.range = const alt.AltRange(0)});
+
+  @override
+  int decode(Decoder decoder) {
+    final value = fn(decoder.singleValue().readInt());
+    return value < range.min ? range.min : value;
+  }
+
+  @override
+  void encode(int value, Encoder encoder) {
+    encoder.singleValue().encodeInt(value);
+  }
+}
+
+@Codable()
+final class TearOffAndStaticConstCodecModel {
+  @CodableKey(codable: TransformIntCodec(alt.doubleInt, range: alt.AltRange(0)))
+  final int doubled;
+
+  @CodableKey(codable: TransformIntCodec(alt.AltIntOps.triple))
+  final int tripled;
+
+  const TearOffAndStaticConstCodecModel({
+    required this.doubled,
+    required this.tripled,
+  });
+}
+
+@Codable()
+final class ValidTypeLiteralCodecModel {
+  @CodableKey(codable: ZipCodeDecoder)
+  final String zip;
+
+  const ValidTypeLiteralCodecModel({required this.zip});
+}
+
+@Codable()
+final class InvalidTypeLiteralParameterizedCodec {
+  @CodableKey(codable: ClampedIntCodec)
+  final int value;
+
+  const InvalidTypeLiteralParameterizedCodec({required this.value});
+}
+
+abstract class AbstractIntCodec implements Codable<int> {
+  const AbstractIntCodec();
+}
+
+@Codable()
+final class InvalidTypeLiteralAbstractCodec {
+  @CodableKey(codable: AbstractIntCodec)
+  final int value;
+
+  const InvalidTypeLiteralAbstractCodec({required this.value});
+}
+
+final class NonConstIntCodec implements Codable<int> {
+  NonConstIntCodec();
+
+  @override
+  int decode(Decoder decoder) => decoder.singleValue().readInt();
+
+  @override
+  void encode(int value, Encoder encoder) {
+    encoder.singleValue().encodeInt(value);
+  }
+}
+
+@Codable()
+final class InvalidTypeLiteralNonConstCodec {
+  @CodableKey(codable: NonConstIntCodec)
+  final int value;
+
+  const InvalidTypeLiteralNonConstCodec({required this.value});
+}
+
+@Codable()
+final class InvalidIncompatibleGetterTypeModel {
+  int? get x => null;
+
+  const InvalidIncompatibleGetterTypeModel(int x);
 }

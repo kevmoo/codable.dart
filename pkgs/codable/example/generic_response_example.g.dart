@@ -8,70 +8,58 @@ part of 'generic_response_example.dart';
 // CodableGenerator
 // **************************************************************************
 
-// ignore_for_file: omit_local_variable_types
+// ignore_for_file: type=lint
 
 // =============================================================================
 // 1. Unified Schema Descriptor for BaseResponse
 // =============================================================================
 extension type const _$BaseResponseSchema(int _value) {
   // String Name Constants
-  static const String nameStatus = 'status';
-  static const String nameMessage = 'message';
-  static const String nameData = 'data';
+  static const String _$name$Status = 'status';
+  static const String _$name$Message = 'message';
+  static const String _$name$Data = 'data';
 
   // Key Indices for selectKeyIndex()
-  static const int keyStatus = 0;
-  static const int keyMessage = 1;
-  static const int keyData = 2;
+  static const int _$key$Status = 0;
+  static const int _$key$Message = 1;
+  static const int _$key$Data = 2;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$BaseResponseSchema.nameStatus,
-    _$BaseResponseSchema.nameMessage,
-    _$BaseResponseSchema.nameData,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$BaseResponseSchema._$name$Status,
+    _$BaseResponseSchema._$name$Message,
+    _$BaseResponseSchema._$name$Data,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$BaseResponseSchema none = _$BaseResponseSchema(0);
-  static const int _statusBit = 1 << 0;
-  static const _$BaseResponseSchema status = _$BaseResponseSchema(_statusBit);
-  static const int _messageBit = 1 << 1;
-  static const _$BaseResponseSchema message = _$BaseResponseSchema(_messageBit);
-  static const int _dataBit = 1 << 2;
-  static const _$BaseResponseSchema data = _$BaseResponseSchema(_dataBit);
+  static const int _$bit$Status = 1 << 0;
+  static const int _$bit$Message = 1 << 1;
+  static const int _$bit$Data = 1 << 2;
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$BaseResponseSchema golden = _$BaseResponseSchema(
-    _statusBit | _messageBit | _dataBit,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Status | _$bit$Message | _$bit$Data;
 
   @pragma('vm:prefer-inline')
-  _$BaseResponseSchema operator |(_$BaseResponseSchema other) =>
-      _$BaseResponseSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _statusBit) == 0) {
-      missing.add(nameStatus);
+  static Never _$throwMissingFields(int _$seen0) {
+    final _$missing = <String>[];
+    if ((_$seen0 & _$bit$Status) == 0) {
+      _$missing.add(_$name$Status);
     }
-    if ((_value & _messageBit) == 0) {
-      missing.add(nameMessage);
+    if ((_$seen0 & _$bit$Message) == 0) {
+      _$missing.add(_$name$Message);
     }
-    if ((_value & _dataBit) == 0) {
-      missing.add(nameData);
+    if ((_$seen0 & _$bit$Data) == 0) {
+      _$missing.add(_$name$Data);
     }
     throw CodableException(
-      'Missing required fields for BaseResponse: ${missing.join(", ")}',
+      'Missing required fields for BaseResponse: ${_$missing.join(", ")}',
     );
   }
 }
@@ -85,84 +73,90 @@ final class BaseResponseCodable<T> implements KeyedCodable<BaseResponse<T>> {
   const BaseResponseCodable(this._$t);
 
   @override
-  BaseResponse<T> decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$BaseResponseSchema.keyOptions);
+  BaseResponse<T> decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$BaseResponseSchema._$keyOptions);
 
-    int? status;
-    String? message;
-    T? data;
-    var seen = _$BaseResponseSchema.none;
+    int? _$v$Status;
+    String? _$v$Message;
+    T? _$v$Data;
+    var _$seen0 = 0;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$BaseResponseSchema.keyOptions)) {
-        case _$BaseResponseSchema.keyStatus:
-          if ((seen._value & _$BaseResponseSchema.status._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$BaseResponseSchema._$keyOptions)) {
+        case _$BaseResponseSchema._$key$Status:
+          if ((_$seen0 & _$BaseResponseSchema._$bit$Status) != 0) {
             throw const CodableException('Duplicate field "status"');
           }
-          status = keyed.readInt();
-          seen |= _$BaseResponseSchema.status;
-          break;
-        case _$BaseResponseSchema.keyMessage:
-          if ((seen._value & _$BaseResponseSchema.message._value) != 0) {
+          _$v$Status = _$keyed.readInt();
+          _$seen0 |= _$BaseResponseSchema._$bit$Status;
+        case _$BaseResponseSchema._$key$Message:
+          if ((_$seen0 & _$BaseResponseSchema._$bit$Message) != 0) {
             throw const CodableException('Duplicate field "message"');
           }
-          message = keyed.readString();
-          seen |= _$BaseResponseSchema.message;
-          break;
-        case _$BaseResponseSchema.keyData:
-          if ((seen._value & _$BaseResponseSchema.data._value) != 0) {
+          _$v$Message = _$keyed.readString();
+          _$seen0 |= _$BaseResponseSchema._$bit$Message;
+        case _$BaseResponseSchema._$key$Data:
+          if ((_$seen0 & _$BaseResponseSchema._$bit$Data) != 0) {
             throw const CodableException('Duplicate field "data"');
           }
-          if (keyed.isNextNull() && null is T) {
-            keyed.readNull();
-            data = null as T;
+          if (_$keyed.isNextNull() && null is T) {
+            _$keyed.readNull();
+            _$v$Data = null as T;
           } else {
-            data = keyed.decodeValue(_$t);
+            _$v$Data = _$keyed.decodeValue(this._$t);
           }
-          seen |= _$BaseResponseSchema.data;
-          break;
+          _$seen0 |= _$BaseResponseSchema._$bit$Data;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     if (null is T) {
-      seen |= _$BaseResponseSchema.data;
+      _$seen0 |= _$BaseResponseSchema._$bit$Data;
     }
     // Inlined fast-path check
-    seen.validate();
+    _$BaseResponseSchema._$validate(_$seen0);
 
-    return BaseResponse<T>(status: status!, message: message!, data: data as T);
+    return BaseResponse<T>(
+      status: _$v$Status!,
+      message: _$v$Message!,
+      data: _$v$Data as T,
+    );
   }
 
   @override
-  int encodedFieldCount(BaseResponse<T> instance) {
-    var count$ = 2;
-    if (instance.data != null) count$++;
-    return count$;
+  int encodedFieldCount(BaseResponse<T> _$instance) {
+    var _$count = 2;
+    if (_$instance.data != null) _$count++;
+    return _$count;
   }
 
   @override
-  void encodeFields(BaseResponse<T> instance, KeyedEncoder keyed) {
-    keyed.encodeInt(_$BaseResponseSchema.nameStatus, instance.status);
-    keyed.encodeString(_$BaseResponseSchema.nameMessage, instance.message);
-    final v$Data = instance.data;
-    if (v$Data != null) {
-      keyed.encodeValue(_$BaseResponseSchema.nameData, v$Data, _$t);
+  void encodeFields(BaseResponse<T> _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeInt(_$BaseResponseSchema._$name$Status, _$instance.status);
+    _$keyed.encodeString(
+      _$BaseResponseSchema._$name$Message,
+      _$instance.message,
+    );
+    final _$v$Data = _$instance.data;
+    if (_$v$Data != null) {
+      _$keyed.encodeValue(_$BaseResponseSchema._$name$Data, _$v$Data, this._$t);
     }
   }
 
   @override
-  void encode(BaseResponse<T> instance, Encoder encoder) {
-    var count$ = 2;
-    final v$Data = instance.data;
-    if (v$Data != null) count$++;
-    final keyed = encoder.keyed(length: count$);
-    keyed.encodeInt(_$BaseResponseSchema.nameStatus, instance.status);
-    keyed.encodeString(_$BaseResponseSchema.nameMessage, instance.message);
-    if (v$Data != null) {
-      keyed.encodeValue(_$BaseResponseSchema.nameData, v$Data, _$t);
+  void encode(BaseResponse<T> _$instance, Encoder _$encoder) {
+    var _$count = 2;
+    final _$v$Data = _$instance.data;
+    if (_$v$Data != null) _$count++;
+    final _$keyed = _$encoder.keyed(length: _$count);
+    _$keyed.encodeInt(_$BaseResponseSchema._$name$Status, _$instance.status);
+    _$keyed.encodeString(
+      _$BaseResponseSchema._$name$Message,
+      _$instance.message,
+    );
+    if (_$v$Data != null) {
+      _$keyed.encodeValue(_$BaseResponseSchema._$name$Data, _$v$Data, this._$t);
     }
   }
 }
@@ -172,56 +166,47 @@ final class BaseResponseCodable<T> implements KeyedCodable<BaseResponse<T>> {
 // =============================================================================
 extension type const _$ArticleSchema(int _value) {
   // String Name Constants
-  static const String nameId = 'id';
-  static const String nameTitle = 'title';
-  static const String nameAuthor = 'author';
+  static const String _$name$Id = 'id';
+  static const String _$name$Title = 'title';
+  static const String _$name$Author = 'author';
 
   // Key Indices for selectKeyIndex()
-  static const int keyId = 0;
-  static const int keyTitle = 1;
-  static const int keyAuthor = 2;
+  static const int _$key$Id = 0;
+  static const int _$key$Title = 1;
+  static const int _$key$Author = 2;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$ArticleSchema.nameId,
-    _$ArticleSchema.nameTitle,
-    _$ArticleSchema.nameAuthor,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$ArticleSchema._$name$Id,
+    _$ArticleSchema._$name$Title,
+    _$ArticleSchema._$name$Author,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$ArticleSchema none = _$ArticleSchema(0);
-  static const int _idBit = 1 << 0;
-  static const _$ArticleSchema id = _$ArticleSchema(_idBit);
-  static const int _titleBit = 1 << 1;
-  static const _$ArticleSchema title = _$ArticleSchema(_titleBit);
+  static const int _$bit$Id = 1 << 0;
+  static const int _$bit$Title = 1 << 1;
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$ArticleSchema golden = _$ArticleSchema(_idBit | _titleBit);
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Id | _$bit$Title;
 
   @pragma('vm:prefer-inline')
-  _$ArticleSchema operator |(_$ArticleSchema other) =>
-      _$ArticleSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _idBit) == 0) {
-      missing.add(nameId);
+  static Never _$throwMissingFields(int _$seen0) {
+    final _$missing = <String>[];
+    if ((_$seen0 & _$bit$Id) == 0) {
+      _$missing.add(_$name$Id);
     }
-    if ((_value & _titleBit) == 0) {
-      missing.add(nameTitle);
+    if ((_$seen0 & _$bit$Title) == 0) {
+      _$missing.add(_$name$Title);
     }
     throw CodableException(
-      'Missing required fields for Article: ${missing.join(", ")}',
+      'Missing required fields for Article: ${_$missing.join(", ")}',
     );
   }
 }
@@ -233,83 +218,79 @@ final class ArticleCodable implements KeyedCodable<Article> {
   const ArticleCodable();
 
   @override
-  Article decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$ArticleSchema.keyOptions);
+  Article decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$ArticleSchema._$keyOptions);
 
-    int? id;
-    String? title;
-    User? author;
-    var seen = _$ArticleSchema.none;
+    int? _$v$Id;
+    String? _$v$Title;
+    User? _$v$Author;
+    var _$seen0 = 0;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$ArticleSchema.keyOptions)) {
-        case _$ArticleSchema.keyId:
-          if ((seen._value & _$ArticleSchema.id._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$ArticleSchema._$keyOptions)) {
+        case _$ArticleSchema._$key$Id:
+          if ((_$seen0 & _$ArticleSchema._$bit$Id) != 0) {
             throw const CodableException('Duplicate field "id"');
           }
-          id = keyed.readInt();
-          seen |= _$ArticleSchema.id;
-          break;
-        case _$ArticleSchema.keyTitle:
-          if ((seen._value & _$ArticleSchema.title._value) != 0) {
+          _$v$Id = _$keyed.readInt();
+          _$seen0 |= _$ArticleSchema._$bit$Id;
+        case _$ArticleSchema._$key$Title:
+          if ((_$seen0 & _$ArticleSchema._$bit$Title) != 0) {
             throw const CodableException('Duplicate field "title"');
           }
-          title = keyed.readString();
-          seen |= _$ArticleSchema.title;
-          break;
-        case _$ArticleSchema.keyAuthor:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            author = null;
+          _$v$Title = _$keyed.readString();
+          _$seen0 |= _$ArticleSchema._$bit$Title;
+        case _$ArticleSchema._$key$Author:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$Author = null;
           } else {
-            author = const UserCodable().decode(keyed.nestedDecoder());
+            _$v$Author = const UserCodable().decode(_$keyed.nestedDecoder());
           }
-          break;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$ArticleSchema._$validate(_$seen0);
 
-    return Article(id: id!, title: title!, author: author);
+    return Article(id: _$v$Id!, title: _$v$Title!, author: _$v$Author);
   }
 
   @override
-  int encodedFieldCount(Article instance) {
-    var count$ = 2;
-    if (instance.author != null) count$++;
-    return count$;
+  int encodedFieldCount(Article _$instance) {
+    var _$count = 2;
+    if (_$instance.author != null) _$count++;
+    return _$count;
   }
 
   @override
-  void encodeFields(Article instance, KeyedEncoder keyed) {
-    keyed.encodeInt(_$ArticleSchema.nameId, instance.id);
-    keyed.encodeString(_$ArticleSchema.nameTitle, instance.title);
-    final v$Author = instance.author;
-    if (v$Author != null) {
-      keyed.encodeValue(
-        _$ArticleSchema.nameAuthor,
-        v$Author,
+  void encodeFields(Article _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeInt(_$ArticleSchema._$name$Id, _$instance.id);
+    _$keyed.encodeString(_$ArticleSchema._$name$Title, _$instance.title);
+    final _$v$Author = _$instance.author;
+    if (_$v$Author != null) {
+      _$keyed.encodeValue(
+        _$ArticleSchema._$name$Author,
+        _$v$Author,
         const UserCodable(),
       );
     }
   }
 
   @override
-  void encode(Article instance, Encoder encoder) {
-    var count$ = 2;
-    final v$Author = instance.author;
-    if (v$Author != null) count$++;
-    final keyed = encoder.keyed(length: count$);
-    keyed.encodeInt(_$ArticleSchema.nameId, instance.id);
-    keyed.encodeString(_$ArticleSchema.nameTitle, instance.title);
-    if (v$Author != null) {
-      keyed.encodeValue(
-        _$ArticleSchema.nameAuthor,
-        v$Author,
+  void encode(Article _$instance, Encoder _$encoder) {
+    var _$count = 2;
+    final _$v$Author = _$instance.author;
+    if (_$v$Author != null) _$count++;
+    final _$keyed = _$encoder.keyed(length: _$count);
+    _$keyed.encodeInt(_$ArticleSchema._$name$Id, _$instance.id);
+    _$keyed.encodeString(_$ArticleSchema._$name$Title, _$instance.title);
+    if (_$v$Author != null) {
+      _$keyed.encodeValue(
+        _$ArticleSchema._$name$Author,
+        _$v$Author,
         const UserCodable(),
       );
     }
@@ -321,53 +302,44 @@ final class ArticleCodable implements KeyedCodable<Article> {
 // =============================================================================
 extension type const _$UserSchema(int _value) {
   // String Name Constants
-  static const String nameId = 'id';
-  static const String nameEmail = 'email';
+  static const String _$name$Id = 'id';
+  static const String _$name$Email = 'email';
 
   // Key Indices for selectKeyIndex()
-  static const int keyId = 0;
-  static const int keyEmail = 1;
+  static const int _$key$Id = 0;
+  static const int _$key$Email = 1;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$UserSchema.nameId,
-    _$UserSchema.nameEmail,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$UserSchema._$name$Id,
+    _$UserSchema._$name$Email,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$UserSchema none = _$UserSchema(0);
-  static const int _idBit = 1 << 0;
-  static const _$UserSchema id = _$UserSchema(_idBit);
-  static const int _emailBit = 1 << 1;
-  static const _$UserSchema email = _$UserSchema(_emailBit);
+  static const int _$bit$Id = 1 << 0;
+  static const int _$bit$Email = 1 << 1;
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$UserSchema golden = _$UserSchema(_idBit | _emailBit);
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Id | _$bit$Email;
 
   @pragma('vm:prefer-inline')
-  _$UserSchema operator |(_$UserSchema other) =>
-      _$UserSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _idBit) == 0) {
-      missing.add(nameId);
+  static Never _$throwMissingFields(int _$seen0) {
+    final _$missing = <String>[];
+    if ((_$seen0 & _$bit$Id) == 0) {
+      _$missing.add(_$name$Id);
     }
-    if ((_value & _emailBit) == 0) {
-      missing.add(nameEmail);
+    if ((_$seen0 & _$bit$Email) == 0) {
+      _$missing.add(_$name$Email);
     }
     throw CodableException(
-      'Missing required fields for User: ${missing.join(", ")}',
+      'Missing required fields for User: ${_$missing.join(", ")}',
     );
   }
 }
@@ -379,52 +351,49 @@ final class UserCodable implements KeyedCodable<User> {
   const UserCodable();
 
   @override
-  User decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$UserSchema.keyOptions);
+  User decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$UserSchema._$keyOptions);
 
-    int? id;
-    String? email;
-    var seen = _$UserSchema.none;
+    int? _$v$Id;
+    String? _$v$Email;
+    var _$seen0 = 0;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$UserSchema.keyOptions)) {
-        case _$UserSchema.keyId:
-          if ((seen._value & _$UserSchema.id._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$UserSchema._$keyOptions)) {
+        case _$UserSchema._$key$Id:
+          if ((_$seen0 & _$UserSchema._$bit$Id) != 0) {
             throw const CodableException('Duplicate field "id"');
           }
-          id = keyed.readInt();
-          seen |= _$UserSchema.id;
-          break;
-        case _$UserSchema.keyEmail:
-          if ((seen._value & _$UserSchema.email._value) != 0) {
+          _$v$Id = _$keyed.readInt();
+          _$seen0 |= _$UserSchema._$bit$Id;
+        case _$UserSchema._$key$Email:
+          if ((_$seen0 & _$UserSchema._$bit$Email) != 0) {
             throw const CodableException('Duplicate field "email"');
           }
-          email = keyed.readString();
-          seen |= _$UserSchema.email;
-          break;
+          _$v$Email = _$keyed.readString();
+          _$seen0 |= _$UserSchema._$bit$Email;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$UserSchema._$validate(_$seen0);
 
-    return User(id: id!, email: email!);
+    return User(id: _$v$Id!, email: _$v$Email!);
   }
 
   @override
-  int encodedFieldCount(User instance) => 2;
+  int encodedFieldCount(User _$instance) => 2;
 
   @override
-  void encodeFields(User instance, KeyedEncoder keyed) {
-    keyed.encodeInt(_$UserSchema.nameId, instance.id);
-    keyed.encodeString(_$UserSchema.nameEmail, instance.email);
+  void encodeFields(User _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeInt(_$UserSchema._$name$Id, _$instance.id);
+    _$keyed.encodeString(_$UserSchema._$name$Email, _$instance.email);
   }
 
   @override
-  void encode(User instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 2));
+  void encode(User _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 2));
   }
 }

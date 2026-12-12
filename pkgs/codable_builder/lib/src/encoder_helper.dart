@@ -87,18 +87,18 @@ final class EncoderGeneratorHelper {
     raw.writeln('@override');
     if (dynamicCountFields.isEmpty) {
       raw.writeln(
-        'int encodedFieldCount($targetType instance) => '
+        'int encodedFieldCount($targetType _\$instance) => '
         '${nonIgnoredFields.length};',
       );
       return;
     }
     final fixedCount = nonIgnoredFields.length - dynamicCountFields.length;
-    raw.writeln('int encodedFieldCount($targetType instance) {');
-    raw.writeln('  var count\$ = $fixedCount;');
+    raw.writeln('int encodedFieldCount($targetType _\$instance) {');
+    raw.writeln('  var _\$count = $fixedCount;');
     for (final field in dynamicCountFields) {
-      raw.writeln('  if (instance.${field.name} != null) count\$++;');
+      raw.writeln('  if (_\$instance.${field.name} != null) _\$count++;');
     }
-    raw.writeln('  return count\$;');
+    raw.writeln('  return _\$count;');
     raw.writeln('}');
   }
 
@@ -110,22 +110,22 @@ final class EncoderGeneratorHelper {
     final schemaName = '_\$${model.className}Schema';
     raw.writeln('@override');
     raw.writeln(
-      'void encodeFields($targetType instance, KeyedEncoder keyed) {',
+      'void encodeFields($targetType _\$instance, KeyedEncoder _\$keyed) {',
     );
     for (final field in nonIgnoredFields) {
       final suffix = field.schemaSuffix;
-      final keyExpr = '$schemaName.name$suffix';
+      final keyExpr = '$schemaName._\$name\$$suffix';
       if (_isDynamicallyOmittedField(field)) {
-        raw.writeln('  final v\$$suffix = instance.${field.name};');
-        raw.writeln('  if (v\$$suffix != null) {');
-        _writeFieldEncode(raw, field, keyExpr, 'v\$$suffix', indent: '    ');
+        raw.writeln('  final _\$v\$$suffix = _\$instance.${field.name};');
+        raw.writeln('  if (_\$v\$$suffix != null) {');
+        _writeFieldEncode(raw, field, keyExpr, '_\$v\$$suffix', indent: '    ');
         raw.writeln('  }');
       } else {
         _writeFieldEncode(
           raw,
           field,
           keyExpr,
-          'instance.${field.name}',
+          '_\$instance.${field.name}',
           indent: '  ',
         );
       }
@@ -140,16 +140,16 @@ final class EncoderGeneratorHelper {
   ) {
     final targetType = model.instantiatedClassName;
     raw.writeln('@override');
-    raw.writeln('void encode($targetType instance, Encoder encoder) {');
+    raw.writeln('void encode($targetType _\$instance, Encoder _\$encoder) {');
     if (nonIgnoredFields.isEmpty) {
-      raw.writeln('  encoder.keyed(length: 0);');
+      raw.writeln('  _\$encoder.keyed(length: 0);');
       raw.writeln('}');
       return;
     }
     if (dynamicCountFields.isEmpty) {
       raw.writeln(
-        '  encodeFields(instance, '
-        'encoder.keyed(length: ${nonIgnoredFields.length}));',
+        '  encodeFields(_\$instance, '
+        '_\$encoder.keyed(length: ${nonIgnoredFields.length}));',
       );
       raw.writeln('}');
       return;
@@ -158,28 +158,28 @@ final class EncoderGeneratorHelper {
     final schemaName = '_\$${model.className}Schema';
     final fixedNonNullCount =
         nonIgnoredFields.length - dynamicCountFields.length;
-    raw.writeln('  var count\$ = $fixedNonNullCount;');
+    raw.writeln('  var _\$count = $fixedNonNullCount;');
     for (final field in dynamicCountFields) {
       final suffix = field.schemaSuffix;
-      raw.writeln('  final v\$$suffix = instance.${field.name};');
-      raw.writeln('  if (v\$$suffix != null) count\$++;');
+      raw.writeln('  final _\$v\$$suffix = _\$instance.${field.name};');
+      raw.writeln('  if (_\$v\$$suffix != null) _\$count++;');
     }
-    raw.writeln('  final keyed = encoder.keyed(length: count\$);');
+    raw.writeln('  final _\$keyed = _\$encoder.keyed(length: _\$count);');
 
     for (final field in nonIgnoredFields) {
       final suffix = field.schemaSuffix;
-      final keyExpr = '$schemaName.name$suffix';
+      final keyExpr = '$schemaName._\$name\$$suffix';
 
       if (_isDynamicallyOmittedField(field)) {
-        raw.writeln('  if (v\$$suffix != null) {');
-        _writeFieldEncode(raw, field, keyExpr, 'v\$$suffix', indent: '    ');
+        raw.writeln('  if (_\$v\$$suffix != null) {');
+        _writeFieldEncode(raw, field, keyExpr, '_\$v\$$suffix', indent: '    ');
         raw.writeln('  }');
       } else {
         _writeFieldEncode(
           raw,
           field,
           keyExpr,
-          'instance.${field.name}',
+          '_\$instance.${field.name}',
           indent: '  ',
         );
       }
@@ -198,29 +198,31 @@ final class EncoderGeneratorHelper {
   }) {
     switch (categoryOverride ?? field.category) {
       case TypeCategory.primitiveInt:
-        buffer.writeln('${indent}keyed.encodeInt($keyExpr, $access);');
+        buffer.writeln('${indent}_\$keyed.encodeInt($keyExpr, $access);');
       case TypeCategory.primitiveDouble:
-        buffer.writeln('${indent}keyed.encodeDouble($keyExpr, $access);');
+        buffer.writeln('${indent}_\$keyed.encodeDouble($keyExpr, $access);');
       case TypeCategory.primitiveNum:
         buffer.writeln('${indent}switch ($access) {');
-        buffer.writeln('$indent  case final int v:');
-        buffer.writeln('$indent    keyed.encodeInt($keyExpr, v);');
-        buffer.writeln('$indent  case final v:');
+        buffer.writeln('$indent  case final int _\$v:');
+        buffer.writeln('$indent    _\$keyed.encodeInt($keyExpr, _\$v);');
+        buffer.writeln('$indent  case final _\$v:');
         buffer.writeln(
-          '$indent    keyed.encodeDouble($keyExpr, v.toDouble());',
+          '$indent    _\$keyed.encodeDouble($keyExpr, _\$v.toDouble());',
         );
         buffer.writeln('$indent}');
       case TypeCategory.primitiveString:
-        buffer.writeln('${indent}keyed.encodeString($keyExpr, $access);');
+        buffer.writeln('${indent}_\$keyed.encodeString($keyExpr, $access);');
       case TypeCategory.primitiveBool:
-        buffer.writeln('${indent}keyed.encodeBool($keyExpr, $access);');
+        buffer.writeln('${indent}_\$keyed.encodeBool($keyExpr, $access);');
       case TypeCategory.enumType:
-        buffer.writeln('${indent}keyed.encodeString($keyExpr, $access.name);');
+        buffer.writeln(
+          '${indent}_\$keyed.encodeString($keyExpr, $access.name);',
+        );
       case TypeCategory.custom:
         final customEncoder = field.customEncoderCode;
         if (customEncoder != null) {
           buffer.writeln(
-            '${indent}keyed.encodeValue($keyExpr, $access, $customEncoder);',
+            '${indent}_\$keyed.encodeValue($keyExpr, $access, $customEncoder);',
           );
         } else {
           _writeFieldEncode(
@@ -236,7 +238,7 @@ final class EncoderGeneratorHelper {
         final tupleMethod = isIntegerTupleTargetType(field.type)
             ? 'encodeIntList'
             : 'encodeDoubleList';
-        buffer.writeln('${indent}keyed.$tupleMethod($keyExpr, $access);');
+        buffer.writeln('${indent}_\$keyed.$tupleMethod($keyExpr, $access);');
       case TypeCategory.list:
         _writeListEncode(buffer, field, keyExpr, access, indent: indent);
       case TypeCategory.set:
@@ -252,7 +254,7 @@ final class EncoderGeneratorHelper {
           CodecMode.encodable,
         );
         buffer.writeln(
-          '${indent}keyed.encodeValue($keyExpr, $access, $codecExpr);',
+          '${indent}_\$keyed.encodeValue($keyExpr, $access, $codecExpr);',
         );
       case TypeCategory.unknown:
         throw StateError(
@@ -303,7 +305,7 @@ final class EncoderGeneratorHelper {
   }) {
     final typedMethod = _typedDataKeyedMethod(field.type);
     if (typedMethod != null) {
-      buffer.writeln('${indent}keyed.$typedMethod($keyExpr, $access);');
+      buffer.writeln('${indent}_\$keyed.$typedMethod($keyExpr, $access);');
       return;
     }
 
@@ -359,27 +361,27 @@ final class EncoderGeneratorHelper {
     final primMethod = _primitiveKeyedListMethod(elemType);
     if (primMethod != null) {
       final listExpr = isSet ? '$access.toList()' : access;
-      buffer.writeln('${indent}keyed.$primMethod($keyExpr, $listExpr);');
+      buffer.writeln('${indent}_\$keyed.$primMethod($keyExpr, $listExpr);');
       return;
     }
 
     final directCodec = _directNonNullElementCodecExpr(elemType);
     if (directCodec != null) {
       buffer.writeln(
-        '${indent}keyed.encodeList($keyExpr, $access, $directCodec);',
+        '${indent}_\$keyed.encodeList($keyExpr, $access, $directCodec);',
       );
       return;
     }
 
     final elemTypeStr = renderTypeSource(elemType, model.element.library);
     buffer.writeln(
-      '${indent}keyed.encodeList($keyExpr, $access, '
-      'Encodable.fromFunction(($elemTypeStr item, e) {',
+      '${indent}_\$keyed.encodeList($keyExpr, $access, '
+      'Encodable.fromFunction(($elemTypeStr _\$item, _\$e) {',
     );
     buffer.write(
       _encoderValueCode(elemType, (
-        itemAccess: 'item',
-        encoderExpr: 'e',
+        itemAccess: '_\$item',
+        encoderExpr: '_\$e',
         indent: '$indent  ',
         depth: 0,
       )),
@@ -397,7 +399,7 @@ final class EncoderGeneratorHelper {
     buffer.write(
       _inlineMapEncodeCode(field.mapKeyType, field.mapValueType, (
         itemAccess: access,
-        encoderExpr: 'keyed.nestedEncoder($keyExpr)',
+        encoderExpr: '_\$keyed.nestedEncoder($keyExpr)',
         indent: indent,
         depth: 0,
       )),
@@ -417,8 +419,8 @@ final class EncoderGeneratorHelper {
 
   String _inlineStringMapEncodeCode(DartType? valType, _EncoderSlot slot) {
     final sfx = slot.depth == 0 ? '' : '${slot.depth}';
-    final kVar = 'k$sfx';
-    final entryVar = 'entry$sfx';
+    final kVar = '_\$k$sfx';
+    final entryVar = '_\$entry$sfx';
     final indent = slot.indent;
     final out = StringBuffer()
       ..writeln('$indent{')
@@ -466,7 +468,7 @@ final class EncoderGeneratorHelper {
     if (!isDynamicallyNull) {
       return _nonNullKeyedMapValueEncodeCode(type, kVar, keyExpr, slot);
     }
-    final valVar = 'val${slot.depth}';
+    final valVar = '_\$val${slot.depth}';
     final indent = slot.indent;
     final out = StringBuffer()
       ..writeln('${indent}if (${slot.itemAccess} case final $valVar?) {')
@@ -499,10 +501,10 @@ final class EncoderGeneratorHelper {
         ..writeln('$indent    $kVar.encodeNull($keyExpr);');
     }
     out
-      ..writeln('$indent  case final int v:')
-      ..writeln('$indent    $kVar.encodeInt($keyExpr, v);')
-      ..writeln('$indent  case final v:')
-      ..writeln('$indent    $kVar.encodeDouble($keyExpr, v.toDouble());')
+      ..writeln('$indent  case final int _\$v:')
+      ..writeln('$indent    $kVar.encodeInt($keyExpr, _\$v);')
+      ..writeln('$indent  case final _\$v:')
+      ..writeln('$indent    $kVar.encodeDouble($keyExpr, _\$v.toDouble());')
       ..writeln('$indent}');
     return out.toString();
   }
@@ -532,7 +534,7 @@ final class EncoderGeneratorHelper {
   static String? _keyedDirectListEncodeMethod(DartType type) {
     final typed = _typedDataKeyedMethod(type);
     if (typed != null) return typed;
-    if (type.isDartCoreList || type.element?.name == 'List') {
+    if (type.isDartCoreList) {
       return _primitiveKeyedListMethod(typeArgAt(type, 0));
     }
     return null;
@@ -544,8 +546,8 @@ final class EncoderGeneratorHelper {
     _EncoderSlot slot,
   ) {
     final sfx = slot.depth == 0 ? '' : '${slot.depth}';
-    final mapVar = 'm$sfx';
-    final entryVar = 'entry$sfx';
+    final mapVar = '_\$m$sfx';
+    final entryVar = '_\$entry$sfx';
     final indent = slot.indent;
     final innerIndent = '$indent    ';
     final out = StringBuffer();
@@ -621,7 +623,7 @@ final class EncoderGeneratorHelper {
     if (!isDynamicallyNull) {
       return _nonNullComplexEncoderValueCode(type, slot);
     }
-    final valVar = 'val${slot.depth}';
+    final valVar = '_\$val${slot.depth}';
     final out = StringBuffer();
     out.writeln('${slot.indent}if (${slot.itemAccess} case final $valVar?) {');
     out.write(
@@ -652,10 +654,10 @@ final class EncoderGeneratorHelper {
       out.writeln('$indent  case null:');
       out.writeln('$indent    $enc.singleValue().encodeNull();');
     }
-    out.writeln('$indent  case final int v:');
-    out.writeln('$indent    $enc.singleValue().encodeInt(v);');
-    out.writeln('$indent  case final v:');
-    out.writeln('$indent    $enc.singleValue().encodeDouble(v.toDouble());');
+    out.writeln('$indent  case final int _\$v:');
+    out.writeln('$indent    $enc.singleValue().encodeInt(_\$v);');
+    out.writeln('$indent  case final _\$v:');
+    out.writeln('$indent    $enc.singleValue().encodeDouble(_\$v.toDouble());');
     out.writeln('$indent}');
     return out.toString();
   }
@@ -669,18 +671,14 @@ final class EncoderGeneratorHelper {
 
   String _nonNullComplexEncoderValueCode(DartType type, _EncoderSlot slot) {
     final nonNull = model.element.library.typeSystem.promoteToNonNull(type);
-    final name = nonNull.element?.name;
-    if (nonNull.isDartCoreMap || name == 'Map') {
+    if (nonNull.isDartCoreMap) {
       return _inlineMapEncodeCode(
         typeArgAt(nonNull, 0),
         typeArgAt(nonNull, 1),
         slot,
       );
     }
-    if (nonNull.isDartCoreList ||
-        nonNull.isDartCoreSet ||
-        name == 'List' ||
-        name == 'Set') {
+    if (nonNull.isDartCoreList || nonNull.isDartCoreSet) {
       return _inlineUnkeyedEncodeCode(typeArgAt(nonNull, 0), slot);
     }
     final typedMethod = _typedUnkeyedElementMethod(nonNull);
@@ -704,8 +702,8 @@ final class EncoderGeneratorHelper {
       throw StateError('Missing element type for nested collection.');
     }
     final sfx = slot.depth == 0 ? '' : '${slot.depth}';
-    final uVar = 'u$sfx';
-    final elemVar = 'elem$sfx';
+    final uVar = '_\$u$sfx';
+    final elemVar = '_\$elem$sfx';
     final indent = slot.indent;
     final out = StringBuffer();
     out.writeln('$indent{');
@@ -737,8 +735,8 @@ final class EncoderGeneratorHelper {
     _EncoderSlot slot,
   ) {
     final sfx = slot.depth == 0 ? '' : '${slot.depth}';
-    final uVar = 'u$sfx';
-    final elemVar = 'elem$sfx';
+    final uVar = '_\$u$sfx';
+    final elemVar = '_\$elem$sfx';
     final indent = slot.indent;
     return '$indent{\n'
         '$indent  final $uVar = '

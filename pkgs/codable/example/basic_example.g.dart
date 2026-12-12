@@ -8,82 +8,71 @@ part of 'basic_example.dart';
 // CodableGenerator
 // **************************************************************************
 
-// ignore_for_file: omit_local_variable_types
+// ignore_for_file: type=lint
 
 // =============================================================================
 // 1. Unified Schema Descriptor for Person
 // =============================================================================
 extension type const _$PersonSchema(int _value) {
   // String Name Constants
-  static const String nameFirstName = 'firstName';
-  static const String nameLastName = 'lastName';
-  static const String nameDateOfBirth = 'date-of-birth';
-  static const String aliasDateOfBirthDob = 'dob';
-  static const String nameMiddleName = 'middleName';
-  static const String nameLastOrder = 'last-order';
-  static const String nameOrders = 'orders';
+  static const String _$name$FirstName = 'firstName';
+  static const String _$name$LastName = 'lastName';
+  static const String _$name$DateOfBirth = 'date-of-birth';
+  static const String _$alias$DateOfBirthDob = 'dob';
+  static const String _$name$MiddleName = 'middleName';
+  static const String _$name$LastOrder = 'last-order';
+  static const String _$name$Orders = 'orders';
 
   // Key Indices for selectKeyIndex()
-  static const int keyFirstName = 0;
-  static const int keyLastName = 1;
-  static const int keyDateOfBirth = 2;
-  static const int aliasKeyDateOfBirthDob = 3;
-  static const int keyMiddleName = 4;
-  static const int keyLastOrder = 5;
-  static const int keyOrders = 6;
+  static const int _$key$FirstName = 0;
+  static const int _$key$LastName = 1;
+  static const int _$key$DateOfBirth = 2;
+  static const int _$aliasKey$DateOfBirthDob = 3;
+  static const int _$key$MiddleName = 4;
+  static const int _$key$LastOrder = 5;
+  static const int _$key$Orders = 6;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$PersonSchema.nameFirstName,
-    _$PersonSchema.nameLastName,
-    _$PersonSchema.nameDateOfBirth,
-    _$PersonSchema.aliasDateOfBirthDob,
-    _$PersonSchema.nameMiddleName,
-    _$PersonSchema.nameLastOrder,
-    _$PersonSchema.nameOrders,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$PersonSchema._$name$FirstName,
+    _$PersonSchema._$name$LastName,
+    _$PersonSchema._$name$DateOfBirth,
+    _$PersonSchema._$alias$DateOfBirthDob,
+    _$PersonSchema._$name$MiddleName,
+    _$PersonSchema._$name$LastOrder,
+    _$PersonSchema._$name$Orders,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$PersonSchema none = _$PersonSchema(0);
-  static const int _firstNameBit = 1 << 0;
-  static const _$PersonSchema firstName = _$PersonSchema(_firstNameBit);
-  static const int _lastNameBit = 1 << 1;
-  static const _$PersonSchema lastName = _$PersonSchema(_lastNameBit);
-  static const int _dateOfBirthBit = 1 << 2;
-  static const _$PersonSchema dateOfBirth = _$PersonSchema(_dateOfBirthBit);
+  static const int _$bit$FirstName = 1 << 0;
+  static const int _$bit$LastName = 1 << 1;
+  static const int _$bit$DateOfBirth = 1 << 2;
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$PersonSchema golden = _$PersonSchema(
-    _firstNameBit | _lastNameBit | _dateOfBirthBit,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 =
+      _$bit$FirstName | _$bit$LastName | _$bit$DateOfBirth;
 
   @pragma('vm:prefer-inline')
-  _$PersonSchema operator |(_$PersonSchema other) =>
-      _$PersonSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _firstNameBit) == 0) {
-      missing.add(nameFirstName);
+  static Never _$throwMissingFields(int _$seen0) {
+    final _$missing = <String>[];
+    if ((_$seen0 & _$bit$FirstName) == 0) {
+      _$missing.add(_$name$FirstName);
     }
-    if ((_value & _lastNameBit) == 0) {
-      missing.add(nameLastName);
+    if ((_$seen0 & _$bit$LastName) == 0) {
+      _$missing.add(_$name$LastName);
     }
-    if ((_value & _dateOfBirthBit) == 0) {
-      missing.add(nameDateOfBirth);
+    if ((_$seen0 & _$bit$DateOfBirth) == 0) {
+      _$missing.add(_$name$DateOfBirth);
     }
     throw CodableException(
-      'Missing required fields for Person: ${missing.join(", ")}',
+      'Missing required fields for Person: ${_$missing.join(", ")}',
     );
   }
 }
@@ -95,143 +84,136 @@ final class PersonCodable implements KeyedCodable<Person> {
   const PersonCodable();
 
   @override
-  Person decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$PersonSchema.keyOptions);
+  Person decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$PersonSchema._$keyOptions);
 
-    String? firstName;
-    String? lastName;
-    DateTime? dateOfBirth;
-    String? middleName;
-    DateTime? lastOrder;
-    List<Order> orders = const [];
-    var seen = _$PersonSchema.none;
+    String? _$v$FirstName;
+    String? _$v$LastName;
+    DateTime? _$v$DateOfBirth;
+    String? _$v$MiddleName;
+    DateTime? _$v$LastOrder;
+    List<Order> _$v$Orders = const [];
+    var _$seen0 = 0;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$PersonSchema.keyOptions)) {
-        case _$PersonSchema.keyFirstName:
-          if ((seen._value & _$PersonSchema.firstName._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$PersonSchema._$keyOptions)) {
+        case _$PersonSchema._$key$FirstName:
+          if ((_$seen0 & _$PersonSchema._$bit$FirstName) != 0) {
             throw const CodableException('Duplicate field "firstName"');
           }
-          firstName = keyed.readString();
-          seen |= _$PersonSchema.firstName;
-          break;
-        case _$PersonSchema.keyLastName:
-          if ((seen._value & _$PersonSchema.lastName._value) != 0) {
+          _$v$FirstName = _$keyed.readString();
+          _$seen0 |= _$PersonSchema._$bit$FirstName;
+        case _$PersonSchema._$key$LastName:
+          if ((_$seen0 & _$PersonSchema._$bit$LastName) != 0) {
             throw const CodableException('Duplicate field "lastName"');
           }
-          lastName = keyed.readString();
-          seen |= _$PersonSchema.lastName;
-          break;
-        case _$PersonSchema.keyDateOfBirth:
-        case _$PersonSchema.aliasKeyDateOfBirthDob:
-          if ((seen._value & _$PersonSchema.dateOfBirth._value) != 0) {
+          _$v$LastName = _$keyed.readString();
+          _$seen0 |= _$PersonSchema._$bit$LastName;
+        case _$PersonSchema._$key$DateOfBirth:
+        case _$PersonSchema._$aliasKey$DateOfBirthDob:
+          if ((_$seen0 & _$PersonSchema._$bit$DateOfBirth) != 0) {
             throw const CodableException('Duplicate field "date-of-birth"');
           }
-          dateOfBirth = keyed.decodeValue(const DateTimeIsoDecoder());
-          seen |= _$PersonSchema.dateOfBirth;
-          break;
-        case _$PersonSchema.keyMiddleName:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            middleName = null;
+          _$v$DateOfBirth = _$keyed.decodeValue(const DateTimeIsoDecoder());
+          _$seen0 |= _$PersonSchema._$bit$DateOfBirth;
+        case _$PersonSchema._$key$MiddleName:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$MiddleName = null;
           } else {
-            middleName = keyed.readString();
+            _$v$MiddleName = _$keyed.readString();
           }
-          break;
-        case _$PersonSchema.keyLastOrder:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            lastOrder = null;
+        case _$PersonSchema._$key$LastOrder:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$LastOrder = null;
           } else {
-            lastOrder = keyed.decodeValue(const DateTimeIsoDecoder());
+            _$v$LastOrder = _$keyed.decodeValue(const DateTimeIsoDecoder());
           }
-          break;
-        case _$PersonSchema.keyOrders:
-          orders = const OrderCodable().decodeList(keyed.nestedDecoder());
-          break;
+        case _$PersonSchema._$key$Orders:
+          _$v$Orders = const OrderCodable().decodeList(_$keyed.nestedDecoder());
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$PersonSchema._$validate(_$seen0);
 
     return Person(
-      firstName: firstName!,
-      lastName: lastName!,
-      dateOfBirth: dateOfBirth!,
-      middleName: middleName,
-      lastOrder: lastOrder,
-      orders: orders,
+      firstName: _$v$FirstName!,
+      lastName: _$v$LastName!,
+      dateOfBirth: _$v$DateOfBirth!,
+      middleName: _$v$MiddleName,
+      lastOrder: _$v$LastOrder,
+      orders: _$v$Orders,
     );
   }
 
   @override
-  int encodedFieldCount(Person instance) {
-    var count$ = 4;
-    if (instance.middleName != null) count$++;
-    if (instance.lastOrder != null) count$++;
-    return count$;
+  int encodedFieldCount(Person _$instance) {
+    var _$count = 4;
+    if (_$instance.middleName != null) _$count++;
+    if (_$instance.lastOrder != null) _$count++;
+    return _$count;
   }
 
   @override
-  void encodeFields(Person instance, KeyedEncoder keyed) {
-    keyed.encodeString(_$PersonSchema.nameFirstName, instance.firstName);
-    keyed.encodeString(_$PersonSchema.nameLastName, instance.lastName);
-    keyed.encodeValue(
-      _$PersonSchema.nameDateOfBirth,
-      instance.dateOfBirth,
+  void encodeFields(Person _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeString(_$PersonSchema._$name$FirstName, _$instance.firstName);
+    _$keyed.encodeString(_$PersonSchema._$name$LastName, _$instance.lastName);
+    _$keyed.encodeValue(
+      _$PersonSchema._$name$DateOfBirth,
+      _$instance.dateOfBirth,
       const DateTimeIsoDecoder(),
     );
-    final v$MiddleName = instance.middleName;
-    if (v$MiddleName != null) {
-      keyed.encodeString(_$PersonSchema.nameMiddleName, v$MiddleName);
+    final _$v$MiddleName = _$instance.middleName;
+    if (_$v$MiddleName != null) {
+      _$keyed.encodeString(_$PersonSchema._$name$MiddleName, _$v$MiddleName);
     }
-    final v$LastOrder = instance.lastOrder;
-    if (v$LastOrder != null) {
-      keyed.encodeValue(
-        _$PersonSchema.nameLastOrder,
-        v$LastOrder,
+    final _$v$LastOrder = _$instance.lastOrder;
+    if (_$v$LastOrder != null) {
+      _$keyed.encodeValue(
+        _$PersonSchema._$name$LastOrder,
+        _$v$LastOrder,
         const DateTimeIsoDecoder(),
       );
     }
-    keyed.encodeList(
-      _$PersonSchema.nameOrders,
-      instance.orders,
+    _$keyed.encodeList(
+      _$PersonSchema._$name$Orders,
+      _$instance.orders,
       const OrderCodable(),
     );
   }
 
   @override
-  void encode(Person instance, Encoder encoder) {
-    var count$ = 4;
-    final v$MiddleName = instance.middleName;
-    if (v$MiddleName != null) count$++;
-    final v$LastOrder = instance.lastOrder;
-    if (v$LastOrder != null) count$++;
-    final keyed = encoder.keyed(length: count$);
-    keyed.encodeString(_$PersonSchema.nameFirstName, instance.firstName);
-    keyed.encodeString(_$PersonSchema.nameLastName, instance.lastName);
-    keyed.encodeValue(
-      _$PersonSchema.nameDateOfBirth,
-      instance.dateOfBirth,
+  void encode(Person _$instance, Encoder _$encoder) {
+    var _$count = 4;
+    final _$v$MiddleName = _$instance.middleName;
+    if (_$v$MiddleName != null) _$count++;
+    final _$v$LastOrder = _$instance.lastOrder;
+    if (_$v$LastOrder != null) _$count++;
+    final _$keyed = _$encoder.keyed(length: _$count);
+    _$keyed.encodeString(_$PersonSchema._$name$FirstName, _$instance.firstName);
+    _$keyed.encodeString(_$PersonSchema._$name$LastName, _$instance.lastName);
+    _$keyed.encodeValue(
+      _$PersonSchema._$name$DateOfBirth,
+      _$instance.dateOfBirth,
       const DateTimeIsoDecoder(),
     );
-    if (v$MiddleName != null) {
-      keyed.encodeString(_$PersonSchema.nameMiddleName, v$MiddleName);
+    if (_$v$MiddleName != null) {
+      _$keyed.encodeString(_$PersonSchema._$name$MiddleName, _$v$MiddleName);
     }
-    if (v$LastOrder != null) {
-      keyed.encodeValue(
-        _$PersonSchema.nameLastOrder,
-        v$LastOrder,
+    if (_$v$LastOrder != null) {
+      _$keyed.encodeValue(
+        _$PersonSchema._$name$LastOrder,
+        _$v$LastOrder,
         const DateTimeIsoDecoder(),
       );
     }
-    keyed.encodeList(
-      _$PersonSchema.nameOrders,
-      instance.orders,
+    _$keyed.encodeList(
+      _$PersonSchema._$name$Orders,
+      _$instance.orders,
       const OrderCodable(),
     );
   }
@@ -242,60 +224,52 @@ final class PersonCodable implements KeyedCodable<Person> {
 // =============================================================================
 extension type const _$OrderSchema(int _value) {
   // String Name Constants
-  static const String nameDateUs = 'dateUs';
-  static const String nameCount = 'count';
-  static const String nameItemNumber = 'itemNumber';
-  static const String nameIsRushed = 'isRushed';
-  static const String nameItem = 'item';
-  static const String namePrepTimeMs = 'prepTimeMs';
+  static const String _$name$DateUs = 'dateUs';
+  static const String _$name$Count = 'count';
+  static const String _$name$ItemNumber = 'itemNumber';
+  static const String _$name$IsRushed = 'isRushed';
+  static const String _$name$Item = 'item';
+  static const String _$name$PrepTimeMs = 'prepTimeMs';
 
   // Key Indices for selectKeyIndex()
-  static const int keyDateUs = 0;
-  static const int keyCount = 1;
-  static const int keyItemNumber = 2;
-  static const int keyIsRushed = 3;
-  static const int keyItem = 4;
-  static const int keyPrepTimeMs = 5;
+  static const int _$key$DateUs = 0;
+  static const int _$key$Count = 1;
+  static const int _$key$ItemNumber = 2;
+  static const int _$key$IsRushed = 3;
+  static const int _$key$Item = 4;
+  static const int _$key$PrepTimeMs = 5;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$OrderSchema.nameDateUs,
-    _$OrderSchema.nameCount,
-    _$OrderSchema.nameItemNumber,
-    _$OrderSchema.nameIsRushed,
-    _$OrderSchema.nameItem,
-    _$OrderSchema.namePrepTimeMs,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$OrderSchema._$name$DateUs,
+    _$OrderSchema._$name$Count,
+    _$OrderSchema._$name$ItemNumber,
+    _$OrderSchema._$name$IsRushed,
+    _$OrderSchema._$name$Item,
+    _$OrderSchema._$name$PrepTimeMs,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$OrderSchema none = _$OrderSchema(0);
-  static const int _dateUsBit = 1 << 0;
-  static const _$OrderSchema dateUs = _$OrderSchema(_dateUsBit);
+  static const int _$bit$DateUs = 1 << 0;
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$OrderSchema golden = _$OrderSchema(_dateUsBit);
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$DateUs;
 
   @pragma('vm:prefer-inline')
-  _$OrderSchema operator |(_$OrderSchema other) =>
-      _$OrderSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _dateUsBit) == 0) {
-      missing.add(nameDateUs);
+  static Never _$throwMissingFields(int _$seen0) {
+    final _$missing = <String>[];
+    if ((_$seen0 & _$bit$DateUs) == 0) {
+      _$missing.add(_$name$DateUs);
     }
     throw CodableException(
-      'Missing required fields for Order: ${missing.join(", ")}',
+      'Missing required fields for Order: ${_$missing.join(", ")}',
     );
   }
 }
@@ -307,150 +281,151 @@ final class OrderCodable implements KeyedCodable<Order> {
   const OrderCodable();
 
   @override
-  Order decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$OrderSchema.keyOptions);
+  Order decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$OrderSchema._$keyOptions);
 
-    int? dateUs;
-    int? count;
-    int? itemNumber;
-    bool? isRushed;
-    Item? item;
-    int? prepTimeMs;
-    var seen = _$OrderSchema.none;
+    int? _$v$DateUs;
+    int? _$v$Count;
+    int? _$v$ItemNumber;
+    bool? _$v$IsRushed;
+    Item? _$v$Item;
+    int? _$v$PrepTimeMs;
+    var _$seen0 = 0;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$OrderSchema.keyOptions)) {
-        case _$OrderSchema.keyDateUs:
-          if ((seen._value & _$OrderSchema.dateUs._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$OrderSchema._$keyOptions)) {
+        case _$OrderSchema._$key$DateUs:
+          if ((_$seen0 & _$OrderSchema._$bit$DateUs) != 0) {
             throw const CodableException('Duplicate field "dateUs"');
           }
-          dateUs = keyed.readInt();
-          seen |= _$OrderSchema.dateUs;
-          break;
-        case _$OrderSchema.keyCount:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            count = null;
+          _$v$DateUs = _$keyed.readInt();
+          _$seen0 |= _$OrderSchema._$bit$DateUs;
+        case _$OrderSchema._$key$Count:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$Count = null;
           } else {
-            count = keyed.readInt();
+            _$v$Count = _$keyed.readInt();
           }
-          break;
-        case _$OrderSchema.keyItemNumber:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            itemNumber = null;
+        case _$OrderSchema._$key$ItemNumber:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$ItemNumber = null;
           } else {
-            itemNumber = keyed.readInt();
+            _$v$ItemNumber = _$keyed.readInt();
           }
-          break;
-        case _$OrderSchema.keyIsRushed:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            isRushed = null;
+        case _$OrderSchema._$key$IsRushed:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$IsRushed = null;
           } else {
-            isRushed = keyed.readBool();
+            _$v$IsRushed = _$keyed.readBool();
           }
-          break;
-        case _$OrderSchema.keyItem:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            item = null;
+        case _$OrderSchema._$key$Item:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$Item = null;
           } else {
-            item = const ItemCodable().decode(keyed.nestedDecoder());
+            _$v$Item = const ItemCodable().decode(_$keyed.nestedDecoder());
           }
-          break;
-        case _$OrderSchema.keyPrepTimeMs:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            prepTimeMs = null;
+        case _$OrderSchema._$key$PrepTimeMs:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$PrepTimeMs = null;
           } else {
-            prepTimeMs = keyed.readInt();
+            _$v$PrepTimeMs = _$keyed.readInt();
           }
-          break;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$OrderSchema._$validate(_$seen0);
 
     return Order(
-      dateUs: dateUs!,
-      count: count,
-      itemNumber: itemNumber,
-      isRushed: isRushed,
-      item: item,
-      prepTimeMs: prepTimeMs,
+      dateUs: _$v$DateUs!,
+      count: _$v$Count,
+      itemNumber: _$v$ItemNumber,
+      isRushed: _$v$IsRushed,
+      item: _$v$Item,
+      prepTimeMs: _$v$PrepTimeMs,
     );
   }
 
   @override
-  int encodedFieldCount(Order instance) {
-    var count$ = 1;
-    if (instance.count != null) count$++;
-    if (instance.itemNumber != null) count$++;
-    if (instance.isRushed != null) count$++;
-    if (instance.item != null) count$++;
-    if (instance.prepTimeMs != null) count$++;
-    return count$;
+  int encodedFieldCount(Order _$instance) {
+    var _$count = 1;
+    if (_$instance.count != null) _$count++;
+    if (_$instance.itemNumber != null) _$count++;
+    if (_$instance.isRushed != null) _$count++;
+    if (_$instance.item != null) _$count++;
+    if (_$instance.prepTimeMs != null) _$count++;
+    return _$count;
   }
 
   @override
-  void encodeFields(Order instance, KeyedEncoder keyed) {
-    keyed.encodeInt(_$OrderSchema.nameDateUs, instance.dateUs);
-    final v$Count = instance.count;
-    if (v$Count != null) {
-      keyed.encodeInt(_$OrderSchema.nameCount, v$Count);
+  void encodeFields(Order _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeInt(_$OrderSchema._$name$DateUs, _$instance.dateUs);
+    final _$v$Count = _$instance.count;
+    if (_$v$Count != null) {
+      _$keyed.encodeInt(_$OrderSchema._$name$Count, _$v$Count);
     }
-    final v$ItemNumber = instance.itemNumber;
-    if (v$ItemNumber != null) {
-      keyed.encodeInt(_$OrderSchema.nameItemNumber, v$ItemNumber);
+    final _$v$ItemNumber = _$instance.itemNumber;
+    if (_$v$ItemNumber != null) {
+      _$keyed.encodeInt(_$OrderSchema._$name$ItemNumber, _$v$ItemNumber);
     }
-    final v$IsRushed = instance.isRushed;
-    if (v$IsRushed != null) {
-      keyed.encodeBool(_$OrderSchema.nameIsRushed, v$IsRushed);
+    final _$v$IsRushed = _$instance.isRushed;
+    if (_$v$IsRushed != null) {
+      _$keyed.encodeBool(_$OrderSchema._$name$IsRushed, _$v$IsRushed);
     }
-    final v$Item = instance.item;
-    if (v$Item != null) {
-      keyed.encodeValue(_$OrderSchema.nameItem, v$Item, const ItemCodable());
+    final _$v$Item = _$instance.item;
+    if (_$v$Item != null) {
+      _$keyed.encodeValue(
+        _$OrderSchema._$name$Item,
+        _$v$Item,
+        const ItemCodable(),
+      );
     }
-    final v$PrepTimeMs = instance.prepTimeMs;
-    if (v$PrepTimeMs != null) {
-      keyed.encodeInt(_$OrderSchema.namePrepTimeMs, v$PrepTimeMs);
+    final _$v$PrepTimeMs = _$instance.prepTimeMs;
+    if (_$v$PrepTimeMs != null) {
+      _$keyed.encodeInt(_$OrderSchema._$name$PrepTimeMs, _$v$PrepTimeMs);
     }
   }
 
   @override
-  void encode(Order instance, Encoder encoder) {
-    var count$ = 1;
-    final v$Count = instance.count;
-    if (v$Count != null) count$++;
-    final v$ItemNumber = instance.itemNumber;
-    if (v$ItemNumber != null) count$++;
-    final v$IsRushed = instance.isRushed;
-    if (v$IsRushed != null) count$++;
-    final v$Item = instance.item;
-    if (v$Item != null) count$++;
-    final v$PrepTimeMs = instance.prepTimeMs;
-    if (v$PrepTimeMs != null) count$++;
-    final keyed = encoder.keyed(length: count$);
-    keyed.encodeInt(_$OrderSchema.nameDateUs, instance.dateUs);
-    if (v$Count != null) {
-      keyed.encodeInt(_$OrderSchema.nameCount, v$Count);
+  void encode(Order _$instance, Encoder _$encoder) {
+    var _$count = 1;
+    final _$v$Count = _$instance.count;
+    if (_$v$Count != null) _$count++;
+    final _$v$ItemNumber = _$instance.itemNumber;
+    if (_$v$ItemNumber != null) _$count++;
+    final _$v$IsRushed = _$instance.isRushed;
+    if (_$v$IsRushed != null) _$count++;
+    final _$v$Item = _$instance.item;
+    if (_$v$Item != null) _$count++;
+    final _$v$PrepTimeMs = _$instance.prepTimeMs;
+    if (_$v$PrepTimeMs != null) _$count++;
+    final _$keyed = _$encoder.keyed(length: _$count);
+    _$keyed.encodeInt(_$OrderSchema._$name$DateUs, _$instance.dateUs);
+    if (_$v$Count != null) {
+      _$keyed.encodeInt(_$OrderSchema._$name$Count, _$v$Count);
     }
-    if (v$ItemNumber != null) {
-      keyed.encodeInt(_$OrderSchema.nameItemNumber, v$ItemNumber);
+    if (_$v$ItemNumber != null) {
+      _$keyed.encodeInt(_$OrderSchema._$name$ItemNumber, _$v$ItemNumber);
     }
-    if (v$IsRushed != null) {
-      keyed.encodeBool(_$OrderSchema.nameIsRushed, v$IsRushed);
+    if (_$v$IsRushed != null) {
+      _$keyed.encodeBool(_$OrderSchema._$name$IsRushed, _$v$IsRushed);
     }
-    if (v$Item != null) {
-      keyed.encodeValue(_$OrderSchema.nameItem, v$Item, const ItemCodable());
+    if (_$v$Item != null) {
+      _$keyed.encodeValue(
+        _$OrderSchema._$name$Item,
+        _$v$Item,
+        const ItemCodable(),
+      );
     }
-    if (v$PrepTimeMs != null) {
-      keyed.encodeInt(_$OrderSchema.namePrepTimeMs, v$PrepTimeMs);
+    if (_$v$PrepTimeMs != null) {
+      _$keyed.encodeInt(_$OrderSchema._$name$PrepTimeMs, _$v$PrepTimeMs);
     }
   }
 }
@@ -460,33 +435,21 @@ final class OrderCodable implements KeyedCodable<Order> {
 // =============================================================================
 extension type const _$ItemSchema(int _value) {
   // String Name Constants
-  static const String nameCount = 'count';
-  static const String nameItemNumber = 'itemNumber';
-  static const String nameIsRushed = 'isRushed';
+  static const String _$name$Count = 'count';
+  static const String _$name$ItemNumber = 'itemNumber';
+  static const String _$name$IsRushed = 'isRushed';
 
   // Key Indices for selectKeyIndex()
-  static const int keyCount = 0;
-  static const int keyItemNumber = 1;
-  static const int keyIsRushed = 2;
+  static const int _$key$Count = 0;
+  static const int _$key$ItemNumber = 1;
+  static const int _$key$IsRushed = 2;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$ItemSchema.nameCount,
-    _$ItemSchema.nameItemNumber,
-    _$ItemSchema.nameIsRushed,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$ItemSchema._$name$Count,
+    _$ItemSchema._$name$ItemNumber,
+    _$ItemSchema._$name$IsRushed,
   ]);
-  static final KeyOptions keyOptions = options;
-
-  // Bitmask Flags strictly for Required Fields
-  static const _$ItemSchema none = _$ItemSchema(0);
-
-  @pragma('vm:prefer-inline')
-  _$ItemSchema operator |(_$ItemSchema other) =>
-      _$ItemSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void validate() {}
 }
 
 // =============================================================================
@@ -496,95 +459,90 @@ final class ItemCodable implements KeyedCodable<Item> {
   const ItemCodable();
 
   @override
-  Item decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$ItemSchema.keyOptions);
+  Item decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$ItemSchema._$keyOptions);
 
-    int? count;
-    int? itemNumber;
-    bool? isRushed;
-    var seen = _$ItemSchema.none;
-
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$ItemSchema.keyOptions)) {
-        case _$ItemSchema.keyCount:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            count = null;
+    int? _$v$Count;
+    int? _$v$ItemNumber;
+    bool? _$v$IsRushed;
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$ItemSchema._$keyOptions)) {
+        case _$ItemSchema._$key$Count:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$Count = null;
           } else {
-            count = keyed.readInt();
+            _$v$Count = _$keyed.readInt();
           }
-          break;
-        case _$ItemSchema.keyItemNumber:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            itemNumber = null;
+        case _$ItemSchema._$key$ItemNumber:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$ItemNumber = null;
           } else {
-            itemNumber = keyed.readInt();
+            _$v$ItemNumber = _$keyed.readInt();
           }
-          break;
-        case _$ItemSchema.keyIsRushed:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            isRushed = null;
+        case _$ItemSchema._$key$IsRushed:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$IsRushed = null;
           } else {
-            isRushed = keyed.readBool();
+            _$v$IsRushed = _$keyed.readBool();
           }
-          break;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
-    // Inlined fast-path check
-    seen.validate();
-
-    return Item(count: count, itemNumber: itemNumber, isRushed: isRushed);
+    return Item(
+      count: _$v$Count,
+      itemNumber: _$v$ItemNumber,
+      isRushed: _$v$IsRushed,
+    );
   }
 
   @override
-  int encodedFieldCount(Item instance) {
-    var count$ = 0;
-    if (instance.count != null) count$++;
-    if (instance.itemNumber != null) count$++;
-    if (instance.isRushed != null) count$++;
-    return count$;
+  int encodedFieldCount(Item _$instance) {
+    var _$count = 0;
+    if (_$instance.count != null) _$count++;
+    if (_$instance.itemNumber != null) _$count++;
+    if (_$instance.isRushed != null) _$count++;
+    return _$count;
   }
 
   @override
-  void encodeFields(Item instance, KeyedEncoder keyed) {
-    final v$Count = instance.count;
-    if (v$Count != null) {
-      keyed.encodeInt(_$ItemSchema.nameCount, v$Count);
+  void encodeFields(Item _$instance, KeyedEncoder _$keyed) {
+    final _$v$Count = _$instance.count;
+    if (_$v$Count != null) {
+      _$keyed.encodeInt(_$ItemSchema._$name$Count, _$v$Count);
     }
-    final v$ItemNumber = instance.itemNumber;
-    if (v$ItemNumber != null) {
-      keyed.encodeInt(_$ItemSchema.nameItemNumber, v$ItemNumber);
+    final _$v$ItemNumber = _$instance.itemNumber;
+    if (_$v$ItemNumber != null) {
+      _$keyed.encodeInt(_$ItemSchema._$name$ItemNumber, _$v$ItemNumber);
     }
-    final v$IsRushed = instance.isRushed;
-    if (v$IsRushed != null) {
-      keyed.encodeBool(_$ItemSchema.nameIsRushed, v$IsRushed);
+    final _$v$IsRushed = _$instance.isRushed;
+    if (_$v$IsRushed != null) {
+      _$keyed.encodeBool(_$ItemSchema._$name$IsRushed, _$v$IsRushed);
     }
   }
 
   @override
-  void encode(Item instance, Encoder encoder) {
-    var count$ = 0;
-    final v$Count = instance.count;
-    if (v$Count != null) count$++;
-    final v$ItemNumber = instance.itemNumber;
-    if (v$ItemNumber != null) count$++;
-    final v$IsRushed = instance.isRushed;
-    if (v$IsRushed != null) count$++;
-    final keyed = encoder.keyed(length: count$);
-    if (v$Count != null) {
-      keyed.encodeInt(_$ItemSchema.nameCount, v$Count);
+  void encode(Item _$instance, Encoder _$encoder) {
+    var _$count = 0;
+    final _$v$Count = _$instance.count;
+    if (_$v$Count != null) _$count++;
+    final _$v$ItemNumber = _$instance.itemNumber;
+    if (_$v$ItemNumber != null) _$count++;
+    final _$v$IsRushed = _$instance.isRushed;
+    if (_$v$IsRushed != null) _$count++;
+    final _$keyed = _$encoder.keyed(length: _$count);
+    if (_$v$Count != null) {
+      _$keyed.encodeInt(_$ItemSchema._$name$Count, _$v$Count);
     }
-    if (v$ItemNumber != null) {
-      keyed.encodeInt(_$ItemSchema.nameItemNumber, v$ItemNumber);
+    if (_$v$ItemNumber != null) {
+      _$keyed.encodeInt(_$ItemSchema._$name$ItemNumber, _$v$ItemNumber);
     }
-    if (v$IsRushed != null) {
-      keyed.encodeBool(_$ItemSchema.nameIsRushed, v$IsRushed);
+    if (_$v$IsRushed != null) {
+      _$keyed.encodeBool(_$ItemSchema._$name$IsRushed, _$v$IsRushed);
     }
   }
 }

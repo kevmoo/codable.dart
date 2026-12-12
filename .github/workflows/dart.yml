@@ -43,6 +43,11 @@ jobs:
       - name: Run tests (JS)
         run: dart test -p node pkgs/codable pkgs/codable_yaml pkgs/codable_cbor pkgs/codable_msgpack pkgs/codable_toml
 
+      # Exercises the `_isWasm` streaming branches in driver_js.dart under real
+      # dart2wasm execution (in addition to standalone Wasm compilation below).
+      - name: Run tests (Wasm)
+        run: dart test -p chrome -c dart2wasm pkgs/codable pkgs/codable_yaml pkgs/codable_cbor pkgs/codable_msgpack pkgs/codable_toml
+
       - name: Verify Wasm compilation
         run: |
           dart compile wasm pkgs/codable_toml/example/codable_toml_example.dart -o /tmp/codable_toml_example.wasm

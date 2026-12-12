@@ -185,18 +185,21 @@ import 'package:codable/codable_json.dart';
 
 void decodeExamples(Uint8List utf8Bytes, String jsonString) {
   // 1. Decode directly from UTF-8 bytes (preferred fast path on VM/AOT/Wasm):
-  final userFromBytes = const UserCodable().decode(
-    JsonCodableDecoder.fromBytes(utf8Bytes),
+  final userFromBytes = JsonCodableDecoder.decodeBytes(
+    utf8Bytes,
+    const UserCodable(),
   );
 
   // 2. Decode from a JSON String:
-  final userFromString = const UserCodable().decode(
-    JsonCodableDecoder.fromString(jsonString),
+  final userFromString = JsonCodableDecoder.decode(
+    jsonString,
+    const UserCodable(),
   );
 
   // 3. Decode a top-level JSON array of models:
-  final users = const UserCodable().decodeList(
-    JsonCodableDecoder.fromBytes(utf8Bytes),
+  final users = JsonCodableDecoder.decodeBytes(
+    utf8Bytes,
+    const UserCodable().list,
   );
 }
 ```
@@ -262,11 +265,10 @@ map (`Map<Object, Object?>`) that propagates to all nested containers and custom
 companions:
 
 ```dart
-final user = const UserCodable().decode(
-  JsonCodableDecoder.fromBytes(
-    utf8Bytes,
-    userInfo: const {'allowLegacyIds': true},
-  ),
+final user = JsonCodableDecoder.decodeBytes(
+  utf8Bytes,
+  const UserCodable(),
+  userInfo: const {'allowLegacyIds': true},
 );
 ```
 

@@ -93,6 +93,17 @@ final class CborCodableDecoder implements Decoder {
     try {
       final result = decodable.decode(decoder);
       decoder._drainActive();
+      if (bytes.isEmpty || decoder._reader.offset != bytes.length) {
+        state.clearMapped();
+        state.activeNode = null;
+        if (bytes.isEmpty) {
+          decoder._reader.fail('Unexpected end of CBOR payload');
+        }
+        decoder._reader.fail(
+          'Unexpected trailing bytes in CBOR payload '
+          '(consumed ${decoder._reader.offset} of ${bytes.length} bytes)',
+        );
+      }
       return result;
     } on CodableException catch (e) {
       final enriched = enrichCodableException(

@@ -216,20 +216,25 @@ final class DartObjectDecoder implements Decoder {
     return _dartObjectToValueKind(_value, path: _path, errorState: _errorState);
   }
 
-  @override
-  KeyedDecoder keyed({KeyOptions? options}) {
-    _errorState?.setContainer(_path);
+  Map<Object?, Object?> _requireStringKeyedMap(String containerName) {
     final v = _value;
-    if (v is Map<String, Object?>) {
-      return DartObjectKeyedDecoder(
-        v,
-        userInfo,
-        path: _path,
-        errorState: _errorState,
-      );
+    if (v is Map<String, Object?>) return v;
+    if (v is Map) {
+      for (final key in v.keys) {
+        if (key is! String) {
+          _throwDartObjectError(
+            'Expected String keys in object for $containerName(), '
+            'found ${key.runtimeType}',
+            path: _path,
+            actualValue: _diagnosticScalar(key),
+            errorState: _errorState,
+          );
+        }
+      }
+      return v;
     }
     _throwDartObjectError(
-      'Expected object for keyed(), found $v',
+      'Expected object for $containerName(), found $v',
       path: _path,
       actualValue: _diagnosticScalar(v),
       errorState: _errorState,
@@ -237,21 +242,23 @@ final class DartObjectDecoder implements Decoder {
   }
 
   @override
+  KeyedDecoder keyed({KeyOptions? options}) {
+    _errorState?.setContainer(_path);
+    return DartObjectKeyedDecoder(
+      _requireStringKeyedMap('keyed'),
+      userInfo,
+      path: _path,
+      errorState: _errorState,
+    );
+  }
+
+  @override
   MappedDecoder mapped() {
     _errorState?.setContainer(_path);
-    final v = _value;
-    if (v is Map<String, Object?>) {
-      return DartObjectMappedDecoder(
-        v,
-        userInfo,
-        path: _path,
-        errorState: _errorState,
-      );
-    }
-    _throwDartObjectError(
-      'Expected object for mapped(), found $v',
+    return DartObjectMappedDecoder(
+      _requireStringKeyedMap('mapped'),
+      userInfo,
       path: _path,
-      actualValue: _diagnosticScalar(v),
       errorState: _errorState,
     );
   }
@@ -260,7 +267,7 @@ final class DartObjectDecoder implements Decoder {
   MapDecoder map() {
     _errorState?.setContainer(_path);
     final v = _value;
-    if (v is Map<String, Object?>) {
+    if (v is Map) {
       return DartObjectMapDecoder(
         v,
         userInfo,
@@ -313,11 +320,11 @@ final class DartObjectDecoder implements Decoder {
       null;
 }
 
-/// Random-access [MappedDecoder] over a parsed `Map<String, Object?>`.
+/// Random-access [MappedDecoder] over a String-keyed [Map].
 final class DartObjectMappedDecoder
     with BaseMappedDecoderMixin
     implements MappedDecoder {
-  final Map<String, Object?> _map;
+  final Map<Object?, Object?> _map;
   final Map<Object, Object?> _userInfo;
   final List<Object> _path;
   final DartObjectErrorState? _errorState;
@@ -547,17 +554,17 @@ mixin _DartObjectSequentialMixin {
   }
 }
 
-/// Sequential [KeyedDecoder] over a parsed `Map<String, Object?>`.
+/// Sequential [KeyedDecoder] over a String-keyed [Map].
 final class DartObjectKeyedDecoder
     with BaseKeyedDecoderMixin, _DartObjectSequentialMixin
     implements KeyedDecoder {
-  final Map<String, Object?> _map;
+  final Map<Object?, Object?> _map;
   @override
   final Map<Object, Object?> _userInfo;
   final List<Object> _path;
   @override
   final DartObjectErrorState? _errorState;
-  late final List<String> _keys = _map.keys.toList(growable: false);
+  late final List<Object?> _keys = _map.keys.toList(growable: false);
   int _index = 0;
   String? _activeKey;
   String? _lastKey;
@@ -583,7 +590,7 @@ final class DartObjectKeyedDecoder
       _errorState?.setContainer(_path);
       return false;
     }
-    final key = _keys[_index++];
+    final key = _keys[_index++] as String;
     _activeKey = key;
     _lastKey = key;
     _activeValue = _map[key];
@@ -640,19 +647,19 @@ final class DartObjectKeyedDecoder
   }
 }
 
-/// Sequential [MapDecoder] over a parsed `Map<String, Object?>`.
+/// Sequential [MapDecoder] over a Dart [Map].
 final class DartObjectMapDecoder implements MapDecoder {
-  final Map<String, Object?> _map;
+  final Map<Object?, Object?> _map;
   final Map<Object, Object?> _userInfo;
   final List<Object> _path;
   final DartObjectErrorState? _errorState;
-  late final List<String> _keys = _map.keys.toList(growable: false);
+  late final List<Object?> _keys = _map.keys.toList(growable: false);
   late final StringMapKeyDecoder _keyDecoder = StringMapKeyDecoder(
     _userInfo,
     onError: _enrichKeyError,
   );
   int _index = 0;
-  String? _currentKey;
+  Object? _currentKey;
   Object? _currentValue;
   bool _hasCurrent = false;
 
@@ -663,9 +670,11 @@ final class DartObjectMapDecoder implements MapDecoder {
     this._errorState,
   });
 
+  Object get _currentKeySegment => _currentKey ?? 'null';
+
   CodableException _enrichKeyError(CodableException e) {
-    final keyPath = _currentKey != null
-        ? List<Object>.unmodifiable(<Object>[..._path, _currentKey!])
+    final keyPath = _hasCurrent
+        ? List<Object>.unmodifiable(<Object>[..._path, _currentKeySegment])
         : List<Object>.unmodifiable(_path);
     final enriched = CodableException(
       e.message,
@@ -690,10 +699,10 @@ final class DartObjectMapDecoder implements MapDecoder {
     }
     final key = _keys[_index++];
     _currentKey = key;
-    _keyDecoder.key = key;
+    if (key is String) _keyDecoder.key = key;
     _currentValue = _map[key];
     _hasCurrent = true;
-    _errorState?.setLeaf(_path, key);
+    _errorState?.setLeaf(_path, _currentKeySegment);
     return true;
   }
 
@@ -706,8 +715,15 @@ final class DartObjectMapDecoder implements MapDecoder {
         errorState: _errorState,
       );
     }
-    _errorState?.setLeaf(_path, _currentKey!);
-    return _keyDecoder;
+    final segment = _currentKeySegment;
+    _errorState?.setLeaf(_path, segment);
+    if (_currentKey is String) return _keyDecoder;
+    return DartObjectDecoder(
+      _currentKey,
+      userInfo: _userInfo,
+      path: <Object>[..._path, segment],
+      errorState: _errorState,
+    );
   }
 
   @override
@@ -719,7 +735,7 @@ final class DartObjectMapDecoder implements MapDecoder {
         errorState: _errorState,
       );
     }
-    final nextPath = <Object>[..._path, _currentKey!];
+    final nextPath = <Object>[..._path, _currentKeySegment];
     _errorState?.setContainer(nextPath);
     return DartObjectDecoder(
       _currentValue,

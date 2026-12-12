@@ -74,62 +74,71 @@ void main() {
         // Verify schema extension type
         check(output)
             .contains('extension type const _\$PointSchema(int _value)');
-        check(output).contains("static const String nameX = 'x';");
-        check(output).contains("static const String nameY = 'y';");
-        check(output).contains('static const int keyX = 0;');
-        check(output).contains('static const int keyY = 1;');
-        check(
-          output,
-        ).contains('static final KeyOptions options = KeyOptions.of(const [');
-        check(output).contains('nameX,');
-        check(output).contains('nameY,');
-        check(output).contains('static const int _xBit = 1 << 0;');
-        check(output)
-            .contains('static const _\$PointSchema x = _\$PointSchema(_xBit);');
-        check(output).contains('static const int _yBit = 1 << 1;');
-        check(output)
-            .contains('static const _\$PointSchema y = _\$PointSchema(_yBit);');
+        check(output).contains("static const String _\$name\$X = 'x';");
+        check(output).contains("static const String _\$name\$Y = 'y';");
+        check(output).contains('static const int _\$key\$X = 0;');
+        check(output).contains('static const int _\$key\$Y = 1;');
         check(output).contains(
-          'static const _\$PointSchema golden = _\$PointSchema(_xBit | _yBit);',
+          'static final KeyOptions _\$keyOptions = KeyOptions.of(const [',
         );
+        check(output).contains('_\$name\$X,');
+        check(output).contains('_\$name\$Y,');
+        check(output).contains('static const int _\$bit\$X = 1 << 0;');
+        check(output).contains('static const int _\$bit\$Y = 1 << 1;');
+        check(output)
+            .contains('static const int _\$golden0 = _\$bit\$X | _\$bit\$Y;');
+        check(output).not(.it()..contains('_\$flag\$'));
+        check(output).not(.it()..contains('_\$none'));
+        check(output).not(.it()..contains('operator |'));
 
-        check(output).contains('void validate()');
-        check(output).contains('_throwMissingFields()');
+        check(output).contains('static void _\$validate(int _\$seen0)');
+        check(output).contains('_\$throwMissingFields(int _\$seen0)');
 
         // Verify companion class and universal decoder
         check(
           output,
         ).contains('final class PointCodable implements KeyedCodable<Point>');
         check(output).contains('const PointCodable();');
-        check(output).contains('int encodedFieldCount(Point instance) => 2;');
         check(output)
-            .contains('void encodeFields(Point instance, KeyedEncoder keyed)');
-        check(output).contains('Point decode(Decoder decoder)');
+            .contains('int encodedFieldCount(Point _\$instance) => 2;');
         check(output).contains(
-          'final keyed = decoder.keyed(options: _\$PointSchema.keyOptions);',
+          'void encodeFields(Point _\$instance, KeyedEncoder _\$keyed)',
         );
-        check(output).contains('while (keyed.moveNextKey())');
+        check(output).contains('Point decode(Decoder _\$decoder)');
+        check(output).contains(
+          'final _\$keyed = _\$decoder.keyed(options: _\$PointSchema._\$keyOptions);',
+        );
+        check(output).contains('var _\$seen0 = 0;');
+        check(output).contains('while (_\$keyed.moveNextKey())');
+        check(output).contains(
+          'switch (_\$keyed.selectKeyIndex(_\$PointSchema._\$keyOptions))',
+        );
+        check(output).contains('case _\$PointSchema._\$key\$X:');
+        check(output).contains('_\$v\$X = _\$keyed.readDouble();');
+        check(output).contains('_\$seen0 |= _\$PointSchema._\$bit\$X;');
+        check(output).contains('case _\$PointSchema._\$key\$Y:');
+        check(output).contains('_\$v\$Y = _\$keyed.readDouble();');
+        check(output).contains('_\$seen0 |= _\$PointSchema._\$bit\$Y;');
+        check(output).contains('_\$PointSchema._\$validate(_\$seen0);');
+        // No redundant `break;` in switch cases
+        check(output).not(.it()..contains('break;'));
+        // Positional constructor call
         check(
           output,
-        ).contains('switch (keyed.selectKeyIndex(_\$PointSchema.keyOptions))');
-        check(output).contains('case _\$PointSchema.keyX:');
-        check(output).contains('x = keyed.readDouble();');
-        check(output).contains('seen |= _\$PointSchema.x;');
-        check(output).contains('case _\$PointSchema.keyY:');
-        check(output).contains('y = keyed.readDouble();');
-        check(output).contains('seen |= _\$PointSchema.y;');
-        check(output).contains('seen.validate();');
-        // Positional constructor call
-        check(output).contains('return Point(\n      x!,\n      y!,\n    );');
+        ).contains('return Point(\n      _\$v\$X!,\n      _\$v\$Y!,\n    );');
 
         // Verify universal encoder delegating to encodeFields on non-nullable model
-        check(output).contains('void encode(Point instance, Encoder encoder)');
         check(output)
-            .contains('encodeFields(instance, encoder.keyed(length: 2));');
-        check(output)
-            .contains('keyed.encodeDouble(_\$PointSchema.nameX, instance.x);');
-        check(output)
-            .contains('keyed.encodeDouble(_\$PointSchema.nameY, instance.y);');
+            .contains('void encode(Point _\$instance, Encoder _\$encoder)');
+        check(
+          output,
+        ).contains('encodeFields(_\$instance, _\$encoder.keyed(length: 2));');
+        check(output).contains(
+          '_\$keyed.encodeDouble(_\$PointSchema._\$name\$X, _\$instance.x);',
+        );
+        check(output).contains(
+          '_\$keyed.encodeDouble(_\$PointSchema._\$name\$Y, _\$instance.y);',
+        );
       },
     );
 
@@ -137,44 +146,46 @@ void main() {
       final output = runGeneratorFor('UserAccount');
 
       // FieldRename.snake
-      check(output)
-          .contains("static const String nameEmailAddress = 'email_address';");
-      // Aliases in lowerCamelCase
-      check(output)
-          .contains("static const String aliasEmailAddressEmail = 'email';");
       check(output).contains(
-        "static const String aliasEmailAddressContactEmail = 'contact_email';",
+        "static const String _\$name\$EmailAddress = 'email_address';",
+      );
+      // Aliases in lowerCamelCase
+      check(
+        output,
+      ).contains("static const String _\$alias\$EmailAddressEmail = 'email';");
+      check(output).contains(
+        "static const String _\$alias\$EmailAddressContactEmail = 'contact_email';",
       );
       // Options referencing constants
-      check(output).contains('nameEmailAddress,');
-      check(output).contains('aliasEmailAddressEmail,');
-      check(output).contains('aliasEmailAddressContactEmail,');
-      // Zero-allocation enum options
+      check(output).contains('_\$name\$EmailAddress,');
+      check(output).contains('_\$alias\$EmailAddressEmail,');
+      check(output).contains('_\$alias\$EmailAddressContactEmail,');
+      // Zero-allocation enum options (deduplicated by EnumElement)
       check(output).contains(
-        'static final KeyOptions roleEnumOptions = KeyOptions.of(const [',
+        'static final KeyOptions _\$enum\$UserRole = KeyOptions.of(const [',
       );
       check(output).contains("'admin',");
       check(output).contains("'member',");
       check(output).contains("'guest',");
       // Keyed selectStringIndex for enums
       check(output).contains(
-        'final enumIndex = keyed.selectStringIndex(_\$UserAccountSchema.roleKeyOptions);',
+        'final _\$enumIndex = _\$keyed.selectStringIndex(_\$UserAccountSchema._\$enum\$UserRole);',
       );
       // Tuple decode & encode
-      check(output).contains('location = keyed.decodeFloat64List();');
-      check(output).contains('final v\$Location = instance.location;');
+      check(output).contains('_\$v\$Location = _\$keyed.decodeFloat64List();');
+      check(output).contains('final _\$v\$Location = _\$instance.location;');
       check(output).contains(
-        'keyed.encodeDoubleList(_\$UserAccountSchema.nameLocation, v\$Location);',
+        '_\$keyed.encodeDoubleList(_\$UserAccountSchema._\$name\$Location, _\$v\$Location);',
       );
       // Ignored field internalId not in schema options
-      check(output).not(.it()..contains('nameInternalId'));
+      check(output).not(.it()..contains('_\$name\$InternalId'));
       // Named constructor invocation with defaults
-      check(output).contains('id: id!,');
-      check(output).contains('emailAddress: emailAddress!,');
-      check(output).contains('role: role!,');
-      check(output).contains('tags: tags,');
-      check(output).contains('location: location,');
-      check(output).contains('internalId: internalId,');
+      check(output).contains('id: _\$v\$Id!,');
+      check(output).contains('emailAddress: _\$v\$EmailAddress!,');
+      check(output).contains('role: _\$v\$Role!,');
+      check(output).contains('tags: _\$v\$Tags,');
+      check(output).contains('location: _\$v\$Location,');
+      check(output).contains('internalId: _\$v\$InternalId,');
     });
 
     test('throws InvalidGenerationSourceError when ignored parameter is required without default', () {
@@ -187,35 +198,37 @@ void main() {
 
       // Nested decoder call
       check(output).contains(
-        'headquarter = const AddressCodable().decode(keyed.nestedDecoder());',
+        '_\$v\$Headquarter = const AddressCodable().decode(_\$keyed.nestedDecoder());',
       );
       // List of nested codable
       check(output).contains(
-        'branches = const AddressCodable().decodeList(keyed.nestedDecoder());',
+        '_\$v\$Branches = const AddressCodable().decodeList(_\$keyed.nestedDecoder());',
       );
       // Set of string
-      check(output).contains('categories = keyed.decodeStringList().toSet();');
+      check(output)
+          .contains('_\$v\$Categories = _\$keyed.decodeStringList().toSet();');
       // Map<String, int> via 1-hop KeyedDecoder + zero-closure KeyedEncoder
-      check(output).contains('final k = keyed.nestedDecoder().keyed();');
-      check(output).contains('m[key] = k.readInt();');
+      check(output).contains('final _\$k = _\$keyed.nestedDecoder().keyed();');
+      check(output).contains('_\$m[_\$key] = _\$k.readInt();');
       check(output).contains(
-        'final k = keyed.nestedEncoder(_\$EnterpriseSchema.nameHeadcountByDept).keyed(length: instance.headcountByDept.length);',
+        'final _\$k = _\$keyed.nestedEncoder(_\$EnterpriseSchema._\$name\$HeadcountByDept).keyed(length: _\$instance.headcountByDept.length);',
       );
-      check(output).contains('k.encodeInt(entry.key, entry.value);');
+      check(output).contains('_\$k.encodeInt(_\$entry.key, _\$entry.value);');
       check(output).not(.it()..contains('.map('));
       // Nested encoder call
       check(output).contains(
-        'keyed.encodeValue(_\$EnterpriseSchema.nameHeadquarter, instance.headquarter, const AddressCodable());',
+        '_\$keyed.encodeValue(_\$EnterpriseSchema._\$name\$Headquarter, _\$instance.headquarter, const AddressCodable());',
       );
     });
 
     test('generates code for custom decoders via UserProfileCustom', () {
       final output = runGeneratorFor('UserProfileCustom');
 
-      check(output)
-          .contains('zip = keyed.decodeValue(const ZipCodeDecoder());');
+      check(
+        output,
+      ).contains('_\$v\$Zip = _\$keyed.decodeValue(const ZipCodeDecoder());');
       check(output).contains(
-        'keyed.encodeValue(_\$UserProfileCustomSchema.nameZip, instance.zip, const ZipCodeDecoder());',
+        '_\$keyed.encodeValue(_\$UserProfileCustomSchema._\$name\$Zip, _\$instance.zip, const ZipCodeDecoder());',
       );
     });
 
@@ -226,18 +239,20 @@ void main() {
 
         check(output).not(.it()..contains('.byName('));
         check(output)
-            .contains('_\$TeamSchema.enumUserRoleKeyOptions.indexOf(raw)');
-        check(output).contains('actualValue: raw');
-        check(output).contains('nullableTags = keyed.decodeList<String?>');
-        check(output).contains('final k = keyed.nestedDecoder().keyed();');
-        check(output).contains('m[key] = k.readNullableInt();');
+            .contains('_\$TeamSchema._\$enum\$UserRole.indexOf(_\$raw)');
+        check(output).contains('actualValue: _\$raw');
+        check(output)
+            .contains('_\$v\$NullableTags = _\$keyed.decodeList<String?>');
+        check(output)
+            .contains('final _\$k = _\$keyed.nestedDecoder().keyed();');
+        check(output).contains('_\$m[_\$key] = _\$k.readNullableInt();');
         check(output).contains(
-          'final k = keyed.nestedEncoder(_\$TeamSchema.nameScores).keyed(length: instance.scores.length);',
+          'final _\$k = _\$keyed.nestedEncoder(_\$TeamSchema._\$name\$Scores).keyed(length: _\$instance.scores.length);',
         );
-        check(output).contains('k.encodeNull(entry.key);');
+        check(output).contains('_\$k.encodeNull(_\$entry.key);');
         check(output).not(.it()..contains('.map('));
         check(output).contains(
-          'keyed.encodeList(_\$TeamSchema.nameRoles, instance.roles, Encodable.fromFunction((UserRole item, e) {',
+          '_\$keyed.encodeList(_\$TeamSchema._\$name\$Roles, _\$instance.roles, Encodable.fromFunction((UserRole _\$item, _\$e) {',
         );
       },
     );
@@ -247,23 +262,67 @@ void main() {
       () {
         final output = runGeneratorFor('PrimitiveCollectionsModel');
 
-        check(output).contains('ints = keyed.decodeIntList();');
-        check(output).contains('doubles = keyed.decodeDoubleList();');
-        check(output).contains('strings = keyed.decodeStringList();');
-        check(output).contains('bools = keyed.decodeBoolList();');
-        check(output).contains('float64s = keyed.decodeFloat64List();');
-        check(output).contains('l.add(u.decodeDoubleList());');
-        check(output).contains('matrix = l;');
-        check(output).contains('l.add(u.decodeFloat64List());');
-        check(output).contains('nestedFloats = l;');
+        check(output).contains('_\$v\$Ints = _\$keyed.decodeIntList();');
+        check(output).contains('_\$v\$Doubles = _\$keyed.decodeDoubleList();');
+        check(output).contains('_\$v\$Strings = _\$keyed.decodeStringList();');
+        check(output).contains('_\$v\$Bools = _\$keyed.decodeBoolList();');
+        check(output)
+            .contains('_\$v\$Float64s = _\$keyed.decodeFloat64List();');
+        check(output).contains('_\$l.add(_\$u.decodeDoubleList());');
+        check(output).contains('_\$v\$Matrix = _\$l;');
+        check(output).contains('_\$l.add(_\$u.decodeFloat64List());');
+        check(output).contains('_\$v\$NestedFloats = _\$l;');
       },
     );
 
-    test('throws InvalidGenerationSourceError when required fields exceed 62 limit', () {
-      check(() => runGeneratorFor('HugeModel63'))
-          .throws<InvalidGenerationSourceError>()
-          .has('message', (e) => e.message)
-          .contains('exceeds the maximum golden mask limit of 62');
+    test(
+      'generates 30-bit Smi-safe chunked golden masks for >30 required fields',
+      () {
+        final out35 = runGeneratorFor('WideModel35');
+        check(out35).contains('static const int _\$bit\$F29 = 1 << 29;');
+        check(out35).contains('static const int _\$bit\$F30 = 1 << 0;');
+        check(out35).contains('static const int _\$bit\$F34 = 1 << 4;');
+        check(out35).contains('static const int _\$golden0 =');
+        check(out35).contains('static const int _\$golden1 =');
+        check(out35).contains('_\$validate(_\$seen0, _\$seen1)');
+        check(out35).not(.it()..contains('1 << 30'));
+        check(out35).not(.it()..contains('operator |'));
+
+        final out63 = runGeneratorFor('HugeModel63');
+        check(out63).contains('static const int _\$golden0 =');
+        check(out63).contains('static const int _\$golden1 =');
+        check(out63).contains('static const int _\$golden2 =');
+        check(out63).contains('_\$validate(_\$seen0, _\$seen1, _\$seen2)');
+        check(out63).not(.it()..contains('1 << 30'));
+
+        // Zero-arg generic const constructor must omit `const` (invalid with type params)
+        final emptyGenOut = runGeneratorFor('EmptyGeneric');
+        check(emptyGenOut).contains('return EmptyGeneric<T>();');
+        check(emptyGenOut).not(.it()..contains('const EmptyGeneric<T>()'));
+      },
+    );
+
+    test('omits dead bitmask scaffolding on 0-required models and enforces required checks when useGoldenMask is false', () {
+      final emptyOut = runGeneratorFor('EmptyRecord');
+      check(emptyOut).not(.it()..contains('operator |'));
+      check(emptyOut).not(.it()..contains('_\$seen'));
+      check(emptyOut).not(.it()..contains('_\$validate'));
+
+      final allNullOut = runGeneratorFor('AllNullableModel');
+      check(allNullOut).not(.it()..contains('operator |'));
+      check(allNullOut).not(.it()..contains('_\$seen'));
+      check(allNullOut).not(.it()..contains('_\$validate'));
+
+      final noMaskOut = runGeneratorFor('NoGoldenMaskModel');
+      check(noMaskOut).not(.it()..contains('operator |'));
+      check(noMaskOut).not(.it()..contains('_\$golden'));
+      check(noMaskOut).contains('var _\$seen\$Id = false;');
+      check(noMaskOut).contains('if (_\$seen\$Id) {');
+      check(noMaskOut).contains('_\$seen\$Id = true;');
+      check(noMaskOut).contains('if (!_\$seen\$Id) {');
+      check(noMaskOut).contains(
+        'throw CodableException.missingKey(_\$NoGoldenMaskModelSchema._\$name\$Id);',
+      );
     });
 
     test('omits isNextNull() for non-nullable fields and retains it for nullable fields', () {
@@ -278,19 +337,19 @@ void main() {
     test('generates readNum / readNullableNum and int-preserving num collection codecs for NumericMeasurement', () {
       final output = runGeneratorFor('NumericMeasurement');
 
-      check(output).contains('score = keyed.readNum();');
-      check(output).contains('optionalScore = keyed.readNum();');
+      check(output).contains('_\$v\$Score = _\$keyed.readNum();');
+      check(output).contains('_\$v\$OptionalScore = _\$keyed.readNum();');
       check(output).contains(
-        'samples = keyed.decodeList<num>(Decodable.fromFunction((d) => d.singleValue().readNum()));',
+        '_\$v\$Samples = _\$keyed.decodeList<num>(Decodable.fromFunction((_\$d) => _\$d.singleValue().readNum()));',
       );
       check(output).contains(
-        'nullableSamples = keyed.decodeList<num?>(Decodable.fromFunction((d) => d.singleValue().readNullableNum()));',
+        '_\$v\$NullableSamples = _\$keyed.decodeList<num?>(Decodable.fromFunction((_\$d) => _\$d.singleValue().readNullableNum()));',
       );
       check(output).contains(
-        'distinctValues = keyed.decodeList<num>(Decodable.fromFunction((d) => d.singleValue().readNum())).toSet();',
+        '_\$v\$DistinctValues = _\$keyed.decodeList<num>(Decodable.fromFunction((_\$d) => _\$d.singleValue().readNum())).toSet();',
       );
-      check(output).contains('m[key] = k.readNum();');
-      check(output).contains('m[key] = k.readNullableNum();');
+      check(output).contains('_\$m[_\$key] = _\$k.readNum();');
+      check(output).contains('_\$m[_\$key] = _\$k.readNullableNum();');
       check(output).not(.it()..contains('.map('));
       check(output).not(.it()..contains('decodeUniformDoubleList'));
     });
@@ -298,29 +357,30 @@ void main() {
     test('generates asymmetric and symmetric codec calls for CodableKeyVariantsModel', () {
       final output = runGeneratorFor('CodableKeyVariantsModel');
 
-      check(output)
-          .contains('zip = keyed.decodeValue(const ZipCodeDecoder());');
-      check(output).contains(
-        'keyed.encodeValue(_\$CodableKeyVariantsModelSchema.nameZip, instance.zip, const ZipCodeDecoder());',
-      );
-      // decode-only falls back to native encodeString
       check(
         output,
-      ).contains('decodeOnlyZip = keyed.decodeValue(const ZipDecodeOnly());');
+      ).contains('_\$v\$Zip = _\$keyed.decodeValue(const ZipCodeDecoder());');
       check(output).contains(
-        'keyed.encodeString(_\$CodableKeyVariantsModelSchema.nameDecodeOnlyZip, instance.decodeOnlyZip);',
+        '_\$keyed.encodeValue(_\$CodableKeyVariantsModelSchema._\$name\$Zip, _\$instance.zip, const ZipCodeDecoder());',
+      );
+      // decode-only falls back to native encodeString
+      check(output).contains(
+        '_\$v\$DecodeOnlyZip = _\$keyed.decodeValue(const ZipDecodeOnly());',
+      );
+      check(output).contains(
+        '_\$keyed.encodeString(_\$CodableKeyVariantsModelSchema._\$name\$DecodeOnlyZip, _\$instance.decodeOnlyZip);',
       );
       // encode-only falls back to native readString
-      check(output).contains('upperCode = keyed.readString();');
+      check(output).contains('_\$v\$UpperCode = _\$keyed.readString();');
       check(output).contains(
-        'keyed.encodeValue(_\$CodableKeyVariantsModelSchema.nameUpperCode, instance.upperCode, const UpperCaseStringEncoder());',
+        '_\$keyed.encodeValue(_\$CodableKeyVariantsModelSchema._\$name\$UpperCode, _\$instance.upperCode, const UpperCaseStringEncoder());',
       );
       // paired customDecoder + customEncoder
       check(output).contains(
-        'createdAt = keyed.decodeValue(const EpochMsDateTimeDecoder());',
+        '_\$v\$CreatedAt = _\$keyed.decodeValue(const EpochMsDateTimeDecoder());',
       );
       check(output).contains(
-        'keyed.encodeValue(_\$CodableKeyVariantsModelSchema.nameCreatedAt, instance.createdAt, const EpochMsDateTimeEncoder());',
+        '_\$keyed.encodeValue(_\$CodableKeyVariantsModelSchema._\$name\$CreatedAt, _\$instance.createdAt, const EpochMsDateTimeEncoder());',
       );
     });
 
@@ -329,28 +389,33 @@ void main() {
       () {
         final output = runGeneratorFor('BinaryPayloadModel');
 
-        // Nullable field present (`signature`), so pre-count into `count$`
-        check(output).contains('var count\$ = 4;');
-        check(output).contains('final v\$Signature = instance.signature;');
-        check(output).contains('if (v\$Signature != null) count\$++;');
-        check(output).contains('final keyed = encoder.keyed(length: count\$);');
+        // Nullable field present (`signature`), so pre-count into `_$count`
+        check(output).contains('var _\$count = 4;');
+        check(output)
+            .contains('final _\$v\$Signature = _\$instance.signature;');
+        check(output).contains('if (_\$v\$Signature != null) _\$count++;');
+        check(output)
+            .contains('final _\$keyed = _\$encoder.keyed(length: _\$count);');
         // Top-level Uint8List decode & encode
-        check(output).contains('payload = keyed.readBytes();');
+        check(output).contains('_\$v\$Payload = _\$keyed.readBytes();');
         check(output).contains(
-          'keyed.encodeBytes(_\$BinaryPayloadModelSchema.namePayload, instance.payload);',
+          '_\$keyed.encodeBytes(_\$BinaryPayloadModelSchema._\$name\$Payload, _\$instance.payload);',
         );
         check(output).contains(
-          'keyed.encodeBytes(_\$BinaryPayloadModelSchema.nameSignature, v\$Signature);',
+          '_\$keyed.encodeBytes(_\$BinaryPayloadModelSchema._\$name\$Signature, _\$v\$Signature);',
         );
         // List<Uint8List> & List<Uint8List?>
-        check(output).contains('l.add(u.readBytes());');
-        check(output).contains('e.singleValue().encodeBytes(item);');
-        check(output).contains('d.singleValue().readNullableBytes()');
-        check(output).contains('e.singleValue().encodeNullableBytes(item);');
+        check(output).contains('_\$l.add(_\$u.readBytes());');
+        check(output).contains('_\$e.singleValue().encodeBytes(_\$item);');
+        check(output).contains('_\$d.singleValue().readNullableBytes()');
+        check(output)
+            .contains('_\$e.singleValue().encodeNullableBytes(_\$item);');
         // Map<String, Uint8List> via 1-hop KeyedDecoder / KeyedEncoder
-        check(output).contains('final k = keyed.nestedDecoder().keyed();');
-        check(output).contains('m[key] = k.readBytes();');
-        check(output).contains('k.encodeBytes(entry.key, entry.value);');
+        check(output)
+            .contains('final _\$k = _\$keyed.nestedDecoder().keyed();');
+        check(output).contains('_\$m[_\$key] = _\$k.readBytes();');
+        check(output)
+            .contains('_\$k.encodeBytes(_\$entry.key, _\$entry.value);');
         check(output).not(.it()..contains('.map('));
         check(output).not(.it()..contains('decodeIntList'));
         check(output).not(.it()..contains('encodeIntList'));
@@ -361,49 +426,51 @@ void main() {
       final output = runGeneratorFor('TypedKeyMapModel');
 
       // Explicit context-typed const {} defaults (not hardcoded to String)
-      check(output).contains('Map<int, String> statusMessages = const {};');
-      check(output).contains('Map<UserRole, int> roleCounts = const {};');
-      check(output).contains('Map<bool, double> flagWeights = const {};');
+      check(output)
+          .contains('Map<int, String> _\$v\$StatusMessages = const {};');
+      check(output).contains('Map<UserRole, int> _\$v\$RoleCounts = const {};');
+      check(output).contains('Map<bool, double> _\$v\$FlagWeights = const {};');
 
       // Constant length hint across 4 non-nullable fields
       check(output)
-          .contains('encodeFields(instance, encoder.keyed(length: 4));');
+          .contains('encodeFields(_\$instance, _\$encoder.keyed(length: 4));');
 
       // Zero closures across both decode and encode
       check(output).not(.it()..contains('fromFunction'));
 
       // Map<int, String> uses MapDecoder / MapEncoder
-      check(output).contains('final mDecoder = keyed.nestedDecoder().map();');
-      check(output).contains(
-        'final m = keyed.nestedEncoder(_\$TypedKeyMapModelSchema.nameStatusMessages).map(length: instance.statusMessages.length);',
-      );
-      check(
-        output,
-      ).contains('final key = mDecoder.keyDecoder().singleValue().readInt();');
       check(output)
-          .contains('m.keyEncoder().singleValue().encodeInt(entry.key);');
+          .contains('final _\$mDecoder = _\$keyed.nestedDecoder().map();');
+      check(output).contains(
+        'final _\$m = _\$keyed.nestedEncoder(_\$TypedKeyMapModelSchema._\$name\$StatusMessages).map(length: _\$instance.statusMessages.length);',
+      );
+      check(output).contains(
+        'final _\$key = _\$mDecoder.keyDecoder().singleValue().readInt();',
+      );
+      check(output)
+          .contains('_\$m.keyEncoder().singleValue().encodeInt(_\$entry.key);');
 
       // Map<UserRole, int> uses MapDecoder / MapEncoder with schema KeyOptions
       check(output).contains(
-        'static final KeyOptions enumUserRoleKeyOptions = KeyOptions.of(const [',
+        'static final KeyOptions _\$enum\$UserRole = KeyOptions.of(const [',
       );
       check(output).contains(
-        'final m = keyed.nestedEncoder(_\$TypedKeyMapModelSchema.nameRoleCounts).map(length: instance.roleCounts.length);',
+        'final _\$m = _\$keyed.nestedEncoder(_\$TypedKeyMapModelSchema._\$name\$RoleCounts).map(length: _\$instance.roleCounts.length);',
       );
-      check(
-        output,
-      ).contains('_\$TypedKeyMapModelSchema.enumUserRoleKeyOptions.indexOf(');
-      check(
-        output,
-      ).contains('m.keyEncoder().singleValue().encodeString(entry.key.name);');
+      check(output)
+          .contains('_\$TypedKeyMapModelSchema._\$enum\$UserRole.indexOf(');
+      check(output).contains(
+        '_\$m.keyEncoder().singleValue().encodeString(_\$entry.key.name);',
+      );
 
       // Map<String, List<int>> buckets uses 1-hop KeyedDecoder / KeyedEncoder
-      check(output).contains('final k = keyed.nestedDecoder().keyed();');
-      check(output).contains('m[key] = k.decodeIntList();');
+      check(output).contains('final _\$k = _\$keyed.nestedDecoder().keyed();');
+      check(output).contains('_\$m[_\$key] = _\$k.decodeIntList();');
       check(output).contains(
-        'final k = keyed.nestedEncoder(_\$TypedKeyMapModelSchema.nameBuckets).keyed(length: instance.buckets.length);',
+        'final _\$k = _\$keyed.nestedEncoder(_\$TypedKeyMapModelSchema._\$name\$Buckets).keyed(length: _\$instance.buckets.length);',
       );
-      check(output).contains('k.encodeIntList(entry.key, entry.value);');
+      check(output)
+          .contains('_\$k.encodeIntList(_\$entry.key, _\$entry.value);');
     });
 
     test('emits 1-hop KeyedDecoder / KeyedEncoder for enum, nullable @Codable, and nested String maps', () {
@@ -413,62 +480,60 @@ void main() {
       check(output).not(.it()..contains('fromFunction'));
 
       // Map<String, UserRole> via 1-hop KeyedDecoder + KeyOptions.indexOf + actualValue
-      check(output).contains('= k.readString();');
+      check(output).contains('= _\$k.readString();');
       check(output).contains(
-        '_\$StringKeyedNestedMapModelSchema.enumUserRoleKeyOptions.indexOf(',
+        '_\$StringKeyedNestedMapModelSchema._\$enum\$UserRole.indexOf(',
       );
       check(output).contains('actualValue:');
-      check(output).contains('k.encodeString(entry.key, entry.value.name);');
+      check(output)
+          .contains('_\$k.encodeString(_\$entry.key, _\$entry.value.name);');
 
       // Map<String, Address?> via isNextNull + nestedDecoder / nestedEncoder
-      check(output).contains('if (k.isNextNull()) {');
-      check(
-        output,
-      ).contains('m[key] = const AddressCodable().decode(k.nestedDecoder());');
+      check(output).contains('if (_\$k.isNextNull()) {');
       check(output).contains(
-        'const AddressCodable().encode(val1, k.nestedEncoder(entry.key));',
+        '_\$m[_\$key] = const AddressCodable().decode(_\$k.nestedDecoder());',
       );
-      check(output).contains('k.encodeNull(entry.key);');
+      check(output).contains(
+        'const AddressCodable().encode(_\$val1, _\$k.nestedEncoder(_\$entry.key));',
+      );
+      check(output).contains('_\$k.encodeNull(_\$entry.key);');
 
       // Map<String, Map<String, int>> via nested KeyedDecoder / KeyedEncoder
-      check(output).contains('final k1 = k.nestedDecoder().keyed();');
+      check(output).contains('final _\$k1 = _\$k.nestedDecoder().keyed();');
       check(output).contains(
-        'final k1 = k.nestedEncoder(entry.key).keyed(length: entry.value.length);',
+        'final _\$k1 = _\$k.nestedEncoder(_\$entry.key).keyed(length: _\$entry.value.length);',
       );
     });
 
-    test(
-      'supports @Codable composite map keys and length: 0 on empty models',
-      () {
-        final compositeOutput = runGeneratorFor('CompositeKeyMapModel');
-        check(compositeOutput)
-            .contains('Map<Point, String> labelsByPoint = const {};');
-        check(compositeOutput)
-            .contains('encodeFields(instance, encoder.keyed(length: 1));');
-        check(compositeOutput)
-            .contains('final mDecoder = keyed.nestedDecoder().map();');
-        check(compositeOutput).contains(
-          'final m = keyed.nestedEncoder(_\$CompositeKeyMapModelSchema.nameLabelsByPoint).map(length: instance.labelsByPoint.length);',
-        );
-        check(compositeOutput).contains(
-          'final key = const PointCodable().decode(mDecoder.keyDecoder());',
-        );
-        check(
-          compositeOutput,
-        ).contains('const PointCodable().encode(entry.key, m.keyEncoder());');
+    test('supports @Codable composite map keys and length: 0 on empty models', () {
+      final compositeOutput = runGeneratorFor('CompositeKeyMapModel');
+      check(compositeOutput)
+          .contains('Map<Point, String> _\$v\$LabelsByPoint = const {};');
+      check(compositeOutput)
+          .contains('encodeFields(_\$instance, _\$encoder.keyed(length: 1));');
+      check(compositeOutput)
+          .contains('final _\$mDecoder = _\$keyed.nestedDecoder().map();');
+      check(compositeOutput).contains(
+        'final _\$m = _\$keyed.nestedEncoder(_\$CompositeKeyMapModelSchema._\$name\$LabelsByPoint).map(length: _\$instance.labelsByPoint.length);',
+      );
+      check(compositeOutput).contains(
+        'final _\$key = const PointCodable().decode(_\$mDecoder.keyDecoder());',
+      );
+      check(compositeOutput).contains(
+        'const PointCodable().encode(_\$entry.key, _\$m.keyEncoder());',
+      );
 
-        final emptyOutput = runGeneratorFor('EmptyRecord');
-        check(emptyOutput).contains('encoder.keyed(length: 0);');
-        check(emptyOutput).contains('return const EmptyRecord();');
+      final emptyOutput = runGeneratorFor('EmptyRecord');
+      check(emptyOutput).contains('_\$encoder.keyed(length: 0);');
+      check(emptyOutput).contains('return const EmptyRecord();');
 
-        // UserAccount has 4 fixed fields + nullable `location` (+ 1 ignored)
-        final userOutput = runGeneratorFor('UserAccount');
-        check(userOutput).contains('var count\$ = 4;');
-        check(userOutput).contains('if (v\$Location != null) count\$++;');
-        check(userOutput)
-            .contains('final keyed = encoder.keyed(length: count\$);');
-      },
-    );
+      // UserAccount has 4 fixed fields + nullable `location` (+ 1 ignored)
+      final userOutput = runGeneratorFor('UserAccount');
+      check(userOutput).contains('var _\$count = 4;');
+      check(userOutput).contains('if (_\$v\$Location != null) _\$count++;');
+      check(userOutput)
+          .contains('final _\$keyed = _\$encoder.keyed(length: _\$count);');
+    });
 
     test('pre-counts nullable fields with single-read promoted locals and zero ! in encode', () {
       final telemetryOutput = runGeneratorFor('NullableGetterTelemetry');
@@ -476,21 +541,22 @@ void main() {
         telemetryOutput.indexOf('void encode('),
       );
 
-      check(encodeSection).contains('var count\$ = 1;');
-      check(encodeSection).contains('final v\$Tag = instance.tag;');
-      check(encodeSection).contains('if (v\$Tag != null) count\$++;');
-      check(encodeSection).contains('final v\$Score = instance.score;');
-      check(encodeSection).contains('if (v\$Score != null) count\$++;');
-      check(encodeSection).contains('final v\$Location = instance.location;');
-      check(encodeSection).contains('if (v\$Location != null) count\$++;');
+      check(encodeSection).contains('var _\$count = 1;');
+      check(encodeSection).contains('final _\$v\$Tag = _\$instance.tag;');
+      check(encodeSection).contains('if (_\$v\$Tag != null) _\$count++;');
+      check(encodeSection).contains('final _\$v\$Score = _\$instance.score;');
+      check(encodeSection).contains('if (_\$v\$Score != null) _\$count++;');
       check(encodeSection)
-          .contains('final keyed = encoder.keyed(length: count\$);');
-      check(encodeSection).not(.it()..contains('encoder.keyed()'));
+          .contains('final _\$v\$Location = _\$instance.location;');
+      check(encodeSection).contains('if (_\$v\$Location != null) _\$count++;');
+      check(encodeSection)
+          .contains('final _\$keyed = _\$encoder.keyed(length: _\$count);');
+      check(encodeSection).not(.it()..contains('_\$encoder.keyed()'));
 
-      // Each nullable getter is read from `instance.` exactly once in encode
-      check('instance.tag'.allMatches(encodeSection).length).equals(1);
-      check('instance.score'.allMatches(encodeSection).length).equals(1);
-      check('instance.location'.allMatches(encodeSection).length).equals(1);
+      // Each nullable getter is read from `_$instance.` exactly once in encode
+      check('_\$instance.tag'.allMatches(encodeSection).length).equals(1);
+      check('_\$instance.score'.allMatches(encodeSection).length).equals(1);
+      check('_\$instance.location'.allMatches(encodeSection).length).equals(1);
       // Promoted locals eliminate `!` null-assertions inside encode
       check(encodeSection).not(.it()..contains('!;'));
       check(encodeSection).not(.it()..contains('!,'));
@@ -501,19 +567,20 @@ void main() {
       final allNullEncode = allNullOutput.substring(
         allNullOutput.indexOf('void encode('),
       );
-      check(allNullEncode).contains('var count\$ = 0;');
+      check(allNullEncode).contains('var _\$count = 0;');
       check(allNullEncode)
-          .contains('final keyed = encoder.keyed(length: count\$);');
+          .contains('final _\$keyed = _\$encoder.keyed(length: _\$count);');
     });
 
     test('emits UnkeyedDecoder.decodeList and decodeNullableList for 2D/3D @Codable lists', () {
       final output = runGeneratorFor('NestedModelGrid');
 
-      check(output).contains('l.add(u.decodeList(const PointCodable()));');
       check(output)
-          .contains('l.add(u.decodeNullableList(const PointCodable()));');
+          .contains('_\$l.add(_\$u.decodeList(const PointCodable()));');
       check(output)
-          .contains('l.add(u.decodeList((const PointCodable()).list));');
+          .contains('_\$l.add(_\$u.decodeNullableList(const PointCodable()));');
+      check(output)
+          .contains('_\$l.add(_\$u.decodeList((const PointCodable()).list));');
     });
 
     test(
@@ -522,46 +589,55 @@ void main() {
         final portable = runGeneratorFor('PortableTypedDataModel');
         check(portable).not(.it()..contains('as dynamic'));
         check(portable).not(.it()..contains('.toString()'));
-        check(portable).contains('uint8 = keyed.readBytes();');
+        check(portable).contains('_\$v\$Uint8 = _\$keyed.readBytes();');
         check(portable).contains(
-          'uint8Clamped = Uint8ClampedList.fromList(keyed.decodeIntList());',
+          '_\$v\$Uint8Clamped = Uint8ClampedList.fromList(_\$keyed.decodeIntList());',
         );
-        check(portable)
-            .contains('uint16 = Uint16List.fromList(keyed.decodeIntList());');
-        check(portable)
-            .contains('uint32 = Uint32List.fromList(keyed.decodeIntList());');
-        check(portable)
-            .contains('int8 = Int8List.fromList(keyed.decodeIntList());');
-        check(portable)
-            .contains('int16 = Int16List.fromList(keyed.decodeIntList());');
-        check(portable)
-            .contains('int32 = Int32List.fromList(keyed.decodeIntList());');
+        check(portable).contains(
+          '_\$v\$Uint16 = Uint16List.fromList(_\$keyed.decodeIntList());',
+        );
+        check(portable).contains(
+          '_\$v\$Uint32 = Uint32List.fromList(_\$keyed.decodeIntList());',
+        );
         check(
           portable,
-        ).contains('float32 = Float32List.fromList(keyed.decodeDoubleList());');
-        check(portable).contains('float64 = keyed.decodeFloat64List();');
-        check(portable).contains('keyed.encodeIntList(');
-        check(portable).contains('keyed.encodeDoubleList(');
+        ).contains('_\$v\$Int8 = Int8List.fromList(_\$keyed.decodeIntList());');
+        check(portable).contains(
+          '_\$v\$Int16 = Int16List.fromList(_\$keyed.decodeIntList());',
+        );
+        check(portable).contains(
+          '_\$v\$Int32 = Int32List.fromList(_\$keyed.decodeIntList());',
+        );
+        check(portable).contains(
+          '_\$v\$Float32 = Float32List.fromList(_\$keyed.decodeDoubleList());',
+        );
+        check(portable)
+            .contains('_\$v\$Float64 = _\$keyed.decodeFloat64List();');
+        check(portable).contains('_\$keyed.encodeIntList(');
+        check(portable).contains('_\$keyed.encodeDoubleList(');
 
         final vm64 = runGeneratorFor('Vm64BitTypedDataModel');
         check(vm64).not(.it()..contains('as dynamic'));
-        check(vm64)
-            .contains('int64 = Int64List.fromList(keyed.decodeIntList());');
-        check(vm64)
-            .contains('uint64 = Uint64List.fromList(keyed.decodeIntList());');
-        check(vm64).contains('if (tupleInt64.length != 2)');
-        check(vm64).contains('actualValue: tupleInt64.length');
+        check(vm64).contains(
+          '_\$v\$Int64 = Int64List.fromList(_\$keyed.decodeIntList());',
+        );
+        check(vm64).contains(
+          '_\$v\$Uint64 = Uint64List.fromList(_\$keyed.decodeIntList());',
+        );
+        check(vm64).contains('if (_\$v\$TupleInt64.length != 2)');
+        check(vm64).contains('actualValue: _\$v\$TupleInt64.length');
 
         final tuples = runGeneratorFor('TupleVariantsModel');
-        check(tuples).contains('intPair = keyed.decodeIntList();');
-        check(tuples).contains('if (intPair.length != 2)');
-        check(tuples).contains('doubleTriple = keyed.decodeDoubleList();');
-        check(tuples).contains('if (doubleTriple.length != 3)');
-        check(
-          tuples,
-        ).contains('int32Triple = Int32List.fromList(keyed.decodeIntList());');
+        check(tuples).contains('_\$v\$IntPair = _\$keyed.decodeIntList();');
+        check(tuples).contains('if (_\$v\$IntPair.length != 2)');
+        check(tuples)
+            .contains('_\$v\$DoubleTriple = _\$keyed.decodeDoubleList();');
+        check(tuples).contains('if (_\$v\$DoubleTriple.length != 3)');
         check(tuples).contains(
-          'keyed.encodeIntList(_\$TupleVariantsModelSchema.nameIntPair, instance.intPair);',
+          '_\$v\$Int32Triple = Int32List.fromList(_\$keyed.decodeIntList());',
+        );
+        check(tuples).contains(
+          '_\$keyed.encodeIntList(_\$TupleVariantsModelSchema._\$name\$IntPair, _\$instance.intPair);',
         );
       },
     );
@@ -573,34 +649,36 @@ void main() {
       check(defaults).contains("= const ['alpha', 'beta'];");
       check(defaults).contains("= const {'env': 1};");
       check(defaults).contains('= const Point(1.5, -2.5);');
-      check(defaults).contains('String? nullableOverride;');
-      check(defaults)
-          .contains("String? omittedDefaultKeepCtor = 'kept_ctor_default';");
-      check(defaults).contains('List<double> weights = const [1, 2];');
-      check(defaults).contains('double hexDouble = 0x10;');
-      check(defaults).contains('double zeroDouble = 0;');
-      check(defaults).contains('num countNum = 1;');
-      check(defaults)
-          .contains('List<List<int>> nestedIntRows = const [<int>[], [1]];');
+      check(defaults).contains('String? _\$v\$NullableOverride;');
+      check(
+        defaults,
+      ).contains("String? _\$v\$OmittedDefaultKeepCtor = 'kept_ctor_default';");
+      check(defaults).contains('List<double> _\$v\$Weights = const [1, 2];');
+      check(defaults).contains('double _\$v\$HexDouble = 0x10;');
+      check(defaults).contains('double _\$v\$ZeroDouble = 0;');
+      check(defaults).contains('num _\$v\$CountNum = 1;');
+      check(
+        defaults,
+      ).contains('List<List<int>> _\$v\$NestedIntRows = const [<int>[], [1]];');
       check(defaults).contains(
-        'List<Map<String, int>> nestedStringIntMaps = const [<String, int>{}];',
+        'List<Map<String, int>> _\$v\$NestedStringIntMaps = const [<String, int>{}];',
       );
       check(defaults).not(.it()..contains('0x10.0'));
 
       final aliases = runGeneratorFor('EnumCollectionsAndAliasesModel');
       check(aliases)
-          .contains("static const String aliasSlugFooBar = 'foo-bar';");
+          .contains("static const String _\$alias\$SlugFooBar = 'foo-bar';");
       check(aliases)
-          .contains("static const String aliasSlugFooBar\$2 = 'foo_bar';");
-      check(aliases).contains('static const int aliasKeySlugFooBar = ');
-      check(aliases).contains('static const int aliasKeySlugFooBar\$2 = ');
+          .contains("static const String _\$alias\$SlugFooBar\$2 = 'foo_bar';");
+      check(aliases).contains('static const int _\$aliasKey\$SlugFooBar = ');
+      check(aliases).contains('static const int _\$aliasKey\$SlugFooBar\$2 = ');
       check(aliases)
-          .contains('mDecoder.keyDecoder().singleValue().readString()');
+          .contains('_\$mDecoder.keyDecoder().singleValue().readString()');
       check(aliases)
-          .contains('mDecoder.valueDecoder().singleValue().readString()');
-      check(
-        aliases,
-      ).contains('mDecoder.valueDecoder().singleValue().readNullableString()');
+          .contains('_\$mDecoder.valueDecoder().singleValue().readString()');
+      check(aliases).contains(
+        '_\$mDecoder.valueDecoder().singleValue().readNullableString()',
+      );
 
       // StateError guard when a synthetic unknown descriptor reaches helpers
       final pointEl = findClass('Point')!;
@@ -657,7 +735,8 @@ void main() {
             .contains('const EnvelopeCodable<Address>(AddressCodable())');
         check(dashOut).contains('static final EnvelopeCodable<Address?>');
         check(dashOut).contains('static final EnvelopeCodable<List<Point>>');
-        check(dashOut).contains('encodeFields(instance, encoder.keyed(length:');
+        check(dashOut)
+            .contains('encodeFields(_\$instance, _\$encoder.keyed(length:');
 
         final outerOut = runGeneratorFor('OuterGenericWrapper');
         check(outerOut).not(.it()..contains('const EnvelopeCodable<U>'));
@@ -666,15 +745,38 @@ void main() {
         check(encodeOnlyOut).contains(
           'final class EncodeOnlyBoxCodable<T> implements KeyedEncodable<EncodeOnlyBox<T>>',
         );
-        check(encodeOnlyOut).not(.it()..contains('keyOptions'));
-        check(encodeOnlyOut).not(.it()..contains('keyItem'));
+        check(encodeOnlyOut).not(.it()..contains('_\$keyOptions'));
+        check(encodeOnlyOut).not(.it()..contains('_\$key\$Item'));
+
+        final encodeOnlyEnumOut = runGeneratorFor(
+          'EncodeOnlyEnumEnvelopeModel',
+        );
+        check(encodeOnlyEnumOut).contains(
+          'static final KeyOptions _\$enum\$UserRole = KeyOptions.of(const [',
+        );
+        check(encodeOnlyEnumOut).not(.it()..contains('_\$keyOptions'));
+
+        final customDecEnumOut = runGeneratorFor(
+          'CustomDecodedEnumEnvelopeModel',
+        );
+        check(customDecEnumOut).contains(
+          'static final KeyOptions _\$enum\$UserRole = KeyOptions.of(const [',
+        );
+
+        final dualEnumOut = runGeneratorFor('DualEnumCollisionModel');
+        check(dualEnumOut).contains(
+          'static final KeyOptions _\$enum\$Status = KeyOptions.of(const [',
+        );
+        check(dualEnumOut).contains(
+          'static final KeyOptions _\$enum\$Status\$2 = KeyOptions.of(const [',
+        );
 
         final paymentOut = runGeneratorFor('PaymentMethod');
         check(paymentOut).contains(
           'final class PaymentMethodCodable implements KeyedCodable<PaymentMethod>',
         );
         check(paymentOut).not(.it()..contains('default:'));
-        check(paymentOut).not(.it()..contains('final subCodec = const'));
+        check(paymentOut).not(.it()..contains('final _\$subCodec = const'));
 
         final pluginOut = runGeneratorFor('PluginAction');
         check(pluginOut).contains('default:');
@@ -687,5 +789,16 @@ void main() {
         check(outcomeOut).contains('const ApiFailureCodable()');
       },
     );
+
+    test('generated fixtures omit redundant switch breaks and use type=lint header', () {
+      final candidate1 = File(
+        'pkgs/codable_builder/test/fixtures/test_models.g.dart',
+      );
+      final candidate2 = File('test/fixtures/test_models.g.dart');
+      final gFile = candidate1.existsSync() ? candidate1 : candidate2;
+      final content = gFile.readAsStringSync();
+      check(content).contains('// ignore_for_file: type=lint');
+      check(content).not(.it()..contains('break;'));
+    });
   });
 }
