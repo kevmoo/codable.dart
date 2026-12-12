@@ -57,6 +57,14 @@ final class ModelVisitor {
       );
     }
 
+    _validateNoUnmappedFieldsOnZeroArgConstructor(element, constructor);
+
+    final rawCtorName = constructor.name;
+    final constructorName =
+        (rawCtorName == null || rawCtorName.isEmpty || rawCtorName == 'new')
+        ? ''
+        : rawCtorName;
+
     final enclosingTypeParams = {
       for (final tp in element.typeParameters) tp.baseElement,
     };
@@ -74,22 +82,13 @@ final class ModelVisitor {
 
     _validateWireKeysAndAliases(rawFields);
 
-    // Required fields participating in golden mask (P0.1)
+    // Required fields participating in golden mask / required-field tracking.
     final requiredFields = rawFields
         .where(
           (f) =>
               !f.ignore && f.isRequired && !f.isNullable && !f.hasDefaultValue,
         )
         .toList();
-
-    // P0.1 Fail-Fast 62-Bit Limit
-    if (requiredFields.length > 62) {
-      throw InvalidGenerationSourceError(
-        'Class "${element.name}" has ${requiredFields.length} required fields '
-        'without defaults, which exceeds the maximum golden mask limit of 62.',
-        element: element,
-      );
-    }
 
     // Assign reqBitIndex strictly to required fields without defaults
     final reqBitMap = <String, int>{
@@ -118,6 +117,7 @@ final class ModelVisitor {
       requiredFields: processedRequiredFields,
       allOptionsKeys: allOptionsKeys,
       isConstConstructor: constructor.isConst,
+      constructorName: constructorName,
       typeParameters: typeParameters,
     );
   }
@@ -213,16 +213,19 @@ final class ModelVisitor {
       keyReader,
       'codable',
       element.library,
+      param,
     );
     final customDecoderSpec = _extractCodecSpec(
       keyReader,
       'customDecoder',
       element.library,
+      param,
     );
     final customEncoderSpec = _extractCodecSpec(
       keyReader,
       'customEncoder',
       element.library,
+      param,
     );
     final customDefaultValue = _extractDefaultValue(
       keyElementAnnotation,
@@ -233,7 +236,23 @@ final class ModelVisitor {
     final tupleLength = tupleReader?.peek('length')?.intValue;
 
     if (!ignore) {
+      if (createEncoder) {
+        final getter = element.lookUpGetter(
+          name: paramName,
+          library: element.library,
+        );
+        if (getter == null) {
+          throw InvalidGenerationSourceError(
+            'Parameter "$paramName" on "${element.name}" has no matching '
+            'readable getter for encoding. Add a field or getter named '
+            '"$paramName", mark it @CodableKey(ignore: true), or set '
+            '@Codable(createEncoder: false).',
+            element: param,
+          );
+        }
+      }
       _validateCodecSpecs(
+        library: element.library,
         param: param,
         createDecoder: createDecoder,
         createEncoder: createEncoder,
@@ -598,11 +617,11 @@ final class ModelVisitor {
       _validateCodableInterfaceType(type, typeElement, ctx);
       return;
     }
-    if (_isLinearCollectionType(type, typeElement)) {
+    if (_isLinearCollectionType(type)) {
       _validateLinearCollectionType(type, ctx);
       return;
     }
-    if (type.isDartCoreMap || typeElement?.name == 'Map') {
+    if (type.isDartCoreMap) {
       _validateMapType(type, ctx);
       return;
     }
@@ -661,11 +680,8 @@ final class ModelVisitor {
     }
   }
 
-  static bool _isLinearCollectionType(DartType type, Element? typeElement) =>
-      type.isDartCoreList ||
-      type.isDartCoreSet ||
-      typeElement?.name == 'List' ||
-      typeElement?.name == 'Set';
+  static bool _isLinearCollectionType(DartType type) =>
+      type.isDartCoreList || type.isDartCoreSet;
 
   static bool _isUnsupportedSpecialType(DartType type) =>
       type is DynamicType ||
@@ -777,11 +793,13 @@ final class ModelVisitor {
     for (final raw in rawFields) {
       var keyIndex = -1;
       var aliasIndices = const <int>[];
-      var fieldSuffix = toSafeIdentifierSuffix(raw.name);
+      var fieldSuffix = allocateUniqueSuffix(
+        toSafeIdentifierSuffix(raw.name),
+        usedFieldSuffixes,
+      );
       var aliasSuffixes = const <String>[];
       int? reqBitIndex;
       if (!raw.ignore) {
-        fieldSuffix = allocateUniqueSuffix(fieldSuffix, usedFieldSuffixes);
         keyIndex = allOptionsKeys.length;
         allOptionsKeys.add(raw.wireName);
         aliasIndices = [
@@ -836,11 +854,49 @@ final class ModelVisitor {
     return index;
   }
 
+  static void _validateNoUnmappedFieldsOnZeroArgConstructor(
+    ClassElement element,
+    ConstructorElement constructor,
+  ) {
+    if (constructor.formalParameters.isNotEmpty) return;
+    final unmapped = <String>[];
+    for (final field in createSortedFieldSet(
+      element,
+      includeSetterOnly: true,
+    )) {
+      if (field.isOriginGetterSetter || field.isAbstract) continue;
+      final name = field.name;
+      if (name == null) continue;
+      final ann = firstAnnotationOnProperty(
+        element,
+        name,
+        codableKeyTypeChecker,
+      );
+      if (ann != null &&
+          (ConstantReader(ann).peek('ignore')?.boolValue ?? false)) {
+        continue;
+      }
+      unmapped.add(name);
+    }
+    if (unmapped.isNotEmpty) {
+      final list = unmapped.join(', ');
+      throw InvalidGenerationSourceError(
+        'Class "${element.name}" uses a zero-argument constructor but declares '
+        'instance field(s) [$list] that would be silently dropped. Bind '
+        'serialized fields as constructor parameters or mark non-serialized '
+        'fields with @CodableKey(ignore: true).',
+        element: element,
+      );
+    }
+  }
+
   ConstructorElement _selectConstructor(ClassElement element) {
     try {
       return constructorByName(element, '');
     } on InvalidGenerationSourceError {
-      final fallback = element.constructors.firstOrNull;
+      final fallback =
+          element.constructors.where((c) => !c.isPrivate).firstOrNull ??
+          element.constructors.firstOrNull;
       if (fallback != null) {
         return fallback;
       }
@@ -862,6 +918,7 @@ final class ModelVisitor {
   }
 
   void _validateCodecSpecs({
+    required LibraryElement library,
     required FormalParameterElement param,
     required bool createDecoder,
     required bool createEncoder,
@@ -871,49 +928,129 @@ final class ModelVisitor {
   }) {
     if (codableSpec != null && codableSpec.type != null) {
       final type = codableSpec.type!;
-      if (createDecoder && !decodableTypeChecker.isAssignableFromType(type)) {
-        throw InvalidGenerationSourceError(
-          'The @CodableKey(codable: ...) on "${param.name}" '
-          '(${type.getDisplayString()}) must implement Decodable.',
-          element: param,
+      if (createDecoder) {
+        _validateDecodableSpec(
+          library: library,
+          param: param,
+          codecType: type,
+          annotationField: 'codable',
         );
       }
-      if (createEncoder && !encodableTypeChecker.isAssignableFromType(type)) {
-        throw InvalidGenerationSourceError(
-          'The @CodableKey(codable: ...) on "${param.name}" '
-          '(${type.getDisplayString()}) must implement Encodable.',
-          element: param,
+      if (createEncoder) {
+        _validateEncodableSpec(
+          library: library,
+          param: param,
+          codecType: type,
+          annotationField: 'codable',
         );
       }
     }
-    if (customDecoderSpec != null &&
-        customDecoderSpec.type != null &&
-        createDecoder &&
-        !decodableTypeChecker.isAssignableFromType(customDecoderSpec.type!)) {
-      throw InvalidGenerationSourceError(
-        'The @CodableKey(customDecoder: ...) on "${param.name}" '
-        '(${customDecoderSpec.type!.getDisplayString()}) must implement '
-        'Decodable.',
-        element: param,
-      );
+    if (customDecoderSpec != null && customDecoderSpec.type != null) {
+      final type = customDecoderSpec.type!;
+      if (createDecoder) {
+        _validateDecodableSpec(
+          library: library,
+          param: param,
+          codecType: type,
+          annotationField: 'customDecoder',
+        );
+      }
+      if (createEncoder &&
+          customEncoderSpec == null &&
+          codableSpec == null &&
+          encodableTypeChecker.isAssignableFromType(type)) {
+        _validateEncodableSpec(
+          library: library,
+          param: param,
+          codecType: type,
+          annotationField: 'customDecoder',
+        );
+      }
     }
     if (customEncoderSpec != null &&
         customEncoderSpec.type != null &&
-        createEncoder &&
-        !encodableTypeChecker.isAssignableFromType(customEncoderSpec.type!)) {
+        createEncoder) {
+      _validateEncodableSpec(
+        library: library,
+        param: param,
+        codecType: customEncoderSpec.type!,
+        annotationField: 'customEncoder',
+      );
+    }
+  }
+
+  static void _validateDecodableSpec({
+    required LibraryElement library,
+    required FormalParameterElement param,
+    required DartType codecType,
+    required String annotationField,
+  }) {
+    if (!decodableTypeChecker.isAssignableFromType(codecType)) {
       throw InvalidGenerationSourceError(
-        'The @CodableKey(customEncoder: ...) on "${param.name}" '
-        '(${customEncoderSpec.type!.getDisplayString()}) must implement '
-        'Encodable.',
+        'The @CodableKey($annotationField: ...) on "${param.name}" '
+        '(${codecType.getDisplayString()}) must implement Decodable.',
         element: param,
       );
     }
+    final decodedType = _extractCodecValueType(codecType, decodableTypeChecker);
+    if (decodedType != null &&
+        !library.typeSystem.isAssignableTo(decodedType, param.type)) {
+      throw InvalidGenerationSourceError(
+        'The @CodableKey($annotationField: ...) on "${param.name}" decodes '
+        '"${decodedType.getDisplayString()}", which is not assignable to '
+        'parameter type "${param.type.getDisplayString()}".',
+        element: param,
+      );
+    }
+  }
+
+  static void _validateEncodableSpec({
+    required LibraryElement library,
+    required FormalParameterElement param,
+    required DartType codecType,
+    required String annotationField,
+  }) {
+    if (!encodableTypeChecker.isAssignableFromType(codecType)) {
+      throw InvalidGenerationSourceError(
+        'The @CodableKey($annotationField: ...) on "${param.name}" '
+        '(${codecType.getDisplayString()}) must implement Encodable.',
+        element: param,
+      );
+    }
+    final encodedType = _extractCodecValueType(codecType, encodableTypeChecker);
+    final nonNullParamType = library.typeSystem.promoteToNonNull(param.type);
+    if (encodedType != null &&
+        !library.typeSystem.isAssignableTo(nonNullParamType, encodedType)) {
+      throw InvalidGenerationSourceError(
+        'The @CodableKey($annotationField: ...) on "${param.name}" encodes '
+        '"${encodedType.getDisplayString()}", which cannot accept parameter '
+        'type "${param.type.getDisplayString()}".',
+        element: param,
+      );
+    }
+  }
+
+  static DartType? _extractCodecValueType(
+    DartType codecType,
+    TypeChecker contractChecker,
+  ) {
+    if (codecType is! InterfaceType) return null;
+    if (contractChecker.isExactlyType(codecType)) {
+      return codecType.typeArguments.firstOrNull;
+    }
+    for (final supertype in codecType.allSupertypes) {
+      if (contractChecker.isExactlyType(supertype)) {
+        return supertype.typeArguments.firstOrNull;
+      }
+    }
+    return null;
   }
 
   ({String code, DartType? type})? _extractCodecSpec(
     ConstantReader? reader,
     String fieldName,
     LibraryElement library,
+    FormalParameterElement param,
   ) {
     if (reader == null) return null;
     final argReader = reader.peek(fieldName);
@@ -927,32 +1064,25 @@ final class ModelVisitor {
       );
     }
 
-    final objType = argReader.objectValue.type;
-    final revivable = argReader.revive();
-    if (revivable.source.fragment.isEmpty && revivable.accessor.isNotEmpty) {
-      return (code: revivable.accessor, type: objType);
-    }
-
-    if (objType != null) {
-      final typeName = renderConstructorTargetSource(objType, library);
-      final accessor = revivable.accessor.isEmpty
-          ? ''
-          : '.${revivable.accessor}';
-      return (code: 'const $typeName$accessor()', type: objType);
-    }
-
-    if (revivable.accessor.isNotEmpty) {
-      return (code: revivable.accessor, type: objType);
-    }
-    return null;
+    final code = _ConstantFormatter(
+      library,
+      param,
+      annotationField: fieldName,
+    ).formatReader(argReader);
+    return (code: code, type: argReader.objectValue.type);
   }
 }
 
 final class _ConstantFormatter {
   final LibraryElement library;
   final FormalParameterElement param;
+  final String annotationField;
 
-  const _ConstantFormatter(this.library, this.param);
+  const _ConstantFormatter(
+    this.library,
+    this.param, {
+    this.annotationField = 'defaultValue',
+  });
 
   String formatObject(DartObject object, {bool nested = true}) =>
       formatReader(ConstantReader(object), nested: nested);
@@ -1038,24 +1168,20 @@ final class _ConstantFormatter {
   String _formatRevivable(ConstantReader reader, {required bool nested}) {
     final revivable = reader.revive();
     if (revivable.isPrivate) {
+      final guidance = annotationField == 'defaultValue'
+          ? 'Use a constructor default value (${param.name} = ...) or a '
+                'constant with a public constructor.'
+          : 'Use a constant with a public constructor or top-level const.';
       throw InvalidGenerationSourceError(
         'Cannot revive private constant "$revivable" for '
-        '@CodableKey(defaultValue:) on parameter "${param.name}". '
-        'Use a constructor default value (${param.name} = ...) or a constant '
-        'with a public constructor.',
+        '@CodableKey($annotationField:) on parameter "${param.name}". '
+        '$guidance',
         element: param,
       );
     }
+    final known = _tryFormatKnownConstant(reader, revivable);
+    if (known != null) return known;
     final objType = reader.objectValue.type;
-    if (objType != null && objType.isEnum) {
-      final enumValueName = reader.objectValue.variable?.name;
-      if (enumValueName != null) {
-        return '${renderStaticTargetSource(objType, library)}.$enumValueName';
-      }
-    }
-    if (revivable.source.fragment.isEmpty && revivable.accessor.isNotEmpty) {
-      return revivable.accessor;
-    }
     final rawType = objType != null
         ? renderConstructorTargetSource(objType, library)
         : revivable.source.fragment;
@@ -1068,6 +1194,23 @@ final class _ConstantFormatter {
         '${entry.key}: ${formatObject(entry.value)}',
     ];
     return '${nested ? '' : 'const '}$rawType$ctor(${[...pos, ...named].join(', ')})';
+  }
+
+  String? _tryFormatKnownConstant(ConstantReader reader, Revivable revivable) {
+    final objType = reader.objectValue.type;
+    if (objType != null && objType.isEnum) {
+      final enumValueName = reader.objectValue.variable?.name;
+      if (enumValueName != null) {
+        return '${renderStaticTargetSource(objType, library)}.$enumValueName';
+      }
+    }
+    if (revivable.source.fragment.isEmpty && revivable.accessor.isNotEmpty) {
+      final variable = reader.objectValue.variable;
+      return variable != null
+          ? renderElementSource(variable, library)
+          : revivable.accessor;
+    }
+    return null;
   }
 }
 

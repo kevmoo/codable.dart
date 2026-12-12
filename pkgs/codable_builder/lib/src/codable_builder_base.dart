@@ -25,7 +25,7 @@ class CodableGenerator extends GeneratorForAnnotation<Codable> {
   FutureOr<String> generate(LibraryReader library, BuildStep buildStep) async {
     final generated = await super.generate(library, buildStep);
     if (generated.isEmpty) return generated;
-    return '// ignore_for_file: omit_local_variable_types\n\n$generated';
+    return '// ignore_for_file: type=lint\n\n$generated';
   }
 
   @override

@@ -8,41 +8,39 @@ part of 'cross_format_test.dart';
 // CodableGenerator
 // **************************************************************************
 
-// ignore_for_file: omit_local_variable_types
+// ignore_for_file: type=lint
 
 // =============================================================================
 // 1. Unified Schema Descriptor for RetryPolicy
 // =============================================================================
 extension type const _$RetryPolicySchema(int _value) {
   // String Name Constants
-  static const String nameMaxAttempts = 'maxAttempts';
-  static const String nameBackoffMultiplier = 'backoffMultiplier';
+  static const String _$name$MaxAttempts = 'maxAttempts';
+  static const String _$name$BackoffMultiplier = 'backoffMultiplier';
 
   // Key Indices for selectKeyIndex()
-  static const int keyMaxAttempts = 0;
-  static const int keyBackoffMultiplier = 1;
+  static const int _$key$MaxAttempts = 0;
+  static const int _$key$BackoffMultiplier = 1;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$RetryPolicySchema.nameMaxAttempts,
-    _$RetryPolicySchema.nameBackoffMultiplier,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$RetryPolicySchema._$name$MaxAttempts,
+    _$RetryPolicySchema._$name$BackoffMultiplier,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$RetryPolicySchema none = _$RetryPolicySchema(0);
-  static const int _maxAttemptsBit = 1 << 0;
-  static const _$RetryPolicySchema maxAttempts = _$RetryPolicySchema(
-    _maxAttemptsBit,
+  static const _$RetryPolicySchema _$none = _$RetryPolicySchema(0);
+  static const int _$bit$MaxAttempts = 1 << 0;
+  static const _$RetryPolicySchema _$flag$MaxAttempts = _$RetryPolicySchema(
+    _$bit$MaxAttempts,
   );
-  static const int _backoffMultiplierBit = 1 << 1;
-  static const _$RetryPolicySchema backoffMultiplier = _$RetryPolicySchema(
-    _backoffMultiplierBit,
-  );
+  static const int _$bit$BackoffMultiplier = 1 << 1;
+  static const _$RetryPolicySchema _$flag$BackoffMultiplier =
+      _$RetryPolicySchema(_$bit$BackoffMultiplier);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$RetryPolicySchema golden = _$RetryPolicySchema(
-    _maxAttemptsBit | _backoffMultiplierBit,
+  static const _$RetryPolicySchema _$golden = _$RetryPolicySchema(
+    _$bit$MaxAttempts | _$bit$BackoffMultiplier,
   );
 
   @pragma('vm:prefer-inline')
@@ -51,23 +49,23 @@ extension type const _$RetryPolicySchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _maxAttemptsBit) == 0) {
-      missing.add(nameMaxAttempts);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$MaxAttempts) == 0) {
+      _$missing.add(_$name$MaxAttempts);
     }
-    if ((_value & _backoffMultiplierBit) == 0) {
-      missing.add(nameBackoffMultiplier);
+    if ((_value & _$bit$BackoffMultiplier) == 0) {
+      _$missing.add(_$name$BackoffMultiplier);
     }
     throw CodableException(
-      'Missing required fields for RetryPolicy: ${missing.join(", ")}',
+      'Missing required fields for RetryPolicy: ${_$missing.join(", ")}',
     );
   }
 }
@@ -79,60 +77,60 @@ final class RetryPolicyCodable implements KeyedCodable<RetryPolicy> {
   const RetryPolicyCodable();
 
   @override
-  RetryPolicy decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$RetryPolicySchema.keyOptions);
+  RetryPolicy decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$RetryPolicySchema._$keyOptions);
 
-    int? maxAttempts;
-    double? backoffMultiplier;
-    var seen = _$RetryPolicySchema.none;
+    int? _$v$MaxAttempts;
+    double? _$v$BackoffMultiplier;
+    var _$seen = _$RetryPolicySchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$RetryPolicySchema.keyOptions)) {
-        case _$RetryPolicySchema.keyMaxAttempts:
-          if ((seen._value & _$RetryPolicySchema.maxAttempts._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$RetryPolicySchema._$keyOptions)) {
+        case _$RetryPolicySchema._$key$MaxAttempts:
+          if ((_$seen._value & _$RetryPolicySchema._$bit$MaxAttempts) != 0) {
             throw const CodableException('Duplicate field "maxAttempts"');
           }
-          maxAttempts = keyed.readInt();
-          seen |= _$RetryPolicySchema.maxAttempts;
-          break;
-        case _$RetryPolicySchema.keyBackoffMultiplier:
-          if ((seen._value & _$RetryPolicySchema.backoffMultiplier._value) !=
+          _$v$MaxAttempts = _$keyed.readInt();
+          _$seen |= _$RetryPolicySchema._$flag$MaxAttempts;
+        case _$RetryPolicySchema._$key$BackoffMultiplier:
+          if ((_$seen._value & _$RetryPolicySchema._$bit$BackoffMultiplier) !=
               0) {
             throw const CodableException('Duplicate field "backoffMultiplier"');
           }
-          backoffMultiplier = keyed.readDouble();
-          seen |= _$RetryPolicySchema.backoffMultiplier;
-          break;
+          _$v$BackoffMultiplier = _$keyed.readDouble();
+          _$seen |= _$RetryPolicySchema._$flag$BackoffMultiplier;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
     return RetryPolicy(
-      maxAttempts: maxAttempts!,
-      backoffMultiplier: backoffMultiplier!,
+      maxAttempts: _$v$MaxAttempts!,
+      backoffMultiplier: _$v$BackoffMultiplier!,
     );
   }
 
   @override
-  int encodedFieldCount(RetryPolicy instance) => 2;
+  int encodedFieldCount(RetryPolicy _$instance) => 2;
 
   @override
-  void encodeFields(RetryPolicy instance, KeyedEncoder keyed) {
-    keyed.encodeInt(_$RetryPolicySchema.nameMaxAttempts, instance.maxAttempts);
-    keyed.encodeDouble(
-      _$RetryPolicySchema.nameBackoffMultiplier,
-      instance.backoffMultiplier,
+  void encodeFields(RetryPolicy _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeInt(
+      _$RetryPolicySchema._$name$MaxAttempts,
+      _$instance.maxAttempts,
+    );
+    _$keyed.encodeDouble(
+      _$RetryPolicySchema._$name$BackoffMultiplier,
+      _$instance.backoffMultiplier,
     );
   }
 
   @override
-  void encode(RetryPolicy instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 2));
+  void encode(RetryPolicy _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 2));
   }
 }
 
@@ -141,35 +139,40 @@ final class RetryPolicyCodable implements KeyedCodable<RetryPolicy> {
 // =============================================================================
 extension type const _$SubtableSpecSchema(int _value) {
   // String Name Constants
-  static const String nameHost = 'host';
-  static const String namePort = 'port';
-  static const String nameTls = 'tls';
+  static const String _$name$Host = 'host';
+  static const String _$name$Port = 'port';
+  static const String _$name$Tls = 'tls';
 
   // Key Indices for selectKeyIndex()
-  static const int keyHost = 0;
-  static const int keyPort = 1;
-  static const int keyTls = 2;
+  static const int _$key$Host = 0;
+  static const int _$key$Port = 1;
+  static const int _$key$Tls = 2;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$SubtableSpecSchema.nameHost,
-    _$SubtableSpecSchema.namePort,
-    _$SubtableSpecSchema.nameTls,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$SubtableSpecSchema._$name$Host,
+    _$SubtableSpecSchema._$name$Port,
+    _$SubtableSpecSchema._$name$Tls,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$SubtableSpecSchema none = _$SubtableSpecSchema(0);
-  static const int _hostBit = 1 << 0;
-  static const _$SubtableSpecSchema host = _$SubtableSpecSchema(_hostBit);
-  static const int _portBit = 1 << 1;
-  static const _$SubtableSpecSchema port = _$SubtableSpecSchema(_portBit);
-  static const int _tlsBit = 1 << 2;
-  static const _$SubtableSpecSchema tls = _$SubtableSpecSchema(_tlsBit);
+  static const _$SubtableSpecSchema _$none = _$SubtableSpecSchema(0);
+  static const int _$bit$Host = 1 << 0;
+  static const _$SubtableSpecSchema _$flag$Host = _$SubtableSpecSchema(
+    _$bit$Host,
+  );
+  static const int _$bit$Port = 1 << 1;
+  static const _$SubtableSpecSchema _$flag$Port = _$SubtableSpecSchema(
+    _$bit$Port,
+  );
+  static const int _$bit$Tls = 1 << 2;
+  static const _$SubtableSpecSchema _$flag$Tls = _$SubtableSpecSchema(
+    _$bit$Tls,
+  );
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$SubtableSpecSchema golden = _$SubtableSpecSchema(
-    _hostBit | _portBit | _tlsBit,
+  static const _$SubtableSpecSchema _$golden = _$SubtableSpecSchema(
+    _$bit$Host | _$bit$Port | _$bit$Tls,
   );
 
   @pragma('vm:prefer-inline')
@@ -178,26 +181,26 @@ extension type const _$SubtableSpecSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _hostBit) == 0) {
-      missing.add(nameHost);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Host) == 0) {
+      _$missing.add(_$name$Host);
     }
-    if ((_value & _portBit) == 0) {
-      missing.add(namePort);
+    if ((_value & _$bit$Port) == 0) {
+      _$missing.add(_$name$Port);
     }
-    if ((_value & _tlsBit) == 0) {
-      missing.add(nameTls);
+    if ((_value & _$bit$Tls) == 0) {
+      _$missing.add(_$name$Tls);
     }
     throw CodableException(
-      'Missing required fields for SubtableSpec: ${missing.join(", ")}',
+      'Missing required fields for SubtableSpec: ${_$missing.join(", ")}',
     );
   }
 }
@@ -209,62 +212,58 @@ final class SubtableSpecCodable implements KeyedCodable<SubtableSpec> {
   const SubtableSpecCodable();
 
   @override
-  SubtableSpec decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$SubtableSpecSchema.keyOptions);
+  SubtableSpec decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$SubtableSpecSchema._$keyOptions);
 
-    String? host;
-    int? port;
-    bool? tls;
-    var seen = _$SubtableSpecSchema.none;
+    String? _$v$Host;
+    int? _$v$Port;
+    bool? _$v$Tls;
+    var _$seen = _$SubtableSpecSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$SubtableSpecSchema.keyOptions)) {
-        case _$SubtableSpecSchema.keyHost:
-          if ((seen._value & _$SubtableSpecSchema.host._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$SubtableSpecSchema._$keyOptions)) {
+        case _$SubtableSpecSchema._$key$Host:
+          if ((_$seen._value & _$SubtableSpecSchema._$bit$Host) != 0) {
             throw const CodableException('Duplicate field "host"');
           }
-          host = keyed.readString();
-          seen |= _$SubtableSpecSchema.host;
-          break;
-        case _$SubtableSpecSchema.keyPort:
-          if ((seen._value & _$SubtableSpecSchema.port._value) != 0) {
+          _$v$Host = _$keyed.readString();
+          _$seen |= _$SubtableSpecSchema._$flag$Host;
+        case _$SubtableSpecSchema._$key$Port:
+          if ((_$seen._value & _$SubtableSpecSchema._$bit$Port) != 0) {
             throw const CodableException('Duplicate field "port"');
           }
-          port = keyed.readInt();
-          seen |= _$SubtableSpecSchema.port;
-          break;
-        case _$SubtableSpecSchema.keyTls:
-          if ((seen._value & _$SubtableSpecSchema.tls._value) != 0) {
+          _$v$Port = _$keyed.readInt();
+          _$seen |= _$SubtableSpecSchema._$flag$Port;
+        case _$SubtableSpecSchema._$key$Tls:
+          if ((_$seen._value & _$SubtableSpecSchema._$bit$Tls) != 0) {
             throw const CodableException('Duplicate field "tls"');
           }
-          tls = keyed.readBool();
-          seen |= _$SubtableSpecSchema.tls;
-          break;
+          _$v$Tls = _$keyed.readBool();
+          _$seen |= _$SubtableSpecSchema._$flag$Tls;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return SubtableSpec(host: host!, port: port!, tls: tls!);
+    return SubtableSpec(host: _$v$Host!, port: _$v$Port!, tls: _$v$Tls!);
   }
 
   @override
-  int encodedFieldCount(SubtableSpec instance) => 3;
+  int encodedFieldCount(SubtableSpec _$instance) => 3;
 
   @override
-  void encodeFields(SubtableSpec instance, KeyedEncoder keyed) {
-    keyed.encodeString(_$SubtableSpecSchema.nameHost, instance.host);
-    keyed.encodeInt(_$SubtableSpecSchema.namePort, instance.port);
-    keyed.encodeBool(_$SubtableSpecSchema.nameTls, instance.tls);
+  void encodeFields(SubtableSpec _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeString(_$SubtableSpecSchema._$name$Host, _$instance.host);
+    _$keyed.encodeInt(_$SubtableSpecSchema._$name$Port, _$instance.port);
+    _$keyed.encodeBool(_$SubtableSpecSchema._$name$Tls, _$instance.tls);
   }
 
   @override
-  void encode(SubtableSpec instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 3));
+  void encode(SubtableSpec _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 3));
   }
 }
 
@@ -273,37 +272,40 @@ final class SubtableSpecCodable implements KeyedCodable<SubtableSpec> {
 // =============================================================================
 extension type const _$EndpointItemSchema(int _value) {
   // String Name Constants
-  static const String nameRetry = 'retry';
-  static const String namePath = 'path';
-  static const String nameRateLimit = 'rateLimit';
+  static const String _$name$Retry = 'retry';
+  static const String _$name$Path = 'path';
+  static const String _$name$RateLimit = 'rateLimit';
 
   // Key Indices for selectKeyIndex()
-  static const int keyRetry = 0;
-  static const int keyPath = 1;
-  static const int keyRateLimit = 2;
+  static const int _$key$Retry = 0;
+  static const int _$key$Path = 1;
+  static const int _$key$RateLimit = 2;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$EndpointItemSchema.nameRetry,
-    _$EndpointItemSchema.namePath,
-    _$EndpointItemSchema.nameRateLimit,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$EndpointItemSchema._$name$Retry,
+    _$EndpointItemSchema._$name$Path,
+    _$EndpointItemSchema._$name$RateLimit,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$EndpointItemSchema none = _$EndpointItemSchema(0);
-  static const int _retryBit = 1 << 0;
-  static const _$EndpointItemSchema retry = _$EndpointItemSchema(_retryBit);
-  static const int _pathBit = 1 << 1;
-  static const _$EndpointItemSchema path = _$EndpointItemSchema(_pathBit);
-  static const int _rateLimitBit = 1 << 2;
-  static const _$EndpointItemSchema rateLimit = _$EndpointItemSchema(
-    _rateLimitBit,
+  static const _$EndpointItemSchema _$none = _$EndpointItemSchema(0);
+  static const int _$bit$Retry = 1 << 0;
+  static const _$EndpointItemSchema _$flag$Retry = _$EndpointItemSchema(
+    _$bit$Retry,
+  );
+  static const int _$bit$Path = 1 << 1;
+  static const _$EndpointItemSchema _$flag$Path = _$EndpointItemSchema(
+    _$bit$Path,
+  );
+  static const int _$bit$RateLimit = 1 << 2;
+  static const _$EndpointItemSchema _$flag$RateLimit = _$EndpointItemSchema(
+    _$bit$RateLimit,
   );
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$EndpointItemSchema golden = _$EndpointItemSchema(
-    _retryBit | _pathBit | _rateLimitBit,
+  static const _$EndpointItemSchema _$golden = _$EndpointItemSchema(
+    _$bit$Retry | _$bit$Path | _$bit$RateLimit,
   );
 
   @pragma('vm:prefer-inline')
@@ -312,26 +314,26 @@ extension type const _$EndpointItemSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _retryBit) == 0) {
-      missing.add(nameRetry);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Retry) == 0) {
+      _$missing.add(_$name$Retry);
     }
-    if ((_value & _pathBit) == 0) {
-      missing.add(namePath);
+    if ((_value & _$bit$Path) == 0) {
+      _$missing.add(_$name$Path);
     }
-    if ((_value & _rateLimitBit) == 0) {
-      missing.add(nameRateLimit);
+    if ((_value & _$bit$RateLimit) == 0) {
+      _$missing.add(_$name$RateLimit);
     }
     throw CodableException(
-      'Missing required fields for EndpointItem: ${missing.join(", ")}',
+      'Missing required fields for EndpointItem: ${_$missing.join(", ")}',
     );
   }
 }
@@ -343,66 +345,71 @@ final class EndpointItemCodable implements KeyedCodable<EndpointItem> {
   const EndpointItemCodable();
 
   @override
-  EndpointItem decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$EndpointItemSchema.keyOptions);
+  EndpointItem decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$EndpointItemSchema._$keyOptions);
 
-    RetryPolicy? retry;
-    String? path;
-    int? rateLimit;
-    var seen = _$EndpointItemSchema.none;
+    RetryPolicy? _$v$Retry;
+    String? _$v$Path;
+    int? _$v$RateLimit;
+    var _$seen = _$EndpointItemSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$EndpointItemSchema.keyOptions)) {
-        case _$EndpointItemSchema.keyRetry:
-          if ((seen._value & _$EndpointItemSchema.retry._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$EndpointItemSchema._$keyOptions)) {
+        case _$EndpointItemSchema._$key$Retry:
+          if ((_$seen._value & _$EndpointItemSchema._$bit$Retry) != 0) {
             throw const CodableException('Duplicate field "retry"');
           }
-          retry = const RetryPolicyCodable().decode(keyed.nestedDecoder());
-          seen |= _$EndpointItemSchema.retry;
-          break;
-        case _$EndpointItemSchema.keyPath:
-          if ((seen._value & _$EndpointItemSchema.path._value) != 0) {
+          _$v$Retry = const RetryPolicyCodable().decode(
+            _$keyed.nestedDecoder(),
+          );
+          _$seen |= _$EndpointItemSchema._$flag$Retry;
+        case _$EndpointItemSchema._$key$Path:
+          if ((_$seen._value & _$EndpointItemSchema._$bit$Path) != 0) {
             throw const CodableException('Duplicate field "path"');
           }
-          path = keyed.readString();
-          seen |= _$EndpointItemSchema.path;
-          break;
-        case _$EndpointItemSchema.keyRateLimit:
-          if ((seen._value & _$EndpointItemSchema.rateLimit._value) != 0) {
+          _$v$Path = _$keyed.readString();
+          _$seen |= _$EndpointItemSchema._$flag$Path;
+        case _$EndpointItemSchema._$key$RateLimit:
+          if ((_$seen._value & _$EndpointItemSchema._$bit$RateLimit) != 0) {
             throw const CodableException('Duplicate field "rateLimit"');
           }
-          rateLimit = keyed.readInt();
-          seen |= _$EndpointItemSchema.rateLimit;
-          break;
+          _$v$RateLimit = _$keyed.readInt();
+          _$seen |= _$EndpointItemSchema._$flag$RateLimit;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return EndpointItem(retry: retry!, path: path!, rateLimit: rateLimit!);
+    return EndpointItem(
+      retry: _$v$Retry!,
+      path: _$v$Path!,
+      rateLimit: _$v$RateLimit!,
+    );
   }
 
   @override
-  int encodedFieldCount(EndpointItem instance) => 3;
+  int encodedFieldCount(EndpointItem _$instance) => 3;
 
   @override
-  void encodeFields(EndpointItem instance, KeyedEncoder keyed) {
-    keyed.encodeValue(
-      _$EndpointItemSchema.nameRetry,
-      instance.retry,
+  void encodeFields(EndpointItem _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeValue(
+      _$EndpointItemSchema._$name$Retry,
+      _$instance.retry,
       const RetryPolicyCodable(),
     );
-    keyed.encodeString(_$EndpointItemSchema.namePath, instance.path);
-    keyed.encodeInt(_$EndpointItemSchema.nameRateLimit, instance.rateLimit);
+    _$keyed.encodeString(_$EndpointItemSchema._$name$Path, _$instance.path);
+    _$keyed.encodeInt(
+      _$EndpointItemSchema._$name$RateLimit,
+      _$instance.rateLimit,
+    );
   }
 
   @override
-  void encode(EndpointItem instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 3));
+  void encode(EndpointItem _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 3));
   }
 }
 
@@ -411,52 +418,55 @@ final class EndpointItemCodable implements KeyedCodable<EndpointItem> {
 // =============================================================================
 extension type const _$InterleavedServiceConfigSchema(int _value) {
   // String Name Constants
-  static const String nameSubtable = 'subtable';
-  static const String nameItems = 'items';
-  static const String nameVersion = 'version';
-  static const String nameServiceName = 'serviceName';
-  static const String nameEnabled = 'enabled';
+  static const String _$name$Subtable = 'subtable';
+  static const String _$name$Items = 'items';
+  static const String _$name$Version = 'version';
+  static const String _$name$ServiceName = 'serviceName';
+  static const String _$name$Enabled = 'enabled';
 
   // Key Indices for selectKeyIndex()
-  static const int keySubtable = 0;
-  static const int keyItems = 1;
-  static const int keyVersion = 2;
-  static const int keyServiceName = 3;
-  static const int keyEnabled = 4;
+  static const int _$key$Subtable = 0;
+  static const int _$key$Items = 1;
+  static const int _$key$Version = 2;
+  static const int _$key$ServiceName = 3;
+  static const int _$key$Enabled = 4;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$InterleavedServiceConfigSchema.nameSubtable,
-    _$InterleavedServiceConfigSchema.nameItems,
-    _$InterleavedServiceConfigSchema.nameVersion,
-    _$InterleavedServiceConfigSchema.nameServiceName,
-    _$InterleavedServiceConfigSchema.nameEnabled,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$InterleavedServiceConfigSchema._$name$Subtable,
+    _$InterleavedServiceConfigSchema._$name$Items,
+    _$InterleavedServiceConfigSchema._$name$Version,
+    _$InterleavedServiceConfigSchema._$name$ServiceName,
+    _$InterleavedServiceConfigSchema._$name$Enabled,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$InterleavedServiceConfigSchema none =
+  static const _$InterleavedServiceConfigSchema _$none =
       _$InterleavedServiceConfigSchema(0);
-  static const int _subtableBit = 1 << 0;
-  static const _$InterleavedServiceConfigSchema subtable =
-      _$InterleavedServiceConfigSchema(_subtableBit);
-  static const int _itemsBit = 1 << 1;
-  static const _$InterleavedServiceConfigSchema items =
-      _$InterleavedServiceConfigSchema(_itemsBit);
-  static const int _versionBit = 1 << 2;
-  static const _$InterleavedServiceConfigSchema version =
-      _$InterleavedServiceConfigSchema(_versionBit);
-  static const int _serviceNameBit = 1 << 3;
-  static const _$InterleavedServiceConfigSchema serviceName =
-      _$InterleavedServiceConfigSchema(_serviceNameBit);
-  static const int _enabledBit = 1 << 4;
-  static const _$InterleavedServiceConfigSchema enabled =
-      _$InterleavedServiceConfigSchema(_enabledBit);
+  static const int _$bit$Subtable = 1 << 0;
+  static const _$InterleavedServiceConfigSchema _$flag$Subtable =
+      _$InterleavedServiceConfigSchema(_$bit$Subtable);
+  static const int _$bit$Items = 1 << 1;
+  static const _$InterleavedServiceConfigSchema _$flag$Items =
+      _$InterleavedServiceConfigSchema(_$bit$Items);
+  static const int _$bit$Version = 1 << 2;
+  static const _$InterleavedServiceConfigSchema _$flag$Version =
+      _$InterleavedServiceConfigSchema(_$bit$Version);
+  static const int _$bit$ServiceName = 1 << 3;
+  static const _$InterleavedServiceConfigSchema _$flag$ServiceName =
+      _$InterleavedServiceConfigSchema(_$bit$ServiceName);
+  static const int _$bit$Enabled = 1 << 4;
+  static const _$InterleavedServiceConfigSchema _$flag$Enabled =
+      _$InterleavedServiceConfigSchema(_$bit$Enabled);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$InterleavedServiceConfigSchema golden =
+  static const _$InterleavedServiceConfigSchema _$golden =
       _$InterleavedServiceConfigSchema(
-        _subtableBit | _itemsBit | _versionBit | _serviceNameBit | _enabledBit,
+        _$bit$Subtable |
+            _$bit$Items |
+            _$bit$Version |
+            _$bit$ServiceName |
+            _$bit$Enabled,
       );
 
   @pragma('vm:prefer-inline')
@@ -466,32 +476,32 @@ extension type const _$InterleavedServiceConfigSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _subtableBit) == 0) {
-      missing.add(nameSubtable);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Subtable) == 0) {
+      _$missing.add(_$name$Subtable);
     }
-    if ((_value & _itemsBit) == 0) {
-      missing.add(nameItems);
+    if ((_value & _$bit$Items) == 0) {
+      _$missing.add(_$name$Items);
     }
-    if ((_value & _versionBit) == 0) {
-      missing.add(nameVersion);
+    if ((_value & _$bit$Version) == 0) {
+      _$missing.add(_$name$Version);
     }
-    if ((_value & _serviceNameBit) == 0) {
-      missing.add(nameServiceName);
+    if ((_value & _$bit$ServiceName) == 0) {
+      _$missing.add(_$name$ServiceName);
     }
-    if ((_value & _enabledBit) == 0) {
-      missing.add(nameEnabled);
+    if ((_value & _$bit$Enabled) == 0) {
+      _$missing.add(_$name$Enabled);
     }
     throw CodableException(
-      'Missing required fields for InterleavedServiceConfig: ${missing.join(", ")}',
+      'Missing required fields for InterleavedServiceConfig: ${_$missing.join(", ")}',
     );
   }
 }
@@ -504,114 +514,114 @@ final class InterleavedServiceConfigCodable
   const InterleavedServiceConfigCodable();
 
   @override
-  InterleavedServiceConfig decode(Decoder decoder) {
-    final keyed = decoder.keyed(
-      options: _$InterleavedServiceConfigSchema.keyOptions,
+  InterleavedServiceConfig decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$InterleavedServiceConfigSchema._$keyOptions,
     );
 
-    SubtableSpec? subtable;
-    List<EndpointItem>? items;
-    int? version;
-    String? serviceName;
-    bool? enabled;
-    var seen = _$InterleavedServiceConfigSchema.none;
+    SubtableSpec? _$v$Subtable;
+    List<EndpointItem>? _$v$Items;
+    int? _$v$Version;
+    String? _$v$ServiceName;
+    bool? _$v$Enabled;
+    var _$seen = _$InterleavedServiceConfigSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(
-        _$InterleavedServiceConfigSchema.keyOptions,
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(
+        _$InterleavedServiceConfigSchema._$keyOptions,
       )) {
-        case _$InterleavedServiceConfigSchema.keySubtable:
-          if ((seen._value &
-                  _$InterleavedServiceConfigSchema.subtable._value) !=
+        case _$InterleavedServiceConfigSchema._$key$Subtable:
+          if ((_$seen._value &
+                  _$InterleavedServiceConfigSchema._$bit$Subtable) !=
               0) {
             throw const CodableException('Duplicate field "subtable"');
           }
-          subtable = const SubtableSpecCodable().decode(keyed.nestedDecoder());
-          seen |= _$InterleavedServiceConfigSchema.subtable;
-          break;
-        case _$InterleavedServiceConfigSchema.keyItems:
-          if ((seen._value & _$InterleavedServiceConfigSchema.items._value) !=
+          _$v$Subtable = const SubtableSpecCodable().decode(
+            _$keyed.nestedDecoder(),
+          );
+          _$seen |= _$InterleavedServiceConfigSchema._$flag$Subtable;
+        case _$InterleavedServiceConfigSchema._$key$Items:
+          if ((_$seen._value & _$InterleavedServiceConfigSchema._$bit$Items) !=
               0) {
             throw const CodableException('Duplicate field "items"');
           }
-          items = const EndpointItemCodable().decodeList(keyed.nestedDecoder());
-          seen |= _$InterleavedServiceConfigSchema.items;
-          break;
-        case _$InterleavedServiceConfigSchema.keyVersion:
-          if ((seen._value & _$InterleavedServiceConfigSchema.version._value) !=
+          _$v$Items = const EndpointItemCodable().decodeList(
+            _$keyed.nestedDecoder(),
+          );
+          _$seen |= _$InterleavedServiceConfigSchema._$flag$Items;
+        case _$InterleavedServiceConfigSchema._$key$Version:
+          if ((_$seen._value &
+                  _$InterleavedServiceConfigSchema._$bit$Version) !=
               0) {
             throw const CodableException('Duplicate field "version"');
           }
-          version = keyed.readInt();
-          seen |= _$InterleavedServiceConfigSchema.version;
-          break;
-        case _$InterleavedServiceConfigSchema.keyServiceName:
-          if ((seen._value &
-                  _$InterleavedServiceConfigSchema.serviceName._value) !=
+          _$v$Version = _$keyed.readInt();
+          _$seen |= _$InterleavedServiceConfigSchema._$flag$Version;
+        case _$InterleavedServiceConfigSchema._$key$ServiceName:
+          if ((_$seen._value &
+                  _$InterleavedServiceConfigSchema._$bit$ServiceName) !=
               0) {
             throw const CodableException('Duplicate field "serviceName"');
           }
-          serviceName = keyed.readString();
-          seen |= _$InterleavedServiceConfigSchema.serviceName;
-          break;
-        case _$InterleavedServiceConfigSchema.keyEnabled:
-          if ((seen._value & _$InterleavedServiceConfigSchema.enabled._value) !=
+          _$v$ServiceName = _$keyed.readString();
+          _$seen |= _$InterleavedServiceConfigSchema._$flag$ServiceName;
+        case _$InterleavedServiceConfigSchema._$key$Enabled:
+          if ((_$seen._value &
+                  _$InterleavedServiceConfigSchema._$bit$Enabled) !=
               0) {
             throw const CodableException('Duplicate field "enabled"');
           }
-          enabled = keyed.readBool();
-          seen |= _$InterleavedServiceConfigSchema.enabled;
-          break;
+          _$v$Enabled = _$keyed.readBool();
+          _$seen |= _$InterleavedServiceConfigSchema._$flag$Enabled;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
     return InterleavedServiceConfig(
-      subtable: subtable!,
-      items: items!,
-      version: version!,
-      serviceName: serviceName!,
-      enabled: enabled!,
+      subtable: _$v$Subtable!,
+      items: _$v$Items!,
+      version: _$v$Version!,
+      serviceName: _$v$ServiceName!,
+      enabled: _$v$Enabled!,
     );
   }
 
   @override
-  int encodedFieldCount(InterleavedServiceConfig instance) => 5;
+  int encodedFieldCount(InterleavedServiceConfig _$instance) => 5;
 
   @override
-  void encodeFields(InterleavedServiceConfig instance, KeyedEncoder keyed) {
-    keyed.encodeValue(
-      _$InterleavedServiceConfigSchema.nameSubtable,
-      instance.subtable,
+  void encodeFields(InterleavedServiceConfig _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeValue(
+      _$InterleavedServiceConfigSchema._$name$Subtable,
+      _$instance.subtable,
       const SubtableSpecCodable(),
     );
-    keyed.encodeList(
-      _$InterleavedServiceConfigSchema.nameItems,
-      instance.items,
+    _$keyed.encodeList(
+      _$InterleavedServiceConfigSchema._$name$Items,
+      _$instance.items,
       const EndpointItemCodable(),
     );
-    keyed.encodeInt(
-      _$InterleavedServiceConfigSchema.nameVersion,
-      instance.version,
+    _$keyed.encodeInt(
+      _$InterleavedServiceConfigSchema._$name$Version,
+      _$instance.version,
     );
-    keyed.encodeString(
-      _$InterleavedServiceConfigSchema.nameServiceName,
-      instance.serviceName,
+    _$keyed.encodeString(
+      _$InterleavedServiceConfigSchema._$name$ServiceName,
+      _$instance.serviceName,
     );
-    keyed.encodeBool(
-      _$InterleavedServiceConfigSchema.nameEnabled,
-      instance.enabled,
+    _$keyed.encodeBool(
+      _$InterleavedServiceConfigSchema._$name$Enabled,
+      _$instance.enabled,
     );
   }
 
   @override
-  void encode(InterleavedServiceConfig instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 5));
+  void encode(InterleavedServiceConfig _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 5));
   }
 }
 
@@ -619,24 +629,8 @@ final class InterleavedServiceConfigCodable
 // 1. Unified Schema Descriptor for EmptyMarker
 // =============================================================================
 extension type const _$EmptyMarkerSchema(int _value) {
-  // String Name Constants
-
-  // Key Indices for selectKeyIndex()
-
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const []);
-  static final KeyOptions keyOptions = options;
-
-  // Bitmask Flags strictly for Required Fields
-  static const _$EmptyMarkerSchema none = _$EmptyMarkerSchema(0);
-
-  @pragma('vm:prefer-inline')
-  _$EmptyMarkerSchema operator |(_$EmptyMarkerSchema other) =>
-      _$EmptyMarkerSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void validate() {}
+  static final KeyOptions _$keyOptions = KeyOptions.of(const []);
 }
 
 // =============================================================================
@@ -646,34 +640,28 @@ final class EmptyMarkerCodable implements KeyedCodable<EmptyMarker> {
   const EmptyMarkerCodable();
 
   @override
-  EmptyMarker decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$EmptyMarkerSchema.keyOptions);
+  EmptyMarker decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$EmptyMarkerSchema._$keyOptions);
 
-    var seen = _$EmptyMarkerSchema.none;
-
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$EmptyMarkerSchema.keyOptions)) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$EmptyMarkerSchema._$keyOptions)) {
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
-
-    // Inlined fast-path check
-    seen.validate();
 
     return const EmptyMarker();
   }
 
   @override
-  int encodedFieldCount(EmptyMarker instance) => 0;
+  int encodedFieldCount(EmptyMarker _$instance) => 0;
 
   @override
-  void encodeFields(EmptyMarker instance, KeyedEncoder keyed) {}
+  void encodeFields(EmptyMarker _$instance, KeyedEncoder _$keyed) {}
 
   @override
-  void encode(EmptyMarker instance, Encoder encoder) {
-    encoder.keyed(length: 0);
+  void encode(EmptyMarker _$instance, Encoder _$encoder) {
+    _$encoder.keyed(length: 0);
   }
 }
 
@@ -682,30 +670,29 @@ final class EmptyMarkerCodable implements KeyedCodable<EmptyMarker> {
 // =============================================================================
 extension type const _$LevelCSchema(int _value) {
   // String Name Constants
-  static const String nameRegion = 'region';
-  static const String nameReplicas = 'replicas';
+  static const String _$name$Region = 'region';
+  static const String _$name$Replicas = 'replicas';
 
   // Key Indices for selectKeyIndex()
-  static const int keyRegion = 0;
-  static const int keyReplicas = 1;
+  static const int _$key$Region = 0;
+  static const int _$key$Replicas = 1;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$LevelCSchema.nameRegion,
-    _$LevelCSchema.nameReplicas,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$LevelCSchema._$name$Region,
+    _$LevelCSchema._$name$Replicas,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$LevelCSchema none = _$LevelCSchema(0);
-  static const int _regionBit = 1 << 0;
-  static const _$LevelCSchema region = _$LevelCSchema(_regionBit);
-  static const int _replicasBit = 1 << 1;
-  static const _$LevelCSchema replicas = _$LevelCSchema(_replicasBit);
+  static const _$LevelCSchema _$none = _$LevelCSchema(0);
+  static const int _$bit$Region = 1 << 0;
+  static const _$LevelCSchema _$flag$Region = _$LevelCSchema(_$bit$Region);
+  static const int _$bit$Replicas = 1 << 1;
+  static const _$LevelCSchema _$flag$Replicas = _$LevelCSchema(_$bit$Replicas);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$LevelCSchema golden = _$LevelCSchema(
-    _regionBit | _replicasBit,
+  static const _$LevelCSchema _$golden = _$LevelCSchema(
+    _$bit$Region | _$bit$Replicas,
   );
 
   @pragma('vm:prefer-inline')
@@ -714,23 +701,23 @@ extension type const _$LevelCSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _regionBit) == 0) {
-      missing.add(nameRegion);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Region) == 0) {
+      _$missing.add(_$name$Region);
     }
-    if ((_value & _replicasBit) == 0) {
-      missing.add(nameReplicas);
+    if ((_value & _$bit$Replicas) == 0) {
+      _$missing.add(_$name$Replicas);
     }
     throw CodableException(
-      'Missing required fields for LevelC: ${missing.join(", ")}',
+      'Missing required fields for LevelC: ${_$missing.join(", ")}',
     );
   }
 }
@@ -742,53 +729,50 @@ final class LevelCCodable implements KeyedCodable<LevelC> {
   const LevelCCodable();
 
   @override
-  LevelC decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$LevelCSchema.keyOptions);
+  LevelC decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$LevelCSchema._$keyOptions);
 
-    String? region;
-    int? replicas;
-    var seen = _$LevelCSchema.none;
+    String? _$v$Region;
+    int? _$v$Replicas;
+    var _$seen = _$LevelCSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$LevelCSchema.keyOptions)) {
-        case _$LevelCSchema.keyRegion:
-          if ((seen._value & _$LevelCSchema.region._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$LevelCSchema._$keyOptions)) {
+        case _$LevelCSchema._$key$Region:
+          if ((_$seen._value & _$LevelCSchema._$bit$Region) != 0) {
             throw const CodableException('Duplicate field "region"');
           }
-          region = keyed.readString();
-          seen |= _$LevelCSchema.region;
-          break;
-        case _$LevelCSchema.keyReplicas:
-          if ((seen._value & _$LevelCSchema.replicas._value) != 0) {
+          _$v$Region = _$keyed.readString();
+          _$seen |= _$LevelCSchema._$flag$Region;
+        case _$LevelCSchema._$key$Replicas:
+          if ((_$seen._value & _$LevelCSchema._$bit$Replicas) != 0) {
             throw const CodableException('Duplicate field "replicas"');
           }
-          replicas = keyed.readInt();
-          seen |= _$LevelCSchema.replicas;
-          break;
+          _$v$Replicas = _$keyed.readInt();
+          _$seen |= _$LevelCSchema._$flag$Replicas;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return LevelC(region: region!, replicas: replicas!);
+    return LevelC(region: _$v$Region!, replicas: _$v$Replicas!);
   }
 
   @override
-  int encodedFieldCount(LevelC instance) => 2;
+  int encodedFieldCount(LevelC _$instance) => 2;
 
   @override
-  void encodeFields(LevelC instance, KeyedEncoder keyed) {
-    keyed.encodeString(_$LevelCSchema.nameRegion, instance.region);
-    keyed.encodeInt(_$LevelCSchema.nameReplicas, instance.replicas);
+  void encodeFields(LevelC _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeString(_$LevelCSchema._$name$Region, _$instance.region);
+    _$keyed.encodeInt(_$LevelCSchema._$name$Replicas, _$instance.replicas);
   }
 
   @override
-  void encode(LevelC instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 2));
+  void encode(LevelC _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 2));
   }
 }
 
@@ -797,22 +781,23 @@ final class LevelCCodable implements KeyedCodable<LevelC> {
 // =============================================================================
 extension type const _$LevelBSchema(int _value) {
   // String Name Constants
-  static const String nameC = 'c';
+  static const String _$name$C = 'c';
 
   // Key Indices for selectKeyIndex()
-  static const int keyC = 0;
+  static const int _$key$C = 0;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [_$LevelBSchema.nameC]);
-  static final KeyOptions keyOptions = options;
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$LevelBSchema._$name$C,
+  ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$LevelBSchema none = _$LevelBSchema(0);
-  static const int _cBit = 1 << 0;
-  static const _$LevelBSchema c = _$LevelBSchema(_cBit);
+  static const _$LevelBSchema _$none = _$LevelBSchema(0);
+  static const int _$bit$C = 1 << 0;
+  static const _$LevelBSchema _$flag$C = _$LevelBSchema(_$bit$C);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$LevelBSchema golden = _$LevelBSchema(_cBit);
+  static const _$LevelBSchema _$golden = _$LevelBSchema(_$bit$C);
 
   @pragma('vm:prefer-inline')
   _$LevelBSchema operator |(_$LevelBSchema other) =>
@@ -820,20 +805,20 @@ extension type const _$LevelBSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _cBit) == 0) {
-      missing.add(nameC);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$C) == 0) {
+      _$missing.add(_$name$C);
     }
     throw CodableException(
-      'Missing required fields for LevelB: ${missing.join(", ")}',
+      'Missing required fields for LevelB: ${_$missing.join(", ")}',
     );
   }
 }
@@ -845,44 +830,46 @@ final class LevelBCodable implements KeyedCodable<LevelB> {
   const LevelBCodable();
 
   @override
-  LevelB decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$LevelBSchema.keyOptions);
+  LevelB decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$LevelBSchema._$keyOptions);
 
-    LevelC? c;
-    var seen = _$LevelBSchema.none;
+    LevelC? _$v$C;
+    var _$seen = _$LevelBSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$LevelBSchema.keyOptions)) {
-        case _$LevelBSchema.keyC:
-          if ((seen._value & _$LevelBSchema.c._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$LevelBSchema._$keyOptions)) {
+        case _$LevelBSchema._$key$C:
+          if ((_$seen._value & _$LevelBSchema._$bit$C) != 0) {
             throw const CodableException('Duplicate field "c"');
           }
-          c = const LevelCCodable().decode(keyed.nestedDecoder());
-          seen |= _$LevelBSchema.c;
-          break;
+          _$v$C = const LevelCCodable().decode(_$keyed.nestedDecoder());
+          _$seen |= _$LevelBSchema._$flag$C;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return LevelB(c: c!);
+    return LevelB(c: _$v$C!);
   }
 
   @override
-  int encodedFieldCount(LevelB instance) => 1;
+  int encodedFieldCount(LevelB _$instance) => 1;
 
   @override
-  void encodeFields(LevelB instance, KeyedEncoder keyed) {
-    keyed.encodeValue(_$LevelBSchema.nameC, instance.c, const LevelCCodable());
+  void encodeFields(LevelB _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeValue(
+      _$LevelBSchema._$name$C,
+      _$instance.c,
+      const LevelCCodable(),
+    );
   }
 
   @override
-  void encode(LevelB instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 1));
+  void encode(LevelB _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 1));
   }
 }
 
@@ -891,22 +878,23 @@ final class LevelBCodable implements KeyedCodable<LevelB> {
 // =============================================================================
 extension type const _$LevelASchema(int _value) {
   // String Name Constants
-  static const String nameB = 'b';
+  static const String _$name$B = 'b';
 
   // Key Indices for selectKeyIndex()
-  static const int keyB = 0;
+  static const int _$key$B = 0;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [_$LevelASchema.nameB]);
-  static final KeyOptions keyOptions = options;
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$LevelASchema._$name$B,
+  ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$LevelASchema none = _$LevelASchema(0);
-  static const int _bBit = 1 << 0;
-  static const _$LevelASchema b = _$LevelASchema(_bBit);
+  static const _$LevelASchema _$none = _$LevelASchema(0);
+  static const int _$bit$B = 1 << 0;
+  static const _$LevelASchema _$flag$B = _$LevelASchema(_$bit$B);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$LevelASchema golden = _$LevelASchema(_bBit);
+  static const _$LevelASchema _$golden = _$LevelASchema(_$bit$B);
 
   @pragma('vm:prefer-inline')
   _$LevelASchema operator |(_$LevelASchema other) =>
@@ -914,20 +902,20 @@ extension type const _$LevelASchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _bBit) == 0) {
-      missing.add(nameB);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$B) == 0) {
+      _$missing.add(_$name$B);
     }
     throw CodableException(
-      'Missing required fields for LevelA: ${missing.join(", ")}',
+      'Missing required fields for LevelA: ${_$missing.join(", ")}',
     );
   }
 }
@@ -939,44 +927,46 @@ final class LevelACodable implements KeyedCodable<LevelA> {
   const LevelACodable();
 
   @override
-  LevelA decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$LevelASchema.keyOptions);
+  LevelA decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$LevelASchema._$keyOptions);
 
-    LevelB? b;
-    var seen = _$LevelASchema.none;
+    LevelB? _$v$B;
+    var _$seen = _$LevelASchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$LevelASchema.keyOptions)) {
-        case _$LevelASchema.keyB:
-          if ((seen._value & _$LevelASchema.b._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$LevelASchema._$keyOptions)) {
+        case _$LevelASchema._$key$B:
+          if ((_$seen._value & _$LevelASchema._$bit$B) != 0) {
             throw const CodableException('Duplicate field "b"');
           }
-          b = const LevelBCodable().decode(keyed.nestedDecoder());
-          seen |= _$LevelASchema.b;
-          break;
+          _$v$B = const LevelBCodable().decode(_$keyed.nestedDecoder());
+          _$seen |= _$LevelASchema._$flag$B;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return LevelA(b: b!);
+    return LevelA(b: _$v$B!);
   }
 
   @override
-  int encodedFieldCount(LevelA instance) => 1;
+  int encodedFieldCount(LevelA _$instance) => 1;
 
   @override
-  void encodeFields(LevelA instance, KeyedEncoder keyed) {
-    keyed.encodeValue(_$LevelASchema.nameB, instance.b, const LevelBCodable());
+  void encodeFields(LevelA _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeValue(
+      _$LevelASchema._$name$B,
+      _$instance.b,
+      const LevelBCodable(),
+    );
   }
 
   @override
-  void encode(LevelA instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 1));
+  void encode(LevelA _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 1));
   }
 }
 
@@ -985,35 +975,34 @@ final class LevelACodable implements KeyedCodable<LevelA> {
 // =============================================================================
 extension type const _$GridCellSchema(int _value) {
   // String Name Constants
-  static const String nameX = 'x';
-  static const String nameY = 'y';
-  static const String nameTag = 'tag';
+  static const String _$name$X = 'x';
+  static const String _$name$Y = 'y';
+  static const String _$name$Tag = 'tag';
 
   // Key Indices for selectKeyIndex()
-  static const int keyX = 0;
-  static const int keyY = 1;
-  static const int keyTag = 2;
+  static const int _$key$X = 0;
+  static const int _$key$Y = 1;
+  static const int _$key$Tag = 2;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$GridCellSchema.nameX,
-    _$GridCellSchema.nameY,
-    _$GridCellSchema.nameTag,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$GridCellSchema._$name$X,
+    _$GridCellSchema._$name$Y,
+    _$GridCellSchema._$name$Tag,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$GridCellSchema none = _$GridCellSchema(0);
-  static const int _xBit = 1 << 0;
-  static const _$GridCellSchema x = _$GridCellSchema(_xBit);
-  static const int _yBit = 1 << 1;
-  static const _$GridCellSchema y = _$GridCellSchema(_yBit);
-  static const int _tagBit = 1 << 2;
-  static const _$GridCellSchema tag = _$GridCellSchema(_tagBit);
+  static const _$GridCellSchema _$none = _$GridCellSchema(0);
+  static const int _$bit$X = 1 << 0;
+  static const _$GridCellSchema _$flag$X = _$GridCellSchema(_$bit$X);
+  static const int _$bit$Y = 1 << 1;
+  static const _$GridCellSchema _$flag$Y = _$GridCellSchema(_$bit$Y);
+  static const int _$bit$Tag = 1 << 2;
+  static const _$GridCellSchema _$flag$Tag = _$GridCellSchema(_$bit$Tag);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$GridCellSchema golden = _$GridCellSchema(
-    _xBit | _yBit | _tagBit,
+  static const _$GridCellSchema _$golden = _$GridCellSchema(
+    _$bit$X | _$bit$Y | _$bit$Tag,
   );
 
   @pragma('vm:prefer-inline')
@@ -1022,26 +1011,26 @@ extension type const _$GridCellSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _xBit) == 0) {
-      missing.add(nameX);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$X) == 0) {
+      _$missing.add(_$name$X);
     }
-    if ((_value & _yBit) == 0) {
-      missing.add(nameY);
+    if ((_value & _$bit$Y) == 0) {
+      _$missing.add(_$name$Y);
     }
-    if ((_value & _tagBit) == 0) {
-      missing.add(nameTag);
+    if ((_value & _$bit$Tag) == 0) {
+      _$missing.add(_$name$Tag);
     }
     throw CodableException(
-      'Missing required fields for GridCell: ${missing.join(", ")}',
+      'Missing required fields for GridCell: ${_$missing.join(", ")}',
     );
   }
 }
@@ -1053,62 +1042,58 @@ final class GridCellCodable implements KeyedCodable<GridCell> {
   const GridCellCodable();
 
   @override
-  GridCell decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$GridCellSchema.keyOptions);
+  GridCell decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$GridCellSchema._$keyOptions);
 
-    int? x;
-    int? y;
-    String? tag;
-    var seen = _$GridCellSchema.none;
+    int? _$v$X;
+    int? _$v$Y;
+    String? _$v$Tag;
+    var _$seen = _$GridCellSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$GridCellSchema.keyOptions)) {
-        case _$GridCellSchema.keyX:
-          if ((seen._value & _$GridCellSchema.x._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$GridCellSchema._$keyOptions)) {
+        case _$GridCellSchema._$key$X:
+          if ((_$seen._value & _$GridCellSchema._$bit$X) != 0) {
             throw const CodableException('Duplicate field "x"');
           }
-          x = keyed.readInt();
-          seen |= _$GridCellSchema.x;
-          break;
-        case _$GridCellSchema.keyY:
-          if ((seen._value & _$GridCellSchema.y._value) != 0) {
+          _$v$X = _$keyed.readInt();
+          _$seen |= _$GridCellSchema._$flag$X;
+        case _$GridCellSchema._$key$Y:
+          if ((_$seen._value & _$GridCellSchema._$bit$Y) != 0) {
             throw const CodableException('Duplicate field "y"');
           }
-          y = keyed.readInt();
-          seen |= _$GridCellSchema.y;
-          break;
-        case _$GridCellSchema.keyTag:
-          if ((seen._value & _$GridCellSchema.tag._value) != 0) {
+          _$v$Y = _$keyed.readInt();
+          _$seen |= _$GridCellSchema._$flag$Y;
+        case _$GridCellSchema._$key$Tag:
+          if ((_$seen._value & _$GridCellSchema._$bit$Tag) != 0) {
             throw const CodableException('Duplicate field "tag"');
           }
-          tag = keyed.readString();
-          seen |= _$GridCellSchema.tag;
-          break;
+          _$v$Tag = _$keyed.readString();
+          _$seen |= _$GridCellSchema._$flag$Tag;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return GridCell(x: x!, y: y!, tag: tag!);
+    return GridCell(x: _$v$X!, y: _$v$Y!, tag: _$v$Tag!);
   }
 
   @override
-  int encodedFieldCount(GridCell instance) => 3;
+  int encodedFieldCount(GridCell _$instance) => 3;
 
   @override
-  void encodeFields(GridCell instance, KeyedEncoder keyed) {
-    keyed.encodeInt(_$GridCellSchema.nameX, instance.x);
-    keyed.encodeInt(_$GridCellSchema.nameY, instance.y);
-    keyed.encodeString(_$GridCellSchema.nameTag, instance.tag);
+  void encodeFields(GridCell _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeInt(_$GridCellSchema._$name$X, _$instance.x);
+    _$keyed.encodeInt(_$GridCellSchema._$name$Y, _$instance.y);
+    _$keyed.encodeString(_$GridCellSchema._$name$Tag, _$instance.tag);
   }
 
   @override
-  void encode(GridCell instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 3));
+  void encode(GridCell _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 3));
   }
 }
 
@@ -1117,70 +1102,69 @@ final class GridCellCodable implements KeyedCodable<GridCell> {
 // =============================================================================
 extension type const _$StructuralHierarchyModelSchema(int _value) {
   // String Name Constants
-  static const String nameA = 'a';
-  static const String nameEmpty = 'empty';
-  static const String nameEmptyItems = 'emptyItems';
-  static const String nameActiveItems = 'activeItems';
-  static const String nameMatrix = 'matrix';
-  static const String nameEmptyMatrix = 'emptyMatrix';
-  static const String nameTitle = 'title';
+  static const String _$name$A = 'a';
+  static const String _$name$Empty = 'empty';
+  static const String _$name$EmptyItems = 'emptyItems';
+  static const String _$name$ActiveItems = 'activeItems';
+  static const String _$name$Matrix = 'matrix';
+  static const String _$name$EmptyMatrix = 'emptyMatrix';
+  static const String _$name$Title = 'title';
 
   // Key Indices for selectKeyIndex()
-  static const int keyA = 0;
-  static const int keyEmpty = 1;
-  static const int keyEmptyItems = 2;
-  static const int keyActiveItems = 3;
-  static const int keyMatrix = 4;
-  static const int keyEmptyMatrix = 5;
-  static const int keyTitle = 6;
+  static const int _$key$A = 0;
+  static const int _$key$Empty = 1;
+  static const int _$key$EmptyItems = 2;
+  static const int _$key$ActiveItems = 3;
+  static const int _$key$Matrix = 4;
+  static const int _$key$EmptyMatrix = 5;
+  static const int _$key$Title = 6;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$StructuralHierarchyModelSchema.nameA,
-    _$StructuralHierarchyModelSchema.nameEmpty,
-    _$StructuralHierarchyModelSchema.nameEmptyItems,
-    _$StructuralHierarchyModelSchema.nameActiveItems,
-    _$StructuralHierarchyModelSchema.nameMatrix,
-    _$StructuralHierarchyModelSchema.nameEmptyMatrix,
-    _$StructuralHierarchyModelSchema.nameTitle,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$StructuralHierarchyModelSchema._$name$A,
+    _$StructuralHierarchyModelSchema._$name$Empty,
+    _$StructuralHierarchyModelSchema._$name$EmptyItems,
+    _$StructuralHierarchyModelSchema._$name$ActiveItems,
+    _$StructuralHierarchyModelSchema._$name$Matrix,
+    _$StructuralHierarchyModelSchema._$name$EmptyMatrix,
+    _$StructuralHierarchyModelSchema._$name$Title,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$StructuralHierarchyModelSchema none =
+  static const _$StructuralHierarchyModelSchema _$none =
       _$StructuralHierarchyModelSchema(0);
-  static const int _aBit = 1 << 0;
-  static const _$StructuralHierarchyModelSchema a =
-      _$StructuralHierarchyModelSchema(_aBit);
-  static const int _emptyBit = 1 << 1;
-  static const _$StructuralHierarchyModelSchema empty =
-      _$StructuralHierarchyModelSchema(_emptyBit);
-  static const int _emptyItemsBit = 1 << 2;
-  static const _$StructuralHierarchyModelSchema emptyItems =
-      _$StructuralHierarchyModelSchema(_emptyItemsBit);
-  static const int _activeItemsBit = 1 << 3;
-  static const _$StructuralHierarchyModelSchema activeItems =
-      _$StructuralHierarchyModelSchema(_activeItemsBit);
-  static const int _matrixBit = 1 << 4;
-  static const _$StructuralHierarchyModelSchema matrix =
-      _$StructuralHierarchyModelSchema(_matrixBit);
-  static const int _emptyMatrixBit = 1 << 5;
-  static const _$StructuralHierarchyModelSchema emptyMatrix =
-      _$StructuralHierarchyModelSchema(_emptyMatrixBit);
-  static const int _titleBit = 1 << 6;
-  static const _$StructuralHierarchyModelSchema title =
-      _$StructuralHierarchyModelSchema(_titleBit);
+  static const int _$bit$A = 1 << 0;
+  static const _$StructuralHierarchyModelSchema _$flag$A =
+      _$StructuralHierarchyModelSchema(_$bit$A);
+  static const int _$bit$Empty = 1 << 1;
+  static const _$StructuralHierarchyModelSchema _$flag$Empty =
+      _$StructuralHierarchyModelSchema(_$bit$Empty);
+  static const int _$bit$EmptyItems = 1 << 2;
+  static const _$StructuralHierarchyModelSchema _$flag$EmptyItems =
+      _$StructuralHierarchyModelSchema(_$bit$EmptyItems);
+  static const int _$bit$ActiveItems = 1 << 3;
+  static const _$StructuralHierarchyModelSchema _$flag$ActiveItems =
+      _$StructuralHierarchyModelSchema(_$bit$ActiveItems);
+  static const int _$bit$Matrix = 1 << 4;
+  static const _$StructuralHierarchyModelSchema _$flag$Matrix =
+      _$StructuralHierarchyModelSchema(_$bit$Matrix);
+  static const int _$bit$EmptyMatrix = 1 << 5;
+  static const _$StructuralHierarchyModelSchema _$flag$EmptyMatrix =
+      _$StructuralHierarchyModelSchema(_$bit$EmptyMatrix);
+  static const int _$bit$Title = 1 << 6;
+  static const _$StructuralHierarchyModelSchema _$flag$Title =
+      _$StructuralHierarchyModelSchema(_$bit$Title);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$StructuralHierarchyModelSchema golden =
+  static const _$StructuralHierarchyModelSchema _$golden =
       _$StructuralHierarchyModelSchema(
-        _aBit |
-            _emptyBit |
-            _emptyItemsBit |
-            _activeItemsBit |
-            _matrixBit |
-            _emptyMatrixBit |
-            _titleBit,
+        _$bit$A |
+            _$bit$Empty |
+            _$bit$EmptyItems |
+            _$bit$ActiveItems |
+            _$bit$Matrix |
+            _$bit$EmptyMatrix |
+            _$bit$Title,
       );
 
   @pragma('vm:prefer-inline')
@@ -1190,38 +1174,38 @@ extension type const _$StructuralHierarchyModelSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _aBit) == 0) {
-      missing.add(nameA);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$A) == 0) {
+      _$missing.add(_$name$A);
     }
-    if ((_value & _emptyBit) == 0) {
-      missing.add(nameEmpty);
+    if ((_value & _$bit$Empty) == 0) {
+      _$missing.add(_$name$Empty);
     }
-    if ((_value & _emptyItemsBit) == 0) {
-      missing.add(nameEmptyItems);
+    if ((_value & _$bit$EmptyItems) == 0) {
+      _$missing.add(_$name$EmptyItems);
     }
-    if ((_value & _activeItemsBit) == 0) {
-      missing.add(nameActiveItems);
+    if ((_value & _$bit$ActiveItems) == 0) {
+      _$missing.add(_$name$ActiveItems);
     }
-    if ((_value & _matrixBit) == 0) {
-      missing.add(nameMatrix);
+    if ((_value & _$bit$Matrix) == 0) {
+      _$missing.add(_$name$Matrix);
     }
-    if ((_value & _emptyMatrixBit) == 0) {
-      missing.add(nameEmptyMatrix);
+    if ((_value & _$bit$EmptyMatrix) == 0) {
+      _$missing.add(_$name$EmptyMatrix);
     }
-    if ((_value & _titleBit) == 0) {
-      missing.add(nameTitle);
+    if ((_value & _$bit$Title) == 0) {
+      _$missing.add(_$name$Title);
     }
     throw CodableException(
-      'Missing required fields for StructuralHierarchyModel: ${missing.join(", ")}',
+      'Missing required fields for StructuralHierarchyModel: ${_$missing.join(", ")}',
     );
   }
 }
@@ -1234,178 +1218,172 @@ final class StructuralHierarchyModelCodable
   const StructuralHierarchyModelCodable();
 
   @override
-  StructuralHierarchyModel decode(Decoder decoder) {
-    final keyed = decoder.keyed(
-      options: _$StructuralHierarchyModelSchema.keyOptions,
+  StructuralHierarchyModel decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$StructuralHierarchyModelSchema._$keyOptions,
     );
 
-    LevelA? a;
-    AllOptionalPatch? empty;
-    List<GridCell>? emptyItems;
-    List<GridCell>? activeItems;
-    List<List<GridCell>>? matrix;
-    List<List<AllOptionalPatch>>? emptyMatrix;
-    String? title;
-    var seen = _$StructuralHierarchyModelSchema.none;
+    LevelA? _$v$A;
+    AllOptionalPatch? _$v$Empty;
+    List<GridCell>? _$v$EmptyItems;
+    List<GridCell>? _$v$ActiveItems;
+    List<List<GridCell>>? _$v$Matrix;
+    List<List<AllOptionalPatch>>? _$v$EmptyMatrix;
+    String? _$v$Title;
+    var _$seen = _$StructuralHierarchyModelSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(
-        _$StructuralHierarchyModelSchema.keyOptions,
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(
+        _$StructuralHierarchyModelSchema._$keyOptions,
       )) {
-        case _$StructuralHierarchyModelSchema.keyA:
-          if ((seen._value & _$StructuralHierarchyModelSchema.a._value) != 0) {
+        case _$StructuralHierarchyModelSchema._$key$A:
+          if ((_$seen._value & _$StructuralHierarchyModelSchema._$bit$A) != 0) {
             throw const CodableException('Duplicate field "a"');
           }
-          a = const LevelACodable().decode(keyed.nestedDecoder());
-          seen |= _$StructuralHierarchyModelSchema.a;
-          break;
-        case _$StructuralHierarchyModelSchema.keyEmpty:
-          if ((seen._value & _$StructuralHierarchyModelSchema.empty._value) !=
+          _$v$A = const LevelACodable().decode(_$keyed.nestedDecoder());
+          _$seen |= _$StructuralHierarchyModelSchema._$flag$A;
+        case _$StructuralHierarchyModelSchema._$key$Empty:
+          if ((_$seen._value & _$StructuralHierarchyModelSchema._$bit$Empty) !=
               0) {
             throw const CodableException('Duplicate field "empty"');
           }
-          empty = const AllOptionalPatchCodable().decode(keyed.nestedDecoder());
-          seen |= _$StructuralHierarchyModelSchema.empty;
-          break;
-        case _$StructuralHierarchyModelSchema.keyEmptyItems:
-          if ((seen._value &
-                  _$StructuralHierarchyModelSchema.emptyItems._value) !=
+          _$v$Empty = const AllOptionalPatchCodable().decode(
+            _$keyed.nestedDecoder(),
+          );
+          _$seen |= _$StructuralHierarchyModelSchema._$flag$Empty;
+        case _$StructuralHierarchyModelSchema._$key$EmptyItems:
+          if ((_$seen._value &
+                  _$StructuralHierarchyModelSchema._$bit$EmptyItems) !=
               0) {
             throw const CodableException('Duplicate field "emptyItems"');
           }
-          emptyItems = const GridCellCodable().decodeList(
-            keyed.nestedDecoder(),
+          _$v$EmptyItems = const GridCellCodable().decodeList(
+            _$keyed.nestedDecoder(),
           );
-          seen |= _$StructuralHierarchyModelSchema.emptyItems;
-          break;
-        case _$StructuralHierarchyModelSchema.keyActiveItems:
-          if ((seen._value &
-                  _$StructuralHierarchyModelSchema.activeItems._value) !=
+          _$seen |= _$StructuralHierarchyModelSchema._$flag$EmptyItems;
+        case _$StructuralHierarchyModelSchema._$key$ActiveItems:
+          if ((_$seen._value &
+                  _$StructuralHierarchyModelSchema._$bit$ActiveItems) !=
               0) {
             throw const CodableException('Duplicate field "activeItems"');
           }
-          activeItems = const GridCellCodable().decodeList(
-            keyed.nestedDecoder(),
+          _$v$ActiveItems = const GridCellCodable().decodeList(
+            _$keyed.nestedDecoder(),
           );
-          seen |= _$StructuralHierarchyModelSchema.activeItems;
-          break;
-        case _$StructuralHierarchyModelSchema.keyMatrix:
-          if ((seen._value & _$StructuralHierarchyModelSchema.matrix._value) !=
+          _$seen |= _$StructuralHierarchyModelSchema._$flag$ActiveItems;
+        case _$StructuralHierarchyModelSchema._$key$Matrix:
+          if ((_$seen._value & _$StructuralHierarchyModelSchema._$bit$Matrix) !=
               0) {
             throw const CodableException('Duplicate field "matrix"');
           }
           {
-            final u = keyed.nestedDecoder().unkeyed();
-            final l = <List<GridCell>>[];
-            while (u.moveNext()) {
-              l.add(u.decodeList(const GridCellCodable()));
+            final _$u = _$keyed.nestedDecoder().unkeyed();
+            final _$l = <List<GridCell>>[];
+            while (_$u.moveNext()) {
+              _$l.add(_$u.decodeList(const GridCellCodable()));
             }
-            matrix = l;
+            _$v$Matrix = _$l;
           }
-          seen |= _$StructuralHierarchyModelSchema.matrix;
-          break;
-        case _$StructuralHierarchyModelSchema.keyEmptyMatrix:
-          if ((seen._value &
-                  _$StructuralHierarchyModelSchema.emptyMatrix._value) !=
+          _$seen |= _$StructuralHierarchyModelSchema._$flag$Matrix;
+        case _$StructuralHierarchyModelSchema._$key$EmptyMatrix:
+          if ((_$seen._value &
+                  _$StructuralHierarchyModelSchema._$bit$EmptyMatrix) !=
               0) {
             throw const CodableException('Duplicate field "emptyMatrix"');
           }
           {
-            final u = keyed.nestedDecoder().unkeyed();
-            final l = <List<AllOptionalPatch>>[];
-            while (u.moveNext()) {
-              l.add(u.decodeList(const AllOptionalPatchCodable()));
+            final _$u = _$keyed.nestedDecoder().unkeyed();
+            final _$l = <List<AllOptionalPatch>>[];
+            while (_$u.moveNext()) {
+              _$l.add(_$u.decodeList(const AllOptionalPatchCodable()));
             }
-            emptyMatrix = l;
+            _$v$EmptyMatrix = _$l;
           }
-          seen |= _$StructuralHierarchyModelSchema.emptyMatrix;
-          break;
-        case _$StructuralHierarchyModelSchema.keyTitle:
-          if ((seen._value & _$StructuralHierarchyModelSchema.title._value) !=
+          _$seen |= _$StructuralHierarchyModelSchema._$flag$EmptyMatrix;
+        case _$StructuralHierarchyModelSchema._$key$Title:
+          if ((_$seen._value & _$StructuralHierarchyModelSchema._$bit$Title) !=
               0) {
             throw const CodableException('Duplicate field "title"');
           }
-          title = keyed.readString();
-          seen |= _$StructuralHierarchyModelSchema.title;
-          break;
+          _$v$Title = _$keyed.readString();
+          _$seen |= _$StructuralHierarchyModelSchema._$flag$Title;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
     return StructuralHierarchyModel(
-      a: a!,
-      empty: empty!,
-      emptyItems: emptyItems!,
-      activeItems: activeItems!,
-      matrix: matrix!,
-      emptyMatrix: emptyMatrix!,
-      title: title!,
+      a: _$v$A!,
+      empty: _$v$Empty!,
+      emptyItems: _$v$EmptyItems!,
+      activeItems: _$v$ActiveItems!,
+      matrix: _$v$Matrix!,
+      emptyMatrix: _$v$EmptyMatrix!,
+      title: _$v$Title!,
     );
   }
 
   @override
-  int encodedFieldCount(StructuralHierarchyModel instance) => 7;
+  int encodedFieldCount(StructuralHierarchyModel _$instance) => 7;
 
   @override
-  void encodeFields(StructuralHierarchyModel instance, KeyedEncoder keyed) {
-    keyed.encodeValue(
-      _$StructuralHierarchyModelSchema.nameA,
-      instance.a,
+  void encodeFields(StructuralHierarchyModel _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeValue(
+      _$StructuralHierarchyModelSchema._$name$A,
+      _$instance.a,
       const LevelACodable(),
     );
-    keyed.encodeValue(
-      _$StructuralHierarchyModelSchema.nameEmpty,
-      instance.empty,
+    _$keyed.encodeValue(
+      _$StructuralHierarchyModelSchema._$name$Empty,
+      _$instance.empty,
       const AllOptionalPatchCodable(),
     );
-    keyed.encodeList(
-      _$StructuralHierarchyModelSchema.nameEmptyItems,
-      instance.emptyItems,
+    _$keyed.encodeList(
+      _$StructuralHierarchyModelSchema._$name$EmptyItems,
+      _$instance.emptyItems,
       const GridCellCodable(),
     );
-    keyed.encodeList(
-      _$StructuralHierarchyModelSchema.nameActiveItems,
-      instance.activeItems,
+    _$keyed.encodeList(
+      _$StructuralHierarchyModelSchema._$name$ActiveItems,
+      _$instance.activeItems,
       const GridCellCodable(),
     );
-    keyed.encodeList(
-      _$StructuralHierarchyModelSchema.nameMatrix,
-      instance.matrix,
-      Encodable.fromFunction((List<GridCell> item, e) {
+    _$keyed.encodeList(
+      _$StructuralHierarchyModelSchema._$name$Matrix,
+      _$instance.matrix,
+      Encodable.fromFunction((List<GridCell> _$item, _$e) {
         {
-          final u = e.unkeyed(length: item.length);
-          for (final elem in item) {
-            const GridCellCodable().encode(elem, u.nestedEncoder());
+          final _$u = _$e.unkeyed(length: _$item.length);
+          for (final _$elem in _$item) {
+            const GridCellCodable().encode(_$elem, _$u.nestedEncoder());
           }
         }
       }),
     );
-    keyed.encodeList(
-      _$StructuralHierarchyModelSchema.nameEmptyMatrix,
-      instance.emptyMatrix,
-      Encodable.fromFunction((List<AllOptionalPatch> item, e) {
+    _$keyed.encodeList(
+      _$StructuralHierarchyModelSchema._$name$EmptyMatrix,
+      _$instance.emptyMatrix,
+      Encodable.fromFunction((List<AllOptionalPatch> _$item, _$e) {
         {
-          final u = e.unkeyed(length: item.length);
-          for (final elem in item) {
-            const AllOptionalPatchCodable().encode(elem, u.nestedEncoder());
+          final _$u = _$e.unkeyed(length: _$item.length);
+          for (final _$elem in _$item) {
+            const AllOptionalPatchCodable().encode(_$elem, _$u.nestedEncoder());
           }
         }
       }),
     );
-    keyed.encodeString(
-      _$StructuralHierarchyModelSchema.nameTitle,
-      instance.title,
+    _$keyed.encodeString(
+      _$StructuralHierarchyModelSchema._$name$Title,
+      _$instance.title,
     );
   }
 
   @override
-  void encode(StructuralHierarchyModel instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 7));
+  void encode(StructuralHierarchyModel _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 7));
   }
 }
 
@@ -1414,33 +1392,21 @@ final class StructuralHierarchyModelCodable
 // =============================================================================
 extension type const _$AllOptionalPatchSchema(int _value) {
   // String Name Constants
-  static const String nameAlpha = 'alpha';
-  static const String nameBeta = 'beta';
-  static const String nameGamma = 'gamma';
+  static const String _$name$Alpha = 'alpha';
+  static const String _$name$Beta = 'beta';
+  static const String _$name$Gamma = 'gamma';
 
   // Key Indices for selectKeyIndex()
-  static const int keyAlpha = 0;
-  static const int keyBeta = 1;
-  static const int keyGamma = 2;
+  static const int _$key$Alpha = 0;
+  static const int _$key$Beta = 1;
+  static const int _$key$Gamma = 2;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$AllOptionalPatchSchema.nameAlpha,
-    _$AllOptionalPatchSchema.nameBeta,
-    _$AllOptionalPatchSchema.nameGamma,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$AllOptionalPatchSchema._$name$Alpha,
+    _$AllOptionalPatchSchema._$name$Beta,
+    _$AllOptionalPatchSchema._$name$Gamma,
   ]);
-  static final KeyOptions keyOptions = options;
-
-  // Bitmask Flags strictly for Required Fields
-  static const _$AllOptionalPatchSchema none = _$AllOptionalPatchSchema(0);
-
-  @pragma('vm:prefer-inline')
-  _$AllOptionalPatchSchema operator |(_$AllOptionalPatchSchema other) =>
-      _$AllOptionalPatchSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void validate() {}
 }
 
 // =============================================================================
@@ -1450,95 +1416,88 @@ final class AllOptionalPatchCodable implements KeyedCodable<AllOptionalPatch> {
   const AllOptionalPatchCodable();
 
   @override
-  AllOptionalPatch decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$AllOptionalPatchSchema.keyOptions);
+  AllOptionalPatch decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$AllOptionalPatchSchema._$keyOptions,
+    );
 
-    int? alpha;
-    String? beta;
-    bool? gamma;
-    var seen = _$AllOptionalPatchSchema.none;
-
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$AllOptionalPatchSchema.keyOptions)) {
-        case _$AllOptionalPatchSchema.keyAlpha:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            alpha = null;
+    int? _$v$Alpha;
+    String? _$v$Beta;
+    bool? _$v$Gamma;
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$AllOptionalPatchSchema._$keyOptions)) {
+        case _$AllOptionalPatchSchema._$key$Alpha:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$Alpha = null;
           } else {
-            alpha = keyed.readInt();
+            _$v$Alpha = _$keyed.readInt();
           }
-          break;
-        case _$AllOptionalPatchSchema.keyBeta:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            beta = null;
+        case _$AllOptionalPatchSchema._$key$Beta:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$Beta = null;
           } else {
-            beta = keyed.readString();
+            _$v$Beta = _$keyed.readString();
           }
-          break;
-        case _$AllOptionalPatchSchema.keyGamma:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            gamma = null;
+        case _$AllOptionalPatchSchema._$key$Gamma:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$Gamma = null;
           } else {
-            gamma = keyed.readBool();
+            _$v$Gamma = _$keyed.readBool();
           }
-          break;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
-    // Inlined fast-path check
-    seen.validate();
-
-    return AllOptionalPatch(alpha: alpha, beta: beta, gamma: gamma);
+    return AllOptionalPatch(alpha: _$v$Alpha, beta: _$v$Beta, gamma: _$v$Gamma);
   }
 
   @override
-  int encodedFieldCount(AllOptionalPatch instance) {
-    var count$ = 0;
-    if (instance.alpha != null) count$++;
-    if (instance.beta != null) count$++;
-    if (instance.gamma != null) count$++;
-    return count$;
+  int encodedFieldCount(AllOptionalPatch _$instance) {
+    var _$count = 0;
+    if (_$instance.alpha != null) _$count++;
+    if (_$instance.beta != null) _$count++;
+    if (_$instance.gamma != null) _$count++;
+    return _$count;
   }
 
   @override
-  void encodeFields(AllOptionalPatch instance, KeyedEncoder keyed) {
-    final v$Alpha = instance.alpha;
-    if (v$Alpha != null) {
-      keyed.encodeInt(_$AllOptionalPatchSchema.nameAlpha, v$Alpha);
+  void encodeFields(AllOptionalPatch _$instance, KeyedEncoder _$keyed) {
+    final _$v$Alpha = _$instance.alpha;
+    if (_$v$Alpha != null) {
+      _$keyed.encodeInt(_$AllOptionalPatchSchema._$name$Alpha, _$v$Alpha);
     }
-    final v$Beta = instance.beta;
-    if (v$Beta != null) {
-      keyed.encodeString(_$AllOptionalPatchSchema.nameBeta, v$Beta);
+    final _$v$Beta = _$instance.beta;
+    if (_$v$Beta != null) {
+      _$keyed.encodeString(_$AllOptionalPatchSchema._$name$Beta, _$v$Beta);
     }
-    final v$Gamma = instance.gamma;
-    if (v$Gamma != null) {
-      keyed.encodeBool(_$AllOptionalPatchSchema.nameGamma, v$Gamma);
+    final _$v$Gamma = _$instance.gamma;
+    if (_$v$Gamma != null) {
+      _$keyed.encodeBool(_$AllOptionalPatchSchema._$name$Gamma, _$v$Gamma);
     }
   }
 
   @override
-  void encode(AllOptionalPatch instance, Encoder encoder) {
-    var count$ = 0;
-    final v$Alpha = instance.alpha;
-    if (v$Alpha != null) count$++;
-    final v$Beta = instance.beta;
-    if (v$Beta != null) count$++;
-    final v$Gamma = instance.gamma;
-    if (v$Gamma != null) count$++;
-    final keyed = encoder.keyed(length: count$);
-    if (v$Alpha != null) {
-      keyed.encodeInt(_$AllOptionalPatchSchema.nameAlpha, v$Alpha);
+  void encode(AllOptionalPatch _$instance, Encoder _$encoder) {
+    var _$count = 0;
+    final _$v$Alpha = _$instance.alpha;
+    if (_$v$Alpha != null) _$count++;
+    final _$v$Beta = _$instance.beta;
+    if (_$v$Beta != null) _$count++;
+    final _$v$Gamma = _$instance.gamma;
+    if (_$v$Gamma != null) _$count++;
+    final _$keyed = _$encoder.keyed(length: _$count);
+    if (_$v$Alpha != null) {
+      _$keyed.encodeInt(_$AllOptionalPatchSchema._$name$Alpha, _$v$Alpha);
     }
-    if (v$Beta != null) {
-      keyed.encodeString(_$AllOptionalPatchSchema.nameBeta, v$Beta);
+    if (_$v$Beta != null) {
+      _$keyed.encodeString(_$AllOptionalPatchSchema._$name$Beta, _$v$Beta);
     }
-    if (v$Gamma != null) {
-      keyed.encodeBool(_$AllOptionalPatchSchema.nameGamma, v$Gamma);
+    if (_$v$Gamma != null) {
+      _$keyed.encodeBool(_$AllOptionalPatchSchema._$name$Gamma, _$v$Gamma);
     }
   }
 }
@@ -1548,61 +1507,62 @@ final class AllOptionalPatchCodable implements KeyedCodable<AllOptionalPatch> {
 // =============================================================================
 extension type const _$NullableShowcaseSchema(int _value) {
   // String Name Constants
-  static const String nameId = 'id';
-  static const String nameOptInt = 'optInt';
-  static const String nameOptDouble = 'optDouble';
-  static const String nameOptString = 'optString';
-  static const String nameOptBool = 'optBool';
-  static const String nameOptStruct = 'optStruct';
-  static const String nameOptEmpty = 'optEmpty';
-  static const String nameOptBytes = 'optBytes';
-  static const String nameOptStringList = 'optStringList';
-  static const String nameOptStructList = 'optStructList';
-  static const String nameOptIntSet = 'optIntSet';
-  static const String nameOptStringMap = 'optStringMap';
-  static const String nameOptIntMap = 'optIntMap';
+  static const String _$name$Id = 'id';
+  static const String _$name$OptInt = 'optInt';
+  static const String _$name$OptDouble = 'optDouble';
+  static const String _$name$OptString = 'optString';
+  static const String _$name$OptBool = 'optBool';
+  static const String _$name$OptStruct = 'optStruct';
+  static const String _$name$OptEmpty = 'optEmpty';
+  static const String _$name$OptBytes = 'optBytes';
+  static const String _$name$OptStringList = 'optStringList';
+  static const String _$name$OptStructList = 'optStructList';
+  static const String _$name$OptIntSet = 'optIntSet';
+  static const String _$name$OptStringMap = 'optStringMap';
+  static const String _$name$OptIntMap = 'optIntMap';
 
   // Key Indices for selectKeyIndex()
-  static const int keyId = 0;
-  static const int keyOptInt = 1;
-  static const int keyOptDouble = 2;
-  static const int keyOptString = 3;
-  static const int keyOptBool = 4;
-  static const int keyOptStruct = 5;
-  static const int keyOptEmpty = 6;
-  static const int keyOptBytes = 7;
-  static const int keyOptStringList = 8;
-  static const int keyOptStructList = 9;
-  static const int keyOptIntSet = 10;
-  static const int keyOptStringMap = 11;
-  static const int keyOptIntMap = 12;
+  static const int _$key$Id = 0;
+  static const int _$key$OptInt = 1;
+  static const int _$key$OptDouble = 2;
+  static const int _$key$OptString = 3;
+  static const int _$key$OptBool = 4;
+  static const int _$key$OptStruct = 5;
+  static const int _$key$OptEmpty = 6;
+  static const int _$key$OptBytes = 7;
+  static const int _$key$OptStringList = 8;
+  static const int _$key$OptStructList = 9;
+  static const int _$key$OptIntSet = 10;
+  static const int _$key$OptStringMap = 11;
+  static const int _$key$OptIntMap = 12;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$NullableShowcaseSchema.nameId,
-    _$NullableShowcaseSchema.nameOptInt,
-    _$NullableShowcaseSchema.nameOptDouble,
-    _$NullableShowcaseSchema.nameOptString,
-    _$NullableShowcaseSchema.nameOptBool,
-    _$NullableShowcaseSchema.nameOptStruct,
-    _$NullableShowcaseSchema.nameOptEmpty,
-    _$NullableShowcaseSchema.nameOptBytes,
-    _$NullableShowcaseSchema.nameOptStringList,
-    _$NullableShowcaseSchema.nameOptStructList,
-    _$NullableShowcaseSchema.nameOptIntSet,
-    _$NullableShowcaseSchema.nameOptStringMap,
-    _$NullableShowcaseSchema.nameOptIntMap,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$NullableShowcaseSchema._$name$Id,
+    _$NullableShowcaseSchema._$name$OptInt,
+    _$NullableShowcaseSchema._$name$OptDouble,
+    _$NullableShowcaseSchema._$name$OptString,
+    _$NullableShowcaseSchema._$name$OptBool,
+    _$NullableShowcaseSchema._$name$OptStruct,
+    _$NullableShowcaseSchema._$name$OptEmpty,
+    _$NullableShowcaseSchema._$name$OptBytes,
+    _$NullableShowcaseSchema._$name$OptStringList,
+    _$NullableShowcaseSchema._$name$OptStructList,
+    _$NullableShowcaseSchema._$name$OptIntSet,
+    _$NullableShowcaseSchema._$name$OptStringMap,
+    _$NullableShowcaseSchema._$name$OptIntMap,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$NullableShowcaseSchema none = _$NullableShowcaseSchema(0);
-  static const int _idBit = 1 << 0;
-  static const _$NullableShowcaseSchema id = _$NullableShowcaseSchema(_idBit);
+  static const _$NullableShowcaseSchema _$none = _$NullableShowcaseSchema(0);
+  static const int _$bit$Id = 1 << 0;
+  static const _$NullableShowcaseSchema _$flag$Id = _$NullableShowcaseSchema(
+    _$bit$Id,
+  );
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$NullableShowcaseSchema golden = _$NullableShowcaseSchema(
-    _idBit,
+  static const _$NullableShowcaseSchema _$golden = _$NullableShowcaseSchema(
+    _$bit$Id,
   );
 
   @pragma('vm:prefer-inline')
@@ -1611,20 +1571,20 @@ extension type const _$NullableShowcaseSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _idBit) == 0) {
-      missing.add(nameId);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Id) == 0) {
+      _$missing.add(_$name$Id);
     }
     throw CodableException(
-      'Missing required fields for NullableShowcase: ${missing.join(", ")}',
+      'Missing required fields for NullableShowcase: ${_$missing.join(", ")}',
     );
   }
 }
@@ -1636,374 +1596,385 @@ final class NullableShowcaseCodable implements KeyedCodable<NullableShowcase> {
   const NullableShowcaseCodable();
 
   @override
-  NullableShowcase decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$NullableShowcaseSchema.keyOptions);
+  NullableShowcase decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$NullableShowcaseSchema._$keyOptions,
+    );
 
-    String? id;
-    int? optInt;
-    double? optDouble;
-    String? optString;
-    bool? optBool;
-    LevelC? optStruct;
-    AllOptionalPatch? optEmpty;
-    Uint8List? optBytes;
-    List<String>? optStringList;
-    List<GridCell>? optStructList;
-    Set<int>? optIntSet;
-    Map<String, int>? optStringMap;
-    Map<int, String>? optIntMap;
-    var seen = _$NullableShowcaseSchema.none;
+    String? _$v$Id;
+    int? _$v$OptInt;
+    double? _$v$OptDouble;
+    String? _$v$OptString;
+    bool? _$v$OptBool;
+    LevelC? _$v$OptStruct;
+    AllOptionalPatch? _$v$OptEmpty;
+    Uint8List? _$v$OptBytes;
+    List<String>? _$v$OptStringList;
+    List<GridCell>? _$v$OptStructList;
+    Set<int>? _$v$OptIntSet;
+    Map<String, int>? _$v$OptStringMap;
+    Map<int, String>? _$v$OptIntMap;
+    var _$seen = _$NullableShowcaseSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$NullableShowcaseSchema.keyOptions)) {
-        case _$NullableShowcaseSchema.keyId:
-          if ((seen._value & _$NullableShowcaseSchema.id._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$NullableShowcaseSchema._$keyOptions)) {
+        case _$NullableShowcaseSchema._$key$Id:
+          if ((_$seen._value & _$NullableShowcaseSchema._$bit$Id) != 0) {
             throw const CodableException('Duplicate field "id"');
           }
-          id = keyed.readString();
-          seen |= _$NullableShowcaseSchema.id;
-          break;
-        case _$NullableShowcaseSchema.keyOptInt:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            optInt = null;
+          _$v$Id = _$keyed.readString();
+          _$seen |= _$NullableShowcaseSchema._$flag$Id;
+        case _$NullableShowcaseSchema._$key$OptInt:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$OptInt = null;
           } else {
-            optInt = keyed.readInt();
+            _$v$OptInt = _$keyed.readInt();
           }
-          break;
-        case _$NullableShowcaseSchema.keyOptDouble:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            optDouble = null;
+        case _$NullableShowcaseSchema._$key$OptDouble:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$OptDouble = null;
           } else {
-            optDouble = keyed.readDouble();
+            _$v$OptDouble = _$keyed.readDouble();
           }
-          break;
-        case _$NullableShowcaseSchema.keyOptString:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            optString = null;
+        case _$NullableShowcaseSchema._$key$OptString:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$OptString = null;
           } else {
-            optString = keyed.readString();
+            _$v$OptString = _$keyed.readString();
           }
-          break;
-        case _$NullableShowcaseSchema.keyOptBool:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            optBool = null;
+        case _$NullableShowcaseSchema._$key$OptBool:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$OptBool = null;
           } else {
-            optBool = keyed.readBool();
+            _$v$OptBool = _$keyed.readBool();
           }
-          break;
-        case _$NullableShowcaseSchema.keyOptStruct:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            optStruct = null;
+        case _$NullableShowcaseSchema._$key$OptStruct:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$OptStruct = null;
           } else {
-            optStruct = const LevelCCodable().decode(keyed.nestedDecoder());
-          }
-          break;
-        case _$NullableShowcaseSchema.keyOptEmpty:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            optEmpty = null;
-          } else {
-            optEmpty = const AllOptionalPatchCodable().decode(
-              keyed.nestedDecoder(),
+            _$v$OptStruct = const LevelCCodable().decode(
+              _$keyed.nestedDecoder(),
             );
           }
-          break;
-        case _$NullableShowcaseSchema.keyOptBytes:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            optBytes = null;
+        case _$NullableShowcaseSchema._$key$OptEmpty:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$OptEmpty = null;
           } else {
-            optBytes = keyed.readBytes();
-          }
-          break;
-        case _$NullableShowcaseSchema.keyOptStringList:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            optStringList = null;
-          } else {
-            optStringList = keyed.decodeStringList();
-          }
-          break;
-        case _$NullableShowcaseSchema.keyOptStructList:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            optStructList = null;
-          } else {
-            optStructList = const GridCellCodable().decodeList(
-              keyed.nestedDecoder(),
+            _$v$OptEmpty = const AllOptionalPatchCodable().decode(
+              _$keyed.nestedDecoder(),
             );
           }
-          break;
-        case _$NullableShowcaseSchema.keyOptIntSet:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            optIntSet = null;
+        case _$NullableShowcaseSchema._$key$OptBytes:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$OptBytes = null;
           } else {
-            optIntSet = keyed.decodeIntList().toSet();
+            _$v$OptBytes = _$keyed.readBytes();
           }
-          break;
-        case _$NullableShowcaseSchema.keyOptStringMap:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            optStringMap = null;
+        case _$NullableShowcaseSchema._$key$OptStringList:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$OptStringList = null;
+          } else {
+            _$v$OptStringList = _$keyed.decodeStringList();
+          }
+        case _$NullableShowcaseSchema._$key$OptStructList:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$OptStructList = null;
+          } else {
+            _$v$OptStructList = const GridCellCodable().decodeList(
+              _$keyed.nestedDecoder(),
+            );
+          }
+        case _$NullableShowcaseSchema._$key$OptIntSet:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$OptIntSet = null;
+          } else {
+            _$v$OptIntSet = _$keyed.decodeIntList().toSet();
+          }
+        case _$NullableShowcaseSchema._$key$OptStringMap:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$OptStringMap = null;
           } else {
             {
-              final k = keyed.nestedDecoder().keyed();
-              final m = <String, int>{};
-              while (k.moveNextKey()) {
-                final key = k.nextKey();
-                m[key] = k.readInt();
+              final _$k = _$keyed.nestedDecoder().keyed();
+              final _$m = <String, int>{};
+              while (_$k.moveNextKey()) {
+                final _$key = _$k.nextKey();
+                _$m[_$key] = _$k.readInt();
               }
-              optStringMap = m;
+              _$v$OptStringMap = _$m;
             }
           }
-          break;
-        case _$NullableShowcaseSchema.keyOptIntMap:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            optIntMap = null;
+        case _$NullableShowcaseSchema._$key$OptIntMap:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$OptIntMap = null;
           } else {
             {
-              final mDecoder = keyed.nestedDecoder().map();
-              final m = <int, String>{};
-              while (mDecoder.moveNextEntry()) {
-                final key = mDecoder.keyDecoder().singleValue().readInt();
-                m[key] = mDecoder.valueDecoder().singleValue().readString();
+              final _$mDecoder = _$keyed.nestedDecoder().map();
+              final _$m = <int, String>{};
+              while (_$mDecoder.moveNextEntry()) {
+                final _$key = _$mDecoder.keyDecoder().singleValue().readInt();
+                _$m[_$key] = _$mDecoder
+                    .valueDecoder()
+                    .singleValue()
+                    .readString();
               }
-              optIntMap = m;
+              _$v$OptIntMap = _$m;
             }
           }
-          break;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
     return NullableShowcase(
-      id: id!,
-      optInt: optInt,
-      optDouble: optDouble,
-      optString: optString,
-      optBool: optBool,
-      optStruct: optStruct,
-      optEmpty: optEmpty,
-      optBytes: optBytes,
-      optStringList: optStringList,
-      optStructList: optStructList,
-      optIntSet: optIntSet,
-      optStringMap: optStringMap,
-      optIntMap: optIntMap,
+      id: _$v$Id!,
+      optInt: _$v$OptInt,
+      optDouble: _$v$OptDouble,
+      optString: _$v$OptString,
+      optBool: _$v$OptBool,
+      optStruct: _$v$OptStruct,
+      optEmpty: _$v$OptEmpty,
+      optBytes: _$v$OptBytes,
+      optStringList: _$v$OptStringList,
+      optStructList: _$v$OptStructList,
+      optIntSet: _$v$OptIntSet,
+      optStringMap: _$v$OptStringMap,
+      optIntMap: _$v$OptIntMap,
     );
   }
 
   @override
-  int encodedFieldCount(NullableShowcase instance) {
-    var count$ = 1;
-    if (instance.optInt != null) count$++;
-    if (instance.optDouble != null) count$++;
-    if (instance.optString != null) count$++;
-    if (instance.optBool != null) count$++;
-    if (instance.optStruct != null) count$++;
-    if (instance.optEmpty != null) count$++;
-    if (instance.optBytes != null) count$++;
-    if (instance.optStringList != null) count$++;
-    if (instance.optStructList != null) count$++;
-    if (instance.optIntSet != null) count$++;
-    if (instance.optStringMap != null) count$++;
-    if (instance.optIntMap != null) count$++;
-    return count$;
+  int encodedFieldCount(NullableShowcase _$instance) {
+    var _$count = 1;
+    if (_$instance.optInt != null) _$count++;
+    if (_$instance.optDouble != null) _$count++;
+    if (_$instance.optString != null) _$count++;
+    if (_$instance.optBool != null) _$count++;
+    if (_$instance.optStruct != null) _$count++;
+    if (_$instance.optEmpty != null) _$count++;
+    if (_$instance.optBytes != null) _$count++;
+    if (_$instance.optStringList != null) _$count++;
+    if (_$instance.optStructList != null) _$count++;
+    if (_$instance.optIntSet != null) _$count++;
+    if (_$instance.optStringMap != null) _$count++;
+    if (_$instance.optIntMap != null) _$count++;
+    return _$count;
   }
 
   @override
-  void encodeFields(NullableShowcase instance, KeyedEncoder keyed) {
-    keyed.encodeString(_$NullableShowcaseSchema.nameId, instance.id);
-    final v$OptInt = instance.optInt;
-    if (v$OptInt != null) {
-      keyed.encodeInt(_$NullableShowcaseSchema.nameOptInt, v$OptInt);
+  void encodeFields(NullableShowcase _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeString(_$NullableShowcaseSchema._$name$Id, _$instance.id);
+    final _$v$OptInt = _$instance.optInt;
+    if (_$v$OptInt != null) {
+      _$keyed.encodeInt(_$NullableShowcaseSchema._$name$OptInt, _$v$OptInt);
     }
-    final v$OptDouble = instance.optDouble;
-    if (v$OptDouble != null) {
-      keyed.encodeDouble(_$NullableShowcaseSchema.nameOptDouble, v$OptDouble);
+    final _$v$OptDouble = _$instance.optDouble;
+    if (_$v$OptDouble != null) {
+      _$keyed.encodeDouble(
+        _$NullableShowcaseSchema._$name$OptDouble,
+        _$v$OptDouble,
+      );
     }
-    final v$OptString = instance.optString;
-    if (v$OptString != null) {
-      keyed.encodeString(_$NullableShowcaseSchema.nameOptString, v$OptString);
+    final _$v$OptString = _$instance.optString;
+    if (_$v$OptString != null) {
+      _$keyed.encodeString(
+        _$NullableShowcaseSchema._$name$OptString,
+        _$v$OptString,
+      );
     }
-    final v$OptBool = instance.optBool;
-    if (v$OptBool != null) {
-      keyed.encodeBool(_$NullableShowcaseSchema.nameOptBool, v$OptBool);
+    final _$v$OptBool = _$instance.optBool;
+    if (_$v$OptBool != null) {
+      _$keyed.encodeBool(_$NullableShowcaseSchema._$name$OptBool, _$v$OptBool);
     }
-    final v$OptStruct = instance.optStruct;
-    if (v$OptStruct != null) {
-      keyed.encodeValue(
-        _$NullableShowcaseSchema.nameOptStruct,
-        v$OptStruct,
+    final _$v$OptStruct = _$instance.optStruct;
+    if (_$v$OptStruct != null) {
+      _$keyed.encodeValue(
+        _$NullableShowcaseSchema._$name$OptStruct,
+        _$v$OptStruct,
         const LevelCCodable(),
       );
     }
-    final v$OptEmpty = instance.optEmpty;
-    if (v$OptEmpty != null) {
-      keyed.encodeValue(
-        _$NullableShowcaseSchema.nameOptEmpty,
-        v$OptEmpty,
+    final _$v$OptEmpty = _$instance.optEmpty;
+    if (_$v$OptEmpty != null) {
+      _$keyed.encodeValue(
+        _$NullableShowcaseSchema._$name$OptEmpty,
+        _$v$OptEmpty,
         const AllOptionalPatchCodable(),
       );
     }
-    final v$OptBytes = instance.optBytes;
-    if (v$OptBytes != null) {
-      keyed.encodeBytes(_$NullableShowcaseSchema.nameOptBytes, v$OptBytes);
-    }
-    final v$OptStringList = instance.optStringList;
-    if (v$OptStringList != null) {
-      keyed.encodeStringList(
-        _$NullableShowcaseSchema.nameOptStringList,
-        v$OptStringList,
+    final _$v$OptBytes = _$instance.optBytes;
+    if (_$v$OptBytes != null) {
+      _$keyed.encodeBytes(
+        _$NullableShowcaseSchema._$name$OptBytes,
+        _$v$OptBytes,
       );
     }
-    final v$OptStructList = instance.optStructList;
-    if (v$OptStructList != null) {
-      keyed.encodeList(
-        _$NullableShowcaseSchema.nameOptStructList,
-        v$OptStructList,
+    final _$v$OptStringList = _$instance.optStringList;
+    if (_$v$OptStringList != null) {
+      _$keyed.encodeStringList(
+        _$NullableShowcaseSchema._$name$OptStringList,
+        _$v$OptStringList,
+      );
+    }
+    final _$v$OptStructList = _$instance.optStructList;
+    if (_$v$OptStructList != null) {
+      _$keyed.encodeList(
+        _$NullableShowcaseSchema._$name$OptStructList,
+        _$v$OptStructList,
         const GridCellCodable(),
       );
     }
-    final v$OptIntSet = instance.optIntSet;
-    if (v$OptIntSet != null) {
-      keyed.encodeIntList(
-        _$NullableShowcaseSchema.nameOptIntSet,
-        v$OptIntSet.toList(),
+    final _$v$OptIntSet = _$instance.optIntSet;
+    if (_$v$OptIntSet != null) {
+      _$keyed.encodeIntList(
+        _$NullableShowcaseSchema._$name$OptIntSet,
+        _$v$OptIntSet.toList(),
       );
     }
-    final v$OptStringMap = instance.optStringMap;
-    if (v$OptStringMap != null) {
+    final _$v$OptStringMap = _$instance.optStringMap;
+    if (_$v$OptStringMap != null) {
       {
-        final k = keyed
-            .nestedEncoder(_$NullableShowcaseSchema.nameOptStringMap)
-            .keyed(length: v$OptStringMap.length);
-        for (final entry in v$OptStringMap.entries) {
-          k.encodeInt(entry.key, entry.value);
+        final _$k = _$keyed
+            .nestedEncoder(_$NullableShowcaseSchema._$name$OptStringMap)
+            .keyed(length: _$v$OptStringMap.length);
+        for (final _$entry in _$v$OptStringMap.entries) {
+          _$k.encodeInt(_$entry.key, _$entry.value);
         }
       }
     }
-    final v$OptIntMap = instance.optIntMap;
-    if (v$OptIntMap != null) {
+    final _$v$OptIntMap = _$instance.optIntMap;
+    if (_$v$OptIntMap != null) {
       {
-        final m = keyed
-            .nestedEncoder(_$NullableShowcaseSchema.nameOptIntMap)
-            .map(length: v$OptIntMap.length);
-        for (final entry in v$OptIntMap.entries) {
-          m.keyEncoder().singleValue().encodeInt(entry.key);
-          m.valueEncoder().singleValue().encodeString(entry.value);
+        final _$m = _$keyed
+            .nestedEncoder(_$NullableShowcaseSchema._$name$OptIntMap)
+            .map(length: _$v$OptIntMap.length);
+        for (final _$entry in _$v$OptIntMap.entries) {
+          _$m.keyEncoder().singleValue().encodeInt(_$entry.key);
+          _$m.valueEncoder().singleValue().encodeString(_$entry.value);
         }
       }
     }
   }
 
   @override
-  void encode(NullableShowcase instance, Encoder encoder) {
-    var count$ = 1;
-    final v$OptInt = instance.optInt;
-    if (v$OptInt != null) count$++;
-    final v$OptDouble = instance.optDouble;
-    if (v$OptDouble != null) count$++;
-    final v$OptString = instance.optString;
-    if (v$OptString != null) count$++;
-    final v$OptBool = instance.optBool;
-    if (v$OptBool != null) count$++;
-    final v$OptStruct = instance.optStruct;
-    if (v$OptStruct != null) count$++;
-    final v$OptEmpty = instance.optEmpty;
-    if (v$OptEmpty != null) count$++;
-    final v$OptBytes = instance.optBytes;
-    if (v$OptBytes != null) count$++;
-    final v$OptStringList = instance.optStringList;
-    if (v$OptStringList != null) count$++;
-    final v$OptStructList = instance.optStructList;
-    if (v$OptStructList != null) count$++;
-    final v$OptIntSet = instance.optIntSet;
-    if (v$OptIntSet != null) count$++;
-    final v$OptStringMap = instance.optStringMap;
-    if (v$OptStringMap != null) count$++;
-    final v$OptIntMap = instance.optIntMap;
-    if (v$OptIntMap != null) count$++;
-    final keyed = encoder.keyed(length: count$);
-    keyed.encodeString(_$NullableShowcaseSchema.nameId, instance.id);
-    if (v$OptInt != null) {
-      keyed.encodeInt(_$NullableShowcaseSchema.nameOptInt, v$OptInt);
+  void encode(NullableShowcase _$instance, Encoder _$encoder) {
+    var _$count = 1;
+    final _$v$OptInt = _$instance.optInt;
+    if (_$v$OptInt != null) _$count++;
+    final _$v$OptDouble = _$instance.optDouble;
+    if (_$v$OptDouble != null) _$count++;
+    final _$v$OptString = _$instance.optString;
+    if (_$v$OptString != null) _$count++;
+    final _$v$OptBool = _$instance.optBool;
+    if (_$v$OptBool != null) _$count++;
+    final _$v$OptStruct = _$instance.optStruct;
+    if (_$v$OptStruct != null) _$count++;
+    final _$v$OptEmpty = _$instance.optEmpty;
+    if (_$v$OptEmpty != null) _$count++;
+    final _$v$OptBytes = _$instance.optBytes;
+    if (_$v$OptBytes != null) _$count++;
+    final _$v$OptStringList = _$instance.optStringList;
+    if (_$v$OptStringList != null) _$count++;
+    final _$v$OptStructList = _$instance.optStructList;
+    if (_$v$OptStructList != null) _$count++;
+    final _$v$OptIntSet = _$instance.optIntSet;
+    if (_$v$OptIntSet != null) _$count++;
+    final _$v$OptStringMap = _$instance.optStringMap;
+    if (_$v$OptStringMap != null) _$count++;
+    final _$v$OptIntMap = _$instance.optIntMap;
+    if (_$v$OptIntMap != null) _$count++;
+    final _$keyed = _$encoder.keyed(length: _$count);
+    _$keyed.encodeString(_$NullableShowcaseSchema._$name$Id, _$instance.id);
+    if (_$v$OptInt != null) {
+      _$keyed.encodeInt(_$NullableShowcaseSchema._$name$OptInt, _$v$OptInt);
     }
-    if (v$OptDouble != null) {
-      keyed.encodeDouble(_$NullableShowcaseSchema.nameOptDouble, v$OptDouble);
+    if (_$v$OptDouble != null) {
+      _$keyed.encodeDouble(
+        _$NullableShowcaseSchema._$name$OptDouble,
+        _$v$OptDouble,
+      );
     }
-    if (v$OptString != null) {
-      keyed.encodeString(_$NullableShowcaseSchema.nameOptString, v$OptString);
+    if (_$v$OptString != null) {
+      _$keyed.encodeString(
+        _$NullableShowcaseSchema._$name$OptString,
+        _$v$OptString,
+      );
     }
-    if (v$OptBool != null) {
-      keyed.encodeBool(_$NullableShowcaseSchema.nameOptBool, v$OptBool);
+    if (_$v$OptBool != null) {
+      _$keyed.encodeBool(_$NullableShowcaseSchema._$name$OptBool, _$v$OptBool);
     }
-    if (v$OptStruct != null) {
-      keyed.encodeValue(
-        _$NullableShowcaseSchema.nameOptStruct,
-        v$OptStruct,
+    if (_$v$OptStruct != null) {
+      _$keyed.encodeValue(
+        _$NullableShowcaseSchema._$name$OptStruct,
+        _$v$OptStruct,
         const LevelCCodable(),
       );
     }
-    if (v$OptEmpty != null) {
-      keyed.encodeValue(
-        _$NullableShowcaseSchema.nameOptEmpty,
-        v$OptEmpty,
+    if (_$v$OptEmpty != null) {
+      _$keyed.encodeValue(
+        _$NullableShowcaseSchema._$name$OptEmpty,
+        _$v$OptEmpty,
         const AllOptionalPatchCodable(),
       );
     }
-    if (v$OptBytes != null) {
-      keyed.encodeBytes(_$NullableShowcaseSchema.nameOptBytes, v$OptBytes);
-    }
-    if (v$OptStringList != null) {
-      keyed.encodeStringList(
-        _$NullableShowcaseSchema.nameOptStringList,
-        v$OptStringList,
+    if (_$v$OptBytes != null) {
+      _$keyed.encodeBytes(
+        _$NullableShowcaseSchema._$name$OptBytes,
+        _$v$OptBytes,
       );
     }
-    if (v$OptStructList != null) {
-      keyed.encodeList(
-        _$NullableShowcaseSchema.nameOptStructList,
-        v$OptStructList,
+    if (_$v$OptStringList != null) {
+      _$keyed.encodeStringList(
+        _$NullableShowcaseSchema._$name$OptStringList,
+        _$v$OptStringList,
+      );
+    }
+    if (_$v$OptStructList != null) {
+      _$keyed.encodeList(
+        _$NullableShowcaseSchema._$name$OptStructList,
+        _$v$OptStructList,
         const GridCellCodable(),
       );
     }
-    if (v$OptIntSet != null) {
-      keyed.encodeIntList(
-        _$NullableShowcaseSchema.nameOptIntSet,
-        v$OptIntSet.toList(),
+    if (_$v$OptIntSet != null) {
+      _$keyed.encodeIntList(
+        _$NullableShowcaseSchema._$name$OptIntSet,
+        _$v$OptIntSet.toList(),
       );
     }
-    if (v$OptStringMap != null) {
+    if (_$v$OptStringMap != null) {
       {
-        final k = keyed
-            .nestedEncoder(_$NullableShowcaseSchema.nameOptStringMap)
-            .keyed(length: v$OptStringMap.length);
-        for (final entry in v$OptStringMap.entries) {
-          k.encodeInt(entry.key, entry.value);
+        final _$k = _$keyed
+            .nestedEncoder(_$NullableShowcaseSchema._$name$OptStringMap)
+            .keyed(length: _$v$OptStringMap.length);
+        for (final _$entry in _$v$OptStringMap.entries) {
+          _$k.encodeInt(_$entry.key, _$entry.value);
         }
       }
     }
-    if (v$OptIntMap != null) {
+    if (_$v$OptIntMap != null) {
       {
-        final m = keyed
-            .nestedEncoder(_$NullableShowcaseSchema.nameOptIntMap)
-            .map(length: v$OptIntMap.length);
-        for (final entry in v$OptIntMap.entries) {
-          m.keyEncoder().singleValue().encodeInt(entry.key);
-          m.valueEncoder().singleValue().encodeString(entry.value);
+        final _$m = _$keyed
+            .nestedEncoder(_$NullableShowcaseSchema._$name$OptIntMap)
+            .map(length: _$v$OptIntMap.length);
+        for (final _$entry in _$v$OptIntMap.entries) {
+          _$m.keyEncoder().singleValue().encodeInt(_$entry.key);
+          _$m.valueEncoder().singleValue().encodeString(_$entry.value);
         }
       }
     }
@@ -2015,81 +1986,72 @@ final class NullableShowcaseCodable implements KeyedCodable<NullableShowcase> {
 // =============================================================================
 extension type const _$TypedFeaturesEnvelopeSchema(int _value) {
   // String Name Constants
-  static const String nameStringBuckets = 'stringBuckets';
-  static const String nameNamedTargets = 'namedTargets';
-  static const String nameStatusMessages = 'statusMessages';
-  static const String nameVerbQuotas = 'verbQuotas';
-  static const String nameBinaryPayload = 'binaryPayload';
-  static const String nameEmptyPayload = 'emptyPayload';
-  static const String nameCoords = 'coords';
-  static const String nameNormal = 'normal';
+  static const String _$name$StringBuckets = 'stringBuckets';
+  static const String _$name$NamedTargets = 'namedTargets';
+  static const String _$name$StatusMessages = 'statusMessages';
+  static const String _$name$VerbQuotas = 'verbQuotas';
+  static const String _$name$BinaryPayload = 'binaryPayload';
+  static const String _$name$EmptyPayload = 'emptyPayload';
+  static const String _$name$Coords = 'coords';
+  static const String _$name$Normal = 'normal';
 
   // Key Indices for selectKeyIndex()
-  static const int keyStringBuckets = 0;
-  static const int keyNamedTargets = 1;
-  static const int keyStatusMessages = 2;
-  static const int keyVerbQuotas = 3;
-  static const int keyBinaryPayload = 4;
-  static const int keyEmptyPayload = 5;
-  static const int keyCoords = 6;
-  static const int keyNormal = 7;
+  static const int _$key$StringBuckets = 0;
+  static const int _$key$NamedTargets = 1;
+  static const int _$key$StatusMessages = 2;
+  static const int _$key$VerbQuotas = 3;
+  static const int _$key$BinaryPayload = 4;
+  static const int _$key$EmptyPayload = 5;
+  static const int _$key$Coords = 6;
+  static const int _$key$Normal = 7;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$TypedFeaturesEnvelopeSchema.nameStringBuckets,
-    _$TypedFeaturesEnvelopeSchema.nameNamedTargets,
-    _$TypedFeaturesEnvelopeSchema.nameStatusMessages,
-    _$TypedFeaturesEnvelopeSchema.nameVerbQuotas,
-    _$TypedFeaturesEnvelopeSchema.nameBinaryPayload,
-    _$TypedFeaturesEnvelopeSchema.nameEmptyPayload,
-    _$TypedFeaturesEnvelopeSchema.nameCoords,
-    _$TypedFeaturesEnvelopeSchema.nameNormal,
-  ]);
-  static final KeyOptions keyOptions = options;
-
-  // Enum Options for HttpVerb
-  static final KeyOptions enumHttpVerbKeyOptions = KeyOptions.of(const [
-    'get',
-    'post',
-    'put',
-    'delete',
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$TypedFeaturesEnvelopeSchema._$name$StringBuckets,
+    _$TypedFeaturesEnvelopeSchema._$name$NamedTargets,
+    _$TypedFeaturesEnvelopeSchema._$name$StatusMessages,
+    _$TypedFeaturesEnvelopeSchema._$name$VerbQuotas,
+    _$TypedFeaturesEnvelopeSchema._$name$BinaryPayload,
+    _$TypedFeaturesEnvelopeSchema._$name$EmptyPayload,
+    _$TypedFeaturesEnvelopeSchema._$name$Coords,
+    _$TypedFeaturesEnvelopeSchema._$name$Normal,
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$TypedFeaturesEnvelopeSchema none =
+  static const _$TypedFeaturesEnvelopeSchema _$none =
       _$TypedFeaturesEnvelopeSchema(0);
-  static const int _stringBucketsBit = 1 << 0;
-  static const _$TypedFeaturesEnvelopeSchema stringBuckets =
-      _$TypedFeaturesEnvelopeSchema(_stringBucketsBit);
-  static const int _namedTargetsBit = 1 << 1;
-  static const _$TypedFeaturesEnvelopeSchema namedTargets =
-      _$TypedFeaturesEnvelopeSchema(_namedTargetsBit);
-  static const int _statusMessagesBit = 1 << 2;
-  static const _$TypedFeaturesEnvelopeSchema statusMessages =
-      _$TypedFeaturesEnvelopeSchema(_statusMessagesBit);
-  static const int _verbQuotasBit = 1 << 3;
-  static const _$TypedFeaturesEnvelopeSchema verbQuotas =
-      _$TypedFeaturesEnvelopeSchema(_verbQuotasBit);
-  static const int _binaryPayloadBit = 1 << 4;
-  static const _$TypedFeaturesEnvelopeSchema binaryPayload =
-      _$TypedFeaturesEnvelopeSchema(_binaryPayloadBit);
-  static const int _emptyPayloadBit = 1 << 5;
-  static const _$TypedFeaturesEnvelopeSchema emptyPayload =
-      _$TypedFeaturesEnvelopeSchema(_emptyPayloadBit);
-  static const int _coordsBit = 1 << 6;
-  static const _$TypedFeaturesEnvelopeSchema coords =
-      _$TypedFeaturesEnvelopeSchema(_coordsBit);
+  static const int _$bit$StringBuckets = 1 << 0;
+  static const _$TypedFeaturesEnvelopeSchema _$flag$StringBuckets =
+      _$TypedFeaturesEnvelopeSchema(_$bit$StringBuckets);
+  static const int _$bit$NamedTargets = 1 << 1;
+  static const _$TypedFeaturesEnvelopeSchema _$flag$NamedTargets =
+      _$TypedFeaturesEnvelopeSchema(_$bit$NamedTargets);
+  static const int _$bit$StatusMessages = 1 << 2;
+  static const _$TypedFeaturesEnvelopeSchema _$flag$StatusMessages =
+      _$TypedFeaturesEnvelopeSchema(_$bit$StatusMessages);
+  static const int _$bit$VerbQuotas = 1 << 3;
+  static const _$TypedFeaturesEnvelopeSchema _$flag$VerbQuotas =
+      _$TypedFeaturesEnvelopeSchema(_$bit$VerbQuotas);
+  static const int _$bit$BinaryPayload = 1 << 4;
+  static const _$TypedFeaturesEnvelopeSchema _$flag$BinaryPayload =
+      _$TypedFeaturesEnvelopeSchema(_$bit$BinaryPayload);
+  static const int _$bit$EmptyPayload = 1 << 5;
+  static const _$TypedFeaturesEnvelopeSchema _$flag$EmptyPayload =
+      _$TypedFeaturesEnvelopeSchema(_$bit$EmptyPayload);
+  static const int _$bit$Coords = 1 << 6;
+  static const _$TypedFeaturesEnvelopeSchema _$flag$Coords =
+      _$TypedFeaturesEnvelopeSchema(_$bit$Coords);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$TypedFeaturesEnvelopeSchema golden =
+  static const _$TypedFeaturesEnvelopeSchema _$golden =
       _$TypedFeaturesEnvelopeSchema(
-        _stringBucketsBit |
-            _namedTargetsBit |
-            _statusMessagesBit |
-            _verbQuotasBit |
-            _binaryPayloadBit |
-            _emptyPayloadBit |
-            _coordsBit,
+        _$bit$StringBuckets |
+            _$bit$NamedTargets |
+            _$bit$StatusMessages |
+            _$bit$VerbQuotas |
+            _$bit$BinaryPayload |
+            _$bit$EmptyPayload |
+            _$bit$Coords,
       );
 
   @pragma('vm:prefer-inline')
@@ -2099,40 +2061,48 @@ extension type const _$TypedFeaturesEnvelopeSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _stringBucketsBit) == 0) {
-      missing.add(nameStringBuckets);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$StringBuckets) == 0) {
+      _$missing.add(_$name$StringBuckets);
     }
-    if ((_value & _namedTargetsBit) == 0) {
-      missing.add(nameNamedTargets);
+    if ((_value & _$bit$NamedTargets) == 0) {
+      _$missing.add(_$name$NamedTargets);
     }
-    if ((_value & _statusMessagesBit) == 0) {
-      missing.add(nameStatusMessages);
+    if ((_value & _$bit$StatusMessages) == 0) {
+      _$missing.add(_$name$StatusMessages);
     }
-    if ((_value & _verbQuotasBit) == 0) {
-      missing.add(nameVerbQuotas);
+    if ((_value & _$bit$VerbQuotas) == 0) {
+      _$missing.add(_$name$VerbQuotas);
     }
-    if ((_value & _binaryPayloadBit) == 0) {
-      missing.add(nameBinaryPayload);
+    if ((_value & _$bit$BinaryPayload) == 0) {
+      _$missing.add(_$name$BinaryPayload);
     }
-    if ((_value & _emptyPayloadBit) == 0) {
-      missing.add(nameEmptyPayload);
+    if ((_value & _$bit$EmptyPayload) == 0) {
+      _$missing.add(_$name$EmptyPayload);
     }
-    if ((_value & _coordsBit) == 0) {
-      missing.add(nameCoords);
+    if ((_value & _$bit$Coords) == 0) {
+      _$missing.add(_$name$Coords);
     }
     throw CodableException(
-      'Missing required fields for TypedFeaturesEnvelope: ${missing.join(", ")}',
+      'Missing required fields for TypedFeaturesEnvelope: ${_$missing.join(", ")}',
     );
   }
+
+  // Enum Options for HttpVerb
+  static final KeyOptions _$enum$HttpVerb = KeyOptions.of(const [
+    'get',
+    'post',
+    'put',
+    'delete',
+  ]);
 }
 
 // =============================================================================
@@ -2143,290 +2113,290 @@ final class TypedFeaturesEnvelopeCodable
   const TypedFeaturesEnvelopeCodable();
 
   @override
-  TypedFeaturesEnvelope decode(Decoder decoder) {
-    final keyed = decoder.keyed(
-      options: _$TypedFeaturesEnvelopeSchema.keyOptions,
+  TypedFeaturesEnvelope decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$TypedFeaturesEnvelopeSchema._$keyOptions,
     );
 
-    Map<String, List<int>>? stringBuckets;
-    Map<String, LevelC>? namedTargets;
-    Map<int, String>? statusMessages;
-    Map<HttpVerb, int>? verbQuotas;
-    Uint8List? binaryPayload;
-    Uint8List? emptyPayload;
-    Float64List? coords;
-    Float64List? normal;
-    var seen = _$TypedFeaturesEnvelopeSchema.none;
+    Map<String, List<int>>? _$v$StringBuckets;
+    Map<String, LevelC>? _$v$NamedTargets;
+    Map<int, String>? _$v$StatusMessages;
+    Map<HttpVerb, int>? _$v$VerbQuotas;
+    Uint8List? _$v$BinaryPayload;
+    Uint8List? _$v$EmptyPayload;
+    Float64List? _$v$Coords;
+    Float64List? _$v$Normal;
+    var _$seen = _$TypedFeaturesEnvelopeSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$TypedFeaturesEnvelopeSchema.keyOptions)) {
-        case _$TypedFeaturesEnvelopeSchema.keyStringBuckets:
-          if ((seen._value &
-                  _$TypedFeaturesEnvelopeSchema.stringBuckets._value) !=
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(
+        _$TypedFeaturesEnvelopeSchema._$keyOptions,
+      )) {
+        case _$TypedFeaturesEnvelopeSchema._$key$StringBuckets:
+          if ((_$seen._value &
+                  _$TypedFeaturesEnvelopeSchema._$bit$StringBuckets) !=
               0) {
             throw const CodableException('Duplicate field "stringBuckets"');
           }
           {
-            final k = keyed.nestedDecoder().keyed();
-            final m = <String, List<int>>{};
-            while (k.moveNextKey()) {
-              final key = k.nextKey();
-              m[key] = k.decodeIntList();
+            final _$k = _$keyed.nestedDecoder().keyed();
+            final _$m = <String, List<int>>{};
+            while (_$k.moveNextKey()) {
+              final _$key = _$k.nextKey();
+              _$m[_$key] = _$k.decodeIntList();
             }
-            stringBuckets = m;
+            _$v$StringBuckets = _$m;
           }
-          seen |= _$TypedFeaturesEnvelopeSchema.stringBuckets;
-          break;
-        case _$TypedFeaturesEnvelopeSchema.keyNamedTargets:
-          if ((seen._value &
-                  _$TypedFeaturesEnvelopeSchema.namedTargets._value) !=
+          _$seen |= _$TypedFeaturesEnvelopeSchema._$flag$StringBuckets;
+        case _$TypedFeaturesEnvelopeSchema._$key$NamedTargets:
+          if ((_$seen._value &
+                  _$TypedFeaturesEnvelopeSchema._$bit$NamedTargets) !=
               0) {
             throw const CodableException('Duplicate field "namedTargets"');
           }
           {
-            final k = keyed.nestedDecoder().keyed();
-            final m = <String, LevelC>{};
-            while (k.moveNextKey()) {
-              final key = k.nextKey();
-              m[key] = const LevelCCodable().decode(k.nestedDecoder());
+            final _$k = _$keyed.nestedDecoder().keyed();
+            final _$m = <String, LevelC>{};
+            while (_$k.moveNextKey()) {
+              final _$key = _$k.nextKey();
+              _$m[_$key] = const LevelCCodable().decode(_$k.nestedDecoder());
             }
-            namedTargets = m;
+            _$v$NamedTargets = _$m;
           }
-          seen |= _$TypedFeaturesEnvelopeSchema.namedTargets;
-          break;
-        case _$TypedFeaturesEnvelopeSchema.keyStatusMessages:
-          if ((seen._value &
-                  _$TypedFeaturesEnvelopeSchema.statusMessages._value) !=
+          _$seen |= _$TypedFeaturesEnvelopeSchema._$flag$NamedTargets;
+        case _$TypedFeaturesEnvelopeSchema._$key$StatusMessages:
+          if ((_$seen._value &
+                  _$TypedFeaturesEnvelopeSchema._$bit$StatusMessages) !=
               0) {
             throw const CodableException('Duplicate field "statusMessages"');
           }
           {
-            final mDecoder = keyed.nestedDecoder().map();
-            final m = <int, String>{};
-            while (mDecoder.moveNextEntry()) {
-              final key = mDecoder.keyDecoder().singleValue().readInt();
-              m[key] = mDecoder.valueDecoder().singleValue().readString();
+            final _$mDecoder = _$keyed.nestedDecoder().map();
+            final _$m = <int, String>{};
+            while (_$mDecoder.moveNextEntry()) {
+              final _$key = _$mDecoder.keyDecoder().singleValue().readInt();
+              _$m[_$key] = _$mDecoder.valueDecoder().singleValue().readString();
             }
-            statusMessages = m;
+            _$v$StatusMessages = _$m;
           }
-          seen |= _$TypedFeaturesEnvelopeSchema.statusMessages;
-          break;
-        case _$TypedFeaturesEnvelopeSchema.keyVerbQuotas:
-          if ((seen._value & _$TypedFeaturesEnvelopeSchema.verbQuotas._value) !=
+          _$seen |= _$TypedFeaturesEnvelopeSchema._$flag$StatusMessages;
+        case _$TypedFeaturesEnvelopeSchema._$key$VerbQuotas:
+          if ((_$seen._value &
+                  _$TypedFeaturesEnvelopeSchema._$bit$VerbQuotas) !=
               0) {
             throw const CodableException('Duplicate field "verbQuotas"');
           }
           {
-            final mDecoder = keyed.nestedDecoder().map();
-            final m = <HttpVerb, int>{};
-            while (mDecoder.moveNextEntry()) {
-              final rawEnum1Key = mDecoder
+            final _$mDecoder = _$keyed.nestedDecoder().map();
+            final _$m = <HttpVerb, int>{};
+            while (_$mDecoder.moveNextEntry()) {
+              final _$rawEnum1Key = _$mDecoder
                   .keyDecoder()
                   .singleValue()
                   .readString();
-              final enumIdx1Key = _$TypedFeaturesEnvelopeSchema
-                  .enumHttpVerbKeyOptions
-                  .indexOf(rawEnum1Key);
-              if (enumIdx1Key < 0) {
+              final _$enumIdx1Key = _$TypedFeaturesEnvelopeSchema
+                  ._$enum$HttpVerb
+                  .indexOf(_$rawEnum1Key);
+              if (_$enumIdx1Key < 0) {
                 throw CodableException(
-                  'Unknown HttpVerb value: "$rawEnum1Key"',
-                  actualValue: rawEnum1Key,
+                  'Unknown HttpVerb value: "${_$rawEnum1Key}"',
+                  actualValue: _$rawEnum1Key,
                 );
               }
-              final key = HttpVerb.values[enumIdx1Key];
-              m[key] = mDecoder.valueDecoder().singleValue().readInt();
+              final _$key = HttpVerb.values[_$enumIdx1Key];
+              _$m[_$key] = _$mDecoder.valueDecoder().singleValue().readInt();
             }
-            verbQuotas = m;
+            _$v$VerbQuotas = _$m;
           }
-          seen |= _$TypedFeaturesEnvelopeSchema.verbQuotas;
-          break;
-        case _$TypedFeaturesEnvelopeSchema.keyBinaryPayload:
-          if ((seen._value &
-                  _$TypedFeaturesEnvelopeSchema.binaryPayload._value) !=
+          _$seen |= _$TypedFeaturesEnvelopeSchema._$flag$VerbQuotas;
+        case _$TypedFeaturesEnvelopeSchema._$key$BinaryPayload:
+          if ((_$seen._value &
+                  _$TypedFeaturesEnvelopeSchema._$bit$BinaryPayload) !=
               0) {
             throw const CodableException('Duplicate field "binaryPayload"');
           }
-          binaryPayload = keyed.readBytes();
-          seen |= _$TypedFeaturesEnvelopeSchema.binaryPayload;
-          break;
-        case _$TypedFeaturesEnvelopeSchema.keyEmptyPayload:
-          if ((seen._value &
-                  _$TypedFeaturesEnvelopeSchema.emptyPayload._value) !=
+          _$v$BinaryPayload = _$keyed.readBytes();
+          _$seen |= _$TypedFeaturesEnvelopeSchema._$flag$BinaryPayload;
+        case _$TypedFeaturesEnvelopeSchema._$key$EmptyPayload:
+          if ((_$seen._value &
+                  _$TypedFeaturesEnvelopeSchema._$bit$EmptyPayload) !=
               0) {
             throw const CodableException('Duplicate field "emptyPayload"');
           }
-          emptyPayload = keyed.readBytes();
-          seen |= _$TypedFeaturesEnvelopeSchema.emptyPayload;
-          break;
-        case _$TypedFeaturesEnvelopeSchema.keyCoords:
-          if ((seen._value & _$TypedFeaturesEnvelopeSchema.coords._value) !=
+          _$v$EmptyPayload = _$keyed.readBytes();
+          _$seen |= _$TypedFeaturesEnvelopeSchema._$flag$EmptyPayload;
+        case _$TypedFeaturesEnvelopeSchema._$key$Coords:
+          if ((_$seen._value & _$TypedFeaturesEnvelopeSchema._$bit$Coords) !=
               0) {
             throw const CodableException('Duplicate field "coords"');
           }
-          coords = keyed.decodeFloat64List();
-          if (coords.length != 2) {
+          _$v$Coords = _$keyed.decodeFloat64List();
+          if (_$v$Coords.length != 2) {
             throw CodableException(
-              'Expected tuple of length 2 for "coords", got ${coords.length}',
-              actualValue: coords.length,
+              'Expected tuple of length 2 for "coords", got ${_$v$Coords.length}',
+              actualValue: _$v$Coords.length,
             );
           }
-          seen |= _$TypedFeaturesEnvelopeSchema.coords;
-          break;
-        case _$TypedFeaturesEnvelopeSchema.keyNormal:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            normal = null;
+          _$seen |= _$TypedFeaturesEnvelopeSchema._$flag$Coords;
+        case _$TypedFeaturesEnvelopeSchema._$key$Normal:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$Normal = null;
           } else {
-            normal = keyed.decodeFloat64List();
-            if (normal.length != 4) {
+            _$v$Normal = _$keyed.decodeFloat64List();
+            if (_$v$Normal.length != 4) {
               throw CodableException(
-                'Expected tuple of length 4 for "normal", got ${normal.length}',
-                actualValue: normal.length,
+                'Expected tuple of length 4 for "normal", got ${_$v$Normal.length}',
+                actualValue: _$v$Normal.length,
               );
             }
           }
-          break;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
     return TypedFeaturesEnvelope(
-      stringBuckets: stringBuckets!,
-      namedTargets: namedTargets!,
-      statusMessages: statusMessages!,
-      verbQuotas: verbQuotas!,
-      binaryPayload: binaryPayload!,
-      emptyPayload: emptyPayload!,
-      coords: coords!,
-      normal: normal,
+      stringBuckets: _$v$StringBuckets!,
+      namedTargets: _$v$NamedTargets!,
+      statusMessages: _$v$StatusMessages!,
+      verbQuotas: _$v$VerbQuotas!,
+      binaryPayload: _$v$BinaryPayload!,
+      emptyPayload: _$v$EmptyPayload!,
+      coords: _$v$Coords!,
+      normal: _$v$Normal,
     );
   }
 
   @override
-  int encodedFieldCount(TypedFeaturesEnvelope instance) {
-    var count$ = 7;
-    if (instance.normal != null) count$++;
-    return count$;
+  int encodedFieldCount(TypedFeaturesEnvelope _$instance) {
+    var _$count = 7;
+    if (_$instance.normal != null) _$count++;
+    return _$count;
   }
 
   @override
-  void encodeFields(TypedFeaturesEnvelope instance, KeyedEncoder keyed) {
+  void encodeFields(TypedFeaturesEnvelope _$instance, KeyedEncoder _$keyed) {
     {
-      final k = keyed
-          .nestedEncoder(_$TypedFeaturesEnvelopeSchema.nameStringBuckets)
-          .keyed(length: instance.stringBuckets.length);
-      for (final entry in instance.stringBuckets.entries) {
-        k.encodeIntList(entry.key, entry.value);
+      final _$k = _$keyed
+          .nestedEncoder(_$TypedFeaturesEnvelopeSchema._$name$StringBuckets)
+          .keyed(length: _$instance.stringBuckets.length);
+      for (final _$entry in _$instance.stringBuckets.entries) {
+        _$k.encodeIntList(_$entry.key, _$entry.value);
       }
     }
     {
-      final k = keyed
-          .nestedEncoder(_$TypedFeaturesEnvelopeSchema.nameNamedTargets)
-          .keyed(length: instance.namedTargets.length);
-      for (final entry in instance.namedTargets.entries) {
-        const LevelCCodable().encode(entry.value, k.nestedEncoder(entry.key));
+      final _$k = _$keyed
+          .nestedEncoder(_$TypedFeaturesEnvelopeSchema._$name$NamedTargets)
+          .keyed(length: _$instance.namedTargets.length);
+      for (final _$entry in _$instance.namedTargets.entries) {
+        const LevelCCodable().encode(
+          _$entry.value,
+          _$k.nestedEncoder(_$entry.key),
+        );
       }
     }
     {
-      final m = keyed
-          .nestedEncoder(_$TypedFeaturesEnvelopeSchema.nameStatusMessages)
-          .map(length: instance.statusMessages.length);
-      for (final entry in instance.statusMessages.entries) {
-        m.keyEncoder().singleValue().encodeInt(entry.key);
-        m.valueEncoder().singleValue().encodeString(entry.value);
+      final _$m = _$keyed
+          .nestedEncoder(_$TypedFeaturesEnvelopeSchema._$name$StatusMessages)
+          .map(length: _$instance.statusMessages.length);
+      for (final _$entry in _$instance.statusMessages.entries) {
+        _$m.keyEncoder().singleValue().encodeInt(_$entry.key);
+        _$m.valueEncoder().singleValue().encodeString(_$entry.value);
       }
     }
     {
-      final m = keyed
-          .nestedEncoder(_$TypedFeaturesEnvelopeSchema.nameVerbQuotas)
-          .map(length: instance.verbQuotas.length);
-      for (final entry in instance.verbQuotas.entries) {
-        m.keyEncoder().singleValue().encodeString(entry.key.name);
-        m.valueEncoder().singleValue().encodeInt(entry.value);
+      final _$m = _$keyed
+          .nestedEncoder(_$TypedFeaturesEnvelopeSchema._$name$VerbQuotas)
+          .map(length: _$instance.verbQuotas.length);
+      for (final _$entry in _$instance.verbQuotas.entries) {
+        _$m.keyEncoder().singleValue().encodeString(_$entry.key.name);
+        _$m.valueEncoder().singleValue().encodeInt(_$entry.value);
       }
     }
-    keyed.encodeBytes(
-      _$TypedFeaturesEnvelopeSchema.nameBinaryPayload,
-      instance.binaryPayload,
+    _$keyed.encodeBytes(
+      _$TypedFeaturesEnvelopeSchema._$name$BinaryPayload,
+      _$instance.binaryPayload,
     );
-    keyed.encodeBytes(
-      _$TypedFeaturesEnvelopeSchema.nameEmptyPayload,
-      instance.emptyPayload,
+    _$keyed.encodeBytes(
+      _$TypedFeaturesEnvelopeSchema._$name$EmptyPayload,
+      _$instance.emptyPayload,
     );
-    keyed.encodeDoubleList(
-      _$TypedFeaturesEnvelopeSchema.nameCoords,
-      instance.coords,
+    _$keyed.encodeDoubleList(
+      _$TypedFeaturesEnvelopeSchema._$name$Coords,
+      _$instance.coords,
     );
-    final v$Normal = instance.normal;
-    if (v$Normal != null) {
-      keyed.encodeDoubleList(
-        _$TypedFeaturesEnvelopeSchema.nameNormal,
-        v$Normal,
+    final _$v$Normal = _$instance.normal;
+    if (_$v$Normal != null) {
+      _$keyed.encodeDoubleList(
+        _$TypedFeaturesEnvelopeSchema._$name$Normal,
+        _$v$Normal,
       );
     }
   }
 
   @override
-  void encode(TypedFeaturesEnvelope instance, Encoder encoder) {
-    var count$ = 7;
-    final v$Normal = instance.normal;
-    if (v$Normal != null) count$++;
-    final keyed = encoder.keyed(length: count$);
+  void encode(TypedFeaturesEnvelope _$instance, Encoder _$encoder) {
+    var _$count = 7;
+    final _$v$Normal = _$instance.normal;
+    if (_$v$Normal != null) _$count++;
+    final _$keyed = _$encoder.keyed(length: _$count);
     {
-      final k = keyed
-          .nestedEncoder(_$TypedFeaturesEnvelopeSchema.nameStringBuckets)
-          .keyed(length: instance.stringBuckets.length);
-      for (final entry in instance.stringBuckets.entries) {
-        k.encodeIntList(entry.key, entry.value);
+      final _$k = _$keyed
+          .nestedEncoder(_$TypedFeaturesEnvelopeSchema._$name$StringBuckets)
+          .keyed(length: _$instance.stringBuckets.length);
+      for (final _$entry in _$instance.stringBuckets.entries) {
+        _$k.encodeIntList(_$entry.key, _$entry.value);
       }
     }
     {
-      final k = keyed
-          .nestedEncoder(_$TypedFeaturesEnvelopeSchema.nameNamedTargets)
-          .keyed(length: instance.namedTargets.length);
-      for (final entry in instance.namedTargets.entries) {
-        const LevelCCodable().encode(entry.value, k.nestedEncoder(entry.key));
+      final _$k = _$keyed
+          .nestedEncoder(_$TypedFeaturesEnvelopeSchema._$name$NamedTargets)
+          .keyed(length: _$instance.namedTargets.length);
+      for (final _$entry in _$instance.namedTargets.entries) {
+        const LevelCCodable().encode(
+          _$entry.value,
+          _$k.nestedEncoder(_$entry.key),
+        );
       }
     }
     {
-      final m = keyed
-          .nestedEncoder(_$TypedFeaturesEnvelopeSchema.nameStatusMessages)
-          .map(length: instance.statusMessages.length);
-      for (final entry in instance.statusMessages.entries) {
-        m.keyEncoder().singleValue().encodeInt(entry.key);
-        m.valueEncoder().singleValue().encodeString(entry.value);
+      final _$m = _$keyed
+          .nestedEncoder(_$TypedFeaturesEnvelopeSchema._$name$StatusMessages)
+          .map(length: _$instance.statusMessages.length);
+      for (final _$entry in _$instance.statusMessages.entries) {
+        _$m.keyEncoder().singleValue().encodeInt(_$entry.key);
+        _$m.valueEncoder().singleValue().encodeString(_$entry.value);
       }
     }
     {
-      final m = keyed
-          .nestedEncoder(_$TypedFeaturesEnvelopeSchema.nameVerbQuotas)
-          .map(length: instance.verbQuotas.length);
-      for (final entry in instance.verbQuotas.entries) {
-        m.keyEncoder().singleValue().encodeString(entry.key.name);
-        m.valueEncoder().singleValue().encodeInt(entry.value);
+      final _$m = _$keyed
+          .nestedEncoder(_$TypedFeaturesEnvelopeSchema._$name$VerbQuotas)
+          .map(length: _$instance.verbQuotas.length);
+      for (final _$entry in _$instance.verbQuotas.entries) {
+        _$m.keyEncoder().singleValue().encodeString(_$entry.key.name);
+        _$m.valueEncoder().singleValue().encodeInt(_$entry.value);
       }
     }
-    keyed.encodeBytes(
-      _$TypedFeaturesEnvelopeSchema.nameBinaryPayload,
-      instance.binaryPayload,
+    _$keyed.encodeBytes(
+      _$TypedFeaturesEnvelopeSchema._$name$BinaryPayload,
+      _$instance.binaryPayload,
     );
-    keyed.encodeBytes(
-      _$TypedFeaturesEnvelopeSchema.nameEmptyPayload,
-      instance.emptyPayload,
+    _$keyed.encodeBytes(
+      _$TypedFeaturesEnvelopeSchema._$name$EmptyPayload,
+      _$instance.emptyPayload,
     );
-    keyed.encodeDoubleList(
-      _$TypedFeaturesEnvelopeSchema.nameCoords,
-      instance.coords,
+    _$keyed.encodeDoubleList(
+      _$TypedFeaturesEnvelopeSchema._$name$Coords,
+      _$instance.coords,
     );
-    if (v$Normal != null) {
-      keyed.encodeDoubleList(
-        _$TypedFeaturesEnvelopeSchema.nameNormal,
-        v$Normal,
+    if (_$v$Normal != null) {
+      _$keyed.encodeDoubleList(
+        _$TypedFeaturesEnvelopeSchema._$name$Normal,
+        _$v$Normal,
       );
     }
   }
@@ -2437,33 +2407,34 @@ final class TypedFeaturesEnvelopeCodable
 // =============================================================================
 extension type const _$CircleSpecSchema(int _value) {
   // String Name Constants
-  static const String nameMeta = 'meta';
-  static const String nameRadius = 'radius';
-  static const String nameLabel = 'label';
-  static const String nameKind = 'kind';
+  static const String _$name$Meta = 'meta';
+  static const String _$name$Radius = 'radius';
+  static const String _$name$Label = 'label';
+  static const String _$name$Kind = 'kind';
 
   // Key Indices for selectKeyIndex()
-  static const int keyMeta = 0;
-  static const int keyRadius = 1;
-  static const int keyLabel = 2;
-  static const int keyKind = 3;
+  static const int _$key$Meta = 0;
+  static const int _$key$Radius = 1;
+  static const int _$key$Label = 2;
+  static const int _$key$Kind = 3;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$CircleSpecSchema.nameMeta,
-    _$CircleSpecSchema.nameRadius,
-    _$CircleSpecSchema.nameLabel,
-    _$CircleSpecSchema.nameKind,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$CircleSpecSchema._$name$Meta,
+    _$CircleSpecSchema._$name$Radius,
+    _$CircleSpecSchema._$name$Label,
+    _$CircleSpecSchema._$name$Kind,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CircleSpecSchema none = _$CircleSpecSchema(0);
-  static const int _radiusBit = 1 << 0;
-  static const _$CircleSpecSchema radius = _$CircleSpecSchema(_radiusBit);
+  static const _$CircleSpecSchema _$none = _$CircleSpecSchema(0);
+  static const int _$bit$Radius = 1 << 0;
+  static const _$CircleSpecSchema _$flag$Radius = _$CircleSpecSchema(
+    _$bit$Radius,
+  );
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$CircleSpecSchema golden = _$CircleSpecSchema(_radiusBit);
+  static const _$CircleSpecSchema _$golden = _$CircleSpecSchema(_$bit$Radius);
 
   @pragma('vm:prefer-inline')
   _$CircleSpecSchema operator |(_$CircleSpecSchema other) =>
@@ -2471,20 +2442,20 @@ extension type const _$CircleSpecSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _radiusBit) == 0) {
-      missing.add(nameRadius);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Radius) == 0) {
+      _$missing.add(_$name$Radius);
     }
     throw CodableException(
-      'Missing required fields for CircleSpec: ${missing.join(", ")}',
+      'Missing required fields for CircleSpec: ${_$missing.join(", ")}',
     );
   }
 }
@@ -2496,101 +2467,101 @@ final class CircleSpecCodable implements KeyedCodable<CircleSpec> {
   const CircleSpecCodable();
 
   @override
-  CircleSpec decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$CircleSpecSchema.keyOptions);
+  CircleSpec decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$CircleSpecSchema._$keyOptions);
 
-    LevelC? meta;
-    double? radius;
-    String? label;
-    String kind = 'circle';
-    var seen = _$CircleSpecSchema.none;
+    LevelC? _$v$Meta;
+    double? _$v$Radius;
+    String? _$v$Label;
+    String _$v$Kind = 'circle';
+    var _$seen = _$CircleSpecSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$CircleSpecSchema.keyOptions)) {
-        case _$CircleSpecSchema.keyMeta:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            meta = null;
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$CircleSpecSchema._$keyOptions)) {
+        case _$CircleSpecSchema._$key$Meta:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$Meta = null;
           } else {
-            meta = const LevelCCodable().decode(keyed.nestedDecoder());
+            _$v$Meta = const LevelCCodable().decode(_$keyed.nestedDecoder());
           }
-          break;
-        case _$CircleSpecSchema.keyRadius:
-          if ((seen._value & _$CircleSpecSchema.radius._value) != 0) {
+        case _$CircleSpecSchema._$key$Radius:
+          if ((_$seen._value & _$CircleSpecSchema._$bit$Radius) != 0) {
             throw const CodableException('Duplicate field "radius"');
           }
-          radius = keyed.readDouble();
-          seen |= _$CircleSpecSchema.radius;
-          break;
-        case _$CircleSpecSchema.keyLabel:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            label = null;
+          _$v$Radius = _$keyed.readDouble();
+          _$seen |= _$CircleSpecSchema._$flag$Radius;
+        case _$CircleSpecSchema._$key$Label:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$Label = null;
           } else {
-            label = keyed.readString();
+            _$v$Label = _$keyed.readString();
           }
-          break;
-        case _$CircleSpecSchema.keyKind:
-          kind = keyed.readString();
-          break;
+        case _$CircleSpecSchema._$key$Kind:
+          _$v$Kind = _$keyed.readString();
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return CircleSpec(meta: meta, radius: radius!, label: label, kind: kind);
+    return CircleSpec(
+      meta: _$v$Meta,
+      radius: _$v$Radius!,
+      label: _$v$Label,
+      kind: _$v$Kind,
+    );
   }
 
   @override
-  int encodedFieldCount(CircleSpec instance) {
-    var count$ = 2;
-    if (instance.meta != null) count$++;
-    if (instance.label != null) count$++;
-    return count$;
+  int encodedFieldCount(CircleSpec _$instance) {
+    var _$count = 2;
+    if (_$instance.meta != null) _$count++;
+    if (_$instance.label != null) _$count++;
+    return _$count;
   }
 
   @override
-  void encodeFields(CircleSpec instance, KeyedEncoder keyed) {
-    final v$Meta = instance.meta;
-    if (v$Meta != null) {
-      keyed.encodeValue(
-        _$CircleSpecSchema.nameMeta,
-        v$Meta,
+  void encodeFields(CircleSpec _$instance, KeyedEncoder _$keyed) {
+    final _$v$Meta = _$instance.meta;
+    if (_$v$Meta != null) {
+      _$keyed.encodeValue(
+        _$CircleSpecSchema._$name$Meta,
+        _$v$Meta,
         const LevelCCodable(),
       );
     }
-    keyed.encodeDouble(_$CircleSpecSchema.nameRadius, instance.radius);
-    final v$Label = instance.label;
-    if (v$Label != null) {
-      keyed.encodeString(_$CircleSpecSchema.nameLabel, v$Label);
+    _$keyed.encodeDouble(_$CircleSpecSchema._$name$Radius, _$instance.radius);
+    final _$v$Label = _$instance.label;
+    if (_$v$Label != null) {
+      _$keyed.encodeString(_$CircleSpecSchema._$name$Label, _$v$Label);
     }
-    keyed.encodeString(_$CircleSpecSchema.nameKind, instance.kind);
+    _$keyed.encodeString(_$CircleSpecSchema._$name$Kind, _$instance.kind);
   }
 
   @override
-  void encode(CircleSpec instance, Encoder encoder) {
-    var count$ = 2;
-    final v$Meta = instance.meta;
-    if (v$Meta != null) count$++;
-    final v$Label = instance.label;
-    if (v$Label != null) count$++;
-    final keyed = encoder.keyed(length: count$);
-    if (v$Meta != null) {
-      keyed.encodeValue(
-        _$CircleSpecSchema.nameMeta,
-        v$Meta,
+  void encode(CircleSpec _$instance, Encoder _$encoder) {
+    var _$count = 2;
+    final _$v$Meta = _$instance.meta;
+    if (_$v$Meta != null) _$count++;
+    final _$v$Label = _$instance.label;
+    if (_$v$Label != null) _$count++;
+    final _$keyed = _$encoder.keyed(length: _$count);
+    if (_$v$Meta != null) {
+      _$keyed.encodeValue(
+        _$CircleSpecSchema._$name$Meta,
+        _$v$Meta,
         const LevelCCodable(),
       );
     }
-    keyed.encodeDouble(_$CircleSpecSchema.nameRadius, instance.radius);
-    if (v$Label != null) {
-      keyed.encodeString(_$CircleSpecSchema.nameLabel, v$Label);
+    _$keyed.encodeDouble(_$CircleSpecSchema._$name$Radius, _$instance.radius);
+    if (_$v$Label != null) {
+      _$keyed.encodeString(_$CircleSpecSchema._$name$Label, _$v$Label);
     }
-    keyed.encodeString(_$CircleSpecSchema.nameKind, instance.kind);
+    _$keyed.encodeString(_$CircleSpecSchema._$name$Kind, _$instance.kind);
   }
 }
 
@@ -2599,30 +2570,33 @@ final class CircleSpecCodable implements KeyedCodable<CircleSpec> {
 // =============================================================================
 extension type const _$PolygonSpecSchema(int _value) {
   // String Name Constants
-  static const String nameVertices = 'vertices';
-  static const String nameClosed = 'closed';
-  static const String nameKind = 'kind';
+  static const String _$name$Vertices = 'vertices';
+  static const String _$name$Closed = 'closed';
+  static const String _$name$Kind = 'kind';
 
   // Key Indices for selectKeyIndex()
-  static const int keyVertices = 0;
-  static const int keyClosed = 1;
-  static const int keyKind = 2;
+  static const int _$key$Vertices = 0;
+  static const int _$key$Closed = 1;
+  static const int _$key$Kind = 2;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$PolygonSpecSchema.nameVertices,
-    _$PolygonSpecSchema.nameClosed,
-    _$PolygonSpecSchema.nameKind,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$PolygonSpecSchema._$name$Vertices,
+    _$PolygonSpecSchema._$name$Closed,
+    _$PolygonSpecSchema._$name$Kind,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$PolygonSpecSchema none = _$PolygonSpecSchema(0);
-  static const int _verticesBit = 1 << 0;
-  static const _$PolygonSpecSchema vertices = _$PolygonSpecSchema(_verticesBit);
+  static const _$PolygonSpecSchema _$none = _$PolygonSpecSchema(0);
+  static const int _$bit$Vertices = 1 << 0;
+  static const _$PolygonSpecSchema _$flag$Vertices = _$PolygonSpecSchema(
+    _$bit$Vertices,
+  );
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$PolygonSpecSchema golden = _$PolygonSpecSchema(_verticesBit);
+  static const _$PolygonSpecSchema _$golden = _$PolygonSpecSchema(
+    _$bit$Vertices,
+  );
 
   @pragma('vm:prefer-inline')
   _$PolygonSpecSchema operator |(_$PolygonSpecSchema other) =>
@@ -2630,20 +2604,20 @@ extension type const _$PolygonSpecSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _verticesBit) == 0) {
-      missing.add(nameVertices);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Vertices) == 0) {
+      _$missing.add(_$name$Vertices);
     }
     throw CodableException(
-      'Missing required fields for PolygonSpec: ${missing.join(", ")}',
+      'Missing required fields for PolygonSpec: ${_$missing.join(", ")}',
     );
   }
 }
@@ -2655,54 +2629,57 @@ final class PolygonSpecCodable implements KeyedCodable<PolygonSpec> {
   const PolygonSpecCodable();
 
   @override
-  PolygonSpec decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$PolygonSpecSchema.keyOptions);
+  PolygonSpec decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$PolygonSpecSchema._$keyOptions);
 
-    List<int>? vertices;
-    bool closed = true;
-    String kind = 'polygon';
-    var seen = _$PolygonSpecSchema.none;
+    List<int>? _$v$Vertices;
+    bool _$v$Closed = true;
+    String _$v$Kind = 'polygon';
+    var _$seen = _$PolygonSpecSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$PolygonSpecSchema.keyOptions)) {
-        case _$PolygonSpecSchema.keyVertices:
-          if ((seen._value & _$PolygonSpecSchema.vertices._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$PolygonSpecSchema._$keyOptions)) {
+        case _$PolygonSpecSchema._$key$Vertices:
+          if ((_$seen._value & _$PolygonSpecSchema._$bit$Vertices) != 0) {
             throw const CodableException('Duplicate field "vertices"');
           }
-          vertices = keyed.decodeIntList();
-          seen |= _$PolygonSpecSchema.vertices;
-          break;
-        case _$PolygonSpecSchema.keyClosed:
-          closed = keyed.readBool();
-          break;
-        case _$PolygonSpecSchema.keyKind:
-          kind = keyed.readString();
-          break;
+          _$v$Vertices = _$keyed.decodeIntList();
+          _$seen |= _$PolygonSpecSchema._$flag$Vertices;
+        case _$PolygonSpecSchema._$key$Closed:
+          _$v$Closed = _$keyed.readBool();
+        case _$PolygonSpecSchema._$key$Kind:
+          _$v$Kind = _$keyed.readString();
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return PolygonSpec(vertices: vertices!, closed: closed, kind: kind);
+    return PolygonSpec(
+      vertices: _$v$Vertices!,
+      closed: _$v$Closed,
+      kind: _$v$Kind,
+    );
   }
 
   @override
-  int encodedFieldCount(PolygonSpec instance) => 3;
+  int encodedFieldCount(PolygonSpec _$instance) => 3;
 
   @override
-  void encodeFields(PolygonSpec instance, KeyedEncoder keyed) {
-    keyed.encodeIntList(_$PolygonSpecSchema.nameVertices, instance.vertices);
-    keyed.encodeBool(_$PolygonSpecSchema.nameClosed, instance.closed);
-    keyed.encodeString(_$PolygonSpecSchema.nameKind, instance.kind);
+  void encodeFields(PolygonSpec _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeIntList(
+      _$PolygonSpecSchema._$name$Vertices,
+      _$instance.vertices,
+    );
+    _$keyed.encodeBool(_$PolygonSpecSchema._$name$Closed, _$instance.closed);
+    _$keyed.encodeString(_$PolygonSpecSchema._$name$Kind, _$instance.kind);
   }
 
   @override
-  void encode(PolygonSpec instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 3));
+  void encode(PolygonSpec _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 3));
   }
 }
 
@@ -2711,37 +2688,34 @@ final class PolygonSpecCodable implements KeyedCodable<PolygonSpec> {
 // =============================================================================
 extension type const _$PolymorphicCanvasSchema(int _value) {
   // String Name Constants
-  static const String nameHero = 'hero';
-  static const String nameSecondary = 'secondary';
-  static const String nameCanvasId = 'canvasId';
+  static const String _$name$Hero = 'hero';
+  static const String _$name$Secondary = 'secondary';
+  static const String _$name$CanvasId = 'canvasId';
 
   // Key Indices for selectKeyIndex()
-  static const int keyHero = 0;
-  static const int keySecondary = 1;
-  static const int keyCanvasId = 2;
+  static const int _$key$Hero = 0;
+  static const int _$key$Secondary = 1;
+  static const int _$key$CanvasId = 2;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$PolymorphicCanvasSchema.nameHero,
-    _$PolymorphicCanvasSchema.nameSecondary,
-    _$PolymorphicCanvasSchema.nameCanvasId,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$PolymorphicCanvasSchema._$name$Hero,
+    _$PolymorphicCanvasSchema._$name$Secondary,
+    _$PolymorphicCanvasSchema._$name$CanvasId,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$PolymorphicCanvasSchema none = _$PolymorphicCanvasSchema(0);
-  static const int _heroBit = 1 << 0;
-  static const _$PolymorphicCanvasSchema hero = _$PolymorphicCanvasSchema(
-    _heroBit,
-  );
-  static const int _canvasIdBit = 1 << 1;
-  static const _$PolymorphicCanvasSchema canvasId = _$PolymorphicCanvasSchema(
-    _canvasIdBit,
-  );
+  static const _$PolymorphicCanvasSchema _$none = _$PolymorphicCanvasSchema(0);
+  static const int _$bit$Hero = 1 << 0;
+  static const _$PolymorphicCanvasSchema _$flag$Hero =
+      _$PolymorphicCanvasSchema(_$bit$Hero);
+  static const int _$bit$CanvasId = 1 << 1;
+  static const _$PolymorphicCanvasSchema _$flag$CanvasId =
+      _$PolymorphicCanvasSchema(_$bit$CanvasId);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$PolymorphicCanvasSchema golden = _$PolymorphicCanvasSchema(
-    _heroBit | _canvasIdBit,
+  static const _$PolymorphicCanvasSchema _$golden = _$PolymorphicCanvasSchema(
+    _$bit$Hero | _$bit$CanvasId,
   );
 
   @pragma('vm:prefer-inline')
@@ -2750,23 +2724,23 @@ extension type const _$PolymorphicCanvasSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _heroBit) == 0) {
-      missing.add(nameHero);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Hero) == 0) {
+      _$missing.add(_$name$Hero);
     }
-    if ((_value & _canvasIdBit) == 0) {
-      missing.add(nameCanvasId);
+    if ((_value & _$bit$CanvasId) == 0) {
+      _$missing.add(_$name$CanvasId);
     }
     throw CodableException(
-      'Missing required fields for PolymorphicCanvas: ${missing.join(", ")}',
+      'Missing required fields for PolymorphicCanvas: ${_$missing.join(", ")}',
     );
   }
 }
@@ -2779,103 +2753,101 @@ final class PolymorphicCanvasCodable
   const PolymorphicCanvasCodable();
 
   @override
-  PolymorphicCanvas decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$PolymorphicCanvasSchema.keyOptions);
+  PolymorphicCanvas decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$PolymorphicCanvasSchema._$keyOptions,
+    );
 
-    ShapeSpec? hero;
-    ShapeSpec? secondary;
-    String? canvasId;
-    var seen = _$PolymorphicCanvasSchema.none;
+    ShapeSpec? _$v$Hero;
+    ShapeSpec? _$v$Secondary;
+    String? _$v$CanvasId;
+    var _$seen = _$PolymorphicCanvasSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$PolymorphicCanvasSchema.keyOptions)) {
-        case _$PolymorphicCanvasSchema.keyHero:
-          if ((seen._value & _$PolymorphicCanvasSchema.hero._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$PolymorphicCanvasSchema._$keyOptions)) {
+        case _$PolymorphicCanvasSchema._$key$Hero:
+          if ((_$seen._value & _$PolymorphicCanvasSchema._$bit$Hero) != 0) {
             throw const CodableException('Duplicate field "hero"');
           }
-          hero = keyed.decodeValue(const ShapeSpecCodable());
-          seen |= _$PolymorphicCanvasSchema.hero;
-          break;
-        case _$PolymorphicCanvasSchema.keySecondary:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            secondary = null;
+          _$v$Hero = _$keyed.decodeValue(const ShapeSpecCodable());
+          _$seen |= _$PolymorphicCanvasSchema._$flag$Hero;
+        case _$PolymorphicCanvasSchema._$key$Secondary:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$Secondary = null;
           } else {
-            secondary = keyed.decodeValue(const ShapeSpecCodable());
+            _$v$Secondary = _$keyed.decodeValue(const ShapeSpecCodable());
           }
-          break;
-        case _$PolymorphicCanvasSchema.keyCanvasId:
-          if ((seen._value & _$PolymorphicCanvasSchema.canvasId._value) != 0) {
+        case _$PolymorphicCanvasSchema._$key$CanvasId:
+          if ((_$seen._value & _$PolymorphicCanvasSchema._$bit$CanvasId) != 0) {
             throw const CodableException('Duplicate field "canvasId"');
           }
-          canvasId = keyed.readString();
-          seen |= _$PolymorphicCanvasSchema.canvasId;
-          break;
+          _$v$CanvasId = _$keyed.readString();
+          _$seen |= _$PolymorphicCanvasSchema._$flag$CanvasId;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
     return PolymorphicCanvas(
-      hero: hero!,
-      secondary: secondary,
-      canvasId: canvasId!,
+      hero: _$v$Hero!,
+      secondary: _$v$Secondary,
+      canvasId: _$v$CanvasId!,
     );
   }
 
   @override
-  int encodedFieldCount(PolymorphicCanvas instance) {
-    var count$ = 2;
-    if (instance.secondary != null) count$++;
-    return count$;
+  int encodedFieldCount(PolymorphicCanvas _$instance) {
+    var _$count = 2;
+    if (_$instance.secondary != null) _$count++;
+    return _$count;
   }
 
   @override
-  void encodeFields(PolymorphicCanvas instance, KeyedEncoder keyed) {
-    keyed.encodeValue(
-      _$PolymorphicCanvasSchema.nameHero,
-      instance.hero,
+  void encodeFields(PolymorphicCanvas _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeValue(
+      _$PolymorphicCanvasSchema._$name$Hero,
+      _$instance.hero,
       const ShapeSpecCodable(),
     );
-    final v$Secondary = instance.secondary;
-    if (v$Secondary != null) {
-      keyed.encodeValue(
-        _$PolymorphicCanvasSchema.nameSecondary,
-        v$Secondary,
+    final _$v$Secondary = _$instance.secondary;
+    if (_$v$Secondary != null) {
+      _$keyed.encodeValue(
+        _$PolymorphicCanvasSchema._$name$Secondary,
+        _$v$Secondary,
         const ShapeSpecCodable(),
       );
     }
-    keyed.encodeString(
-      _$PolymorphicCanvasSchema.nameCanvasId,
-      instance.canvasId,
+    _$keyed.encodeString(
+      _$PolymorphicCanvasSchema._$name$CanvasId,
+      _$instance.canvasId,
     );
   }
 
   @override
-  void encode(PolymorphicCanvas instance, Encoder encoder) {
-    var count$ = 2;
-    final v$Secondary = instance.secondary;
-    if (v$Secondary != null) count$++;
-    final keyed = encoder.keyed(length: count$);
-    keyed.encodeValue(
-      _$PolymorphicCanvasSchema.nameHero,
-      instance.hero,
+  void encode(PolymorphicCanvas _$instance, Encoder _$encoder) {
+    var _$count = 2;
+    final _$v$Secondary = _$instance.secondary;
+    if (_$v$Secondary != null) _$count++;
+    final _$keyed = _$encoder.keyed(length: _$count);
+    _$keyed.encodeValue(
+      _$PolymorphicCanvasSchema._$name$Hero,
+      _$instance.hero,
       const ShapeSpecCodable(),
     );
-    if (v$Secondary != null) {
-      keyed.encodeValue(
-        _$PolymorphicCanvasSchema.nameSecondary,
-        v$Secondary,
+    if (_$v$Secondary != null) {
+      _$keyed.encodeValue(
+        _$PolymorphicCanvasSchema._$name$Secondary,
+        _$v$Secondary,
         const ShapeSpecCodable(),
       );
     }
-    keyed.encodeString(
-      _$PolymorphicCanvasSchema.nameCanvasId,
-      instance.canvasId,
+    _$keyed.encodeString(
+      _$PolymorphicCanvasSchema._$name$CanvasId,
+      _$instance.canvasId,
     );
   }
 }
@@ -2885,52 +2857,51 @@ final class PolymorphicCanvasCodable
 // =============================================================================
 extension type const _$TimestampCollisionModelSchema(int _value) {
   // String Name Constants
-  static const String nameTimestamp = 'timestamp';
-  static const String nameExpiresAt = 'expiresAt';
-  static const String nameRawIsoString = 'rawIsoString';
-  static const String nameRawLocalDateString = 'rawLocalDateString';
-  static const String nameRawLocalTimeString = 'rawLocalTimeString';
+  static const String _$name$Timestamp = 'timestamp';
+  static const String _$name$ExpiresAt = 'expiresAt';
+  static const String _$name$RawIsoString = 'rawIsoString';
+  static const String _$name$RawLocalDateString = 'rawLocalDateString';
+  static const String _$name$RawLocalTimeString = 'rawLocalTimeString';
 
   // Key Indices for selectKeyIndex()
-  static const int keyTimestamp = 0;
-  static const int keyExpiresAt = 1;
-  static const int keyRawIsoString = 2;
-  static const int keyRawLocalDateString = 3;
-  static const int keyRawLocalTimeString = 4;
+  static const int _$key$Timestamp = 0;
+  static const int _$key$ExpiresAt = 1;
+  static const int _$key$RawIsoString = 2;
+  static const int _$key$RawLocalDateString = 3;
+  static const int _$key$RawLocalTimeString = 4;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$TimestampCollisionModelSchema.nameTimestamp,
-    _$TimestampCollisionModelSchema.nameExpiresAt,
-    _$TimestampCollisionModelSchema.nameRawIsoString,
-    _$TimestampCollisionModelSchema.nameRawLocalDateString,
-    _$TimestampCollisionModelSchema.nameRawLocalTimeString,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$TimestampCollisionModelSchema._$name$Timestamp,
+    _$TimestampCollisionModelSchema._$name$ExpiresAt,
+    _$TimestampCollisionModelSchema._$name$RawIsoString,
+    _$TimestampCollisionModelSchema._$name$RawLocalDateString,
+    _$TimestampCollisionModelSchema._$name$RawLocalTimeString,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$TimestampCollisionModelSchema none =
+  static const _$TimestampCollisionModelSchema _$none =
       _$TimestampCollisionModelSchema(0);
-  static const int _timestampBit = 1 << 0;
-  static const _$TimestampCollisionModelSchema timestamp =
-      _$TimestampCollisionModelSchema(_timestampBit);
-  static const int _rawIsoStringBit = 1 << 1;
-  static const _$TimestampCollisionModelSchema rawIsoString =
-      _$TimestampCollisionModelSchema(_rawIsoStringBit);
-  static const int _rawLocalDateStringBit = 1 << 2;
-  static const _$TimestampCollisionModelSchema rawLocalDateString =
-      _$TimestampCollisionModelSchema(_rawLocalDateStringBit);
-  static const int _rawLocalTimeStringBit = 1 << 3;
-  static const _$TimestampCollisionModelSchema rawLocalTimeString =
-      _$TimestampCollisionModelSchema(_rawLocalTimeStringBit);
+  static const int _$bit$Timestamp = 1 << 0;
+  static const _$TimestampCollisionModelSchema _$flag$Timestamp =
+      _$TimestampCollisionModelSchema(_$bit$Timestamp);
+  static const int _$bit$RawIsoString = 1 << 1;
+  static const _$TimestampCollisionModelSchema _$flag$RawIsoString =
+      _$TimestampCollisionModelSchema(_$bit$RawIsoString);
+  static const int _$bit$RawLocalDateString = 1 << 2;
+  static const _$TimestampCollisionModelSchema _$flag$RawLocalDateString =
+      _$TimestampCollisionModelSchema(_$bit$RawLocalDateString);
+  static const int _$bit$RawLocalTimeString = 1 << 3;
+  static const _$TimestampCollisionModelSchema _$flag$RawLocalTimeString =
+      _$TimestampCollisionModelSchema(_$bit$RawLocalTimeString);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$TimestampCollisionModelSchema golden =
+  static const _$TimestampCollisionModelSchema _$golden =
       _$TimestampCollisionModelSchema(
-        _timestampBit |
-            _rawIsoStringBit |
-            _rawLocalDateStringBit |
-            _rawLocalTimeStringBit,
+        _$bit$Timestamp |
+            _$bit$RawIsoString |
+            _$bit$RawLocalDateString |
+            _$bit$RawLocalTimeString,
       );
 
   @pragma('vm:prefer-inline')
@@ -2940,29 +2911,29 @@ extension type const _$TimestampCollisionModelSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _timestampBit) == 0) {
-      missing.add(nameTimestamp);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Timestamp) == 0) {
+      _$missing.add(_$name$Timestamp);
     }
-    if ((_value & _rawIsoStringBit) == 0) {
-      missing.add(nameRawIsoString);
+    if ((_value & _$bit$RawIsoString) == 0) {
+      _$missing.add(_$name$RawIsoString);
     }
-    if ((_value & _rawLocalDateStringBit) == 0) {
-      missing.add(nameRawLocalDateString);
+    if ((_value & _$bit$RawLocalDateString) == 0) {
+      _$missing.add(_$name$RawLocalDateString);
     }
-    if ((_value & _rawLocalTimeStringBit) == 0) {
-      missing.add(nameRawLocalTimeString);
+    if ((_value & _$bit$RawLocalTimeString) == 0) {
+      _$missing.add(_$name$RawLocalTimeString);
     }
     throw CodableException(
-      'Missing required fields for TimestampCollisionModel: ${missing.join(", ")}',
+      'Missing required fields for TimestampCollisionModel: ${_$missing.join(", ")}',
     );
   }
 }
@@ -2975,153 +2946,147 @@ final class TimestampCollisionModelCodable
   const TimestampCollisionModelCodable();
 
   @override
-  TimestampCollisionModel decode(Decoder decoder) {
-    final keyed = decoder.keyed(
-      options: _$TimestampCollisionModelSchema.keyOptions,
+  TimestampCollisionModel decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$TimestampCollisionModelSchema._$keyOptions,
     );
 
-    DateTime? timestamp;
-    DateTime? expiresAt;
-    String? rawIsoString;
-    String? rawLocalDateString;
-    String? rawLocalTimeString;
-    var seen = _$TimestampCollisionModelSchema.none;
+    DateTime? _$v$Timestamp;
+    DateTime? _$v$ExpiresAt;
+    String? _$v$RawIsoString;
+    String? _$v$RawLocalDateString;
+    String? _$v$RawLocalTimeString;
+    var _$seen = _$TimestampCollisionModelSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(
-        _$TimestampCollisionModelSchema.keyOptions,
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(
+        _$TimestampCollisionModelSchema._$keyOptions,
       )) {
-        case _$TimestampCollisionModelSchema.keyTimestamp:
-          if ((seen._value &
-                  _$TimestampCollisionModelSchema.timestamp._value) !=
+        case _$TimestampCollisionModelSchema._$key$Timestamp:
+          if ((_$seen._value &
+                  _$TimestampCollisionModelSchema._$bit$Timestamp) !=
               0) {
             throw const CodableException('Duplicate field "timestamp"');
           }
-          timestamp = keyed.decodeValue(const TomlDateTimeCodec());
-          seen |= _$TimestampCollisionModelSchema.timestamp;
-          break;
-        case _$TimestampCollisionModelSchema.keyExpiresAt:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            expiresAt = null;
+          _$v$Timestamp = _$keyed.decodeValue(const TomlDateTimeCodec());
+          _$seen |= _$TimestampCollisionModelSchema._$flag$Timestamp;
+        case _$TimestampCollisionModelSchema._$key$ExpiresAt:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$ExpiresAt = null;
           } else {
-            expiresAt = keyed.decodeValue(const TomlDateTimeCodec());
+            _$v$ExpiresAt = _$keyed.decodeValue(const TomlDateTimeCodec());
           }
-          break;
-        case _$TimestampCollisionModelSchema.keyRawIsoString:
-          if ((seen._value &
-                  _$TimestampCollisionModelSchema.rawIsoString._value) !=
+        case _$TimestampCollisionModelSchema._$key$RawIsoString:
+          if ((_$seen._value &
+                  _$TimestampCollisionModelSchema._$bit$RawIsoString) !=
               0) {
             throw const CodableException('Duplicate field "rawIsoString"');
           }
-          rawIsoString = keyed.readString();
-          seen |= _$TimestampCollisionModelSchema.rawIsoString;
-          break;
-        case _$TimestampCollisionModelSchema.keyRawLocalDateString:
-          if ((seen._value &
-                  _$TimestampCollisionModelSchema.rawLocalDateString._value) !=
+          _$v$RawIsoString = _$keyed.readString();
+          _$seen |= _$TimestampCollisionModelSchema._$flag$RawIsoString;
+        case _$TimestampCollisionModelSchema._$key$RawLocalDateString:
+          if ((_$seen._value &
+                  _$TimestampCollisionModelSchema._$bit$RawLocalDateString) !=
               0) {
             throw const CodableException(
               'Duplicate field "rawLocalDateString"',
             );
           }
-          rawLocalDateString = keyed.readString();
-          seen |= _$TimestampCollisionModelSchema.rawLocalDateString;
-          break;
-        case _$TimestampCollisionModelSchema.keyRawLocalTimeString:
-          if ((seen._value &
-                  _$TimestampCollisionModelSchema.rawLocalTimeString._value) !=
+          _$v$RawLocalDateString = _$keyed.readString();
+          _$seen |= _$TimestampCollisionModelSchema._$flag$RawLocalDateString;
+        case _$TimestampCollisionModelSchema._$key$RawLocalTimeString:
+          if ((_$seen._value &
+                  _$TimestampCollisionModelSchema._$bit$RawLocalTimeString) !=
               0) {
             throw const CodableException(
               'Duplicate field "rawLocalTimeString"',
             );
           }
-          rawLocalTimeString = keyed.readString();
-          seen |= _$TimestampCollisionModelSchema.rawLocalTimeString;
-          break;
+          _$v$RawLocalTimeString = _$keyed.readString();
+          _$seen |= _$TimestampCollisionModelSchema._$flag$RawLocalTimeString;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
     return TimestampCollisionModel(
-      timestamp: timestamp!,
-      expiresAt: expiresAt,
-      rawIsoString: rawIsoString!,
-      rawLocalDateString: rawLocalDateString!,
-      rawLocalTimeString: rawLocalTimeString!,
+      timestamp: _$v$Timestamp!,
+      expiresAt: _$v$ExpiresAt,
+      rawIsoString: _$v$RawIsoString!,
+      rawLocalDateString: _$v$RawLocalDateString!,
+      rawLocalTimeString: _$v$RawLocalTimeString!,
     );
   }
 
   @override
-  int encodedFieldCount(TimestampCollisionModel instance) {
-    var count$ = 4;
-    if (instance.expiresAt != null) count$++;
-    return count$;
+  int encodedFieldCount(TimestampCollisionModel _$instance) {
+    var _$count = 4;
+    if (_$instance.expiresAt != null) _$count++;
+    return _$count;
   }
 
   @override
-  void encodeFields(TimestampCollisionModel instance, KeyedEncoder keyed) {
-    keyed.encodeValue(
-      _$TimestampCollisionModelSchema.nameTimestamp,
-      instance.timestamp,
+  void encodeFields(TimestampCollisionModel _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeValue(
+      _$TimestampCollisionModelSchema._$name$Timestamp,
+      _$instance.timestamp,
       const TomlDateTimeCodec(),
     );
-    final v$ExpiresAt = instance.expiresAt;
-    if (v$ExpiresAt != null) {
-      keyed.encodeValue(
-        _$TimestampCollisionModelSchema.nameExpiresAt,
-        v$ExpiresAt,
+    final _$v$ExpiresAt = _$instance.expiresAt;
+    if (_$v$ExpiresAt != null) {
+      _$keyed.encodeValue(
+        _$TimestampCollisionModelSchema._$name$ExpiresAt,
+        _$v$ExpiresAt,
         const TomlDateTimeCodec(),
       );
     }
-    keyed.encodeString(
-      _$TimestampCollisionModelSchema.nameRawIsoString,
-      instance.rawIsoString,
+    _$keyed.encodeString(
+      _$TimestampCollisionModelSchema._$name$RawIsoString,
+      _$instance.rawIsoString,
     );
-    keyed.encodeString(
-      _$TimestampCollisionModelSchema.nameRawLocalDateString,
-      instance.rawLocalDateString,
+    _$keyed.encodeString(
+      _$TimestampCollisionModelSchema._$name$RawLocalDateString,
+      _$instance.rawLocalDateString,
     );
-    keyed.encodeString(
-      _$TimestampCollisionModelSchema.nameRawLocalTimeString,
-      instance.rawLocalTimeString,
+    _$keyed.encodeString(
+      _$TimestampCollisionModelSchema._$name$RawLocalTimeString,
+      _$instance.rawLocalTimeString,
     );
   }
 
   @override
-  void encode(TimestampCollisionModel instance, Encoder encoder) {
-    var count$ = 4;
-    final v$ExpiresAt = instance.expiresAt;
-    if (v$ExpiresAt != null) count$++;
-    final keyed = encoder.keyed(length: count$);
-    keyed.encodeValue(
-      _$TimestampCollisionModelSchema.nameTimestamp,
-      instance.timestamp,
+  void encode(TimestampCollisionModel _$instance, Encoder _$encoder) {
+    var _$count = 4;
+    final _$v$ExpiresAt = _$instance.expiresAt;
+    if (_$v$ExpiresAt != null) _$count++;
+    final _$keyed = _$encoder.keyed(length: _$count);
+    _$keyed.encodeValue(
+      _$TimestampCollisionModelSchema._$name$Timestamp,
+      _$instance.timestamp,
       const TomlDateTimeCodec(),
     );
-    if (v$ExpiresAt != null) {
-      keyed.encodeValue(
-        _$TimestampCollisionModelSchema.nameExpiresAt,
-        v$ExpiresAt,
+    if (_$v$ExpiresAt != null) {
+      _$keyed.encodeValue(
+        _$TimestampCollisionModelSchema._$name$ExpiresAt,
+        _$v$ExpiresAt,
         const TomlDateTimeCodec(),
       );
     }
-    keyed.encodeString(
-      _$TimestampCollisionModelSchema.nameRawIsoString,
-      instance.rawIsoString,
+    _$keyed.encodeString(
+      _$TimestampCollisionModelSchema._$name$RawIsoString,
+      _$instance.rawIsoString,
     );
-    keyed.encodeString(
-      _$TimestampCollisionModelSchema.nameRawLocalDateString,
-      instance.rawLocalDateString,
+    _$keyed.encodeString(
+      _$TimestampCollisionModelSchema._$name$RawLocalDateString,
+      _$instance.rawLocalDateString,
     );
-    keyed.encodeString(
-      _$TimestampCollisionModelSchema.nameRawLocalTimeString,
-      instance.rawLocalTimeString,
+    _$keyed.encodeString(
+      _$TimestampCollisionModelSchema._$name$RawLocalTimeString,
+      _$instance.rawLocalTimeString,
     );
   }
 }
@@ -3131,44 +3096,42 @@ final class TimestampCollisionModelCodable
 // =============================================================================
 extension type const _$LocalDateTimesRecordSchema(int _value) {
   // String Name Constants
-  static const String nameOffsetInstant = 'offsetInstant';
-  static const String nameLocalWallClock = 'localWallClock';
-  static const String nameCalendarDay = 'calendarDay';
-  static const String nameDailyWindow = 'dailyWindow';
+  static const String _$name$OffsetInstant = 'offsetInstant';
+  static const String _$name$LocalWallClock = 'localWallClock';
+  static const String _$name$CalendarDay = 'calendarDay';
+  static const String _$name$DailyWindow = 'dailyWindow';
 
   // Key Indices for selectKeyIndex()
-  static const int keyOffsetInstant = 0;
-  static const int keyLocalWallClock = 1;
-  static const int keyCalendarDay = 2;
-  static const int keyDailyWindow = 3;
+  static const int _$key$OffsetInstant = 0;
+  static const int _$key$LocalWallClock = 1;
+  static const int _$key$CalendarDay = 2;
+  static const int _$key$DailyWindow = 3;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$LocalDateTimesRecordSchema.nameOffsetInstant,
-    _$LocalDateTimesRecordSchema.nameLocalWallClock,
-    _$LocalDateTimesRecordSchema.nameCalendarDay,
-    _$LocalDateTimesRecordSchema.nameDailyWindow,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$LocalDateTimesRecordSchema._$name$OffsetInstant,
+    _$LocalDateTimesRecordSchema._$name$LocalWallClock,
+    _$LocalDateTimesRecordSchema._$name$CalendarDay,
+    _$LocalDateTimesRecordSchema._$name$DailyWindow,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$LocalDateTimesRecordSchema none = _$LocalDateTimesRecordSchema(
-    0,
-  );
-  static const int _offsetInstantBit = 1 << 0;
-  static const _$LocalDateTimesRecordSchema offsetInstant =
-      _$LocalDateTimesRecordSchema(_offsetInstantBit);
-  static const int _localWallClockBit = 1 << 1;
-  static const _$LocalDateTimesRecordSchema localWallClock =
-      _$LocalDateTimesRecordSchema(_localWallClockBit);
-  static const int _calendarDayBit = 1 << 2;
-  static const _$LocalDateTimesRecordSchema calendarDay =
-      _$LocalDateTimesRecordSchema(_calendarDayBit);
+  static const _$LocalDateTimesRecordSchema _$none =
+      _$LocalDateTimesRecordSchema(0);
+  static const int _$bit$OffsetInstant = 1 << 0;
+  static const _$LocalDateTimesRecordSchema _$flag$OffsetInstant =
+      _$LocalDateTimesRecordSchema(_$bit$OffsetInstant);
+  static const int _$bit$LocalWallClock = 1 << 1;
+  static const _$LocalDateTimesRecordSchema _$flag$LocalWallClock =
+      _$LocalDateTimesRecordSchema(_$bit$LocalWallClock);
+  static const int _$bit$CalendarDay = 1 << 2;
+  static const _$LocalDateTimesRecordSchema _$flag$CalendarDay =
+      _$LocalDateTimesRecordSchema(_$bit$CalendarDay);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$LocalDateTimesRecordSchema golden =
+  static const _$LocalDateTimesRecordSchema _$golden =
       _$LocalDateTimesRecordSchema(
-        _offsetInstantBit | _localWallClockBit | _calendarDayBit,
+        _$bit$OffsetInstant | _$bit$LocalWallClock | _$bit$CalendarDay,
       );
 
   @pragma('vm:prefer-inline')
@@ -3177,26 +3140,26 @@ extension type const _$LocalDateTimesRecordSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _offsetInstantBit) == 0) {
-      missing.add(nameOffsetInstant);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$OffsetInstant) == 0) {
+      _$missing.add(_$name$OffsetInstant);
     }
-    if ((_value & _localWallClockBit) == 0) {
-      missing.add(nameLocalWallClock);
+    if ((_value & _$bit$LocalWallClock) == 0) {
+      _$missing.add(_$name$LocalWallClock);
     }
-    if ((_value & _calendarDayBit) == 0) {
-      missing.add(nameCalendarDay);
+    if ((_value & _$bit$CalendarDay) == 0) {
+      _$missing.add(_$name$CalendarDay);
     }
     throw CodableException(
-      'Missing required fields for LocalDateTimesRecord: ${missing.join(", ")}',
+      'Missing required fields for LocalDateTimesRecord: ${_$missing.join(", ")}',
     );
   }
 }
@@ -3209,129 +3172,127 @@ final class LocalDateTimesRecordCodable
   const LocalDateTimesRecordCodable();
 
   @override
-  LocalDateTimesRecord decode(Decoder decoder) {
-    final keyed = decoder.keyed(
-      options: _$LocalDateTimesRecordSchema.keyOptions,
+  LocalDateTimesRecord decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$LocalDateTimesRecordSchema._$keyOptions,
     );
 
-    DateTime? offsetInstant;
-    DateTime? localWallClock;
-    DateTime? calendarDay;
-    TomlDateTime? dailyWindow;
-    var seen = _$LocalDateTimesRecordSchema.none;
+    DateTime? _$v$OffsetInstant;
+    DateTime? _$v$LocalWallClock;
+    DateTime? _$v$CalendarDay;
+    TomlDateTime? _$v$DailyWindow;
+    var _$seen = _$LocalDateTimesRecordSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$LocalDateTimesRecordSchema.keyOptions)) {
-        case _$LocalDateTimesRecordSchema.keyOffsetInstant:
-          if ((seen._value &
-                  _$LocalDateTimesRecordSchema.offsetInstant._value) !=
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(
+        _$LocalDateTimesRecordSchema._$keyOptions,
+      )) {
+        case _$LocalDateTimesRecordSchema._$key$OffsetInstant:
+          if ((_$seen._value &
+                  _$LocalDateTimesRecordSchema._$bit$OffsetInstant) !=
               0) {
             throw const CodableException('Duplicate field "offsetInstant"');
           }
-          offsetInstant = keyed.decodeValue(const TomlDateTimeCodec());
-          seen |= _$LocalDateTimesRecordSchema.offsetInstant;
-          break;
-        case _$LocalDateTimesRecordSchema.keyLocalWallClock:
-          if ((seen._value &
-                  _$LocalDateTimesRecordSchema.localWallClock._value) !=
+          _$v$OffsetInstant = _$keyed.decodeValue(const TomlDateTimeCodec());
+          _$seen |= _$LocalDateTimesRecordSchema._$flag$OffsetInstant;
+        case _$LocalDateTimesRecordSchema._$key$LocalWallClock:
+          if ((_$seen._value &
+                  _$LocalDateTimesRecordSchema._$bit$LocalWallClock) !=
               0) {
             throw const CodableException('Duplicate field "localWallClock"');
           }
-          localWallClock = keyed.decodeValue(const TomlDateTimeCodec());
-          seen |= _$LocalDateTimesRecordSchema.localWallClock;
-          break;
-        case _$LocalDateTimesRecordSchema.keyCalendarDay:
-          if ((seen._value & _$LocalDateTimesRecordSchema.calendarDay._value) !=
+          _$v$LocalWallClock = _$keyed.decodeValue(const TomlDateTimeCodec());
+          _$seen |= _$LocalDateTimesRecordSchema._$flag$LocalWallClock;
+        case _$LocalDateTimesRecordSchema._$key$CalendarDay:
+          if ((_$seen._value &
+                  _$LocalDateTimesRecordSchema._$bit$CalendarDay) !=
               0) {
             throw const CodableException('Duplicate field "calendarDay"');
           }
-          calendarDay = keyed.decodeValue(const TomlDateTimeCodec());
-          seen |= _$LocalDateTimesRecordSchema.calendarDay;
-          break;
-        case _$LocalDateTimesRecordSchema.keyDailyWindow:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            dailyWindow = null;
+          _$v$CalendarDay = _$keyed.decodeValue(const TomlDateTimeCodec());
+          _$seen |= _$LocalDateTimesRecordSchema._$flag$CalendarDay;
+        case _$LocalDateTimesRecordSchema._$key$DailyWindow:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$DailyWindow = null;
           } else {
-            dailyWindow = keyed.decodeValue(const TomlDateTimeCodable());
+            _$v$DailyWindow = _$keyed.decodeValue(const TomlDateTimeCodable());
           }
-          break;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
     return LocalDateTimesRecord(
-      offsetInstant: offsetInstant!,
-      localWallClock: localWallClock!,
-      calendarDay: calendarDay!,
-      dailyWindow: dailyWindow,
+      offsetInstant: _$v$OffsetInstant!,
+      localWallClock: _$v$LocalWallClock!,
+      calendarDay: _$v$CalendarDay!,
+      dailyWindow: _$v$DailyWindow,
     );
   }
 
   @override
-  int encodedFieldCount(LocalDateTimesRecord instance) {
-    var count$ = 3;
-    if (instance.dailyWindow != null) count$++;
-    return count$;
+  int encodedFieldCount(LocalDateTimesRecord _$instance) {
+    var _$count = 3;
+    if (_$instance.dailyWindow != null) _$count++;
+    return _$count;
   }
 
   @override
-  void encodeFields(LocalDateTimesRecord instance, KeyedEncoder keyed) {
-    keyed.encodeValue(
-      _$LocalDateTimesRecordSchema.nameOffsetInstant,
-      instance.offsetInstant,
+  void encodeFields(LocalDateTimesRecord _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeValue(
+      _$LocalDateTimesRecordSchema._$name$OffsetInstant,
+      _$instance.offsetInstant,
       const TomlDateTimeCodec(),
     );
-    keyed.encodeValue(
-      _$LocalDateTimesRecordSchema.nameLocalWallClock,
-      instance.localWallClock,
+    _$keyed.encodeValue(
+      _$LocalDateTimesRecordSchema._$name$LocalWallClock,
+      _$instance.localWallClock,
       const TomlDateTimeCodec(),
     );
-    keyed.encodeValue(
-      _$LocalDateTimesRecordSchema.nameCalendarDay,
-      instance.calendarDay,
+    _$keyed.encodeValue(
+      _$LocalDateTimesRecordSchema._$name$CalendarDay,
+      _$instance.calendarDay,
       const TomlDateTimeCodec(),
     );
-    final v$DailyWindow = instance.dailyWindow;
-    if (v$DailyWindow != null) {
-      keyed.encodeValue(
-        _$LocalDateTimesRecordSchema.nameDailyWindow,
-        v$DailyWindow,
+    final _$v$DailyWindow = _$instance.dailyWindow;
+    if (_$v$DailyWindow != null) {
+      _$keyed.encodeValue(
+        _$LocalDateTimesRecordSchema._$name$DailyWindow,
+        _$v$DailyWindow,
         const TomlDateTimeCodable(),
       );
     }
   }
 
   @override
-  void encode(LocalDateTimesRecord instance, Encoder encoder) {
-    var count$ = 3;
-    final v$DailyWindow = instance.dailyWindow;
-    if (v$DailyWindow != null) count$++;
-    final keyed = encoder.keyed(length: count$);
-    keyed.encodeValue(
-      _$LocalDateTimesRecordSchema.nameOffsetInstant,
-      instance.offsetInstant,
+  void encode(LocalDateTimesRecord _$instance, Encoder _$encoder) {
+    var _$count = 3;
+    final _$v$DailyWindow = _$instance.dailyWindow;
+    if (_$v$DailyWindow != null) _$count++;
+    final _$keyed = _$encoder.keyed(length: _$count);
+    _$keyed.encodeValue(
+      _$LocalDateTimesRecordSchema._$name$OffsetInstant,
+      _$instance.offsetInstant,
       const TomlDateTimeCodec(),
     );
-    keyed.encodeValue(
-      _$LocalDateTimesRecordSchema.nameLocalWallClock,
-      instance.localWallClock,
+    _$keyed.encodeValue(
+      _$LocalDateTimesRecordSchema._$name$LocalWallClock,
+      _$instance.localWallClock,
       const TomlDateTimeCodec(),
     );
-    keyed.encodeValue(
-      _$LocalDateTimesRecordSchema.nameCalendarDay,
-      instance.calendarDay,
+    _$keyed.encodeValue(
+      _$LocalDateTimesRecordSchema._$name$CalendarDay,
+      _$instance.calendarDay,
       const TomlDateTimeCodec(),
     );
-    if (v$DailyWindow != null) {
-      keyed.encodeValue(
-        _$LocalDateTimesRecordSchema.nameDailyWindow,
-        v$DailyWindow,
+    if (_$v$DailyWindow != null) {
+      _$keyed.encodeValue(
+        _$LocalDateTimesRecordSchema._$name$DailyWindow,
+        _$v$DailyWindow,
         const TomlDateTimeCodable(),
       );
     }
@@ -3343,27 +3304,26 @@ final class LocalDateTimesRecordCodable
 // =============================================================================
 extension type const _$NullableElementListModelSchema(int _value) {
   // String Name Constants
-  static const String nameValues = 'values';
+  static const String _$name$Values = 'values';
 
   // Key Indices for selectKeyIndex()
-  static const int keyValues = 0;
+  static const int _$key$Values = 0;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$NullableElementListModelSchema.nameValues,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$NullableElementListModelSchema._$name$Values,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$NullableElementListModelSchema none =
+  static const _$NullableElementListModelSchema _$none =
       _$NullableElementListModelSchema(0);
-  static const int _valuesBit = 1 << 0;
-  static const _$NullableElementListModelSchema values =
-      _$NullableElementListModelSchema(_valuesBit);
+  static const int _$bit$Values = 1 << 0;
+  static const _$NullableElementListModelSchema _$flag$Values =
+      _$NullableElementListModelSchema(_$bit$Values);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$NullableElementListModelSchema golden =
-      _$NullableElementListModelSchema(_valuesBit);
+  static const _$NullableElementListModelSchema _$golden =
+      _$NullableElementListModelSchema(_$bit$Values);
 
   @pragma('vm:prefer-inline')
   _$NullableElementListModelSchema operator |(
@@ -3372,20 +3332,20 @@ extension type const _$NullableElementListModelSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _valuesBit) == 0) {
-      missing.add(nameValues);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Values) == 0) {
+      _$missing.add(_$name$Values);
     }
     throw CodableException(
-      'Missing required fields for NullableElementListModel: ${missing.join(", ")}',
+      'Missing required fields for NullableElementListModel: ${_$missing.join(", ")}',
     );
   }
 }
@@ -3398,57 +3358,57 @@ final class NullableElementListModelCodable
   const NullableElementListModelCodable();
 
   @override
-  NullableElementListModel decode(Decoder decoder) {
-    final keyed = decoder.keyed(
-      options: _$NullableElementListModelSchema.keyOptions,
+  NullableElementListModel decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$NullableElementListModelSchema._$keyOptions,
     );
 
-    List<int?>? values;
-    var seen = _$NullableElementListModelSchema.none;
+    List<int?>? _$v$Values;
+    var _$seen = _$NullableElementListModelSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(
-        _$NullableElementListModelSchema.keyOptions,
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(
+        _$NullableElementListModelSchema._$keyOptions,
       )) {
-        case _$NullableElementListModelSchema.keyValues:
-          if ((seen._value & _$NullableElementListModelSchema.values._value) !=
+        case _$NullableElementListModelSchema._$key$Values:
+          if ((_$seen._value & _$NullableElementListModelSchema._$bit$Values) !=
               0) {
             throw const CodableException('Duplicate field "values"');
           }
-          values = keyed.decodeList<int?>(
-            Decodable.fromFunction((d) => d.singleValue().readNullableInt()),
+          _$v$Values = _$keyed.decodeList<int?>(
+            Decodable.fromFunction(
+              (_$d) => _$d.singleValue().readNullableInt(),
+            ),
           );
-          seen |= _$NullableElementListModelSchema.values;
-          break;
+          _$seen |= _$NullableElementListModelSchema._$flag$Values;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return NullableElementListModel(values: values!);
+    return NullableElementListModel(values: _$v$Values!);
   }
 
   @override
-  int encodedFieldCount(NullableElementListModel instance) => 1;
+  int encodedFieldCount(NullableElementListModel _$instance) => 1;
 
   @override
-  void encodeFields(NullableElementListModel instance, KeyedEncoder keyed) {
-    keyed.encodeList(
-      _$NullableElementListModelSchema.nameValues,
-      instance.values,
-      Encodable.fromFunction((int? item, e) {
-        e.singleValue().encodeNullableInt(item);
+  void encodeFields(NullableElementListModel _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeList(
+      _$NullableElementListModelSchema._$name$Values,
+      _$instance.values,
+      Encodable.fromFunction((int? _$item, _$e) {
+        _$e.singleValue().encodeNullableInt(_$item);
       }),
     );
   }
 
   @override
-  void encode(NullableElementListModel instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 1));
+  void encode(NullableElementListModel _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 1));
   }
 }
 
@@ -3457,27 +3417,26 @@ final class NullableElementListModelCodable
 // =============================================================================
 extension type const _$NullableStringMapModelSchema(int _value) {
   // String Name Constants
-  static const String nameScores = 'scores';
+  static const String _$name$Scores = 'scores';
 
   // Key Indices for selectKeyIndex()
-  static const int keyScores = 0;
+  static const int _$key$Scores = 0;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$NullableStringMapModelSchema.nameScores,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$NullableStringMapModelSchema._$name$Scores,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$NullableStringMapModelSchema none =
+  static const _$NullableStringMapModelSchema _$none =
       _$NullableStringMapModelSchema(0);
-  static const int _scoresBit = 1 << 0;
-  static const _$NullableStringMapModelSchema scores =
-      _$NullableStringMapModelSchema(_scoresBit);
+  static const int _$bit$Scores = 1 << 0;
+  static const _$NullableStringMapModelSchema _$flag$Scores =
+      _$NullableStringMapModelSchema(_$bit$Scores);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$NullableStringMapModelSchema golden =
-      _$NullableStringMapModelSchema(_scoresBit);
+  static const _$NullableStringMapModelSchema _$golden =
+      _$NullableStringMapModelSchema(_$bit$Scores);
 
   @pragma('vm:prefer-inline')
   _$NullableStringMapModelSchema operator |(
@@ -3486,20 +3445,20 @@ extension type const _$NullableStringMapModelSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _scoresBit) == 0) {
-      missing.add(nameScores);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Scores) == 0) {
+      _$missing.add(_$name$Scores);
     }
     throw CodableException(
-      'Missing required fields for NullableStringMapModel: ${missing.join(", ")}',
+      'Missing required fields for NullableStringMapModel: ${_$missing.join(", ")}',
     );
   }
 }
@@ -3512,66 +3471,66 @@ final class NullableStringMapModelCodable
   const NullableStringMapModelCodable();
 
   @override
-  NullableStringMapModel decode(Decoder decoder) {
-    final keyed = decoder.keyed(
-      options: _$NullableStringMapModelSchema.keyOptions,
+  NullableStringMapModel decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$NullableStringMapModelSchema._$keyOptions,
     );
 
-    Map<String, int?>? scores;
-    var seen = _$NullableStringMapModelSchema.none;
+    Map<String, int?>? _$v$Scores;
+    var _$seen = _$NullableStringMapModelSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$NullableStringMapModelSchema.keyOptions)) {
-        case _$NullableStringMapModelSchema.keyScores:
-          if ((seen._value & _$NullableStringMapModelSchema.scores._value) !=
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(
+        _$NullableStringMapModelSchema._$keyOptions,
+      )) {
+        case _$NullableStringMapModelSchema._$key$Scores:
+          if ((_$seen._value & _$NullableStringMapModelSchema._$bit$Scores) !=
               0) {
             throw const CodableException('Duplicate field "scores"');
           }
           {
-            final k = keyed.nestedDecoder().keyed();
-            final m = <String, int?>{};
-            while (k.moveNextKey()) {
-              final key = k.nextKey();
-              m[key] = k.readNullableInt();
+            final _$k = _$keyed.nestedDecoder().keyed();
+            final _$m = <String, int?>{};
+            while (_$k.moveNextKey()) {
+              final _$key = _$k.nextKey();
+              _$m[_$key] = _$k.readNullableInt();
             }
-            scores = m;
+            _$v$Scores = _$m;
           }
-          seen |= _$NullableStringMapModelSchema.scores;
-          break;
+          _$seen |= _$NullableStringMapModelSchema._$flag$Scores;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return NullableStringMapModel(scores: scores!);
+    return NullableStringMapModel(scores: _$v$Scores!);
   }
 
   @override
-  int encodedFieldCount(NullableStringMapModel instance) => 1;
+  int encodedFieldCount(NullableStringMapModel _$instance) => 1;
 
   @override
-  void encodeFields(NullableStringMapModel instance, KeyedEncoder keyed) {
+  void encodeFields(NullableStringMapModel _$instance, KeyedEncoder _$keyed) {
     {
-      final k = keyed
-          .nestedEncoder(_$NullableStringMapModelSchema.nameScores)
-          .keyed(length: instance.scores.length);
-      for (final entry in instance.scores.entries) {
-        if (entry.value case final val1?) {
-          k.encodeInt(entry.key, val1);
+      final _$k = _$keyed
+          .nestedEncoder(_$NullableStringMapModelSchema._$name$Scores)
+          .keyed(length: _$instance.scores.length);
+      for (final _$entry in _$instance.scores.entries) {
+        if (_$entry.value case final _$val1?) {
+          _$k.encodeInt(_$entry.key, _$val1);
         } else {
-          k.encodeNull(entry.key);
+          _$k.encodeNull(_$entry.key);
         }
       }
     }
   }
 
   @override
-  void encode(NullableStringMapModel instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 1));
+  void encode(NullableStringMapModel _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 1));
   }
 }
 
@@ -3580,29 +3539,27 @@ final class NullableStringMapModelCodable
 // =============================================================================
 extension type const _$NullableIntMapModelSchema(int _value) {
   // String Name Constants
-  static const String nameBuckets = 'buckets';
+  static const String _$name$Buckets = 'buckets';
 
   // Key Indices for selectKeyIndex()
-  static const int keyBuckets = 0;
+  static const int _$key$Buckets = 0;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$NullableIntMapModelSchema.nameBuckets,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$NullableIntMapModelSchema._$name$Buckets,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$NullableIntMapModelSchema none = _$NullableIntMapModelSchema(
+  static const _$NullableIntMapModelSchema _$none = _$NullableIntMapModelSchema(
     0,
   );
-  static const int _bucketsBit = 1 << 0;
-  static const _$NullableIntMapModelSchema buckets =
-      _$NullableIntMapModelSchema(_bucketsBit);
+  static const int _$bit$Buckets = 1 << 0;
+  static const _$NullableIntMapModelSchema _$flag$Buckets =
+      _$NullableIntMapModelSchema(_$bit$Buckets);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$NullableIntMapModelSchema golden = _$NullableIntMapModelSchema(
-    _bucketsBit,
-  );
+  static const _$NullableIntMapModelSchema _$golden =
+      _$NullableIntMapModelSchema(_$bit$Buckets);
 
   @pragma('vm:prefer-inline')
   _$NullableIntMapModelSchema operator |(_$NullableIntMapModelSchema other) =>
@@ -3610,20 +3567,20 @@ extension type const _$NullableIntMapModelSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _bucketsBit) == 0) {
-      missing.add(nameBuckets);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Buckets) == 0) {
+      _$missing.add(_$name$Buckets);
     }
     throw CodableException(
-      'Missing required fields for NullableIntMapModel: ${missing.join(", ")}',
+      'Missing required fields for NullableIntMapModel: ${_$missing.join(", ")}',
     );
   }
 }
@@ -3636,62 +3593,66 @@ final class NullableIntMapModelCodable
   const NullableIntMapModelCodable();
 
   @override
-  NullableIntMapModel decode(Decoder decoder) {
-    final keyed = decoder.keyed(
-      options: _$NullableIntMapModelSchema.keyOptions,
+  NullableIntMapModel decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$NullableIntMapModelSchema._$keyOptions,
     );
 
-    Map<int, int?>? buckets;
-    var seen = _$NullableIntMapModelSchema.none;
+    Map<int, int?>? _$v$Buckets;
+    var _$seen = _$NullableIntMapModelSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$NullableIntMapModelSchema.keyOptions)) {
-        case _$NullableIntMapModelSchema.keyBuckets:
-          if ((seen._value & _$NullableIntMapModelSchema.buckets._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(
+        _$NullableIntMapModelSchema._$keyOptions,
+      )) {
+        case _$NullableIntMapModelSchema._$key$Buckets:
+          if ((_$seen._value & _$NullableIntMapModelSchema._$bit$Buckets) !=
+              0) {
             throw const CodableException('Duplicate field "buckets"');
           }
           {
-            final mDecoder = keyed.nestedDecoder().map();
-            final m = <int, int?>{};
-            while (mDecoder.moveNextEntry()) {
-              final key = mDecoder.keyDecoder().singleValue().readInt();
-              m[key] = mDecoder.valueDecoder().singleValue().readNullableInt();
+            final _$mDecoder = _$keyed.nestedDecoder().map();
+            final _$m = <int, int?>{};
+            while (_$mDecoder.moveNextEntry()) {
+              final _$key = _$mDecoder.keyDecoder().singleValue().readInt();
+              _$m[_$key] = _$mDecoder
+                  .valueDecoder()
+                  .singleValue()
+                  .readNullableInt();
             }
-            buckets = m;
+            _$v$Buckets = _$m;
           }
-          seen |= _$NullableIntMapModelSchema.buckets;
-          break;
+          _$seen |= _$NullableIntMapModelSchema._$flag$Buckets;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return NullableIntMapModel(buckets: buckets!);
+    return NullableIntMapModel(buckets: _$v$Buckets!);
   }
 
   @override
-  int encodedFieldCount(NullableIntMapModel instance) => 1;
+  int encodedFieldCount(NullableIntMapModel _$instance) => 1;
 
   @override
-  void encodeFields(NullableIntMapModel instance, KeyedEncoder keyed) {
+  void encodeFields(NullableIntMapModel _$instance, KeyedEncoder _$keyed) {
     {
-      final m = keyed
-          .nestedEncoder(_$NullableIntMapModelSchema.nameBuckets)
-          .map(length: instance.buckets.length);
-      for (final entry in instance.buckets.entries) {
-        m.keyEncoder().singleValue().encodeInt(entry.key);
-        m.valueEncoder().singleValue().encodeNullableInt(entry.value);
+      final _$m = _$keyed
+          .nestedEncoder(_$NullableIntMapModelSchema._$name$Buckets)
+          .map(length: _$instance.buckets.length);
+      for (final _$entry in _$instance.buckets.entries) {
+        _$m.keyEncoder().singleValue().encodeInt(_$entry.key);
+        _$m.valueEncoder().singleValue().encodeNullableInt(_$entry.value);
       }
     }
   }
 
   @override
-  void encode(NullableIntMapModel instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 1));
+  void encode(NullableIntMapModel _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 1));
   }
 }
 
@@ -3700,28 +3661,26 @@ final class NullableIntMapModelCodable
 // =============================================================================
 extension type const _$CompositeMapKeyModelSchema(int _value) {
   // String Name Constants
-  static const String nameCells = 'cells';
+  static const String _$name$Cells = 'cells';
 
   // Key Indices for selectKeyIndex()
-  static const int keyCells = 0;
+  static const int _$key$Cells = 0;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$CompositeMapKeyModelSchema.nameCells,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$CompositeMapKeyModelSchema._$name$Cells,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CompositeMapKeyModelSchema none = _$CompositeMapKeyModelSchema(
-    0,
-  );
-  static const int _cellsBit = 1 << 0;
-  static const _$CompositeMapKeyModelSchema cells =
-      _$CompositeMapKeyModelSchema(_cellsBit);
+  static const _$CompositeMapKeyModelSchema _$none =
+      _$CompositeMapKeyModelSchema(0);
+  static const int _$bit$Cells = 1 << 0;
+  static const _$CompositeMapKeyModelSchema _$flag$Cells =
+      _$CompositeMapKeyModelSchema(_$bit$Cells);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$CompositeMapKeyModelSchema golden =
-      _$CompositeMapKeyModelSchema(_cellsBit);
+  static const _$CompositeMapKeyModelSchema _$golden =
+      _$CompositeMapKeyModelSchema(_$bit$Cells);
 
   @pragma('vm:prefer-inline')
   _$CompositeMapKeyModelSchema operator |(_$CompositeMapKeyModelSchema other) =>
@@ -3729,20 +3688,20 @@ extension type const _$CompositeMapKeyModelSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _cellsBit) == 0) {
-      missing.add(nameCells);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Cells) == 0) {
+      _$missing.add(_$name$Cells);
     }
     throw CodableException(
-      'Missing required fields for CompositeMapKeyModel: ${missing.join(", ")}',
+      'Missing required fields for CompositeMapKeyModel: ${_$missing.join(", ")}',
     );
   }
 }
@@ -3755,62 +3714,64 @@ final class CompositeMapKeyModelCodable
   const CompositeMapKeyModelCodable();
 
   @override
-  CompositeMapKeyModel decode(Decoder decoder) {
-    final keyed = decoder.keyed(
-      options: _$CompositeMapKeyModelSchema.keyOptions,
+  CompositeMapKeyModel decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$CompositeMapKeyModelSchema._$keyOptions,
     );
 
-    Map<GridCell, String>? cells;
-    var seen = _$CompositeMapKeyModelSchema.none;
+    Map<GridCell, String>? _$v$Cells;
+    var _$seen = _$CompositeMapKeyModelSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$CompositeMapKeyModelSchema.keyOptions)) {
-        case _$CompositeMapKeyModelSchema.keyCells:
-          if ((seen._value & _$CompositeMapKeyModelSchema.cells._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(
+        _$CompositeMapKeyModelSchema._$keyOptions,
+      )) {
+        case _$CompositeMapKeyModelSchema._$key$Cells:
+          if ((_$seen._value & _$CompositeMapKeyModelSchema._$bit$Cells) != 0) {
             throw const CodableException('Duplicate field "cells"');
           }
           {
-            final mDecoder = keyed.nestedDecoder().map();
-            final m = <GridCell, String>{};
-            while (mDecoder.moveNextEntry()) {
-              final key = const GridCellCodable().decode(mDecoder.keyDecoder());
-              m[key] = mDecoder.valueDecoder().singleValue().readString();
+            final _$mDecoder = _$keyed.nestedDecoder().map();
+            final _$m = <GridCell, String>{};
+            while (_$mDecoder.moveNextEntry()) {
+              final _$key = const GridCellCodable().decode(
+                _$mDecoder.keyDecoder(),
+              );
+              _$m[_$key] = _$mDecoder.valueDecoder().singleValue().readString();
             }
-            cells = m;
+            _$v$Cells = _$m;
           }
-          seen |= _$CompositeMapKeyModelSchema.cells;
-          break;
+          _$seen |= _$CompositeMapKeyModelSchema._$flag$Cells;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return CompositeMapKeyModel(cells: cells!);
+    return CompositeMapKeyModel(cells: _$v$Cells!);
   }
 
   @override
-  int encodedFieldCount(CompositeMapKeyModel instance) => 1;
+  int encodedFieldCount(CompositeMapKeyModel _$instance) => 1;
 
   @override
-  void encodeFields(CompositeMapKeyModel instance, KeyedEncoder keyed) {
+  void encodeFields(CompositeMapKeyModel _$instance, KeyedEncoder _$keyed) {
     {
-      final m = keyed
-          .nestedEncoder(_$CompositeMapKeyModelSchema.nameCells)
-          .map(length: instance.cells.length);
-      for (final entry in instance.cells.entries) {
-        const GridCellCodable().encode(entry.key, m.keyEncoder());
-        m.valueEncoder().singleValue().encodeString(entry.value);
+      final _$m = _$keyed
+          .nestedEncoder(_$CompositeMapKeyModelSchema._$name$Cells)
+          .map(length: _$instance.cells.length);
+      for (final _$entry in _$instance.cells.entries) {
+        const GridCellCodable().encode(_$entry.key, _$m.keyEncoder());
+        _$m.valueEncoder().singleValue().encodeString(_$entry.value);
       }
     }
   }
 
   @override
-  void encode(CompositeMapKeyModel instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 1));
+  void encode(CompositeMapKeyModel _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 1));
   }
 }
 
@@ -3819,41 +3780,42 @@ final class CompositeMapKeyModelCodable
 // =============================================================================
 extension type const _$PagedEnvelopeSchema(int _value) {
   // String Name Constants
-  static const String namePage = 'page';
-  static const String namePrimary = 'primary';
-  static const String nameItems = 'items';
-  static const String nameTagged = 'tagged';
-  static const String nameNextPreview = 'nextPreview';
+  static const String _$name$Page = 'page';
+  static const String _$name$Primary = 'primary';
+  static const String _$name$Items = 'items';
+  static const String _$name$Tagged = 'tagged';
+  static const String _$name$NextPreview = 'nextPreview';
 
   // Key Indices for selectKeyIndex()
-  static const int keyPage = 0;
-  static const int keyPrimary = 1;
-  static const int keyItems = 2;
-  static const int keyTagged = 3;
-  static const int keyNextPreview = 4;
+  static const int _$key$Page = 0;
+  static const int _$key$Primary = 1;
+  static const int _$key$Items = 2;
+  static const int _$key$Tagged = 3;
+  static const int _$key$NextPreview = 4;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$PagedEnvelopeSchema.namePage,
-    _$PagedEnvelopeSchema.namePrimary,
-    _$PagedEnvelopeSchema.nameItems,
-    _$PagedEnvelopeSchema.nameTagged,
-    _$PagedEnvelopeSchema.nameNextPreview,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$PagedEnvelopeSchema._$name$Page,
+    _$PagedEnvelopeSchema._$name$Primary,
+    _$PagedEnvelopeSchema._$name$Items,
+    _$PagedEnvelopeSchema._$name$Tagged,
+    _$PagedEnvelopeSchema._$name$NextPreview,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$PagedEnvelopeSchema none = _$PagedEnvelopeSchema(0);
-  static const int _pageBit = 1 << 0;
-  static const _$PagedEnvelopeSchema page = _$PagedEnvelopeSchema(_pageBit);
-  static const int _primaryBit = 1 << 1;
-  static const _$PagedEnvelopeSchema primary = _$PagedEnvelopeSchema(
-    _primaryBit,
+  static const _$PagedEnvelopeSchema _$none = _$PagedEnvelopeSchema(0);
+  static const int _$bit$Page = 1 << 0;
+  static const _$PagedEnvelopeSchema _$flag$Page = _$PagedEnvelopeSchema(
+    _$bit$Page,
+  );
+  static const int _$bit$Primary = 1 << 1;
+  static const _$PagedEnvelopeSchema _$flag$Primary = _$PagedEnvelopeSchema(
+    _$bit$Primary,
   );
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$PagedEnvelopeSchema golden = _$PagedEnvelopeSchema(
-    _pageBit | _primaryBit,
+  static const _$PagedEnvelopeSchema _$golden = _$PagedEnvelopeSchema(
+    _$bit$Page | _$bit$Primary,
   );
 
   @pragma('vm:prefer-inline')
@@ -3862,23 +3824,23 @@ extension type const _$PagedEnvelopeSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _pageBit) == 0) {
-      missing.add(namePage);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Page) == 0) {
+      _$missing.add(_$name$Page);
     }
-    if ((_value & _primaryBit) == 0) {
-      missing.add(namePrimary);
+    if ((_value & _$bit$Primary) == 0) {
+      _$missing.add(_$name$Primary);
     }
     throw CodableException(
-      'Missing required fields for PagedEnvelope: ${missing.join(", ")}',
+      'Missing required fields for PagedEnvelope: ${_$missing.join(", ")}',
     );
   }
 }
@@ -3892,185 +3854,189 @@ final class PagedEnvelopeCodable<T> implements KeyedCodable<PagedEnvelope<T>> {
   const PagedEnvelopeCodable(this._$t);
 
   @override
-  PagedEnvelope<T> decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$PagedEnvelopeSchema.keyOptions);
+  PagedEnvelope<T> decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$PagedEnvelopeSchema._$keyOptions,
+    );
 
-    int? page;
-    T? primary;
-    List<T> items = const [];
-    Map<String, T> tagged = const {};
-    T? nextPreview;
-    var seen = _$PagedEnvelopeSchema.none;
+    int? _$v$Page;
+    T? _$v$Primary;
+    List<T> _$v$Items = const [];
+    Map<String, T> _$v$Tagged = const {};
+    T? _$v$NextPreview;
+    var _$seen = _$PagedEnvelopeSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$PagedEnvelopeSchema.keyOptions)) {
-        case _$PagedEnvelopeSchema.keyPage:
-          if ((seen._value & _$PagedEnvelopeSchema.page._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$PagedEnvelopeSchema._$keyOptions)) {
+        case _$PagedEnvelopeSchema._$key$Page:
+          if ((_$seen._value & _$PagedEnvelopeSchema._$bit$Page) != 0) {
             throw const CodableException('Duplicate field "page"');
           }
-          page = keyed.readInt();
-          seen |= _$PagedEnvelopeSchema.page;
-          break;
-        case _$PagedEnvelopeSchema.keyPrimary:
-          if ((seen._value & _$PagedEnvelopeSchema.primary._value) != 0) {
+          _$v$Page = _$keyed.readInt();
+          _$seen |= _$PagedEnvelopeSchema._$flag$Page;
+        case _$PagedEnvelopeSchema._$key$Primary:
+          if ((_$seen._value & _$PagedEnvelopeSchema._$bit$Primary) != 0) {
             throw const CodableException('Duplicate field "primary"');
           }
-          if (keyed.isNextNull() && null is T) {
-            keyed.readNull();
-            primary = null as T;
+          if (_$keyed.isNextNull() && null is T) {
+            _$keyed.readNull();
+            _$v$Primary = null as T;
           } else {
-            primary = keyed.decodeValue(_$t);
+            _$v$Primary = _$keyed.decodeValue(this._$t);
           }
-          seen |= _$PagedEnvelopeSchema.primary;
-          break;
-        case _$PagedEnvelopeSchema.keyItems:
+          _$seen |= _$PagedEnvelopeSchema._$flag$Primary;
+        case _$PagedEnvelopeSchema._$key$Items:
           {
-            final u = keyed.nestedDecoder().unkeyed();
-            final l = <T>[];
-            while (u.moveNext()) {
-              if (null is T && u.isNextNull()) {
-                u.readNull();
-                l.add(null as T);
+            final _$u = _$keyed.nestedDecoder().unkeyed();
+            final _$l = <T>[];
+            while (_$u.moveNext()) {
+              if (null is T && _$u.isNextNull()) {
+                _$u.readNull();
+                _$l.add(null as T);
               } else {
-                l.add(_$t.decode(u.nestedDecoder()));
+                _$l.add(this._$t.decode(_$u.nestedDecoder()));
               }
             }
-            items = l;
+            _$v$Items = _$l;
           }
-          break;
-        case _$PagedEnvelopeSchema.keyTagged:
+        case _$PagedEnvelopeSchema._$key$Tagged:
           {
-            final k = keyed.nestedDecoder().keyed();
-            final m = <String, T>{};
-            while (k.moveNextKey()) {
-              final key = k.nextKey();
-              if (null is T && k.isNextNull()) {
-                k.readNull();
-                m[key] = null as T;
+            final _$k = _$keyed.nestedDecoder().keyed();
+            final _$m = <String, T>{};
+            while (_$k.moveNextKey()) {
+              final _$key = _$k.nextKey();
+              if (null is T && _$k.isNextNull()) {
+                _$k.readNull();
+                _$m[_$key] = null as T;
               } else {
-                m[key] = _$t.decode(k.nestedDecoder());
+                _$m[_$key] = this._$t.decode(_$k.nestedDecoder());
               }
             }
-            tagged = m;
+            _$v$Tagged = _$m;
           }
-          break;
-        case _$PagedEnvelopeSchema.keyNextPreview:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            nextPreview = null;
+        case _$PagedEnvelopeSchema._$key$NextPreview:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$NextPreview = null;
           } else {
-            nextPreview = keyed.decodeValue(_$t);
+            _$v$NextPreview = _$keyed.decodeValue(this._$t);
           }
-          break;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     if (null is T) {
-      seen |= _$PagedEnvelopeSchema.primary;
+      _$seen |= _$PagedEnvelopeSchema._$flag$Primary;
     }
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
     return PagedEnvelope<T>(
-      page: page!,
-      primary: primary as T,
-      items: items,
-      tagged: tagged,
-      nextPreview: nextPreview,
+      page: _$v$Page!,
+      primary: _$v$Primary as T,
+      items: _$v$Items,
+      tagged: _$v$Tagged,
+      nextPreview: _$v$NextPreview,
     );
   }
 
   @override
-  int encodedFieldCount(PagedEnvelope<T> instance) {
-    var count$ = 3;
-    if (instance.primary != null) count$++;
-    if (instance.nextPreview != null) count$++;
-    return count$;
+  int encodedFieldCount(PagedEnvelope<T> _$instance) {
+    var _$count = 3;
+    if (_$instance.primary != null) _$count++;
+    if (_$instance.nextPreview != null) _$count++;
+    return _$count;
   }
 
   @override
-  void encodeFields(PagedEnvelope<T> instance, KeyedEncoder keyed) {
-    keyed.encodeInt(_$PagedEnvelopeSchema.namePage, instance.page);
-    final v$Primary = instance.primary;
-    if (v$Primary != null) {
-      keyed.encodeValue(_$PagedEnvelopeSchema.namePrimary, v$Primary, _$t);
+  void encodeFields(PagedEnvelope<T> _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeInt(_$PagedEnvelopeSchema._$name$Page, _$instance.page);
+    final _$v$Primary = _$instance.primary;
+    if (_$v$Primary != null) {
+      _$keyed.encodeValue(
+        _$PagedEnvelopeSchema._$name$Primary,
+        _$v$Primary,
+        this._$t,
+      );
     }
-    keyed.encodeList(
-      _$PagedEnvelopeSchema.nameItems,
-      instance.items,
-      Encodable.fromFunction((T item, e) {
-        if (item case final val0?) {
-          _$t.encode(val0, e);
+    _$keyed.encodeList(
+      _$PagedEnvelopeSchema._$name$Items,
+      _$instance.items,
+      Encodable.fromFunction((T _$item, _$e) {
+        if (_$item case final _$val0?) {
+          this._$t.encode(_$val0, _$e);
         } else {
-          e.singleValue().encodeNull();
+          _$e.singleValue().encodeNull();
         }
       }),
     );
     {
-      final k = keyed
-          .nestedEncoder(_$PagedEnvelopeSchema.nameTagged)
-          .keyed(length: instance.tagged.length);
-      for (final entry in instance.tagged.entries) {
-        if (entry.value case final val1?) {
-          _$t.encode(val1, k.nestedEncoder(entry.key));
+      final _$k = _$keyed
+          .nestedEncoder(_$PagedEnvelopeSchema._$name$Tagged)
+          .keyed(length: _$instance.tagged.length);
+      for (final _$entry in _$instance.tagged.entries) {
+        if (_$entry.value case final _$val1?) {
+          this._$t.encode(_$val1, _$k.nestedEncoder(_$entry.key));
         } else {
-          k.encodeNull(entry.key);
+          _$k.encodeNull(_$entry.key);
         }
       }
     }
-    final v$NextPreview = instance.nextPreview;
-    if (v$NextPreview != null) {
-      keyed.encodeValue(
-        _$PagedEnvelopeSchema.nameNextPreview,
-        v$NextPreview,
-        _$t,
+    final _$v$NextPreview = _$instance.nextPreview;
+    if (_$v$NextPreview != null) {
+      _$keyed.encodeValue(
+        _$PagedEnvelopeSchema._$name$NextPreview,
+        _$v$NextPreview,
+        this._$t,
       );
     }
   }
 
   @override
-  void encode(PagedEnvelope<T> instance, Encoder encoder) {
-    var count$ = 3;
-    final v$Primary = instance.primary;
-    if (v$Primary != null) count$++;
-    final v$NextPreview = instance.nextPreview;
-    if (v$NextPreview != null) count$++;
-    final keyed = encoder.keyed(length: count$);
-    keyed.encodeInt(_$PagedEnvelopeSchema.namePage, instance.page);
-    if (v$Primary != null) {
-      keyed.encodeValue(_$PagedEnvelopeSchema.namePrimary, v$Primary, _$t);
+  void encode(PagedEnvelope<T> _$instance, Encoder _$encoder) {
+    var _$count = 3;
+    final _$v$Primary = _$instance.primary;
+    if (_$v$Primary != null) _$count++;
+    final _$v$NextPreview = _$instance.nextPreview;
+    if (_$v$NextPreview != null) _$count++;
+    final _$keyed = _$encoder.keyed(length: _$count);
+    _$keyed.encodeInt(_$PagedEnvelopeSchema._$name$Page, _$instance.page);
+    if (_$v$Primary != null) {
+      _$keyed.encodeValue(
+        _$PagedEnvelopeSchema._$name$Primary,
+        _$v$Primary,
+        this._$t,
+      );
     }
-    keyed.encodeList(
-      _$PagedEnvelopeSchema.nameItems,
-      instance.items,
-      Encodable.fromFunction((T item, e) {
-        if (item case final val0?) {
-          _$t.encode(val0, e);
+    _$keyed.encodeList(
+      _$PagedEnvelopeSchema._$name$Items,
+      _$instance.items,
+      Encodable.fromFunction((T _$item, _$e) {
+        if (_$item case final _$val0?) {
+          this._$t.encode(_$val0, _$e);
         } else {
-          e.singleValue().encodeNull();
+          _$e.singleValue().encodeNull();
         }
       }),
     );
     {
-      final k = keyed
-          .nestedEncoder(_$PagedEnvelopeSchema.nameTagged)
-          .keyed(length: instance.tagged.length);
-      for (final entry in instance.tagged.entries) {
-        if (entry.value case final val1?) {
-          _$t.encode(val1, k.nestedEncoder(entry.key));
+      final _$k = _$keyed
+          .nestedEncoder(_$PagedEnvelopeSchema._$name$Tagged)
+          .keyed(length: _$instance.tagged.length);
+      for (final _$entry in _$instance.tagged.entries) {
+        if (_$entry.value case final _$val1?) {
+          this._$t.encode(_$val1, _$k.nestedEncoder(_$entry.key));
         } else {
-          k.encodeNull(entry.key);
+          _$k.encodeNull(_$entry.key);
         }
       }
     }
-    if (v$NextPreview != null) {
-      keyed.encodeValue(
-        _$PagedEnvelopeSchema.nameNextPreview,
-        v$NextPreview,
-        _$t,
+    if (_$v$NextPreview != null) {
+      _$keyed.encodeValue(
+        _$PagedEnvelopeSchema._$name$NextPreview,
+        _$v$NextPreview,
+        this._$t,
       );
     }
   }
@@ -4080,9 +4046,9 @@ final class PagedEnvelopeCodable<T> implements KeyedCodable<PagedEnvelope<T>> {
 // 1. Polymorphic Schema Descriptor for PipelineStage
 // =============================================================================
 extension type const _$PipelineStageSchema(int _value) {
-  static const String discriminatorKey = 'kind';
-  static const String subtypeFetchStage = 'fetch_stage';
-  static const String subtypeFilterStage = 'filter_expr';
+  static const String _$discriminatorKey = 'kind';
+  static const String _$subtype$FetchStage = 'fetch_stage';
+  static const String _$subtype$FilterStage = 'filter_expr';
 }
 
 // =============================================================================
@@ -4092,74 +4058,76 @@ final class PipelineStageCodable implements KeyedCodable<PipelineStage> {
   const PipelineStageCodable();
 
   @override
-  PipelineStage decode(Decoder decoder) {
-    final mapped = decoder.mapped();
-    if (!mapped.containsKey(_$PipelineStageSchema.discriminatorKey) ||
-        mapped.isNull(_$PipelineStageSchema.discriminatorKey)) {
-      throw CodableException.missingKey(_$PipelineStageSchema.discriminatorKey);
+  PipelineStage decode(Decoder _$decoder) {
+    final _$mapped = _$decoder.mapped();
+    if (!_$mapped.containsKey(_$PipelineStageSchema._$discriminatorKey) ||
+        _$mapped.isNull(_$PipelineStageSchema._$discriminatorKey)) {
+      throw CodableException.missingKey(
+        _$PipelineStageSchema._$discriminatorKey,
+      );
     }
-    final discriminator = mapped.readString(
-      _$PipelineStageSchema.discriminatorKey,
+    final _$discriminator = _$mapped.readString(
+      _$PipelineStageSchema._$discriminatorKey,
     );
-    return switch (discriminator) {
-      _$PipelineStageSchema.subtypeFetchStage =>
-        const FetchStageCodable().decode(decoder),
-      _$PipelineStageSchema.subtypeFilterStage =>
-        const FilterStageCodable().decode(decoder),
+    return switch (_$discriminator) {
+      _$PipelineStageSchema._$subtype$FetchStage =>
+        const FetchStageCodable().decode(_$decoder),
+      _$PipelineStageSchema._$subtype$FilterStage =>
+        const FilterStageCodable().decode(_$decoder),
       _ => throw CodableException.unknownSubtype(
-        discriminatorKey: _$PipelineStageSchema.discriminatorKey,
-        subtypeValue: discriminator,
+        discriminatorKey: _$PipelineStageSchema._$discriminatorKey,
+        subtypeValue: _$discriminator,
       ),
     };
   }
 
   @override
-  int encodedFieldCount(PipelineStage instance) => switch (instance) {
-    final FetchStage sub =>
-      1 + const FetchStageCodable().encodedFieldCount(sub),
-    final FilterStage sub =>
-      1 + const FilterStageCodable().encodedFieldCount(sub),
+  int encodedFieldCount(PipelineStage _$instance) => switch (_$instance) {
+    final FetchStage _$sub =>
+      1 + const FetchStageCodable().encodedFieldCount(_$sub),
+    final FilterStage _$sub =>
+      1 + const FilterStageCodable().encodedFieldCount(_$sub),
   };
 
   @override
-  void encodeFields(PipelineStage instance, KeyedEncoder keyed) {
-    switch (instance) {
-      case final FetchStage sub:
-        keyed.encodeString(
-          _$PipelineStageSchema.discriminatorKey,
-          _$PipelineStageSchema.subtypeFetchStage,
+  void encodeFields(PipelineStage _$instance, KeyedEncoder _$keyed) {
+    switch (_$instance) {
+      case final FetchStage _$sub:
+        _$keyed.encodeString(
+          _$PipelineStageSchema._$discriminatorKey,
+          _$PipelineStageSchema._$subtype$FetchStage,
         );
-        const FetchStageCodable().encodeFields(sub, keyed);
-      case final FilterStage sub:
-        keyed.encodeString(
-          _$PipelineStageSchema.discriminatorKey,
-          _$PipelineStageSchema.subtypeFilterStage,
+        const FetchStageCodable().encodeFields(_$sub, _$keyed);
+      case final FilterStage _$sub:
+        _$keyed.encodeString(
+          _$PipelineStageSchema._$discriminatorKey,
+          _$PipelineStageSchema._$subtype$FilterStage,
         );
-        const FilterStageCodable().encodeFields(sub, keyed);
+        const FilterStageCodable().encodeFields(_$sub, _$keyed);
     }
   }
 
   @override
-  void encode(PipelineStage instance, Encoder encoder) {
-    switch (instance) {
-      case final FetchStage sub:
-        final keyed = encoder.keyed(
-          length: 1 + const FetchStageCodable().encodedFieldCount(sub),
+  void encode(PipelineStage _$instance, Encoder _$encoder) {
+    switch (_$instance) {
+      case final FetchStage _$sub:
+        final _$keyed = _$encoder.keyed(
+          length: 1 + const FetchStageCodable().encodedFieldCount(_$sub),
         );
-        keyed.encodeString(
-          _$PipelineStageSchema.discriminatorKey,
-          _$PipelineStageSchema.subtypeFetchStage,
+        _$keyed.encodeString(
+          _$PipelineStageSchema._$discriminatorKey,
+          _$PipelineStageSchema._$subtype$FetchStage,
         );
-        const FetchStageCodable().encodeFields(sub, keyed);
-      case final FilterStage sub:
-        final keyed = encoder.keyed(
-          length: 1 + const FilterStageCodable().encodedFieldCount(sub),
+        const FetchStageCodable().encodeFields(_$sub, _$keyed);
+      case final FilterStage _$sub:
+        final _$keyed = _$encoder.keyed(
+          length: 1 + const FilterStageCodable().encodedFieldCount(_$sub),
         );
-        keyed.encodeString(
-          _$PipelineStageSchema.discriminatorKey,
-          _$PipelineStageSchema.subtypeFilterStage,
+        _$keyed.encodeString(
+          _$PipelineStageSchema._$discriminatorKey,
+          _$PipelineStageSchema._$subtype$FilterStage,
         );
-        const FilterStageCodable().encodeFields(sub, keyed);
+        const FilterStageCodable().encodeFields(_$sub, _$keyed);
     }
   }
 }
@@ -4169,33 +4137,36 @@ final class PipelineStageCodable implements KeyedCodable<PipelineStage> {
 // =============================================================================
 extension type const _$FetchStageSchema(int _value) {
   // String Name Constants
-  static const String nameSource = 'source';
-  static const String nameTimeoutMs = 'timeoutMs';
-  static const String nameAuthHeader = 'authHeader';
+  static const String _$name$Source = 'source';
+  static const String _$name$TimeoutMs = 'timeoutMs';
+  static const String _$name$AuthHeader = 'authHeader';
 
   // Key Indices for selectKeyIndex()
-  static const int keySource = 0;
-  static const int keyTimeoutMs = 1;
-  static const int keyAuthHeader = 2;
+  static const int _$key$Source = 0;
+  static const int _$key$TimeoutMs = 1;
+  static const int _$key$AuthHeader = 2;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$FetchStageSchema.nameSource,
-    _$FetchStageSchema.nameTimeoutMs,
-    _$FetchStageSchema.nameAuthHeader,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$FetchStageSchema._$name$Source,
+    _$FetchStageSchema._$name$TimeoutMs,
+    _$FetchStageSchema._$name$AuthHeader,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$FetchStageSchema none = _$FetchStageSchema(0);
-  static const int _sourceBit = 1 << 0;
-  static const _$FetchStageSchema source = _$FetchStageSchema(_sourceBit);
-  static const int _timeoutMsBit = 1 << 1;
-  static const _$FetchStageSchema timeoutMs = _$FetchStageSchema(_timeoutMsBit);
+  static const _$FetchStageSchema _$none = _$FetchStageSchema(0);
+  static const int _$bit$Source = 1 << 0;
+  static const _$FetchStageSchema _$flag$Source = _$FetchStageSchema(
+    _$bit$Source,
+  );
+  static const int _$bit$TimeoutMs = 1 << 1;
+  static const _$FetchStageSchema _$flag$TimeoutMs = _$FetchStageSchema(
+    _$bit$TimeoutMs,
+  );
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$FetchStageSchema golden = _$FetchStageSchema(
-    _sourceBit | _timeoutMsBit,
+  static const _$FetchStageSchema _$golden = _$FetchStageSchema(
+    _$bit$Source | _$bit$TimeoutMs,
   );
 
   @pragma('vm:prefer-inline')
@@ -4204,23 +4175,23 @@ extension type const _$FetchStageSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _sourceBit) == 0) {
-      missing.add(nameSource);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Source) == 0) {
+      _$missing.add(_$name$Source);
     }
-    if ((_value & _timeoutMsBit) == 0) {
-      missing.add(nameTimeoutMs);
+    if ((_value & _$bit$TimeoutMs) == 0) {
+      _$missing.add(_$name$TimeoutMs);
     }
     throw CodableException(
-      'Missing required fields for FetchStage: ${missing.join(", ")}',
+      'Missing required fields for FetchStage: ${_$missing.join(", ")}',
     );
   }
 }
@@ -4232,89 +4203,97 @@ final class FetchStageCodable implements KeyedCodable<FetchStage> {
   const FetchStageCodable();
 
   @override
-  FetchStage decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$FetchStageSchema.keyOptions);
+  FetchStage decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$FetchStageSchema._$keyOptions);
 
-    LevelC? source;
-    int? timeoutMs;
-    String? authHeader;
-    var seen = _$FetchStageSchema.none;
+    LevelC? _$v$Source;
+    int? _$v$TimeoutMs;
+    String? _$v$AuthHeader;
+    var _$seen = _$FetchStageSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$FetchStageSchema.keyOptions)) {
-        case _$FetchStageSchema.keySource:
-          if ((seen._value & _$FetchStageSchema.source._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$FetchStageSchema._$keyOptions)) {
+        case _$FetchStageSchema._$key$Source:
+          if ((_$seen._value & _$FetchStageSchema._$bit$Source) != 0) {
             throw const CodableException('Duplicate field "source"');
           }
-          source = const LevelCCodable().decode(keyed.nestedDecoder());
-          seen |= _$FetchStageSchema.source;
-          break;
-        case _$FetchStageSchema.keyTimeoutMs:
-          if ((seen._value & _$FetchStageSchema.timeoutMs._value) != 0) {
+          _$v$Source = const LevelCCodable().decode(_$keyed.nestedDecoder());
+          _$seen |= _$FetchStageSchema._$flag$Source;
+        case _$FetchStageSchema._$key$TimeoutMs:
+          if ((_$seen._value & _$FetchStageSchema._$bit$TimeoutMs) != 0) {
             throw const CodableException('Duplicate field "timeoutMs"');
           }
-          timeoutMs = keyed.readInt();
-          seen |= _$FetchStageSchema.timeoutMs;
-          break;
-        case _$FetchStageSchema.keyAuthHeader:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            authHeader = null;
+          _$v$TimeoutMs = _$keyed.readInt();
+          _$seen |= _$FetchStageSchema._$flag$TimeoutMs;
+        case _$FetchStageSchema._$key$AuthHeader:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$AuthHeader = null;
           } else {
-            authHeader = keyed.readString();
+            _$v$AuthHeader = _$keyed.readString();
           }
-          break;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
     return FetchStage(
-      source: source!,
-      timeoutMs: timeoutMs!,
-      authHeader: authHeader,
+      source: _$v$Source!,
+      timeoutMs: _$v$TimeoutMs!,
+      authHeader: _$v$AuthHeader,
     );
   }
 
   @override
-  int encodedFieldCount(FetchStage instance) {
-    var count$ = 2;
-    if (instance.authHeader != null) count$++;
-    return count$;
+  int encodedFieldCount(FetchStage _$instance) {
+    var _$count = 2;
+    if (_$instance.authHeader != null) _$count++;
+    return _$count;
   }
 
   @override
-  void encodeFields(FetchStage instance, KeyedEncoder keyed) {
-    keyed.encodeValue(
-      _$FetchStageSchema.nameSource,
-      instance.source,
+  void encodeFields(FetchStage _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeValue(
+      _$FetchStageSchema._$name$Source,
+      _$instance.source,
       const LevelCCodable(),
     );
-    keyed.encodeInt(_$FetchStageSchema.nameTimeoutMs, instance.timeoutMs);
-    final v$AuthHeader = instance.authHeader;
-    if (v$AuthHeader != null) {
-      keyed.encodeString(_$FetchStageSchema.nameAuthHeader, v$AuthHeader);
+    _$keyed.encodeInt(
+      _$FetchStageSchema._$name$TimeoutMs,
+      _$instance.timeoutMs,
+    );
+    final _$v$AuthHeader = _$instance.authHeader;
+    if (_$v$AuthHeader != null) {
+      _$keyed.encodeString(
+        _$FetchStageSchema._$name$AuthHeader,
+        _$v$AuthHeader,
+      );
     }
   }
 
   @override
-  void encode(FetchStage instance, Encoder encoder) {
-    var count$ = 2;
-    final v$AuthHeader = instance.authHeader;
-    if (v$AuthHeader != null) count$++;
-    final keyed = encoder.keyed(length: count$);
-    keyed.encodeValue(
-      _$FetchStageSchema.nameSource,
-      instance.source,
+  void encode(FetchStage _$instance, Encoder _$encoder) {
+    var _$count = 2;
+    final _$v$AuthHeader = _$instance.authHeader;
+    if (_$v$AuthHeader != null) _$count++;
+    final _$keyed = _$encoder.keyed(length: _$count);
+    _$keyed.encodeValue(
+      _$FetchStageSchema._$name$Source,
+      _$instance.source,
       const LevelCCodable(),
     );
-    keyed.encodeInt(_$FetchStageSchema.nameTimeoutMs, instance.timeoutMs);
-    if (v$AuthHeader != null) {
-      keyed.encodeString(_$FetchStageSchema.nameAuthHeader, v$AuthHeader);
+    _$keyed.encodeInt(
+      _$FetchStageSchema._$name$TimeoutMs,
+      _$instance.timeoutMs,
+    );
+    if (_$v$AuthHeader != null) {
+      _$keyed.encodeString(
+        _$FetchStageSchema._$name$AuthHeader,
+        _$v$AuthHeader,
+      );
     }
   }
 }
@@ -4324,29 +4303,30 @@ final class FetchStageCodable implements KeyedCodable<FetchStage> {
 // =============================================================================
 extension type const _$FilterStageSchema(int _value) {
   // String Name Constants
-  static const String namePredicates = 'predicates';
-  static const String nameDropEmpty = 'dropEmpty';
+  static const String _$name$Predicates = 'predicates';
+  static const String _$name$DropEmpty = 'dropEmpty';
 
   // Key Indices for selectKeyIndex()
-  static const int keyPredicates = 0;
-  static const int keyDropEmpty = 1;
+  static const int _$key$Predicates = 0;
+  static const int _$key$DropEmpty = 1;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$FilterStageSchema.namePredicates,
-    _$FilterStageSchema.nameDropEmpty,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$FilterStageSchema._$name$Predicates,
+    _$FilterStageSchema._$name$DropEmpty,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$FilterStageSchema none = _$FilterStageSchema(0);
-  static const int _predicatesBit = 1 << 0;
-  static const _$FilterStageSchema predicates = _$FilterStageSchema(
-    _predicatesBit,
+  static const _$FilterStageSchema _$none = _$FilterStageSchema(0);
+  static const int _$bit$Predicates = 1 << 0;
+  static const _$FilterStageSchema _$flag$Predicates = _$FilterStageSchema(
+    _$bit$Predicates,
   );
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$FilterStageSchema golden = _$FilterStageSchema(_predicatesBit);
+  static const _$FilterStageSchema _$golden = _$FilterStageSchema(
+    _$bit$Predicates,
+  );
 
   @pragma('vm:prefer-inline')
   _$FilterStageSchema operator |(_$FilterStageSchema other) =>
@@ -4354,20 +4334,20 @@ extension type const _$FilterStageSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _predicatesBit) == 0) {
-      missing.add(namePredicates);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Predicates) == 0) {
+      _$missing.add(_$name$Predicates);
     }
     throw CodableException(
-      'Missing required fields for FilterStage: ${missing.join(", ")}',
+      'Missing required fields for FilterStage: ${_$missing.join(", ")}',
     );
   }
 }
@@ -4379,52 +4359,52 @@ final class FilterStageCodable implements KeyedCodable<FilterStage> {
   const FilterStageCodable();
 
   @override
-  FilterStage decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$FilterStageSchema.keyOptions);
+  FilterStage decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$FilterStageSchema._$keyOptions);
 
-    List<String>? predicates;
-    bool dropEmpty = false;
-    var seen = _$FilterStageSchema.none;
+    List<String>? _$v$Predicates;
+    bool _$v$DropEmpty = false;
+    var _$seen = _$FilterStageSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$FilterStageSchema.keyOptions)) {
-        case _$FilterStageSchema.keyPredicates:
-          if ((seen._value & _$FilterStageSchema.predicates._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$FilterStageSchema._$keyOptions)) {
+        case _$FilterStageSchema._$key$Predicates:
+          if ((_$seen._value & _$FilterStageSchema._$bit$Predicates) != 0) {
             throw const CodableException('Duplicate field "predicates"');
           }
-          predicates = keyed.decodeStringList();
-          seen |= _$FilterStageSchema.predicates;
-          break;
-        case _$FilterStageSchema.keyDropEmpty:
-          dropEmpty = keyed.readBool();
-          break;
+          _$v$Predicates = _$keyed.decodeStringList();
+          _$seen |= _$FilterStageSchema._$flag$Predicates;
+        case _$FilterStageSchema._$key$DropEmpty:
+          _$v$DropEmpty = _$keyed.readBool();
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return FilterStage(predicates: predicates!, dropEmpty: dropEmpty);
+    return FilterStage(predicates: _$v$Predicates!, dropEmpty: _$v$DropEmpty);
   }
 
   @override
-  int encodedFieldCount(FilterStage instance) => 2;
+  int encodedFieldCount(FilterStage _$instance) => 2;
 
   @override
-  void encodeFields(FilterStage instance, KeyedEncoder keyed) {
-    keyed.encodeStringList(
-      _$FilterStageSchema.namePredicates,
-      instance.predicates,
+  void encodeFields(FilterStage _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeStringList(
+      _$FilterStageSchema._$name$Predicates,
+      _$instance.predicates,
     );
-    keyed.encodeBool(_$FilterStageSchema.nameDropEmpty, instance.dropEmpty);
+    _$keyed.encodeBool(
+      _$FilterStageSchema._$name$DropEmpty,
+      _$instance.dropEmpty,
+    );
   }
 
   @override
-  void encode(FilterStage instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 2));
+  void encode(FilterStage _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 2));
   }
 }
 
@@ -4432,9 +4412,9 @@ final class FilterStageCodable implements KeyedCodable<FilterStage> {
 // 1. Polymorphic Schema Descriptor for StageResult
 // =============================================================================
 extension type const _$StageResultSchema(int _value) {
-  static const String discriminatorKey = 'outcome';
-  static const String subtypeStageOk = 'ok';
-  static const String subtypeStageFailed = 'failed';
+  static const String _$discriminatorKey = 'outcome';
+  static const String _$subtype$StageOk = 'ok';
+  static const String _$subtype$StageFailed = 'failed';
 }
 
 // =============================================================================
@@ -4446,75 +4426,76 @@ final class StageResultCodable<T> implements KeyedCodable<StageResult<T>> {
   const StageResultCodable(this._$t);
 
   @override
-  StageResult<T> decode(Decoder decoder) {
-    final mapped = decoder.mapped();
-    if (!mapped.containsKey(_$StageResultSchema.discriminatorKey) ||
-        mapped.isNull(_$StageResultSchema.discriminatorKey)) {
-      throw CodableException.missingKey(_$StageResultSchema.discriminatorKey);
+  StageResult<T> decode(Decoder _$decoder) {
+    final _$mapped = _$decoder.mapped();
+    if (!_$mapped.containsKey(_$StageResultSchema._$discriminatorKey) ||
+        _$mapped.isNull(_$StageResultSchema._$discriminatorKey)) {
+      throw CodableException.missingKey(_$StageResultSchema._$discriminatorKey);
     }
-    final discriminator = mapped.readString(
-      _$StageResultSchema.discriminatorKey,
+    final _$discriminator = _$mapped.readString(
+      _$StageResultSchema._$discriminatorKey,
     );
-    return switch (discriminator) {
-      _$StageResultSchema.subtypeStageOk => StageOkCodable<T>(
-        _$t,
-      ).decode(decoder),
-      _$StageResultSchema.subtypeStageFailed =>
-        const StageFailedCodable().decode(decoder),
+    return switch (_$discriminator) {
+      _$StageResultSchema._$subtype$StageOk => StageOkCodable<T>(
+        this._$t,
+      ).decode(_$decoder),
+      _$StageResultSchema._$subtype$StageFailed =>
+        const StageFailedCodable().decode(_$decoder),
       _ => throw CodableException.unknownSubtype(
-        discriminatorKey: _$StageResultSchema.discriminatorKey,
-        subtypeValue: discriminator,
+        discriminatorKey: _$StageResultSchema._$discriminatorKey,
+        subtypeValue: _$discriminator,
       ),
     };
   }
 
   @override
-  int encodedFieldCount(StageResult<T> instance) => switch (instance) {
-    final StageOk<T> sub => 1 + StageOkCodable<T>(_$t).encodedFieldCount(sub),
-    final StageFailed sub =>
-      1 + const StageFailedCodable().encodedFieldCount(sub),
+  int encodedFieldCount(StageResult<T> _$instance) => switch (_$instance) {
+    final StageOk<T> _$sub =>
+      1 + StageOkCodable<T>(this._$t).encodedFieldCount(_$sub),
+    final StageFailed _$sub =>
+      1 + const StageFailedCodable().encodedFieldCount(_$sub),
   };
 
   @override
-  void encodeFields(StageResult<T> instance, KeyedEncoder keyed) {
-    switch (instance) {
-      case final StageOk<T> sub:
-        keyed.encodeString(
-          _$StageResultSchema.discriminatorKey,
-          _$StageResultSchema.subtypeStageOk,
+  void encodeFields(StageResult<T> _$instance, KeyedEncoder _$keyed) {
+    switch (_$instance) {
+      case final StageOk<T> _$sub:
+        _$keyed.encodeString(
+          _$StageResultSchema._$discriminatorKey,
+          _$StageResultSchema._$subtype$StageOk,
         );
-        StageOkCodable<T>(_$t).encodeFields(sub, keyed);
-      case final StageFailed sub:
-        keyed.encodeString(
-          _$StageResultSchema.discriminatorKey,
-          _$StageResultSchema.subtypeStageFailed,
+        StageOkCodable<T>(this._$t).encodeFields(_$sub, _$keyed);
+      case final StageFailed _$sub:
+        _$keyed.encodeString(
+          _$StageResultSchema._$discriminatorKey,
+          _$StageResultSchema._$subtype$StageFailed,
         );
-        const StageFailedCodable().encodeFields(sub, keyed);
+        const StageFailedCodable().encodeFields(_$sub, _$keyed);
     }
   }
 
   @override
-  void encode(StageResult<T> instance, Encoder encoder) {
-    switch (instance) {
-      case final StageOk<T> sub:
-        final subCodec = StageOkCodable<T>(_$t);
-        final keyed = encoder.keyed(
-          length: 1 + subCodec.encodedFieldCount(sub),
+  void encode(StageResult<T> _$instance, Encoder _$encoder) {
+    switch (_$instance) {
+      case final StageOk<T> _$sub:
+        final _$subCodec = StageOkCodable<T>(this._$t);
+        final _$keyed = _$encoder.keyed(
+          length: 1 + _$subCodec.encodedFieldCount(_$sub),
         );
-        keyed.encodeString(
-          _$StageResultSchema.discriminatorKey,
-          _$StageResultSchema.subtypeStageOk,
+        _$keyed.encodeString(
+          _$StageResultSchema._$discriminatorKey,
+          _$StageResultSchema._$subtype$StageOk,
         );
-        subCodec.encodeFields(sub, keyed);
-      case final StageFailed sub:
-        final keyed = encoder.keyed(
-          length: 1 + const StageFailedCodable().encodedFieldCount(sub),
+        _$subCodec.encodeFields(_$sub, _$keyed);
+      case final StageFailed _$sub:
+        final _$keyed = _$encoder.keyed(
+          length: 1 + const StageFailedCodable().encodedFieldCount(_$sub),
         );
-        keyed.encodeString(
-          _$StageResultSchema.discriminatorKey,
-          _$StageResultSchema.subtypeStageFailed,
+        _$keyed.encodeString(
+          _$StageResultSchema._$discriminatorKey,
+          _$StageResultSchema._$subtype$StageFailed,
         );
-        const StageFailedCodable().encodeFields(sub, keyed);
+        const StageFailedCodable().encodeFields(_$sub, _$keyed);
     }
   }
 }
@@ -4524,30 +4505,31 @@ final class StageResultCodable<T> implements KeyedCodable<StageResult<T>> {
 // =============================================================================
 extension type const _$StageOkSchema(int _value) {
   // String Name Constants
-  static const String nameData = 'data';
-  static const String nameElapsedMs = 'elapsedMs';
+  static const String _$name$Data = 'data';
+  static const String _$name$ElapsedMs = 'elapsedMs';
 
   // Key Indices for selectKeyIndex()
-  static const int keyData = 0;
-  static const int keyElapsedMs = 1;
+  static const int _$key$Data = 0;
+  static const int _$key$ElapsedMs = 1;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$StageOkSchema.nameData,
-    _$StageOkSchema.nameElapsedMs,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$StageOkSchema._$name$Data,
+    _$StageOkSchema._$name$ElapsedMs,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$StageOkSchema none = _$StageOkSchema(0);
-  static const int _dataBit = 1 << 0;
-  static const _$StageOkSchema data = _$StageOkSchema(_dataBit);
-  static const int _elapsedMsBit = 1 << 1;
-  static const _$StageOkSchema elapsedMs = _$StageOkSchema(_elapsedMsBit);
+  static const _$StageOkSchema _$none = _$StageOkSchema(0);
+  static const int _$bit$Data = 1 << 0;
+  static const _$StageOkSchema _$flag$Data = _$StageOkSchema(_$bit$Data);
+  static const int _$bit$ElapsedMs = 1 << 1;
+  static const _$StageOkSchema _$flag$ElapsedMs = _$StageOkSchema(
+    _$bit$ElapsedMs,
+  );
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$StageOkSchema golden = _$StageOkSchema(
-    _dataBit | _elapsedMsBit,
+  static const _$StageOkSchema _$golden = _$StageOkSchema(
+    _$bit$Data | _$bit$ElapsedMs,
   );
 
   @pragma('vm:prefer-inline')
@@ -4556,23 +4538,23 @@ extension type const _$StageOkSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _dataBit) == 0) {
-      missing.add(nameData);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Data) == 0) {
+      _$missing.add(_$name$Data);
     }
-    if ((_value & _elapsedMsBit) == 0) {
-      missing.add(nameElapsedMs);
+    if ((_value & _$bit$ElapsedMs) == 0) {
+      _$missing.add(_$name$ElapsedMs);
     }
     throw CodableException(
-      'Missing required fields for StageOk: ${missing.join(", ")}',
+      'Missing required fields for StageOk: ${_$missing.join(", ")}',
     );
   }
 }
@@ -4586,75 +4568,72 @@ final class StageOkCodable<T> implements KeyedCodable<StageOk<T>> {
   const StageOkCodable(this._$t);
 
   @override
-  StageOk<T> decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$StageOkSchema.keyOptions);
+  StageOk<T> decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$StageOkSchema._$keyOptions);
 
-    T? data;
-    int? elapsedMs;
-    var seen = _$StageOkSchema.none;
+    T? _$v$Data;
+    int? _$v$ElapsedMs;
+    var _$seen = _$StageOkSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$StageOkSchema.keyOptions)) {
-        case _$StageOkSchema.keyData:
-          if ((seen._value & _$StageOkSchema.data._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$StageOkSchema._$keyOptions)) {
+        case _$StageOkSchema._$key$Data:
+          if ((_$seen._value & _$StageOkSchema._$bit$Data) != 0) {
             throw const CodableException('Duplicate field "data"');
           }
-          if (keyed.isNextNull() && null is T) {
-            keyed.readNull();
-            data = null as T;
+          if (_$keyed.isNextNull() && null is T) {
+            _$keyed.readNull();
+            _$v$Data = null as T;
           } else {
-            data = keyed.decodeValue(_$t);
+            _$v$Data = _$keyed.decodeValue(this._$t);
           }
-          seen |= _$StageOkSchema.data;
-          break;
-        case _$StageOkSchema.keyElapsedMs:
-          if ((seen._value & _$StageOkSchema.elapsedMs._value) != 0) {
+          _$seen |= _$StageOkSchema._$flag$Data;
+        case _$StageOkSchema._$key$ElapsedMs:
+          if ((_$seen._value & _$StageOkSchema._$bit$ElapsedMs) != 0) {
             throw const CodableException('Duplicate field "elapsedMs"');
           }
-          elapsedMs = keyed.readInt();
-          seen |= _$StageOkSchema.elapsedMs;
-          break;
+          _$v$ElapsedMs = _$keyed.readInt();
+          _$seen |= _$StageOkSchema._$flag$ElapsedMs;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     if (null is T) {
-      seen |= _$StageOkSchema.data;
+      _$seen |= _$StageOkSchema._$flag$Data;
     }
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return StageOk<T>(data: data as T, elapsedMs: elapsedMs!);
+    return StageOk<T>(data: _$v$Data as T, elapsedMs: _$v$ElapsedMs!);
   }
 
   @override
-  int encodedFieldCount(StageOk<T> instance) {
-    var count$ = 1;
-    if (instance.data != null) count$++;
-    return count$;
+  int encodedFieldCount(StageOk<T> _$instance) {
+    var _$count = 1;
+    if (_$instance.data != null) _$count++;
+    return _$count;
   }
 
   @override
-  void encodeFields(StageOk<T> instance, KeyedEncoder keyed) {
-    final v$Data = instance.data;
-    if (v$Data != null) {
-      keyed.encodeValue(_$StageOkSchema.nameData, v$Data, _$t);
+  void encodeFields(StageOk<T> _$instance, KeyedEncoder _$keyed) {
+    final _$v$Data = _$instance.data;
+    if (_$v$Data != null) {
+      _$keyed.encodeValue(_$StageOkSchema._$name$Data, _$v$Data, this._$t);
     }
-    keyed.encodeInt(_$StageOkSchema.nameElapsedMs, instance.elapsedMs);
+    _$keyed.encodeInt(_$StageOkSchema._$name$ElapsedMs, _$instance.elapsedMs);
   }
 
   @override
-  void encode(StageOk<T> instance, Encoder encoder) {
-    var count$ = 1;
-    final v$Data = instance.data;
-    if (v$Data != null) count$++;
-    final keyed = encoder.keyed(length: count$);
-    if (v$Data != null) {
-      keyed.encodeValue(_$StageOkSchema.nameData, v$Data, _$t);
+  void encode(StageOk<T> _$instance, Encoder _$encoder) {
+    var _$count = 1;
+    final _$v$Data = _$instance.data;
+    if (_$v$Data != null) _$count++;
+    final _$keyed = _$encoder.keyed(length: _$count);
+    if (_$v$Data != null) {
+      _$keyed.encodeValue(_$StageOkSchema._$name$Data, _$v$Data, this._$t);
     }
-    keyed.encodeInt(_$StageOkSchema.nameElapsedMs, instance.elapsedMs);
+    _$keyed.encodeInt(_$StageOkSchema._$name$ElapsedMs, _$instance.elapsedMs);
   }
 }
 
@@ -4663,26 +4642,27 @@ final class StageOkCodable<T> implements KeyedCodable<StageOk<T>> {
 // =============================================================================
 extension type const _$StageFailedSchema(int _value) {
   // String Name Constants
-  static const String nameErrorCode = 'errorCode';
+  static const String _$name$ErrorCode = 'errorCode';
 
   // Key Indices for selectKeyIndex()
-  static const int keyErrorCode = 0;
+  static const int _$key$ErrorCode = 0;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$StageFailedSchema.nameErrorCode,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$StageFailedSchema._$name$ErrorCode,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$StageFailedSchema none = _$StageFailedSchema(0);
-  static const int _errorCodeBit = 1 << 0;
-  static const _$StageFailedSchema errorCode = _$StageFailedSchema(
-    _errorCodeBit,
+  static const _$StageFailedSchema _$none = _$StageFailedSchema(0);
+  static const int _$bit$ErrorCode = 1 << 0;
+  static const _$StageFailedSchema _$flag$ErrorCode = _$StageFailedSchema(
+    _$bit$ErrorCode,
   );
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$StageFailedSchema golden = _$StageFailedSchema(_errorCodeBit);
+  static const _$StageFailedSchema _$golden = _$StageFailedSchema(
+    _$bit$ErrorCode,
+  );
 
   @pragma('vm:prefer-inline')
   _$StageFailedSchema operator |(_$StageFailedSchema other) =>
@@ -4690,20 +4670,20 @@ extension type const _$StageFailedSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _errorCodeBit) == 0) {
-      missing.add(nameErrorCode);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$ErrorCode) == 0) {
+      _$missing.add(_$name$ErrorCode);
     }
     throw CodableException(
-      'Missing required fields for StageFailed: ${missing.join(", ")}',
+      'Missing required fields for StageFailed: ${_$missing.join(", ")}',
     );
   }
 }
@@ -4715,44 +4695,45 @@ final class StageFailedCodable implements KeyedCodable<StageFailed> {
   const StageFailedCodable();
 
   @override
-  StageFailed decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$StageFailedSchema.keyOptions);
+  StageFailed decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$StageFailedSchema._$keyOptions);
 
-    String? errorCode;
-    var seen = _$StageFailedSchema.none;
+    String? _$v$ErrorCode;
+    var _$seen = _$StageFailedSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$StageFailedSchema.keyOptions)) {
-        case _$StageFailedSchema.keyErrorCode:
-          if ((seen._value & _$StageFailedSchema.errorCode._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$StageFailedSchema._$keyOptions)) {
+        case _$StageFailedSchema._$key$ErrorCode:
+          if ((_$seen._value & _$StageFailedSchema._$bit$ErrorCode) != 0) {
             throw const CodableException('Duplicate field "errorCode"');
           }
-          errorCode = keyed.readString();
-          seen |= _$StageFailedSchema.errorCode;
-          break;
+          _$v$ErrorCode = _$keyed.readString();
+          _$seen |= _$StageFailedSchema._$flag$ErrorCode;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return StageFailed(errorCode: errorCode!);
+    return StageFailed(errorCode: _$v$ErrorCode!);
   }
 
   @override
-  int encodedFieldCount(StageFailed instance) => 1;
+  int encodedFieldCount(StageFailed _$instance) => 1;
 
   @override
-  void encodeFields(StageFailed instance, KeyedEncoder keyed) {
-    keyed.encodeString(_$StageFailedSchema.nameErrorCode, instance.errorCode);
+  void encodeFields(StageFailed _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeString(
+      _$StageFailedSchema._$name$ErrorCode,
+      _$instance.errorCode,
+    );
   }
 
   @override
-  void encode(StageFailed instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 1));
+  void encode(StageFailed _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 1));
   }
 }
 
@@ -4761,57 +4742,52 @@ final class StageFailedCodable implements KeyedCodable<StageFailed> {
 // =============================================================================
 extension type const _$PipelineManifestSchema(int _value) {
   // String Name Constants
-  static const String nameTargets = 'targets';
-  static const String nameEntryStage = 'entryStage';
-  static const String nameFallbackStage = 'fallbackStage';
-  static const String nameStages = 'stages';
-  static const String nameStageById = 'stageById';
-  static const String nameLastRun = 'lastRun';
-  static const String nameRetryStatus = 'retryStatus';
+  static const String _$name$Targets = 'targets';
+  static const String _$name$EntryStage = 'entryStage';
+  static const String _$name$FallbackStage = 'fallbackStage';
+  static const String _$name$Stages = 'stages';
+  static const String _$name$StageById = 'stageById';
+  static const String _$name$LastRun = 'lastRun';
+  static const String _$name$RetryStatus = 'retryStatus';
 
   // Key Indices for selectKeyIndex()
-  static const int keyTargets = 0;
-  static const int keyEntryStage = 1;
-  static const int keyFallbackStage = 2;
-  static const int keyStages = 3;
-  static const int keyStageById = 4;
-  static const int keyLastRun = 5;
-  static const int keyRetryStatus = 6;
+  static const int _$key$Targets = 0;
+  static const int _$key$EntryStage = 1;
+  static const int _$key$FallbackStage = 2;
+  static const int _$key$Stages = 3;
+  static const int _$key$StageById = 4;
+  static const int _$key$LastRun = 5;
+  static const int _$key$RetryStatus = 6;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$PipelineManifestSchema.nameTargets,
-    _$PipelineManifestSchema.nameEntryStage,
-    _$PipelineManifestSchema.nameFallbackStage,
-    _$PipelineManifestSchema.nameStages,
-    _$PipelineManifestSchema.nameStageById,
-    _$PipelineManifestSchema.nameLastRun,
-    _$PipelineManifestSchema.nameRetryStatus,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$PipelineManifestSchema._$name$Targets,
+    _$PipelineManifestSchema._$name$EntryStage,
+    _$PipelineManifestSchema._$name$FallbackStage,
+    _$PipelineManifestSchema._$name$Stages,
+    _$PipelineManifestSchema._$name$StageById,
+    _$PipelineManifestSchema._$name$LastRun,
+    _$PipelineManifestSchema._$name$RetryStatus,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$PipelineManifestSchema none = _$PipelineManifestSchema(0);
-  static const int _targetsBit = 1 << 0;
-  static const _$PipelineManifestSchema targets = _$PipelineManifestSchema(
-    _targetsBit,
-  );
-  static const int _entryStageBit = 1 << 1;
-  static const _$PipelineManifestSchema entryStage = _$PipelineManifestSchema(
-    _entryStageBit,
-  );
-  static const int _lastRunBit = 1 << 2;
-  static const _$PipelineManifestSchema lastRun = _$PipelineManifestSchema(
-    _lastRunBit,
-  );
-  static const int _retryStatusBit = 1 << 3;
-  static const _$PipelineManifestSchema retryStatus = _$PipelineManifestSchema(
-    _retryStatusBit,
-  );
+  static const _$PipelineManifestSchema _$none = _$PipelineManifestSchema(0);
+  static const int _$bit$Targets = 1 << 0;
+  static const _$PipelineManifestSchema _$flag$Targets =
+      _$PipelineManifestSchema(_$bit$Targets);
+  static const int _$bit$EntryStage = 1 << 1;
+  static const _$PipelineManifestSchema _$flag$EntryStage =
+      _$PipelineManifestSchema(_$bit$EntryStage);
+  static const int _$bit$LastRun = 1 << 2;
+  static const _$PipelineManifestSchema _$flag$LastRun =
+      _$PipelineManifestSchema(_$bit$LastRun);
+  static const int _$bit$RetryStatus = 1 << 3;
+  static const _$PipelineManifestSchema _$flag$RetryStatus =
+      _$PipelineManifestSchema(_$bit$RetryStatus);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$PipelineManifestSchema golden = _$PipelineManifestSchema(
-    _targetsBit | _entryStageBit | _lastRunBit | _retryStatusBit,
+  static const _$PipelineManifestSchema _$golden = _$PipelineManifestSchema(
+    _$bit$Targets | _$bit$EntryStage | _$bit$LastRun | _$bit$RetryStatus,
   );
 
   @pragma('vm:prefer-inline')
@@ -4820,41 +4796,41 @@ extension type const _$PipelineManifestSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _targetsBit) == 0) {
-      missing.add(nameTargets);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Targets) == 0) {
+      _$missing.add(_$name$Targets);
     }
-    if ((_value & _entryStageBit) == 0) {
-      missing.add(nameEntryStage);
+    if ((_value & _$bit$EntryStage) == 0) {
+      _$missing.add(_$name$EntryStage);
     }
-    if ((_value & _lastRunBit) == 0) {
-      missing.add(nameLastRun);
+    if ((_value & _$bit$LastRun) == 0) {
+      _$missing.add(_$name$LastRun);
     }
-    if ((_value & _retryStatusBit) == 0) {
-      missing.add(nameRetryStatus);
+    if ((_value & _$bit$RetryStatus) == 0) {
+      _$missing.add(_$name$RetryStatus);
     }
     throw CodableException(
-      'Missing required fields for PipelineManifest: ${missing.join(", ")}',
+      'Missing required fields for PipelineManifest: ${_$missing.join(", ")}',
     );
   }
 
   // Cached Closed Codecs
-  static final StageResultCodable<int> codec0 = StageResultCodable<int>(
+  static final StageResultCodable<int> _$codec$0 = StageResultCodable<int>(
     Codable<int>.fromFunctions(
-      decode: (d) {
-        final res = d.singleValue().readInt();
-        return res;
+      decode: (_$d) {
+        final _$res = _$d.singleValue().readInt();
+        return _$res;
       },
-      encode: (int v, e) {
-        e.singleValue().encodeInt(v);
+      encode: (int _$v, _$e) {
+        _$e.singleValue().encodeInt(_$v);
       },
     ),
   );
@@ -4867,204 +4843,201 @@ final class PipelineManifestCodable implements KeyedCodable<PipelineManifest> {
   const PipelineManifestCodable();
 
   @override
-  PipelineManifest decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$PipelineManifestSchema.keyOptions);
+  PipelineManifest decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$PipelineManifestSchema._$keyOptions,
+    );
 
-    PagedEnvelope<LevelC>? targets;
-    PipelineStage? entryStage;
-    PipelineStage? fallbackStage;
-    List<PipelineStage> stages = const [];
-    Map<String, PipelineStage> stageById = const {};
-    StageResult<GridCell>? lastRun;
-    StageResult<int>? retryStatus;
-    var seen = _$PipelineManifestSchema.none;
+    PagedEnvelope<LevelC>? _$v$Targets;
+    PipelineStage? _$v$EntryStage;
+    PipelineStage? _$v$FallbackStage;
+    List<PipelineStage> _$v$Stages = const [];
+    Map<String, PipelineStage> _$v$StageById = const {};
+    StageResult<GridCell>? _$v$LastRun;
+    StageResult<int>? _$v$RetryStatus;
+    var _$seen = _$PipelineManifestSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$PipelineManifestSchema.keyOptions)) {
-        case _$PipelineManifestSchema.keyTargets:
-          if ((seen._value & _$PipelineManifestSchema.targets._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$PipelineManifestSchema._$keyOptions)) {
+        case _$PipelineManifestSchema._$key$Targets:
+          if ((_$seen._value & _$PipelineManifestSchema._$bit$Targets) != 0) {
             throw const CodableException('Duplicate field "targets"');
           }
-          targets = const PagedEnvelopeCodable<LevelC>(LevelCCodable())
-              .decode(keyed.nestedDecoder());
-          seen |= _$PipelineManifestSchema.targets;
-          break;
-        case _$PipelineManifestSchema.keyEntryStage:
-          if ((seen._value & _$PipelineManifestSchema.entryStage._value) != 0) {
+          _$v$Targets = const PagedEnvelopeCodable<LevelC>(LevelCCodable())
+              .decode(_$keyed.nestedDecoder());
+          _$seen |= _$PipelineManifestSchema._$flag$Targets;
+        case _$PipelineManifestSchema._$key$EntryStage:
+          if ((_$seen._value & _$PipelineManifestSchema._$bit$EntryStage) !=
+              0) {
             throw const CodableException('Duplicate field "entryStage"');
           }
-          entryStage = const PipelineStageCodable().decode(
-            keyed.nestedDecoder(),
+          _$v$EntryStage = const PipelineStageCodable().decode(
+            _$keyed.nestedDecoder(),
           );
-          seen |= _$PipelineManifestSchema.entryStage;
-          break;
-        case _$PipelineManifestSchema.keyFallbackStage:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            fallbackStage = null;
+          _$seen |= _$PipelineManifestSchema._$flag$EntryStage;
+        case _$PipelineManifestSchema._$key$FallbackStage:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$FallbackStage = null;
           } else {
-            fallbackStage = const PipelineStageCodable().decode(
-              keyed.nestedDecoder(),
+            _$v$FallbackStage = const PipelineStageCodable().decode(
+              _$keyed.nestedDecoder(),
             );
           }
-          break;
-        case _$PipelineManifestSchema.keyStages:
-          stages = const PipelineStageCodable().decodeList(
-            keyed.nestedDecoder(),
+        case _$PipelineManifestSchema._$key$Stages:
+          _$v$Stages = const PipelineStageCodable().decodeList(
+            _$keyed.nestedDecoder(),
           );
-          break;
-        case _$PipelineManifestSchema.keyStageById:
+        case _$PipelineManifestSchema._$key$StageById:
           {
-            final k = keyed.nestedDecoder().keyed();
-            final m = <String, PipelineStage>{};
-            while (k.moveNextKey()) {
-              final key = k.nextKey();
-              m[key] = const PipelineStageCodable().decode(k.nestedDecoder());
+            final _$k = _$keyed.nestedDecoder().keyed();
+            final _$m = <String, PipelineStage>{};
+            while (_$k.moveNextKey()) {
+              final _$key = _$k.nextKey();
+              _$m[_$key] = const PipelineStageCodable().decode(
+                _$k.nestedDecoder(),
+              );
             }
-            stageById = m;
+            _$v$StageById = _$m;
           }
-          break;
-        case _$PipelineManifestSchema.keyLastRun:
-          if ((seen._value & _$PipelineManifestSchema.lastRun._value) != 0) {
+        case _$PipelineManifestSchema._$key$LastRun:
+          if ((_$seen._value & _$PipelineManifestSchema._$bit$LastRun) != 0) {
             throw const CodableException('Duplicate field "lastRun"');
           }
-          lastRun = const StageResultCodable<GridCell>(GridCellCodable())
-              .decode(keyed.nestedDecoder());
-          seen |= _$PipelineManifestSchema.lastRun;
-          break;
-        case _$PipelineManifestSchema.keyRetryStatus:
-          if ((seen._value & _$PipelineManifestSchema.retryStatus._value) !=
+          _$v$LastRun = const StageResultCodable<GridCell>(GridCellCodable())
+              .decode(_$keyed.nestedDecoder());
+          _$seen |= _$PipelineManifestSchema._$flag$LastRun;
+        case _$PipelineManifestSchema._$key$RetryStatus:
+          if ((_$seen._value & _$PipelineManifestSchema._$bit$RetryStatus) !=
               0) {
             throw const CodableException('Duplicate field "retryStatus"');
           }
-          retryStatus = _$PipelineManifestSchema.codec0.decode(
-            keyed.nestedDecoder(),
+          _$v$RetryStatus = _$PipelineManifestSchema._$codec$0.decode(
+            _$keyed.nestedDecoder(),
           );
-          seen |= _$PipelineManifestSchema.retryStatus;
-          break;
+          _$seen |= _$PipelineManifestSchema._$flag$RetryStatus;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
     return PipelineManifest(
-      targets: targets!,
-      entryStage: entryStage!,
-      fallbackStage: fallbackStage,
-      stages: stages,
-      stageById: stageById,
-      lastRun: lastRun!,
-      retryStatus: retryStatus!,
+      targets: _$v$Targets!,
+      entryStage: _$v$EntryStage!,
+      fallbackStage: _$v$FallbackStage,
+      stages: _$v$Stages,
+      stageById: _$v$StageById,
+      lastRun: _$v$LastRun!,
+      retryStatus: _$v$RetryStatus!,
     );
   }
 
   @override
-  int encodedFieldCount(PipelineManifest instance) {
-    var count$ = 6;
-    if (instance.fallbackStage != null) count$++;
-    return count$;
+  int encodedFieldCount(PipelineManifest _$instance) {
+    var _$count = 6;
+    if (_$instance.fallbackStage != null) _$count++;
+    return _$count;
   }
 
   @override
-  void encodeFields(PipelineManifest instance, KeyedEncoder keyed) {
-    keyed.encodeValue(
-      _$PipelineManifestSchema.nameTargets,
-      instance.targets,
+  void encodeFields(PipelineManifest _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeValue(
+      _$PipelineManifestSchema._$name$Targets,
+      _$instance.targets,
       const PagedEnvelopeCodable<LevelC>(LevelCCodable()),
     );
-    keyed.encodeValue(
-      _$PipelineManifestSchema.nameEntryStage,
-      instance.entryStage,
+    _$keyed.encodeValue(
+      _$PipelineManifestSchema._$name$EntryStage,
+      _$instance.entryStage,
       const PipelineStageCodable(),
     );
-    final v$FallbackStage = instance.fallbackStage;
-    if (v$FallbackStage != null) {
-      keyed.encodeValue(
-        _$PipelineManifestSchema.nameFallbackStage,
-        v$FallbackStage,
+    final _$v$FallbackStage = _$instance.fallbackStage;
+    if (_$v$FallbackStage != null) {
+      _$keyed.encodeValue(
+        _$PipelineManifestSchema._$name$FallbackStage,
+        _$v$FallbackStage,
         const PipelineStageCodable(),
       );
     }
-    keyed.encodeList(
-      _$PipelineManifestSchema.nameStages,
-      instance.stages,
+    _$keyed.encodeList(
+      _$PipelineManifestSchema._$name$Stages,
+      _$instance.stages,
       const PipelineStageCodable(),
     );
     {
-      final k = keyed
-          .nestedEncoder(_$PipelineManifestSchema.nameStageById)
-          .keyed(length: instance.stageById.length);
-      for (final entry in instance.stageById.entries) {
+      final _$k = _$keyed
+          .nestedEncoder(_$PipelineManifestSchema._$name$StageById)
+          .keyed(length: _$instance.stageById.length);
+      for (final _$entry in _$instance.stageById.entries) {
         const PipelineStageCodable().encode(
-          entry.value,
-          k.nestedEncoder(entry.key),
+          _$entry.value,
+          _$k.nestedEncoder(_$entry.key),
         );
       }
     }
-    keyed.encodeValue(
-      _$PipelineManifestSchema.nameLastRun,
-      instance.lastRun,
+    _$keyed.encodeValue(
+      _$PipelineManifestSchema._$name$LastRun,
+      _$instance.lastRun,
       const StageResultCodable<GridCell>(GridCellCodable()),
     );
-    keyed.encodeValue(
-      _$PipelineManifestSchema.nameRetryStatus,
-      instance.retryStatus,
-      _$PipelineManifestSchema.codec0,
+    _$keyed.encodeValue(
+      _$PipelineManifestSchema._$name$RetryStatus,
+      _$instance.retryStatus,
+      _$PipelineManifestSchema._$codec$0,
     );
   }
 
   @override
-  void encode(PipelineManifest instance, Encoder encoder) {
-    var count$ = 6;
-    final v$FallbackStage = instance.fallbackStage;
-    if (v$FallbackStage != null) count$++;
-    final keyed = encoder.keyed(length: count$);
-    keyed.encodeValue(
-      _$PipelineManifestSchema.nameTargets,
-      instance.targets,
+  void encode(PipelineManifest _$instance, Encoder _$encoder) {
+    var _$count = 6;
+    final _$v$FallbackStage = _$instance.fallbackStage;
+    if (_$v$FallbackStage != null) _$count++;
+    final _$keyed = _$encoder.keyed(length: _$count);
+    _$keyed.encodeValue(
+      _$PipelineManifestSchema._$name$Targets,
+      _$instance.targets,
       const PagedEnvelopeCodable<LevelC>(LevelCCodable()),
     );
-    keyed.encodeValue(
-      _$PipelineManifestSchema.nameEntryStage,
-      instance.entryStage,
+    _$keyed.encodeValue(
+      _$PipelineManifestSchema._$name$EntryStage,
+      _$instance.entryStage,
       const PipelineStageCodable(),
     );
-    if (v$FallbackStage != null) {
-      keyed.encodeValue(
-        _$PipelineManifestSchema.nameFallbackStage,
-        v$FallbackStage,
+    if (_$v$FallbackStage != null) {
+      _$keyed.encodeValue(
+        _$PipelineManifestSchema._$name$FallbackStage,
+        _$v$FallbackStage,
         const PipelineStageCodable(),
       );
     }
-    keyed.encodeList(
-      _$PipelineManifestSchema.nameStages,
-      instance.stages,
+    _$keyed.encodeList(
+      _$PipelineManifestSchema._$name$Stages,
+      _$instance.stages,
       const PipelineStageCodable(),
     );
     {
-      final k = keyed
-          .nestedEncoder(_$PipelineManifestSchema.nameStageById)
-          .keyed(length: instance.stageById.length);
-      for (final entry in instance.stageById.entries) {
+      final _$k = _$keyed
+          .nestedEncoder(_$PipelineManifestSchema._$name$StageById)
+          .keyed(length: _$instance.stageById.length);
+      for (final _$entry in _$instance.stageById.entries) {
         const PipelineStageCodable().encode(
-          entry.value,
-          k.nestedEncoder(entry.key),
+          _$entry.value,
+          _$k.nestedEncoder(_$entry.key),
         );
       }
     }
-    keyed.encodeValue(
-      _$PipelineManifestSchema.nameLastRun,
-      instance.lastRun,
+    _$keyed.encodeValue(
+      _$PipelineManifestSchema._$name$LastRun,
+      _$instance.lastRun,
       const StageResultCodable<GridCell>(GridCellCodable()),
     );
-    keyed.encodeValue(
-      _$PipelineManifestSchema.nameRetryStatus,
-      instance.retryStatus,
-      _$PipelineManifestSchema.codec0,
+    _$keyed.encodeValue(
+      _$PipelineManifestSchema._$name$RetryStatus,
+      _$instance.retryStatus,
+      _$PipelineManifestSchema._$codec$0,
     );
   }
 }

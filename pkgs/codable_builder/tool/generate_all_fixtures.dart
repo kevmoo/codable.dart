@@ -25,9 +25,7 @@ Future<void> generateForFile(String sourceRelPath, String targetRelPath) async {
   final partOfName = file.uri.pathSegments.last;
   final buffer = StringBuffer();
   buffer.writeln('// GENERATED CODE - DO NOT MODIFY BY HAND\n');
-  buffer.writeln(
-    '// ignore_for_file: lines_longer_than_80_chars, omit_local_variable_types, unnecessary_lambdas, deprecated_member_use, unused_element\n',
-  );
+  buffer.writeln('// ignore_for_file: type=lint\n');
   buffer.writeln("part of '$partOfName';\n");
 
   for (final decl in unit.declarations) {
@@ -54,8 +52,12 @@ Future<void> generateForFile(String sourceRelPath, String targetRelPath) async {
   print('Regenerated $targetRelPath successfully!');
 }
 
-void main() async {
+void main(List<String> args) async {
   final targets = [
+    (
+      'pkgs/codable_builder/test/fixtures/alt_collision_types.dart',
+      'pkgs/codable_builder/test/fixtures/alt_collision_types.g.dart',
+    ),
     (
       'pkgs/codable_builder/test/fixtures/test_models.dart',
       'pkgs/codable_builder/test/fixtures/test_models.g.dart',
@@ -99,6 +101,7 @@ void main() async {
   ];
 
   for (final (source, target) in targets) {
+    if (args.isNotEmpty && !args.any(source.contains)) continue;
     await generateForFile(source, target);
   }
 }

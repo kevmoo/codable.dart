@@ -71,18 +71,21 @@ void main() {
 
       // Local variable declarations preserve import prefixes and visible
       // aliases.
-      check(output).contains('  p.PrefixedNested? nested;');
-      check(output).contains('  p.PrefixedNested? optionalNested;');
-      check(output).contains('  p.PrefixedNestedAlias? aliasedNested;');
-      check(output)
-          .contains('  p.NullablePrefixedNestedAlias nullableAliasedNested;');
+      check(output).contains('  p.PrefixedNested? _\$v\$Nested;');
+      check(output).contains('  p.PrefixedNested? _\$v\$OptionalNested;');
+      check(output).contains('  p.PrefixedNestedAlias? _\$v\$AliasedNested;');
+      check(output).contains(
+        '  p.NullablePrefixedNestedAlias _\$v\$NullableAliasedNested;',
+      );
       check(output).not(.it()..contains('p.NullablePrefixedNestedAlias?'));
-      check(output).contains('  p.PrefixedBox<p.PrefixedNested>? boxed;');
-      check(output).contains('  p.PrefixedEnum kind = p.PrefixedEnum.beta;');
-      check(output).contains('  p.HiddenEnumAlias? hiddenKind;');
-      check(output).contains('  IdentityAlias<p.PrefixedEnum>? identityKind;');
-      check(output).contains('  td.Float32List? floats;');
-      check(output).contains('  td.Int32List? ints;');
+      check(output).contains('  p.PrefixedBox<p.PrefixedNested>? _\$v\$Boxed;');
+      check(output)
+          .contains('  p.PrefixedEnum _\$v\$Kind = p.PrefixedEnum.beta;');
+      check(output).contains('  p.HiddenEnumAlias? _\$v\$HiddenKind;');
+      check(output)
+          .contains('  IdentityAlias<p.PrefixedEnum>? _\$v\$IdentityKind;');
+      check(output).contains('  td.Float32List? _\$v\$Floats;');
+      check(output).contains('  td.Int32List? _\$v\$Ints;');
 
       // Companion codec references carry the declaring class's import prefix.
       check(output).contains('const p.PrefixedNestedCodable()');
@@ -93,11 +96,11 @@ void main() {
 
       // Enum static member access qualifies the enum (or visible alias for
       // hidden enums) and unwraps identity type-parameter aliases.
-      check(output).contains('p.PrefixedEnum.values[enumIndex]');
-      check(output).contains('p.HiddenEnumAlias.values[enumIndex]');
+      check(output).contains('p.PrefixedEnum.values[_\$enumIndex]');
+      check(output).contains('p.HiddenEnumAlias.values[_\$enumIndex]');
       check(output).not(.it()..contains('IdentityAlias.values'));
       check(output).not(.it()..contains('_HiddenEnum.values'));
-      check(output).contains('return p.PrefixedEnum.values[idx];');
+      check(output).contains('return p.PrefixedEnum.values[_\$idx];');
       check(output).contains('<String, p.PrefixedEnum>{}');
       check(output).contains('<int, p.PrefixedEnum>{}');
 
@@ -107,11 +110,12 @@ void main() {
       // Prefixed dart:typed_data uses prefixed static .fromList calls and
       // list element types.
       check(output)
-          .contains('td.Float32List.fromList(keyed.decodeDoubleList())');
-      check(output).contains('td.Int32List.fromList(keyed.decodeIntList())');
-      check(output).contains('final l = <td.Int32List>[];');
-      check(output).contains('td.Int32List.fromList(u.decodeIntList())');
-      check(output).contains('td.Float32List.fromList(k.decodeDoubleList())');
+          .contains('td.Float32List.fromList(_\$keyed.decodeDoubleList())');
+      check(output).contains('td.Int32List.fromList(_\$keyed.decodeIntList())');
+      check(output).contains('final _\$l = <td.Int32List>[];');
+      check(output).contains('td.Int32List.fromList(_\$u.decodeIntList())');
+      check(output)
+          .contains('td.Float32List.fromList(_\$k.decodeDoubleList())');
     });
 
     test('qualifies prefixed type parameter bounds on generic models', () {
@@ -141,9 +145,9 @@ void main() {
       final output = runGeneratorFor('PrefixedPolymorphicHost');
 
       parseString(content: output, throwIfDiagnostics: true);
-      check(output).contains('const p.PrefixedSubCodable().decode(decoder)');
-      check(output).contains('final p.PrefixedSub sub =>');
-      check(output).contains('case final p.PrefixedSub sub:');
+      check(output).contains('const p.PrefixedSubCodable().decode(_\$decoder)');
+      check(output).contains('final p.PrefixedSub _\$sub =>');
+      check(output).contains('case final p.PrefixedSub _\$sub:');
       check(output).contains('const p.PrefixedSubCodable().encodeFields(');
     });
 
@@ -151,7 +155,7 @@ void main() {
       final output = runGeneratorFor('ExpandedUnimportedAliasHost');
 
       parseString(content: output, throwIfDiagnostics: true);
-      check(output).contains('  String? label;');
+      check(output).contains('  String? _\$v\$Label;');
       check(output).not(.it()..contains('UnimportedStringAlias'));
     });
 

@@ -182,11 +182,14 @@ void main() {
       check(scores.category).equals(TypeCategory.map);
     });
 
-    test('throws InvalidGenerationSourceError when required fields without defaults exceed 62', () {
-      check(() => visit('HugeModel63'))
-          .throws<InvalidGenerationSourceError>()
-          .has('message', (e) => e.message)
-          .contains('exceeds the maximum golden mask limit of 62');
+    test('supports >62 required fields via chunked 30-bit golden masks', () {
+      final model = visit('HugeModel63');
+      check(model.requiredFields.length).equals(63);
+      check(model.requiredFields.first.reqBitIndex).equals(0);
+      check(model.requiredFields.last.reqBitIndex).equals(62);
+
+      final wide35 = visit('WideModel35');
+      check(wide35.requiredFields.length).equals(35);
     });
 
     test('extracts codable, customDecoder, and customEncoder on CodableKeyVariantsModel', () {
@@ -459,6 +462,7 @@ void main() {
         ('InvalidGenericSealedExtraParam', 'not bound by polymorphic'),
         ('InvalidTightenedSubtypeBound', 'tightens bound'),
         ('InvalidNestedEncodeOnlyInBidirectional', 'createDecoder: false'),
+        ('InvalidSelfPolymorphicBase', 'cannot list itself'),
       ]) {
         check(() => visit(className))
             .throws<InvalidGenerationSourceError>()
@@ -466,5 +470,88 @@ void main() {
             .contains(expectedSnippet);
       }
     });
+
+    _registerCodecRevivalTests(visit);
+    _registerConstructorAndGuardTests(visit);
+  });
+}
+
+void _registerCodecRevivalTests(ModelDescriptor Function(String) visit) {
+  test(
+    'revives parameterized custom codecs and validates codec type arguments',
+    () {
+      final paramModel = visit('ParameterizedCodecModel');
+      final fields = {for (final f in paramModel.fields) f.name: f};
+      check(fields['score']!.customDecoderCode)
+          .equals('const ClampedIntCodec(1, 100, offset: 5)');
+      check(fields['score']!.customEncoderCode)
+          .equals('const ClampedIntCodec(1, 100, offset: 5)');
+      check(fields['level']!.customDecoderCode)
+          .equals('const alt.AltClampedIntCodec(0, 50, offset: 2)');
+
+      for (final (className, snippet) in [
+        ('InvalidPrivateCodecModel', 'private constant'),
+        ('InvalidPrivateCtorCodecModel', 'private constant'),
+        ('InvalidIncompatibleCodableType', 'not assignable'),
+        ('InvalidIncompatibleDecoderType', 'not assignable'),
+        ('InvalidIncompatibleEncoderType', 'cannot accept'),
+        ('InvalidNullableDecoderForNonNullField', 'not assignable'),
+      ]) {
+        check(() => visit(className))
+            .throws<InvalidGenerationSourceError>()
+            .has('message', (e) => e.message)
+            .contains(snippet);
+      }
+    },
+  );
+}
+
+void _registerConstructorAndGuardTests(ModelDescriptor Function(String) visit) {
+  test('handles named constructors, missing encode getters, zero-arg mutable '
+      'classes, and uniform-double guards', () {
+    final named = visit('NamedCtorModel');
+    check(named.constructorName).equals('create');
+    check(named.constructorInvocationTarget).equals('NamedCtorModel.create');
+
+    final namedGeneric = visit('NamedCtorGeneric');
+    check(namedGeneric.constructorInvocationTarget)
+        .equals('NamedCtorGeneric<T>.wrap');
+
+    // Valid zero-arg empty/computed/ignored classes succeed.
+    check(visit('EmptyWithComputedGetter').fields).isEmpty;
+    check(visit('EmptyWithIgnoredField').fields).isEmpty;
+    // Decode-only computed param without getter succeeds.
+    check(visit('DecodeOnlyComputedModel').fields.length).equals(1);
+
+    check(() => visit('InvalidMissingGetterModel'))
+        .throws<InvalidGenerationSourceError>()
+        .has('message', (e) => e.message)
+        .contains('no matching readable getter');
+
+    check(() => visit('InvalidMutableZeroArgModel'))
+        .throws<InvalidGenerationSourceError>()
+        .has('message', (e) => e.message)
+        .which(
+          .it()
+            ..contains('zero-argument constructor')
+            ..contains('name, age'),
+        );
+
+    // User-defined @Codable classes named Map/Set/List classify as nestedCodable.
+    final shadowed = visit('ShadowedCollectionNamesModel');
+    final shadowedByName = {for (final f in shadowed.fields) f.name: f};
+    check(shadowedByName['customMap']!.category)
+        .equals(TypeCategory.nestedCodable);
+    check(shadowedByName['customSet']!.category)
+        .equals(TypeCategory.nestedCodable);
+    check(shadowedByName['customList']!.category)
+        .equals(TypeCategory.nestedCodable);
+
+    // Uniform-double guards reject defaulted or ignored positional/required-named fields.
+    check(visit('Point').isUniformDoubleModel).isTrue;
+    check(visit('NamedCtorPoint').isUniformDoubleModel).isTrue;
+    check(visit('DoubleWithDefaultModel').isUniformDoubleModel).isFalse;
+    check(visit('DoubleWithIgnoredRequiredNamed').isUniformDoubleModel).isFalse;
+    check(visit('DoubleWithIgnoredPositional').isUniformDoubleModel).isFalse;
   });
 }

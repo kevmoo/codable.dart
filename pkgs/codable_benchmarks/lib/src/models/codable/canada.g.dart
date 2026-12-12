@@ -8,34 +8,22 @@ part of 'canada.dart';
 // CodableGenerator
 // **************************************************************************
 
-// ignore_for_file: omit_local_variable_types
+// ignore_for_file: type=lint
 
 // =============================================================================
 // 1. Unified Schema Descriptor for CanadaProperties
 // =============================================================================
 extension type const _$CanadaPropertiesSchema(int _value) {
   // String Name Constants
-  static const String nameName = 'name';
+  static const String _$name$Name = 'name';
 
   // Key Indices for selectKeyIndex()
-  static const int keyName = 0;
+  static const int _$key$Name = 0;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$CanadaPropertiesSchema.nameName,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$CanadaPropertiesSchema._$name$Name,
   ]);
-  static final KeyOptions keyOptions = options;
-
-  // Bitmask Flags strictly for Required Fields
-  static const _$CanadaPropertiesSchema none = _$CanadaPropertiesSchema(0);
-
-  @pragma('vm:prefer-inline')
-  _$CanadaPropertiesSchema operator |(_$CanadaPropertiesSchema other) =>
-      _$CanadaPropertiesSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void validate() {}
 }
 
 // =============================================================================
@@ -45,40 +33,35 @@ final class CanadaPropertiesCodable implements KeyedCodable<CanadaProperties> {
   const CanadaPropertiesCodable();
 
   @override
-  CanadaProperties decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$CanadaPropertiesSchema.keyOptions);
+  CanadaProperties decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$CanadaPropertiesSchema._$keyOptions,
+    );
 
-    String name = '';
-    var seen = _$CanadaPropertiesSchema.none;
-
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$CanadaPropertiesSchema.keyOptions)) {
-        case _$CanadaPropertiesSchema.keyName:
-          name = keyed.readString();
-          break;
+    String _$v$Name = '';
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$CanadaPropertiesSchema._$keyOptions)) {
+        case _$CanadaPropertiesSchema._$key$Name:
+          _$v$Name = _$keyed.readString();
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
-    // Inlined fast-path check
-    seen.validate();
-
-    return CanadaProperties(name: name);
+    return CanadaProperties(name: _$v$Name);
   }
 
   @override
-  int encodedFieldCount(CanadaProperties instance) => 1;
+  int encodedFieldCount(CanadaProperties _$instance) => 1;
 
   @override
-  void encodeFields(CanadaProperties instance, KeyedEncoder keyed) {
-    keyed.encodeString(_$CanadaPropertiesSchema.nameName, instance.name);
+  void encodeFields(CanadaProperties _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeString(_$CanadaPropertiesSchema._$name$Name, _$instance.name);
   }
 
   @override
-  void encode(CanadaProperties instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 1));
+  void encode(CanadaProperties _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 1));
   }
 }
 
@@ -87,27 +70,30 @@ final class CanadaPropertiesCodable implements KeyedCodable<CanadaProperties> {
 // =============================================================================
 extension type const _$CanadaGeometrySchema(int _value) {
   // String Name Constants
-  static const String nameType = 'type';
-  static const String nameCoordinates = 'coordinates';
+  static const String _$name$Type = 'type';
+  static const String _$name$Coordinates = 'coordinates';
 
   // Key Indices for selectKeyIndex()
-  static const int keyType = 0;
-  static const int keyCoordinates = 1;
+  static const int _$key$Type = 0;
+  static const int _$key$Coordinates = 1;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$CanadaGeometrySchema.nameType,
-    _$CanadaGeometrySchema.nameCoordinates,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$CanadaGeometrySchema._$name$Type,
+    _$CanadaGeometrySchema._$name$Coordinates,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CanadaGeometrySchema none = _$CanadaGeometrySchema(0);
-  static const int _typeBit = 1 << 0;
-  static const _$CanadaGeometrySchema type = _$CanadaGeometrySchema(_typeBit);
+  static const _$CanadaGeometrySchema _$none = _$CanadaGeometrySchema(0);
+  static const int _$bit$Type = 1 << 0;
+  static const _$CanadaGeometrySchema _$flag$Type = _$CanadaGeometrySchema(
+    _$bit$Type,
+  );
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$CanadaGeometrySchema golden = _$CanadaGeometrySchema(_typeBit);
+  static const _$CanadaGeometrySchema _$golden = _$CanadaGeometrySchema(
+    _$bit$Type,
+  );
 
   @pragma('vm:prefer-inline')
   _$CanadaGeometrySchema operator |(_$CanadaGeometrySchema other) =>
@@ -115,20 +101,20 @@ extension type const _$CanadaGeometrySchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _typeBit) == 0) {
-      missing.add(nameType);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Type) == 0) {
+      _$missing.add(_$name$Type);
     }
     throw CodableException(
-      'Missing required fields for CanadaGeometry: ${missing.join(", ")}',
+      'Missing required fields for CanadaGeometry: ${_$missing.join(", ")}',
     );
   }
 }
@@ -140,53 +126,54 @@ final class CanadaGeometryCodable implements KeyedCodable<CanadaGeometry> {
   const CanadaGeometryCodable();
 
   @override
-  CanadaGeometry decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$CanadaGeometrySchema.keyOptions);
+  CanadaGeometry decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$CanadaGeometrySchema._$keyOptions,
+    );
 
-    String? type;
-    List<List<List<double>>> coordinates = const [];
-    var seen = _$CanadaGeometrySchema.none;
+    String? _$v$Type;
+    List<List<List<double>>> _$v$Coordinates = const [];
+    var _$seen = _$CanadaGeometrySchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$CanadaGeometrySchema.keyOptions)) {
-        case _$CanadaGeometrySchema.keyType:
-          if ((seen._value & _$CanadaGeometrySchema.type._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$CanadaGeometrySchema._$keyOptions)) {
+        case _$CanadaGeometrySchema._$key$Type:
+          if ((_$seen._value & _$CanadaGeometrySchema._$bit$Type) != 0) {
             throw const CodableException('Duplicate field "type"');
           }
-          type = keyed.readString();
-          seen |= _$CanadaGeometrySchema.type;
-          break;
-        case _$CanadaGeometrySchema.keyCoordinates:
-          coordinates = keyed.decodeValue(const CanadaCoordinatesDecoder());
-          break;
+          _$v$Type = _$keyed.readString();
+          _$seen |= _$CanadaGeometrySchema._$flag$Type;
+        case _$CanadaGeometrySchema._$key$Coordinates:
+          _$v$Coordinates = _$keyed.decodeValue(
+            const CanadaCoordinatesDecoder(),
+          );
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return CanadaGeometry(type: type!, coordinates: coordinates);
+    return CanadaGeometry(type: _$v$Type!, coordinates: _$v$Coordinates);
   }
 
   @override
-  int encodedFieldCount(CanadaGeometry instance) => 2;
+  int encodedFieldCount(CanadaGeometry _$instance) => 2;
 
   @override
-  void encodeFields(CanadaGeometry instance, KeyedEncoder keyed) {
-    keyed.encodeString(_$CanadaGeometrySchema.nameType, instance.type);
-    keyed.encodeValue(
-      _$CanadaGeometrySchema.nameCoordinates,
-      instance.coordinates,
+  void encodeFields(CanadaGeometry _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeString(_$CanadaGeometrySchema._$name$Type, _$instance.type);
+    _$keyed.encodeValue(
+      _$CanadaGeometrySchema._$name$Coordinates,
+      _$instance.coordinates,
       const CanadaCoordinatesDecoder(),
     );
   }
 
   @override
-  void encode(CanadaGeometry instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 2));
+  void encode(CanadaGeometry _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 2));
   }
 }
 
@@ -195,39 +182,40 @@ final class CanadaGeometryCodable implements KeyedCodable<CanadaGeometry> {
 // =============================================================================
 extension type const _$CanadaFeatureSchema(int _value) {
   // String Name Constants
-  static const String nameType = 'type';
-  static const String nameProperties = 'properties';
-  static const String nameGeometry = 'geometry';
+  static const String _$name$Type = 'type';
+  static const String _$name$Properties = 'properties';
+  static const String _$name$Geometry = 'geometry';
 
   // Key Indices for selectKeyIndex()
-  static const int keyType = 0;
-  static const int keyProperties = 1;
-  static const int keyGeometry = 2;
+  static const int _$key$Type = 0;
+  static const int _$key$Properties = 1;
+  static const int _$key$Geometry = 2;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$CanadaFeatureSchema.nameType,
-    _$CanadaFeatureSchema.nameProperties,
-    _$CanadaFeatureSchema.nameGeometry,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$CanadaFeatureSchema._$name$Type,
+    _$CanadaFeatureSchema._$name$Properties,
+    _$CanadaFeatureSchema._$name$Geometry,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CanadaFeatureSchema none = _$CanadaFeatureSchema(0);
-  static const int _typeBit = 1 << 0;
-  static const _$CanadaFeatureSchema type = _$CanadaFeatureSchema(_typeBit);
-  static const int _propertiesBit = 1 << 1;
-  static const _$CanadaFeatureSchema properties = _$CanadaFeatureSchema(
-    _propertiesBit,
+  static const _$CanadaFeatureSchema _$none = _$CanadaFeatureSchema(0);
+  static const int _$bit$Type = 1 << 0;
+  static const _$CanadaFeatureSchema _$flag$Type = _$CanadaFeatureSchema(
+    _$bit$Type,
   );
-  static const int _geometryBit = 1 << 2;
-  static const _$CanadaFeatureSchema geometry = _$CanadaFeatureSchema(
-    _geometryBit,
+  static const int _$bit$Properties = 1 << 1;
+  static const _$CanadaFeatureSchema _$flag$Properties = _$CanadaFeatureSchema(
+    _$bit$Properties,
+  );
+  static const int _$bit$Geometry = 1 << 2;
+  static const _$CanadaFeatureSchema _$flag$Geometry = _$CanadaFeatureSchema(
+    _$bit$Geometry,
   );
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$CanadaFeatureSchema golden = _$CanadaFeatureSchema(
-    _typeBit | _propertiesBit | _geometryBit,
+  static const _$CanadaFeatureSchema _$golden = _$CanadaFeatureSchema(
+    _$bit$Type | _$bit$Properties | _$bit$Geometry,
   );
 
   @pragma('vm:prefer-inline')
@@ -236,26 +224,26 @@ extension type const _$CanadaFeatureSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _typeBit) == 0) {
-      missing.add(nameType);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Type) == 0) {
+      _$missing.add(_$name$Type);
     }
-    if ((_value & _propertiesBit) == 0) {
-      missing.add(nameProperties);
+    if ((_value & _$bit$Properties) == 0) {
+      _$missing.add(_$name$Properties);
     }
-    if ((_value & _geometryBit) == 0) {
-      missing.add(nameGeometry);
+    if ((_value & _$bit$Geometry) == 0) {
+      _$missing.add(_$name$Geometry);
     }
     throw CodableException(
-      'Missing required fields for CanadaFeature: ${missing.join(", ")}',
+      'Missing required fields for CanadaFeature: ${_$missing.join(", ")}',
     );
   }
 }
@@ -267,78 +255,76 @@ final class CanadaFeatureCodable implements KeyedCodable<CanadaFeature> {
   const CanadaFeatureCodable();
 
   @override
-  CanadaFeature decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$CanadaFeatureSchema.keyOptions);
+  CanadaFeature decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$CanadaFeatureSchema._$keyOptions,
+    );
 
-    String? type;
-    CanadaProperties? properties;
-    CanadaGeometry? geometry;
-    var seen = _$CanadaFeatureSchema.none;
+    String? _$v$Type;
+    CanadaProperties? _$v$Properties;
+    CanadaGeometry? _$v$Geometry;
+    var _$seen = _$CanadaFeatureSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$CanadaFeatureSchema.keyOptions)) {
-        case _$CanadaFeatureSchema.keyType:
-          if ((seen._value & _$CanadaFeatureSchema.type._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$CanadaFeatureSchema._$keyOptions)) {
+        case _$CanadaFeatureSchema._$key$Type:
+          if ((_$seen._value & _$CanadaFeatureSchema._$bit$Type) != 0) {
             throw const CodableException('Duplicate field "type"');
           }
-          type = keyed.readString();
-          seen |= _$CanadaFeatureSchema.type;
-          break;
-        case _$CanadaFeatureSchema.keyProperties:
-          if ((seen._value & _$CanadaFeatureSchema.properties._value) != 0) {
+          _$v$Type = _$keyed.readString();
+          _$seen |= _$CanadaFeatureSchema._$flag$Type;
+        case _$CanadaFeatureSchema._$key$Properties:
+          if ((_$seen._value & _$CanadaFeatureSchema._$bit$Properties) != 0) {
             throw const CodableException('Duplicate field "properties"');
           }
-          properties = const CanadaPropertiesCodable().decode(
-            keyed.nestedDecoder(),
+          _$v$Properties = const CanadaPropertiesCodable().decode(
+            _$keyed.nestedDecoder(),
           );
-          seen |= _$CanadaFeatureSchema.properties;
-          break;
-        case _$CanadaFeatureSchema.keyGeometry:
-          if ((seen._value & _$CanadaFeatureSchema.geometry._value) != 0) {
+          _$seen |= _$CanadaFeatureSchema._$flag$Properties;
+        case _$CanadaFeatureSchema._$key$Geometry:
+          if ((_$seen._value & _$CanadaFeatureSchema._$bit$Geometry) != 0) {
             throw const CodableException('Duplicate field "geometry"');
           }
-          geometry = const CanadaGeometryCodable().decode(
-            keyed.nestedDecoder(),
+          _$v$Geometry = const CanadaGeometryCodable().decode(
+            _$keyed.nestedDecoder(),
           );
-          seen |= _$CanadaFeatureSchema.geometry;
-          break;
+          _$seen |= _$CanadaFeatureSchema._$flag$Geometry;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
     return CanadaFeature(
-      type: type!,
-      properties: properties!,
-      geometry: geometry!,
+      type: _$v$Type!,
+      properties: _$v$Properties!,
+      geometry: _$v$Geometry!,
     );
   }
 
   @override
-  int encodedFieldCount(CanadaFeature instance) => 3;
+  int encodedFieldCount(CanadaFeature _$instance) => 3;
 
   @override
-  void encodeFields(CanadaFeature instance, KeyedEncoder keyed) {
-    keyed.encodeString(_$CanadaFeatureSchema.nameType, instance.type);
-    keyed.encodeValue(
-      _$CanadaFeatureSchema.nameProperties,
-      instance.properties,
+  void encodeFields(CanadaFeature _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeString(_$CanadaFeatureSchema._$name$Type, _$instance.type);
+    _$keyed.encodeValue(
+      _$CanadaFeatureSchema._$name$Properties,
+      _$instance.properties,
       const CanadaPropertiesCodable(),
     );
-    keyed.encodeValue(
-      _$CanadaFeatureSchema.nameGeometry,
-      instance.geometry,
+    _$keyed.encodeValue(
+      _$CanadaFeatureSchema._$name$Geometry,
+      _$instance.geometry,
       const CanadaGeometryCodable(),
     );
   }
 
   @override
-  void encode(CanadaFeature instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 3));
+  void encode(CanadaFeature _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 3));
   }
 }
 
@@ -347,30 +333,29 @@ final class CanadaFeatureCodable implements KeyedCodable<CanadaFeature> {
 // =============================================================================
 extension type const _$CanadaFeatureCollectionSchema(int _value) {
   // String Name Constants
-  static const String nameType = 'type';
-  static const String nameFeatures = 'features';
+  static const String _$name$Type = 'type';
+  static const String _$name$Features = 'features';
 
   // Key Indices for selectKeyIndex()
-  static const int keyType = 0;
-  static const int keyFeatures = 1;
+  static const int _$key$Type = 0;
+  static const int _$key$Features = 1;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$CanadaFeatureCollectionSchema.nameType,
-    _$CanadaFeatureCollectionSchema.nameFeatures,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$CanadaFeatureCollectionSchema._$name$Type,
+    _$CanadaFeatureCollectionSchema._$name$Features,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CanadaFeatureCollectionSchema none =
+  static const _$CanadaFeatureCollectionSchema _$none =
       _$CanadaFeatureCollectionSchema(0);
-  static const int _typeBit = 1 << 0;
-  static const _$CanadaFeatureCollectionSchema type =
-      _$CanadaFeatureCollectionSchema(_typeBit);
+  static const int _$bit$Type = 1 << 0;
+  static const _$CanadaFeatureCollectionSchema _$flag$Type =
+      _$CanadaFeatureCollectionSchema(_$bit$Type);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$CanadaFeatureCollectionSchema golden =
-      _$CanadaFeatureCollectionSchema(_typeBit);
+  static const _$CanadaFeatureCollectionSchema _$golden =
+      _$CanadaFeatureCollectionSchema(_$bit$Type);
 
   @pragma('vm:prefer-inline')
   _$CanadaFeatureCollectionSchema operator |(
@@ -379,20 +364,20 @@ extension type const _$CanadaFeatureCollectionSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _typeBit) == 0) {
-      missing.add(nameType);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Type) == 0) {
+      _$missing.add(_$name$Type);
     }
     throw CodableException(
-      'Missing required fields for CanadaFeatureCollection: ${missing.join(", ")}',
+      'Missing required fields for CanadaFeatureCollection: ${_$missing.join(", ")}',
     );
   }
 }
@@ -405,59 +390,59 @@ final class CanadaFeatureCollectionCodable
   const CanadaFeatureCollectionCodable();
 
   @override
-  CanadaFeatureCollection decode(Decoder decoder) {
-    final keyed = decoder.keyed(
-      options: _$CanadaFeatureCollectionSchema.keyOptions,
+  CanadaFeatureCollection decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$CanadaFeatureCollectionSchema._$keyOptions,
     );
 
-    String? type;
-    List<CanadaFeature> features = const [];
-    var seen = _$CanadaFeatureCollectionSchema.none;
+    String? _$v$Type;
+    List<CanadaFeature> _$v$Features = const [];
+    var _$seen = _$CanadaFeatureCollectionSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(
-        _$CanadaFeatureCollectionSchema.keyOptions,
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(
+        _$CanadaFeatureCollectionSchema._$keyOptions,
       )) {
-        case _$CanadaFeatureCollectionSchema.keyType:
-          if ((seen._value & _$CanadaFeatureCollectionSchema.type._value) !=
+        case _$CanadaFeatureCollectionSchema._$key$Type:
+          if ((_$seen._value & _$CanadaFeatureCollectionSchema._$bit$Type) !=
               0) {
             throw const CodableException('Duplicate field "type"');
           }
-          type = keyed.readString();
-          seen |= _$CanadaFeatureCollectionSchema.type;
-          break;
-        case _$CanadaFeatureCollectionSchema.keyFeatures:
-          features = const CanadaFeatureCodable().decodeList(
-            keyed.nestedDecoder(),
+          _$v$Type = _$keyed.readString();
+          _$seen |= _$CanadaFeatureCollectionSchema._$flag$Type;
+        case _$CanadaFeatureCollectionSchema._$key$Features:
+          _$v$Features = const CanadaFeatureCodable().decodeList(
+            _$keyed.nestedDecoder(),
           );
-          break;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return CanadaFeatureCollection(type: type!, features: features);
+    return CanadaFeatureCollection(type: _$v$Type!, features: _$v$Features);
   }
 
   @override
-  int encodedFieldCount(CanadaFeatureCollection instance) => 2;
+  int encodedFieldCount(CanadaFeatureCollection _$instance) => 2;
 
   @override
-  void encodeFields(CanadaFeatureCollection instance, KeyedEncoder keyed) {
-    keyed.encodeString(_$CanadaFeatureCollectionSchema.nameType, instance.type);
-    keyed.encodeList(
-      _$CanadaFeatureCollectionSchema.nameFeatures,
-      instance.features,
+  void encodeFields(CanadaFeatureCollection _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeString(
+      _$CanadaFeatureCollectionSchema._$name$Type,
+      _$instance.type,
+    );
+    _$keyed.encodeList(
+      _$CanadaFeatureCollectionSchema._$name$Features,
+      _$instance.features,
       const CanadaFeatureCodable(),
     );
   }
 
   @override
-  void encode(CanadaFeatureCollection instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 2));
+  void encode(CanadaFeatureCollection _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 2));
   }
 }

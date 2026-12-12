@@ -8,16 +8,16 @@ part of 'polymorphic_example.dart';
 // CodableGenerator
 // **************************************************************************
 
-// ignore_for_file: omit_local_variable_types
+// ignore_for_file: type=lint
 
 // =============================================================================
 // 1. Polymorphic Schema Descriptor for Vehicle
 // =============================================================================
 extension type const _$VehicleSchema(int _value) {
-  static const String discriminatorKey = 'type';
-  static const String subtypeCar = 'car';
-  static const String subtypeBicycle = 'bicycle';
-  static const String subtypeCargoVan = 'cargo_van';
+  static const String _$discriminatorKey = 'type';
+  static const String _$subtype$Car = 'car';
+  static const String _$subtype$Bicycle = 'bicycle';
+  static const String _$subtype$CargoVan = 'cargo_van';
 }
 
 // =============================================================================
@@ -27,87 +27,92 @@ final class VehicleCodable implements KeyedCodable<Vehicle> {
   const VehicleCodable();
 
   @override
-  Vehicle decode(Decoder decoder) {
-    final mapped = decoder.mapped();
-    if (!mapped.containsKey(_$VehicleSchema.discriminatorKey) ||
-        mapped.isNull(_$VehicleSchema.discriminatorKey)) {
-      throw CodableException.missingKey(_$VehicleSchema.discriminatorKey);
+  Vehicle decode(Decoder _$decoder) {
+    final _$mapped = _$decoder.mapped();
+    if (!_$mapped.containsKey(_$VehicleSchema._$discriminatorKey) ||
+        _$mapped.isNull(_$VehicleSchema._$discriminatorKey)) {
+      throw CodableException.missingKey(_$VehicleSchema._$discriminatorKey);
     }
-    final discriminator = mapped.readString(_$VehicleSchema.discriminatorKey);
-    return switch (discriminator) {
-      _$VehicleSchema.subtypeCar => const CarCodable().decode(decoder),
-      _$VehicleSchema.subtypeBicycle => const BicycleCodable().decode(decoder),
-      _$VehicleSchema.subtypeCargoVan => const CargoVanCodable().decode(
-        decoder,
+    final _$discriminator = _$mapped.readString(
+      _$VehicleSchema._$discriminatorKey,
+    );
+    return switch (_$discriminator) {
+      _$VehicleSchema._$subtype$Car => const CarCodable().decode(_$decoder),
+      _$VehicleSchema._$subtype$Bicycle => const BicycleCodable().decode(
+        _$decoder,
+      ),
+      _$VehicleSchema._$subtype$CargoVan => const CargoVanCodable().decode(
+        _$decoder,
       ),
       _ => throw CodableException.unknownSubtype(
-        discriminatorKey: _$VehicleSchema.discriminatorKey,
-        subtypeValue: discriminator,
+        discriminatorKey: _$VehicleSchema._$discriminatorKey,
+        subtypeValue: _$discriminator,
       ),
     };
   }
 
   @override
-  int encodedFieldCount(Vehicle instance) => switch (instance) {
-    final Car sub => 1 + const CarCodable().encodedFieldCount(sub),
-    final Bicycle sub => 1 + const BicycleCodable().encodedFieldCount(sub),
-    final CargoVan sub => 1 + const CargoVanCodable().encodedFieldCount(sub),
+  int encodedFieldCount(Vehicle _$instance) => switch (_$instance) {
+    final Car _$sub => 1 + const CarCodable().encodedFieldCount(_$sub),
+    final Bicycle _$sub => 1 + const BicycleCodable().encodedFieldCount(_$sub),
+    final CargoVan _$sub =>
+      1 + const CargoVanCodable().encodedFieldCount(_$sub),
   };
 
   @override
-  void encodeFields(Vehicle instance, KeyedEncoder keyed) {
-    switch (instance) {
-      case final Car sub:
-        keyed.encodeString(
-          _$VehicleSchema.discriminatorKey,
-          _$VehicleSchema.subtypeCar,
+  void encodeFields(Vehicle _$instance, KeyedEncoder _$keyed) {
+    switch (_$instance) {
+      case final Car _$sub:
+        _$keyed.encodeString(
+          _$VehicleSchema._$discriminatorKey,
+          _$VehicleSchema._$subtype$Car,
         );
-        const CarCodable().encodeFields(sub, keyed);
-      case final Bicycle sub:
-        keyed.encodeString(
-          _$VehicleSchema.discriminatorKey,
-          _$VehicleSchema.subtypeBicycle,
+        const CarCodable().encodeFields(_$sub, _$keyed);
+      case final Bicycle _$sub:
+        _$keyed.encodeString(
+          _$VehicleSchema._$discriminatorKey,
+          _$VehicleSchema._$subtype$Bicycle,
         );
-        const BicycleCodable().encodeFields(sub, keyed);
-      case final CargoVan sub:
-        keyed.encodeString(
-          _$VehicleSchema.discriminatorKey,
-          _$VehicleSchema.subtypeCargoVan,
+        const BicycleCodable().encodeFields(_$sub, _$keyed);
+      case final CargoVan _$sub:
+        _$keyed.encodeString(
+          _$VehicleSchema._$discriminatorKey,
+          _$VehicleSchema._$subtype$CargoVan,
         );
-        const CargoVanCodable().encodeFields(sub, keyed);
+        const CargoVanCodable().encodeFields(_$sub, _$keyed);
     }
   }
 
   @override
-  void encode(Vehicle instance, Encoder encoder) {
-    switch (instance) {
-      case final Car sub:
-        final keyed = encoder.keyed(
-          length: 1 + const CarCodable().encodedFieldCount(sub),
+  void encode(Vehicle _$instance, Encoder _$encoder) {
+    switch (_$instance) {
+      case final Car _$sub:
+        final _$keyed = _$encoder.keyed(
+          length: 1 + const CarCodable().encodedFieldCount(_$sub),
         );
-        keyed.encodeString(
-          _$VehicleSchema.discriminatorKey,
-          _$VehicleSchema.subtypeCar,
+        _$keyed.encodeString(
+          _$VehicleSchema._$discriminatorKey,
+          _$VehicleSchema._$subtype$Car,
         );
-        const CarCodable().encodeFields(sub, keyed);
-      case final Bicycle sub:
-        final keyed = encoder.keyed(
-          length: 1 + const BicycleCodable().encodedFieldCount(sub),
+        const CarCodable().encodeFields(_$sub, _$keyed);
+      case final Bicycle _$sub:
+        final _$keyed = _$encoder.keyed(
+          length: 1 + const BicycleCodable().encodedFieldCount(_$sub),
         );
-        keyed.encodeString(
-          _$VehicleSchema.discriminatorKey,
-          _$VehicleSchema.subtypeBicycle,
+        _$keyed.encodeString(
+          _$VehicleSchema._$discriminatorKey,
+          _$VehicleSchema._$subtype$Bicycle,
         );
-        const BicycleCodable().encodeFields(sub, keyed);
-      case final CargoVan sub:
-        final keyed = encoder.keyed(
-          length: 1 + const CargoVanCodable().encodedFieldCount(sub),
+        const BicycleCodable().encodeFields(_$sub, _$keyed);
+      case final CargoVan _$sub:
+        final _$keyed = _$encoder.keyed(
+          length: 1 + const CargoVanCodable().encodedFieldCount(_$sub),
         );
-        keyed.encodeString(
-          _$VehicleSchema.discriminatorKey,
-          _$VehicleSchema.subtypeCargoVan,
+        _$keyed.encodeString(
+          _$VehicleSchema._$discriminatorKey,
+          _$VehicleSchema._$subtype$CargoVan,
         );
-        const CargoVanCodable().encodeFields(sub, keyed);
+        const CargoVanCodable().encodeFields(_$sub, _$keyed);
     }
   }
 }
@@ -117,29 +122,28 @@ final class VehicleCodable implements KeyedCodable<Vehicle> {
 // =============================================================================
 extension type const _$CarSchema(int _value) {
   // String Name Constants
-  static const String nameMaxSpeed = 'maxSpeed';
-  static const String nameDoors = 'doors';
+  static const String _$name$MaxSpeed = 'maxSpeed';
+  static const String _$name$Doors = 'doors';
 
   // Key Indices for selectKeyIndex()
-  static const int keyMaxSpeed = 0;
-  static const int keyDoors = 1;
+  static const int _$key$MaxSpeed = 0;
+  static const int _$key$Doors = 1;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$CarSchema.nameMaxSpeed,
-    _$CarSchema.nameDoors,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$CarSchema._$name$MaxSpeed,
+    _$CarSchema._$name$Doors,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CarSchema none = _$CarSchema(0);
-  static const int _maxSpeedBit = 1 << 0;
-  static const _$CarSchema maxSpeed = _$CarSchema(_maxSpeedBit);
-  static const int _doorsBit = 1 << 1;
-  static const _$CarSchema doors = _$CarSchema(_doorsBit);
+  static const _$CarSchema _$none = _$CarSchema(0);
+  static const int _$bit$MaxSpeed = 1 << 0;
+  static const _$CarSchema _$flag$MaxSpeed = _$CarSchema(_$bit$MaxSpeed);
+  static const int _$bit$Doors = 1 << 1;
+  static const _$CarSchema _$flag$Doors = _$CarSchema(_$bit$Doors);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$CarSchema golden = _$CarSchema(_maxSpeedBit | _doorsBit);
+  static const _$CarSchema _$golden = _$CarSchema(_$bit$MaxSpeed | _$bit$Doors);
 
   @pragma('vm:prefer-inline')
   _$CarSchema operator |(_$CarSchema other) =>
@@ -147,23 +151,23 @@ extension type const _$CarSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _maxSpeedBit) == 0) {
-      missing.add(nameMaxSpeed);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$MaxSpeed) == 0) {
+      _$missing.add(_$name$MaxSpeed);
     }
-    if ((_value & _doorsBit) == 0) {
-      missing.add(nameDoors);
+    if ((_value & _$bit$Doors) == 0) {
+      _$missing.add(_$name$Doors);
     }
     throw CodableException(
-      'Missing required fields for Car: ${missing.join(", ")}',
+      'Missing required fields for Car: ${_$missing.join(", ")}',
     );
   }
 }
@@ -175,53 +179,50 @@ final class CarCodable implements KeyedCodable<Car> {
   const CarCodable();
 
   @override
-  Car decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$CarSchema.keyOptions);
+  Car decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$CarSchema._$keyOptions);
 
-    int? maxSpeed;
-    int? doors;
-    var seen = _$CarSchema.none;
+    int? _$v$MaxSpeed;
+    int? _$v$Doors;
+    var _$seen = _$CarSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$CarSchema.keyOptions)) {
-        case _$CarSchema.keyMaxSpeed:
-          if ((seen._value & _$CarSchema.maxSpeed._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$CarSchema._$keyOptions)) {
+        case _$CarSchema._$key$MaxSpeed:
+          if ((_$seen._value & _$CarSchema._$bit$MaxSpeed) != 0) {
             throw const CodableException('Duplicate field "maxSpeed"');
           }
-          maxSpeed = keyed.readInt();
-          seen |= _$CarSchema.maxSpeed;
-          break;
-        case _$CarSchema.keyDoors:
-          if ((seen._value & _$CarSchema.doors._value) != 0) {
+          _$v$MaxSpeed = _$keyed.readInt();
+          _$seen |= _$CarSchema._$flag$MaxSpeed;
+        case _$CarSchema._$key$Doors:
+          if ((_$seen._value & _$CarSchema._$bit$Doors) != 0) {
             throw const CodableException('Duplicate field "doors"');
           }
-          doors = keyed.readInt();
-          seen |= _$CarSchema.doors;
-          break;
+          _$v$Doors = _$keyed.readInt();
+          _$seen |= _$CarSchema._$flag$Doors;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return Car(maxSpeed: maxSpeed!, doors: doors!);
+    return Car(maxSpeed: _$v$MaxSpeed!, doors: _$v$Doors!);
   }
 
   @override
-  int encodedFieldCount(Car instance) => 2;
+  int encodedFieldCount(Car _$instance) => 2;
 
   @override
-  void encodeFields(Car instance, KeyedEncoder keyed) {
-    keyed.encodeInt(_$CarSchema.nameMaxSpeed, instance.maxSpeed);
-    keyed.encodeInt(_$CarSchema.nameDoors, instance.doors);
+  void encodeFields(Car _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeInt(_$CarSchema._$name$MaxSpeed, _$instance.maxSpeed);
+    _$keyed.encodeInt(_$CarSchema._$name$Doors, _$instance.doors);
   }
 
   @override
-  void encode(Car instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 2));
+  void encode(Car _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 2));
   }
 }
 
@@ -230,30 +231,31 @@ final class CarCodable implements KeyedCodable<Car> {
 // =============================================================================
 extension type const _$BicycleSchema(int _value) {
   // String Name Constants
-  static const String nameMaxSpeed = 'maxSpeed';
-  static const String nameHasBell = 'hasBell';
+  static const String _$name$MaxSpeed = 'maxSpeed';
+  static const String _$name$HasBell = 'hasBell';
 
   // Key Indices for selectKeyIndex()
-  static const int keyMaxSpeed = 0;
-  static const int keyHasBell = 1;
+  static const int _$key$MaxSpeed = 0;
+  static const int _$key$HasBell = 1;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$BicycleSchema.nameMaxSpeed,
-    _$BicycleSchema.nameHasBell,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$BicycleSchema._$name$MaxSpeed,
+    _$BicycleSchema._$name$HasBell,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$BicycleSchema none = _$BicycleSchema(0);
-  static const int _maxSpeedBit = 1 << 0;
-  static const _$BicycleSchema maxSpeed = _$BicycleSchema(_maxSpeedBit);
-  static const int _hasBellBit = 1 << 1;
-  static const _$BicycleSchema hasBell = _$BicycleSchema(_hasBellBit);
+  static const _$BicycleSchema _$none = _$BicycleSchema(0);
+  static const int _$bit$MaxSpeed = 1 << 0;
+  static const _$BicycleSchema _$flag$MaxSpeed = _$BicycleSchema(
+    _$bit$MaxSpeed,
+  );
+  static const int _$bit$HasBell = 1 << 1;
+  static const _$BicycleSchema _$flag$HasBell = _$BicycleSchema(_$bit$HasBell);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$BicycleSchema golden = _$BicycleSchema(
-    _maxSpeedBit | _hasBellBit,
+  static const _$BicycleSchema _$golden = _$BicycleSchema(
+    _$bit$MaxSpeed | _$bit$HasBell,
   );
 
   @pragma('vm:prefer-inline')
@@ -262,23 +264,23 @@ extension type const _$BicycleSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _maxSpeedBit) == 0) {
-      missing.add(nameMaxSpeed);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$MaxSpeed) == 0) {
+      _$missing.add(_$name$MaxSpeed);
     }
-    if ((_value & _hasBellBit) == 0) {
-      missing.add(nameHasBell);
+    if ((_value & _$bit$HasBell) == 0) {
+      _$missing.add(_$name$HasBell);
     }
     throw CodableException(
-      'Missing required fields for Bicycle: ${missing.join(", ")}',
+      'Missing required fields for Bicycle: ${_$missing.join(", ")}',
     );
   }
 }
@@ -290,53 +292,50 @@ final class BicycleCodable implements KeyedCodable<Bicycle> {
   const BicycleCodable();
 
   @override
-  Bicycle decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$BicycleSchema.keyOptions);
+  Bicycle decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$BicycleSchema._$keyOptions);
 
-    int? maxSpeed;
-    bool? hasBell;
-    var seen = _$BicycleSchema.none;
+    int? _$v$MaxSpeed;
+    bool? _$v$HasBell;
+    var _$seen = _$BicycleSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$BicycleSchema.keyOptions)) {
-        case _$BicycleSchema.keyMaxSpeed:
-          if ((seen._value & _$BicycleSchema.maxSpeed._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$BicycleSchema._$keyOptions)) {
+        case _$BicycleSchema._$key$MaxSpeed:
+          if ((_$seen._value & _$BicycleSchema._$bit$MaxSpeed) != 0) {
             throw const CodableException('Duplicate field "maxSpeed"');
           }
-          maxSpeed = keyed.readInt();
-          seen |= _$BicycleSchema.maxSpeed;
-          break;
-        case _$BicycleSchema.keyHasBell:
-          if ((seen._value & _$BicycleSchema.hasBell._value) != 0) {
+          _$v$MaxSpeed = _$keyed.readInt();
+          _$seen |= _$BicycleSchema._$flag$MaxSpeed;
+        case _$BicycleSchema._$key$HasBell:
+          if ((_$seen._value & _$BicycleSchema._$bit$HasBell) != 0) {
             throw const CodableException('Duplicate field "hasBell"');
           }
-          hasBell = keyed.readBool();
-          seen |= _$BicycleSchema.hasBell;
-          break;
+          _$v$HasBell = _$keyed.readBool();
+          _$seen |= _$BicycleSchema._$flag$HasBell;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return Bicycle(maxSpeed: maxSpeed!, hasBell: hasBell!);
+    return Bicycle(maxSpeed: _$v$MaxSpeed!, hasBell: _$v$HasBell!);
   }
 
   @override
-  int encodedFieldCount(Bicycle instance) => 2;
+  int encodedFieldCount(Bicycle _$instance) => 2;
 
   @override
-  void encodeFields(Bicycle instance, KeyedEncoder keyed) {
-    keyed.encodeInt(_$BicycleSchema.nameMaxSpeed, instance.maxSpeed);
-    keyed.encodeBool(_$BicycleSchema.nameHasBell, instance.hasBell);
+  void encodeFields(Bicycle _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeInt(_$BicycleSchema._$name$MaxSpeed, _$instance.maxSpeed);
+    _$keyed.encodeBool(_$BicycleSchema._$name$HasBell, _$instance.hasBell);
   }
 
   @override
-  void encode(Bicycle instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 2));
+  void encode(Bicycle _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 2));
   }
 }
 
@@ -345,30 +344,33 @@ final class BicycleCodable implements KeyedCodable<Bicycle> {
 // =============================================================================
 extension type const _$CargoVanSchema(int _value) {
   // String Name Constants
-  static const String nameMaxSpeed = 'maxSpeed';
-  static const String namePayloadTons = 'payloadTons';
+  static const String _$name$MaxSpeed = 'maxSpeed';
+  static const String _$name$PayloadTons = 'payloadTons';
 
   // Key Indices for selectKeyIndex()
-  static const int keyMaxSpeed = 0;
-  static const int keyPayloadTons = 1;
+  static const int _$key$MaxSpeed = 0;
+  static const int _$key$PayloadTons = 1;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$CargoVanSchema.nameMaxSpeed,
-    _$CargoVanSchema.namePayloadTons,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$CargoVanSchema._$name$MaxSpeed,
+    _$CargoVanSchema._$name$PayloadTons,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CargoVanSchema none = _$CargoVanSchema(0);
-  static const int _maxSpeedBit = 1 << 0;
-  static const _$CargoVanSchema maxSpeed = _$CargoVanSchema(_maxSpeedBit);
-  static const int _payloadTonsBit = 1 << 1;
-  static const _$CargoVanSchema payloadTons = _$CargoVanSchema(_payloadTonsBit);
+  static const _$CargoVanSchema _$none = _$CargoVanSchema(0);
+  static const int _$bit$MaxSpeed = 1 << 0;
+  static const _$CargoVanSchema _$flag$MaxSpeed = _$CargoVanSchema(
+    _$bit$MaxSpeed,
+  );
+  static const int _$bit$PayloadTons = 1 << 1;
+  static const _$CargoVanSchema _$flag$PayloadTons = _$CargoVanSchema(
+    _$bit$PayloadTons,
+  );
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$CargoVanSchema golden = _$CargoVanSchema(
-    _maxSpeedBit | _payloadTonsBit,
+  static const _$CargoVanSchema _$golden = _$CargoVanSchema(
+    _$bit$MaxSpeed | _$bit$PayloadTons,
   );
 
   @pragma('vm:prefer-inline')
@@ -377,23 +379,23 @@ extension type const _$CargoVanSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _maxSpeedBit) == 0) {
-      missing.add(nameMaxSpeed);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$MaxSpeed) == 0) {
+      _$missing.add(_$name$MaxSpeed);
     }
-    if ((_value & _payloadTonsBit) == 0) {
-      missing.add(namePayloadTons);
+    if ((_value & _$bit$PayloadTons) == 0) {
+      _$missing.add(_$name$PayloadTons);
     }
     throw CodableException(
-      'Missing required fields for CargoVan: ${missing.join(", ")}',
+      'Missing required fields for CargoVan: ${_$missing.join(", ")}',
     );
   }
 }
@@ -405,52 +407,52 @@ final class CargoVanCodable implements KeyedCodable<CargoVan> {
   const CargoVanCodable();
 
   @override
-  CargoVan decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$CargoVanSchema.keyOptions);
+  CargoVan decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$CargoVanSchema._$keyOptions);
 
-    int? maxSpeed;
-    double? payloadTons;
-    var seen = _$CargoVanSchema.none;
+    int? _$v$MaxSpeed;
+    double? _$v$PayloadTons;
+    var _$seen = _$CargoVanSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$CargoVanSchema.keyOptions)) {
-        case _$CargoVanSchema.keyMaxSpeed:
-          if ((seen._value & _$CargoVanSchema.maxSpeed._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$CargoVanSchema._$keyOptions)) {
+        case _$CargoVanSchema._$key$MaxSpeed:
+          if ((_$seen._value & _$CargoVanSchema._$bit$MaxSpeed) != 0) {
             throw const CodableException('Duplicate field "maxSpeed"');
           }
-          maxSpeed = keyed.readInt();
-          seen |= _$CargoVanSchema.maxSpeed;
-          break;
-        case _$CargoVanSchema.keyPayloadTons:
-          if ((seen._value & _$CargoVanSchema.payloadTons._value) != 0) {
+          _$v$MaxSpeed = _$keyed.readInt();
+          _$seen |= _$CargoVanSchema._$flag$MaxSpeed;
+        case _$CargoVanSchema._$key$PayloadTons:
+          if ((_$seen._value & _$CargoVanSchema._$bit$PayloadTons) != 0) {
             throw const CodableException('Duplicate field "payloadTons"');
           }
-          payloadTons = keyed.readDouble();
-          seen |= _$CargoVanSchema.payloadTons;
-          break;
+          _$v$PayloadTons = _$keyed.readDouble();
+          _$seen |= _$CargoVanSchema._$flag$PayloadTons;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return CargoVan(maxSpeed: maxSpeed!, payloadTons: payloadTons!);
+    return CargoVan(maxSpeed: _$v$MaxSpeed!, payloadTons: _$v$PayloadTons!);
   }
 
   @override
-  int encodedFieldCount(CargoVan instance) => 2;
+  int encodedFieldCount(CargoVan _$instance) => 2;
 
   @override
-  void encodeFields(CargoVan instance, KeyedEncoder keyed) {
-    keyed.encodeInt(_$CargoVanSchema.nameMaxSpeed, instance.maxSpeed);
-    keyed.encodeDouble(_$CargoVanSchema.namePayloadTons, instance.payloadTons);
+  void encodeFields(CargoVan _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeInt(_$CargoVanSchema._$name$MaxSpeed, _$instance.maxSpeed);
+    _$keyed.encodeDouble(
+      _$CargoVanSchema._$name$PayloadTons,
+      _$instance.payloadTons,
+    );
   }
 
   @override
-  void encode(CargoVan instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 2));
+  void encode(CargoVan _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 2));
   }
 }

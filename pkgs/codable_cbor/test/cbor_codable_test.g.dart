@@ -8,57 +8,50 @@ part of 'cbor_codable_test.dart';
 // CodableGenerator
 // **************************************************************************
 
-// ignore_for_file: omit_local_variable_types
+// ignore_for_file: type=lint
 
 // =============================================================================
 // 1. Unified Schema Descriptor for CborEnvelope
 // =============================================================================
 extension type const _$CborEnvelopeSchema(int _value) {
   // String Name Constants
-  static const String nameId = 'id';
-  static const String namePriority = 'priority';
-  static const String nameBody = 'body';
-  static const String nameDigest = 'digest';
-  static const String nameHeaders = 'headers';
-  static const String nameMetrics = 'metrics';
+  static const String _$name$Id = 'id';
+  static const String _$name$Priority = 'priority';
+  static const String _$name$Body = 'body';
+  static const String _$name$Digest = 'digest';
+  static const String _$name$Headers = 'headers';
+  static const String _$name$Metrics = 'metrics';
 
   // Key Indices for selectKeyIndex()
-  static const int keyId = 0;
-  static const int keyPriority = 1;
-  static const int keyBody = 2;
-  static const int keyDigest = 3;
-  static const int keyHeaders = 4;
-  static const int keyMetrics = 5;
+  static const int _$key$Id = 0;
+  static const int _$key$Priority = 1;
+  static const int _$key$Body = 2;
+  static const int _$key$Digest = 3;
+  static const int _$key$Headers = 4;
+  static const int _$key$Metrics = 5;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$CborEnvelopeSchema.nameId,
-    _$CborEnvelopeSchema.namePriority,
-    _$CborEnvelopeSchema.nameBody,
-    _$CborEnvelopeSchema.nameDigest,
-    _$CborEnvelopeSchema.nameHeaders,
-    _$CborEnvelopeSchema.nameMetrics,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$CborEnvelopeSchema._$name$Id,
+    _$CborEnvelopeSchema._$name$Priority,
+    _$CborEnvelopeSchema._$name$Body,
+    _$CborEnvelopeSchema._$name$Digest,
+    _$CborEnvelopeSchema._$name$Headers,
+    _$CborEnvelopeSchema._$name$Metrics,
   ]);
-  static final KeyOptions keyOptions = options;
-
-  // Enum Options for priority
-  static final KeyOptions priorityEnumOptions = KeyOptions.of(const [
-    'low',
-    'normal',
-    'urgent',
-  ]);
-  static final KeyOptions priorityKeyOptions = priorityEnumOptions;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CborEnvelopeSchema none = _$CborEnvelopeSchema(0);
-  static const int _idBit = 1 << 0;
-  static const _$CborEnvelopeSchema id = _$CborEnvelopeSchema(_idBit);
-  static const int _bodyBit = 1 << 1;
-  static const _$CborEnvelopeSchema body = _$CborEnvelopeSchema(_bodyBit);
+  static const _$CborEnvelopeSchema _$none = _$CborEnvelopeSchema(0);
+  static const int _$bit$Id = 1 << 0;
+  static const _$CborEnvelopeSchema _$flag$Id = _$CborEnvelopeSchema(_$bit$Id);
+  static const int _$bit$Body = 1 << 1;
+  static const _$CborEnvelopeSchema _$flag$Body = _$CborEnvelopeSchema(
+    _$bit$Body,
+  );
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$CborEnvelopeSchema golden = _$CborEnvelopeSchema(
-    _idBit | _bodyBit,
+  static const _$CborEnvelopeSchema _$golden = _$CborEnvelopeSchema(
+    _$bit$Id | _$bit$Body,
   );
 
   @pragma('vm:prefer-inline')
@@ -67,25 +60,32 @@ extension type const _$CborEnvelopeSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _idBit) == 0) {
-      missing.add(nameId);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Id) == 0) {
+      _$missing.add(_$name$Id);
     }
-    if ((_value & _bodyBit) == 0) {
-      missing.add(nameBody);
+    if ((_value & _$bit$Body) == 0) {
+      _$missing.add(_$name$Body);
     }
     throw CodableException(
-      'Missing required fields for CborEnvelope: ${missing.join(", ")}',
+      'Missing required fields for CborEnvelope: ${_$missing.join(", ")}',
     );
   }
+
+  // Enum Options for FramePriority
+  static final KeyOptions _$enum$FramePriority = KeyOptions.of(const [
+    'low',
+    'normal',
+    'urgent',
+  ]);
 }
 
 // =============================================================================
@@ -95,139 +95,138 @@ final class CborEnvelopeCodable implements KeyedCodable<CborEnvelope> {
   const CborEnvelopeCodable();
 
   @override
-  CborEnvelope decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$CborEnvelopeSchema.keyOptions);
+  CborEnvelope decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$CborEnvelopeSchema._$keyOptions);
 
-    int? id;
-    FramePriority priority = FramePriority.normal;
-    Uint8List? body;
-    Uint8List? digest;
-    Map<int, String> headers = const {};
-    List<double> metrics = const [];
-    var seen = _$CborEnvelopeSchema.none;
+    int? _$v$Id;
+    FramePriority _$v$Priority = FramePriority.normal;
+    Uint8List? _$v$Body;
+    Uint8List? _$v$Digest;
+    Map<int, String> _$v$Headers = const {};
+    List<double> _$v$Metrics = const [];
+    var _$seen = _$CborEnvelopeSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$CborEnvelopeSchema.keyOptions)) {
-        case _$CborEnvelopeSchema.keyId:
-          if ((seen._value & _$CborEnvelopeSchema.id._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$CborEnvelopeSchema._$keyOptions)) {
+        case _$CborEnvelopeSchema._$key$Id:
+          if ((_$seen._value & _$CborEnvelopeSchema._$bit$Id) != 0) {
             throw const CodableException('Duplicate field "id"');
           }
-          id = keyed.readInt();
-          seen |= _$CborEnvelopeSchema.id;
-          break;
-        case _$CborEnvelopeSchema.keyPriority:
-          final enumIndex = keyed.selectStringIndex(
-            _$CborEnvelopeSchema.priorityKeyOptions,
+          _$v$Id = _$keyed.readInt();
+          _$seen |= _$CborEnvelopeSchema._$flag$Id;
+        case _$CborEnvelopeSchema._$key$Priority:
+          final _$enumIndex = _$keyed.selectStringIndex(
+            _$CborEnvelopeSchema._$enum$FramePriority,
           );
-          if (enumIndex >= 0 && enumIndex < FramePriority.values.length) {
-            priority = FramePriority.values[enumIndex];
+          if (_$enumIndex >= 0 && _$enumIndex < FramePriority.values.length) {
+            _$v$Priority = FramePriority.values[_$enumIndex];
           } else {
             throw const CodableException('Unknown FramePriority value');
           }
-          break;
-        case _$CborEnvelopeSchema.keyBody:
-          if ((seen._value & _$CborEnvelopeSchema.body._value) != 0) {
+        case _$CborEnvelopeSchema._$key$Body:
+          if ((_$seen._value & _$CborEnvelopeSchema._$bit$Body) != 0) {
             throw const CodableException('Duplicate field "body"');
           }
-          body = keyed.readBytes();
-          seen |= _$CborEnvelopeSchema.body;
-          break;
-        case _$CborEnvelopeSchema.keyDigest:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            digest = null;
+          _$v$Body = _$keyed.readBytes();
+          _$seen |= _$CborEnvelopeSchema._$flag$Body;
+        case _$CborEnvelopeSchema._$key$Digest:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$Digest = null;
           } else {
-            digest = keyed.readBytes();
+            _$v$Digest = _$keyed.readBytes();
           }
-          break;
-        case _$CborEnvelopeSchema.keyHeaders:
+        case _$CborEnvelopeSchema._$key$Headers:
           {
-            final mDecoder = keyed.nestedDecoder().map();
-            final m = <int, String>{};
-            while (mDecoder.moveNextEntry()) {
-              final key = mDecoder.keyDecoder().singleValue().readInt();
-              m[key] = mDecoder.valueDecoder().singleValue().readString();
+            final _$mDecoder = _$keyed.nestedDecoder().map();
+            final _$m = <int, String>{};
+            while (_$mDecoder.moveNextEntry()) {
+              final _$key = _$mDecoder.keyDecoder().singleValue().readInt();
+              _$m[_$key] = _$mDecoder.valueDecoder().singleValue().readString();
             }
-            headers = m;
+            _$v$Headers = _$m;
           }
-          break;
-        case _$CborEnvelopeSchema.keyMetrics:
-          metrics = keyed.decodeDoubleList();
-          break;
+        case _$CborEnvelopeSchema._$key$Metrics:
+          _$v$Metrics = _$keyed.decodeDoubleList();
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
     return CborEnvelope(
-      id: id!,
-      priority: priority,
-      body: body!,
-      digest: digest,
-      headers: headers,
-      metrics: metrics,
+      id: _$v$Id!,
+      priority: _$v$Priority,
+      body: _$v$Body!,
+      digest: _$v$Digest,
+      headers: _$v$Headers,
+      metrics: _$v$Metrics,
     );
   }
 
   @override
-  int encodedFieldCount(CborEnvelope instance) {
-    var count$ = 5;
-    if (instance.digest != null) count$++;
-    return count$;
+  int encodedFieldCount(CborEnvelope _$instance) {
+    var _$count = 5;
+    if (_$instance.digest != null) _$count++;
+    return _$count;
   }
 
   @override
-  void encodeFields(CborEnvelope instance, KeyedEncoder keyed) {
-    keyed.encodeInt(_$CborEnvelopeSchema.nameId, instance.id);
-    keyed.encodeString(
-      _$CborEnvelopeSchema.namePriority,
-      instance.priority.name,
+  void encodeFields(CborEnvelope _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeInt(_$CborEnvelopeSchema._$name$Id, _$instance.id);
+    _$keyed.encodeString(
+      _$CborEnvelopeSchema._$name$Priority,
+      _$instance.priority.name,
     );
-    keyed.encodeBytes(_$CborEnvelopeSchema.nameBody, instance.body);
-    final v$Digest = instance.digest;
-    if (v$Digest != null) {
-      keyed.encodeBytes(_$CborEnvelopeSchema.nameDigest, v$Digest);
+    _$keyed.encodeBytes(_$CborEnvelopeSchema._$name$Body, _$instance.body);
+    final _$v$Digest = _$instance.digest;
+    if (_$v$Digest != null) {
+      _$keyed.encodeBytes(_$CborEnvelopeSchema._$name$Digest, _$v$Digest);
     }
     {
-      final m = keyed
-          .nestedEncoder(_$CborEnvelopeSchema.nameHeaders)
-          .map(length: instance.headers.length);
-      for (final entry in instance.headers.entries) {
-        m.keyEncoder().singleValue().encodeInt(entry.key);
-        m.valueEncoder().singleValue().encodeString(entry.value);
+      final _$m = _$keyed
+          .nestedEncoder(_$CborEnvelopeSchema._$name$Headers)
+          .map(length: _$instance.headers.length);
+      for (final _$entry in _$instance.headers.entries) {
+        _$m.keyEncoder().singleValue().encodeInt(_$entry.key);
+        _$m.valueEncoder().singleValue().encodeString(_$entry.value);
       }
     }
-    keyed.encodeDoubleList(_$CborEnvelopeSchema.nameMetrics, instance.metrics);
+    _$keyed.encodeDoubleList(
+      _$CborEnvelopeSchema._$name$Metrics,
+      _$instance.metrics,
+    );
   }
 
   @override
-  void encode(CborEnvelope instance, Encoder encoder) {
-    var count$ = 5;
-    final v$Digest = instance.digest;
-    if (v$Digest != null) count$++;
-    final keyed = encoder.keyed(length: count$);
-    keyed.encodeInt(_$CborEnvelopeSchema.nameId, instance.id);
-    keyed.encodeString(
-      _$CborEnvelopeSchema.namePriority,
-      instance.priority.name,
+  void encode(CborEnvelope _$instance, Encoder _$encoder) {
+    var _$count = 5;
+    final _$v$Digest = _$instance.digest;
+    if (_$v$Digest != null) _$count++;
+    final _$keyed = _$encoder.keyed(length: _$count);
+    _$keyed.encodeInt(_$CborEnvelopeSchema._$name$Id, _$instance.id);
+    _$keyed.encodeString(
+      _$CborEnvelopeSchema._$name$Priority,
+      _$instance.priority.name,
     );
-    keyed.encodeBytes(_$CborEnvelopeSchema.nameBody, instance.body);
-    if (v$Digest != null) {
-      keyed.encodeBytes(_$CborEnvelopeSchema.nameDigest, v$Digest);
+    _$keyed.encodeBytes(_$CborEnvelopeSchema._$name$Body, _$instance.body);
+    if (_$v$Digest != null) {
+      _$keyed.encodeBytes(_$CborEnvelopeSchema._$name$Digest, _$v$Digest);
     }
     {
-      final m = keyed
-          .nestedEncoder(_$CborEnvelopeSchema.nameHeaders)
-          .map(length: instance.headers.length);
-      for (final entry in instance.headers.entries) {
-        m.keyEncoder().singleValue().encodeInt(entry.key);
-        m.valueEncoder().singleValue().encodeString(entry.value);
+      final _$m = _$keyed
+          .nestedEncoder(_$CborEnvelopeSchema._$name$Headers)
+          .map(length: _$instance.headers.length);
+      for (final _$entry in _$instance.headers.entries) {
+        _$m.keyEncoder().singleValue().encodeInt(_$entry.key);
+        _$m.valueEncoder().singleValue().encodeString(_$entry.value);
       }
     }
-    keyed.encodeDoubleList(_$CborEnvelopeSchema.nameMetrics, instance.metrics);
+    _$keyed.encodeDoubleList(
+      _$CborEnvelopeSchema._$name$Metrics,
+      _$instance.metrics,
+    );
   }
 }

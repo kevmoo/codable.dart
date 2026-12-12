@@ -8,32 +8,33 @@ part of 'custom_decoder_example.dart';
 // CodableGenerator
 // **************************************************************************
 
-// ignore_for_file: omit_local_variable_types
+// ignore_for_file: type=lint
 
 // =============================================================================
 // 1. Unified Schema Descriptor for DateTimeExample
 // =============================================================================
 extension type const _$DateTimeExampleSchema(int _value) {
   // String Name Constants
-  static const String nameWhen = 'when';
+  static const String _$name$When = 'when';
 
   // Key Indices for selectKeyIndex()
-  static const int keyWhen = 0;
+  static const int _$key$When = 0;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$DateTimeExampleSchema.nameWhen,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$DateTimeExampleSchema._$name$When,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$DateTimeExampleSchema none = _$DateTimeExampleSchema(0);
-  static const int _whenBit = 1 << 0;
-  static const _$DateTimeExampleSchema when = _$DateTimeExampleSchema(_whenBit);
+  static const _$DateTimeExampleSchema _$none = _$DateTimeExampleSchema(0);
+  static const int _$bit$When = 1 << 0;
+  static const _$DateTimeExampleSchema _$flag$When = _$DateTimeExampleSchema(
+    _$bit$When,
+  );
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$DateTimeExampleSchema golden = _$DateTimeExampleSchema(
-    _whenBit,
+  static const _$DateTimeExampleSchema _$golden = _$DateTimeExampleSchema(
+    _$bit$When,
   );
 
   @pragma('vm:prefer-inline')
@@ -42,20 +43,20 @@ extension type const _$DateTimeExampleSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _whenBit) == 0) {
-      missing.add(nameWhen);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$When) == 0) {
+      _$missing.add(_$name$When);
     }
     throw CodableException(
-      'Missing required fields for DateTimeExample: ${missing.join(", ")}',
+      'Missing required fields for DateTimeExample: ${_$missing.join(", ")}',
     );
   }
 }
@@ -67,47 +68,47 @@ final class DateTimeExampleCodable implements KeyedCodable<DateTimeExample> {
   const DateTimeExampleCodable();
 
   @override
-  DateTimeExample decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$DateTimeExampleSchema.keyOptions);
+  DateTimeExample decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$DateTimeExampleSchema._$keyOptions,
+    );
 
-    DateTime? when;
-    var seen = _$DateTimeExampleSchema.none;
+    DateTime? _$v$When;
+    var _$seen = _$DateTimeExampleSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$DateTimeExampleSchema.keyOptions)) {
-        case _$DateTimeExampleSchema.keyWhen:
-          if ((seen._value & _$DateTimeExampleSchema.when._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$DateTimeExampleSchema._$keyOptions)) {
+        case _$DateTimeExampleSchema._$key$When:
+          if ((_$seen._value & _$DateTimeExampleSchema._$bit$When) != 0) {
             throw const CodableException('Duplicate field "when"');
           }
-          when = keyed.decodeValue(const DateTimeEpochDecoder());
-          seen |= _$DateTimeExampleSchema.when;
-          break;
+          _$v$When = _$keyed.decodeValue(const DateTimeEpochDecoder());
+          _$seen |= _$DateTimeExampleSchema._$flag$When;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return DateTimeExample(when!);
+    return DateTimeExample(_$v$When!);
   }
 
   @override
-  int encodedFieldCount(DateTimeExample instance) => 1;
+  int encodedFieldCount(DateTimeExample _$instance) => 1;
 
   @override
-  void encodeFields(DateTimeExample instance, KeyedEncoder keyed) {
-    keyed.encodeValue(
-      _$DateTimeExampleSchema.nameWhen,
-      instance.when,
+  void encodeFields(DateTimeExample _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeValue(
+      _$DateTimeExampleSchema._$name$When,
+      _$instance.when,
       const DateTimeEpochDecoder(),
     );
   }
 
   @override
-  void encode(DateTimeExample instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 1));
+  void encode(DateTimeExample _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 1));
   }
 }

@@ -8,30 +8,14 @@ part of 'contract_bugfixes_test.dart';
 // CodableGenerator
 // **************************************************************************
 
-// ignore_for_file: omit_local_variable_types
+// ignore_for_file: type=lint
 
 // =============================================================================
 // 1. Unified Schema Descriptor for EmptyMarker
 // =============================================================================
 extension type const _$EmptyMarkerSchema(int _value) {
-  // String Name Constants
-
-  // Key Indices for selectKeyIndex()
-
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const []);
-  static final KeyOptions keyOptions = options;
-
-  // Bitmask Flags strictly for Required Fields
-  static const _$EmptyMarkerSchema none = _$EmptyMarkerSchema(0);
-
-  @pragma('vm:prefer-inline')
-  _$EmptyMarkerSchema operator |(_$EmptyMarkerSchema other) =>
-      _$EmptyMarkerSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void validate() {}
+  static final KeyOptions _$keyOptions = KeyOptions.of(const []);
 }
 
 // =============================================================================
@@ -41,34 +25,28 @@ final class EmptyMarkerCodable implements KeyedCodable<EmptyMarker> {
   const EmptyMarkerCodable();
 
   @override
-  EmptyMarker decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$EmptyMarkerSchema.keyOptions);
+  EmptyMarker decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$EmptyMarkerSchema._$keyOptions);
 
-    var seen = _$EmptyMarkerSchema.none;
-
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$EmptyMarkerSchema.keyOptions)) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$EmptyMarkerSchema._$keyOptions)) {
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
-
-    // Inlined fast-path check
-    seen.validate();
 
     return const EmptyMarker();
   }
 
   @override
-  int encodedFieldCount(EmptyMarker instance) => 0;
+  int encodedFieldCount(EmptyMarker _$instance) => 0;
 
   @override
-  void encodeFields(EmptyMarker instance, KeyedEncoder keyed) {}
+  void encodeFields(EmptyMarker _$instance, KeyedEncoder _$keyed) {}
 
   @override
-  void encode(EmptyMarker instance, Encoder encoder) {
-    encoder.keyed(length: 0);
+  void encode(EmptyMarker _$instance, Encoder _$encoder) {
+    _$encoder.keyed(length: 0);
   }
 }
 
@@ -77,32 +55,33 @@ final class EmptyMarkerCodable implements KeyedCodable<EmptyMarker> {
 // =============================================================================
 extension type const _$GridCellSchema(int _value) {
   // String Name Constants
-  static const String nameRow = 'row';
-  static const String nameCol = 'col';
-  static const String nameLabel = 'label';
+  static const String _$name$Row = 'row';
+  static const String _$name$Col = 'col';
+  static const String _$name$Label = 'label';
 
   // Key Indices for selectKeyIndex()
-  static const int keyRow = 0;
-  static const int keyCol = 1;
-  static const int keyLabel = 2;
+  static const int _$key$Row = 0;
+  static const int _$key$Col = 1;
+  static const int _$key$Label = 2;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$GridCellSchema.nameRow,
-    _$GridCellSchema.nameCol,
-    _$GridCellSchema.nameLabel,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$GridCellSchema._$name$Row,
+    _$GridCellSchema._$name$Col,
+    _$GridCellSchema._$name$Label,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$GridCellSchema none = _$GridCellSchema(0);
-  static const int _rowBit = 1 << 0;
-  static const _$GridCellSchema row = _$GridCellSchema(_rowBit);
-  static const int _colBit = 1 << 1;
-  static const _$GridCellSchema col = _$GridCellSchema(_colBit);
+  static const _$GridCellSchema _$none = _$GridCellSchema(0);
+  static const int _$bit$Row = 1 << 0;
+  static const _$GridCellSchema _$flag$Row = _$GridCellSchema(_$bit$Row);
+  static const int _$bit$Col = 1 << 1;
+  static const _$GridCellSchema _$flag$Col = _$GridCellSchema(_$bit$Col);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$GridCellSchema golden = _$GridCellSchema(_rowBit | _colBit);
+  static const _$GridCellSchema _$golden = _$GridCellSchema(
+    _$bit$Row | _$bit$Col,
+  );
 
   @pragma('vm:prefer-inline')
   _$GridCellSchema operator |(_$GridCellSchema other) =>
@@ -110,23 +89,23 @@ extension type const _$GridCellSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _rowBit) == 0) {
-      missing.add(nameRow);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Row) == 0) {
+      _$missing.add(_$name$Row);
     }
-    if ((_value & _colBit) == 0) {
-      missing.add(nameCol);
+    if ((_value & _$bit$Col) == 0) {
+      _$missing.add(_$name$Col);
     }
     throw CodableException(
-      'Missing required fields for GridCell: ${missing.join(", ")}',
+      'Missing required fields for GridCell: ${_$missing.join(", ")}',
     );
   }
 }
@@ -138,58 +117,54 @@ final class GridCellCodable implements KeyedCodable<GridCell> {
   const GridCellCodable();
 
   @override
-  GridCell decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$GridCellSchema.keyOptions);
+  GridCell decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$GridCellSchema._$keyOptions);
 
-    int? row;
-    int? col;
-    String label = '';
-    var seen = _$GridCellSchema.none;
+    int? _$v$Row;
+    int? _$v$Col;
+    String _$v$Label = '';
+    var _$seen = _$GridCellSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$GridCellSchema.keyOptions)) {
-        case _$GridCellSchema.keyRow:
-          if ((seen._value & _$GridCellSchema.row._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$GridCellSchema._$keyOptions)) {
+        case _$GridCellSchema._$key$Row:
+          if ((_$seen._value & _$GridCellSchema._$bit$Row) != 0) {
             throw const CodableException('Duplicate field "row"');
           }
-          row = keyed.readInt();
-          seen |= _$GridCellSchema.row;
-          break;
-        case _$GridCellSchema.keyCol:
-          if ((seen._value & _$GridCellSchema.col._value) != 0) {
+          _$v$Row = _$keyed.readInt();
+          _$seen |= _$GridCellSchema._$flag$Row;
+        case _$GridCellSchema._$key$Col:
+          if ((_$seen._value & _$GridCellSchema._$bit$Col) != 0) {
             throw const CodableException('Duplicate field "col"');
           }
-          col = keyed.readInt();
-          seen |= _$GridCellSchema.col;
-          break;
-        case _$GridCellSchema.keyLabel:
-          label = keyed.readString();
-          break;
+          _$v$Col = _$keyed.readInt();
+          _$seen |= _$GridCellSchema._$flag$Col;
+        case _$GridCellSchema._$key$Label:
+          _$v$Label = _$keyed.readString();
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return GridCell(row: row!, col: col!, label: label);
+    return GridCell(row: _$v$Row!, col: _$v$Col!, label: _$v$Label);
   }
 
   @override
-  int encodedFieldCount(GridCell instance) => 3;
+  int encodedFieldCount(GridCell _$instance) => 3;
 
   @override
-  void encodeFields(GridCell instance, KeyedEncoder keyed) {
-    keyed.encodeInt(_$GridCellSchema.nameRow, instance.row);
-    keyed.encodeInt(_$GridCellSchema.nameCol, instance.col);
-    keyed.encodeString(_$GridCellSchema.nameLabel, instance.label);
+  void encodeFields(GridCell _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeInt(_$GridCellSchema._$name$Row, _$instance.row);
+    _$keyed.encodeInt(_$GridCellSchema._$name$Col, _$instance.col);
+    _$keyed.encodeString(_$GridCellSchema._$name$Label, _$instance.label);
   }
 
   @override
-  void encode(GridCell instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 3));
+  void encode(GridCell _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 3));
   }
 }
 
@@ -198,30 +173,18 @@ final class GridCellCodable implements KeyedCodable<GridCell> {
 // =============================================================================
 extension type const _$GridBoardSchema(int _value) {
   // String Name Constants
-  static const String nameCells = 'cells';
-  static const String nameNullableRows = 'nullableRows';
+  static const String _$name$Cells = 'cells';
+  static const String _$name$NullableRows = 'nullableRows';
 
   // Key Indices for selectKeyIndex()
-  static const int keyCells = 0;
-  static const int keyNullableRows = 1;
+  static const int _$key$Cells = 0;
+  static const int _$key$NullableRows = 1;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$GridBoardSchema.nameCells,
-    _$GridBoardSchema.nameNullableRows,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$GridBoardSchema._$name$Cells,
+    _$GridBoardSchema._$name$NullableRows,
   ]);
-  static final KeyOptions keyOptions = options;
-
-  // Bitmask Flags strictly for Required Fields
-  static const _$GridBoardSchema none = _$GridBoardSchema(0);
-
-  @pragma('vm:prefer-inline')
-  _$GridBoardSchema operator |(_$GridBoardSchema other) =>
-      _$GridBoardSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void validate() {}
 }
 
 // =============================================================================
@@ -231,84 +194,76 @@ final class GridBoardCodable implements KeyedCodable<GridBoard> {
   const GridBoardCodable();
 
   @override
-  GridBoard decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$GridBoardSchema.keyOptions);
+  GridBoard decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$GridBoardSchema._$keyOptions);
 
-    List<List<GridCell>> cells = const [];
-    List<List<GridCell>?> nullableRows = const [];
-    var seen = _$GridBoardSchema.none;
-
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$GridBoardSchema.keyOptions)) {
-        case _$GridBoardSchema.keyCells:
+    List<List<GridCell>> _$v$Cells = const [];
+    List<List<GridCell>?> _$v$NullableRows = const [];
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$GridBoardSchema._$keyOptions)) {
+        case _$GridBoardSchema._$key$Cells:
           {
-            final u = keyed.nestedDecoder().unkeyed();
-            final l = <List<GridCell>>[];
-            while (u.moveNext()) {
-              l.add(u.decodeList(const GridCellCodable()));
+            final _$u = _$keyed.nestedDecoder().unkeyed();
+            final _$l = <List<GridCell>>[];
+            while (_$u.moveNext()) {
+              _$l.add(_$u.decodeList(const GridCellCodable()));
             }
-            cells = l;
+            _$v$Cells = _$l;
           }
-          break;
-        case _$GridBoardSchema.keyNullableRows:
+        case _$GridBoardSchema._$key$NullableRows:
           {
-            final u = keyed.nestedDecoder().unkeyed();
-            final l = <List<GridCell>?>[];
-            while (u.moveNext()) {
-              l.add(u.decodeNullableList(const GridCellCodable()));
+            final _$u = _$keyed.nestedDecoder().unkeyed();
+            final _$l = <List<GridCell>?>[];
+            while (_$u.moveNext()) {
+              _$l.add(_$u.decodeNullableList(const GridCellCodable()));
             }
-            nullableRows = l;
+            _$v$NullableRows = _$l;
           }
-          break;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
-    // Inlined fast-path check
-    seen.validate();
-
-    return GridBoard(cells: cells, nullableRows: nullableRows);
+    return GridBoard(cells: _$v$Cells, nullableRows: _$v$NullableRows);
   }
 
   @override
-  int encodedFieldCount(GridBoard instance) => 2;
+  int encodedFieldCount(GridBoard _$instance) => 2;
 
   @override
-  void encodeFields(GridBoard instance, KeyedEncoder keyed) {
-    keyed.encodeList(
-      _$GridBoardSchema.nameCells,
-      instance.cells,
-      Encodable.fromFunction((List<GridCell> item, e) {
+  void encodeFields(GridBoard _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeList(
+      _$GridBoardSchema._$name$Cells,
+      _$instance.cells,
+      Encodable.fromFunction((List<GridCell> _$item, _$e) {
         {
-          final u = e.unkeyed(length: item.length);
-          for (final elem in item) {
-            const GridCellCodable().encode(elem, u.nestedEncoder());
+          final _$u = _$e.unkeyed(length: _$item.length);
+          for (final _$elem in _$item) {
+            const GridCellCodable().encode(_$elem, _$u.nestedEncoder());
           }
         }
       }),
     );
-    keyed.encodeList(
-      _$GridBoardSchema.nameNullableRows,
-      instance.nullableRows,
-      Encodable.fromFunction((List<GridCell>? item, e) {
-        if (item case final val0?) {
+    _$keyed.encodeList(
+      _$GridBoardSchema._$name$NullableRows,
+      _$instance.nullableRows,
+      Encodable.fromFunction((List<GridCell>? _$item, _$e) {
+        if (_$item case final _$val0?) {
           {
-            final u1 = e.unkeyed(length: val0.length);
-            for (final elem1 in val0) {
-              const GridCellCodable().encode(elem1, u1.nestedEncoder());
+            final _$u1 = _$e.unkeyed(length: _$val0.length);
+            for (final _$elem1 in _$val0) {
+              const GridCellCodable().encode(_$elem1, _$u1.nestedEncoder());
             }
           }
         } else {
-          e.singleValue().encodeNull();
+          _$e.singleValue().encodeNull();
         }
       }),
     );
   }
 
   @override
-  void encode(GridBoard instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 2));
+  void encode(GridBoard _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 2));
   }
 }

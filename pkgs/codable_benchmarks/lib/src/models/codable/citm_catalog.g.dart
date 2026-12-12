@@ -8,64 +8,53 @@ part of 'citm_catalog.dart';
 // CodableGenerator
 // **************************************************************************
 
-// ignore_for_file: omit_local_variable_types
+// ignore_for_file: type=lint
 
 // =============================================================================
 // 1. Unified Schema Descriptor for CitmCatalog
 // =============================================================================
 extension type const _$CitmCatalogSchema(int _value) {
   // String Name Constants
-  static const String nameAreaNames = 'areaNames';
-  static const String nameAudienceSubCategoryNames = 'audienceSubCategoryNames';
-  static const String nameBlockNames = 'blockNames';
-  static const String nameEvents = 'events';
-  static const String namePerformances = 'performances';
-  static const String nameSeatCategoryNames = 'seatCategoryNames';
-  static const String nameSubTopicNames = 'subTopicNames';
-  static const String nameSubjectNames = 'subjectNames';
-  static const String nameTopicNames = 'topicNames';
-  static const String nameTopicSynced = 'topicSynced';
-  static const String nameVenueNames = 'venueNames';
+  static const String _$name$AreaNames = 'areaNames';
+  static const String _$name$AudienceSubCategoryNames =
+      'audienceSubCategoryNames';
+  static const String _$name$BlockNames = 'blockNames';
+  static const String _$name$Events = 'events';
+  static const String _$name$Performances = 'performances';
+  static const String _$name$SeatCategoryNames = 'seatCategoryNames';
+  static const String _$name$SubTopicNames = 'subTopicNames';
+  static const String _$name$SubjectNames = 'subjectNames';
+  static const String _$name$TopicNames = 'topicNames';
+  static const String _$name$TopicSynced = 'topicSynced';
+  static const String _$name$VenueNames = 'venueNames';
 
   // Key Indices for selectKeyIndex()
-  static const int keyAreaNames = 0;
-  static const int keyAudienceSubCategoryNames = 1;
-  static const int keyBlockNames = 2;
-  static const int keyEvents = 3;
-  static const int keyPerformances = 4;
-  static const int keySeatCategoryNames = 5;
-  static const int keySubTopicNames = 6;
-  static const int keySubjectNames = 7;
-  static const int keyTopicNames = 8;
-  static const int keyTopicSynced = 9;
-  static const int keyVenueNames = 10;
+  static const int _$key$AreaNames = 0;
+  static const int _$key$AudienceSubCategoryNames = 1;
+  static const int _$key$BlockNames = 2;
+  static const int _$key$Events = 3;
+  static const int _$key$Performances = 4;
+  static const int _$key$SeatCategoryNames = 5;
+  static const int _$key$SubTopicNames = 6;
+  static const int _$key$SubjectNames = 7;
+  static const int _$key$TopicNames = 8;
+  static const int _$key$TopicSynced = 9;
+  static const int _$key$VenueNames = 10;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$CitmCatalogSchema.nameAreaNames,
-    _$CitmCatalogSchema.nameAudienceSubCategoryNames,
-    _$CitmCatalogSchema.nameBlockNames,
-    _$CitmCatalogSchema.nameEvents,
-    _$CitmCatalogSchema.namePerformances,
-    _$CitmCatalogSchema.nameSeatCategoryNames,
-    _$CitmCatalogSchema.nameSubTopicNames,
-    _$CitmCatalogSchema.nameSubjectNames,
-    _$CitmCatalogSchema.nameTopicNames,
-    _$CitmCatalogSchema.nameTopicSynced,
-    _$CitmCatalogSchema.nameVenueNames,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$CitmCatalogSchema._$name$AreaNames,
+    _$CitmCatalogSchema._$name$AudienceSubCategoryNames,
+    _$CitmCatalogSchema._$name$BlockNames,
+    _$CitmCatalogSchema._$name$Events,
+    _$CitmCatalogSchema._$name$Performances,
+    _$CitmCatalogSchema._$name$SeatCategoryNames,
+    _$CitmCatalogSchema._$name$SubTopicNames,
+    _$CitmCatalogSchema._$name$SubjectNames,
+    _$CitmCatalogSchema._$name$TopicNames,
+    _$CitmCatalogSchema._$name$TopicSynced,
+    _$CitmCatalogSchema._$name$VenueNames,
   ]);
-  static final KeyOptions keyOptions = options;
-
-  // Bitmask Flags strictly for Required Fields
-  static const _$CitmCatalogSchema none = _$CitmCatalogSchema(0);
-
-  @pragma('vm:prefer-inline')
-  _$CitmCatalogSchema operator |(_$CitmCatalogSchema other) =>
-      _$CitmCatalogSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void validate() {}
 }
 
 // =============================================================================
@@ -75,261 +64,244 @@ final class CitmCatalogCodable implements KeyedCodable<CitmCatalog> {
   const CitmCatalogCodable();
 
   @override
-  CitmCatalog decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$CitmCatalogSchema.keyOptions);
+  CitmCatalog decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$CitmCatalogSchema._$keyOptions);
 
-    Map<String, String> areaNames = const {};
-    Map<String, String> audienceSubCategoryNames = const {};
-    Map<String, String> blockNames = const {};
-    Map<String, CitmEvent> events = const {};
-    List<CitmPerformance> performances = const [];
-    Map<String, String> seatCategoryNames = const {};
-    Map<String, String> subTopicNames = const {};
-    Map<String, String> subjectNames = const {};
-    Map<String, String> topicNames = const {};
-    Map<String, bool> topicSynced = const {};
-    Map<String, String> venueNames = const {};
-    var seen = _$CitmCatalogSchema.none;
-
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$CitmCatalogSchema.keyOptions)) {
-        case _$CitmCatalogSchema.keyAreaNames:
+    Map<String, String> _$v$AreaNames = const {};
+    Map<String, String> _$v$AudienceSubCategoryNames = const {};
+    Map<String, String> _$v$BlockNames = const {};
+    Map<String, CitmEvent> _$v$Events = const {};
+    List<CitmPerformance> _$v$Performances = const [];
+    Map<String, String> _$v$SeatCategoryNames = const {};
+    Map<String, String> _$v$SubTopicNames = const {};
+    Map<String, String> _$v$SubjectNames = const {};
+    Map<String, String> _$v$TopicNames = const {};
+    Map<String, bool> _$v$TopicSynced = const {};
+    Map<String, String> _$v$VenueNames = const {};
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$CitmCatalogSchema._$keyOptions)) {
+        case _$CitmCatalogSchema._$key$AreaNames:
           {
-            final k = keyed.nestedDecoder().keyed();
-            final m = <String, String>{};
-            while (k.moveNextKey()) {
-              final key = k.nextKey();
-              m[key] = k.readString();
+            final _$k = _$keyed.nestedDecoder().keyed();
+            final _$m = <String, String>{};
+            while (_$k.moveNextKey()) {
+              final _$key = _$k.nextKey();
+              _$m[_$key] = _$k.readString();
             }
-            areaNames = m;
+            _$v$AreaNames = _$m;
           }
-          break;
-        case _$CitmCatalogSchema.keyAudienceSubCategoryNames:
+        case _$CitmCatalogSchema._$key$AudienceSubCategoryNames:
           {
-            final k = keyed.nestedDecoder().keyed();
-            final m = <String, String>{};
-            while (k.moveNextKey()) {
-              final key = k.nextKey();
-              m[key] = k.readString();
+            final _$k = _$keyed.nestedDecoder().keyed();
+            final _$m = <String, String>{};
+            while (_$k.moveNextKey()) {
+              final _$key = _$k.nextKey();
+              _$m[_$key] = _$k.readString();
             }
-            audienceSubCategoryNames = m;
+            _$v$AudienceSubCategoryNames = _$m;
           }
-          break;
-        case _$CitmCatalogSchema.keyBlockNames:
+        case _$CitmCatalogSchema._$key$BlockNames:
           {
-            final k = keyed.nestedDecoder().keyed();
-            final m = <String, String>{};
-            while (k.moveNextKey()) {
-              final key = k.nextKey();
-              m[key] = k.readString();
+            final _$k = _$keyed.nestedDecoder().keyed();
+            final _$m = <String, String>{};
+            while (_$k.moveNextKey()) {
+              final _$key = _$k.nextKey();
+              _$m[_$key] = _$k.readString();
             }
-            blockNames = m;
+            _$v$BlockNames = _$m;
           }
-          break;
-        case _$CitmCatalogSchema.keyEvents:
+        case _$CitmCatalogSchema._$key$Events:
           {
-            final k = keyed.nestedDecoder().keyed();
-            final m = <String, CitmEvent>{};
-            while (k.moveNextKey()) {
-              final key = k.nextKey();
-              m[key] = const CitmEventCodable().decode(k.nestedDecoder());
+            final _$k = _$keyed.nestedDecoder().keyed();
+            final _$m = <String, CitmEvent>{};
+            while (_$k.moveNextKey()) {
+              final _$key = _$k.nextKey();
+              _$m[_$key] = const CitmEventCodable().decode(_$k.nestedDecoder());
             }
-            events = m;
+            _$v$Events = _$m;
           }
-          break;
-        case _$CitmCatalogSchema.keyPerformances:
-          performances = const CitmPerformanceCodable().decodeList(
-            keyed.nestedDecoder(),
+        case _$CitmCatalogSchema._$key$Performances:
+          _$v$Performances = const CitmPerformanceCodable().decodeList(
+            _$keyed.nestedDecoder(),
           );
-          break;
-        case _$CitmCatalogSchema.keySeatCategoryNames:
+        case _$CitmCatalogSchema._$key$SeatCategoryNames:
           {
-            final k = keyed.nestedDecoder().keyed();
-            final m = <String, String>{};
-            while (k.moveNextKey()) {
-              final key = k.nextKey();
-              m[key] = k.readString();
+            final _$k = _$keyed.nestedDecoder().keyed();
+            final _$m = <String, String>{};
+            while (_$k.moveNextKey()) {
+              final _$key = _$k.nextKey();
+              _$m[_$key] = _$k.readString();
             }
-            seatCategoryNames = m;
+            _$v$SeatCategoryNames = _$m;
           }
-          break;
-        case _$CitmCatalogSchema.keySubTopicNames:
+        case _$CitmCatalogSchema._$key$SubTopicNames:
           {
-            final k = keyed.nestedDecoder().keyed();
-            final m = <String, String>{};
-            while (k.moveNextKey()) {
-              final key = k.nextKey();
-              m[key] = k.readString();
+            final _$k = _$keyed.nestedDecoder().keyed();
+            final _$m = <String, String>{};
+            while (_$k.moveNextKey()) {
+              final _$key = _$k.nextKey();
+              _$m[_$key] = _$k.readString();
             }
-            subTopicNames = m;
+            _$v$SubTopicNames = _$m;
           }
-          break;
-        case _$CitmCatalogSchema.keySubjectNames:
+        case _$CitmCatalogSchema._$key$SubjectNames:
           {
-            final k = keyed.nestedDecoder().keyed();
-            final m = <String, String>{};
-            while (k.moveNextKey()) {
-              final key = k.nextKey();
-              m[key] = k.readString();
+            final _$k = _$keyed.nestedDecoder().keyed();
+            final _$m = <String, String>{};
+            while (_$k.moveNextKey()) {
+              final _$key = _$k.nextKey();
+              _$m[_$key] = _$k.readString();
             }
-            subjectNames = m;
+            _$v$SubjectNames = _$m;
           }
-          break;
-        case _$CitmCatalogSchema.keyTopicNames:
+        case _$CitmCatalogSchema._$key$TopicNames:
           {
-            final k = keyed.nestedDecoder().keyed();
-            final m = <String, String>{};
-            while (k.moveNextKey()) {
-              final key = k.nextKey();
-              m[key] = k.readString();
+            final _$k = _$keyed.nestedDecoder().keyed();
+            final _$m = <String, String>{};
+            while (_$k.moveNextKey()) {
+              final _$key = _$k.nextKey();
+              _$m[_$key] = _$k.readString();
             }
-            topicNames = m;
+            _$v$TopicNames = _$m;
           }
-          break;
-        case _$CitmCatalogSchema.keyTopicSynced:
+        case _$CitmCatalogSchema._$key$TopicSynced:
           {
-            final k = keyed.nestedDecoder().keyed();
-            final m = <String, bool>{};
-            while (k.moveNextKey()) {
-              final key = k.nextKey();
-              m[key] = k.readBool();
+            final _$k = _$keyed.nestedDecoder().keyed();
+            final _$m = <String, bool>{};
+            while (_$k.moveNextKey()) {
+              final _$key = _$k.nextKey();
+              _$m[_$key] = _$k.readBool();
             }
-            topicSynced = m;
+            _$v$TopicSynced = _$m;
           }
-          break;
-        case _$CitmCatalogSchema.keyVenueNames:
+        case _$CitmCatalogSchema._$key$VenueNames:
           {
-            final k = keyed.nestedDecoder().keyed();
-            final m = <String, String>{};
-            while (k.moveNextKey()) {
-              final key = k.nextKey();
-              m[key] = k.readString();
+            final _$k = _$keyed.nestedDecoder().keyed();
+            final _$m = <String, String>{};
+            while (_$k.moveNextKey()) {
+              final _$key = _$k.nextKey();
+              _$m[_$key] = _$k.readString();
             }
-            venueNames = m;
+            _$v$VenueNames = _$m;
           }
-          break;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
-    // Inlined fast-path check
-    seen.validate();
-
     return CitmCatalog(
-      areaNames: areaNames,
-      audienceSubCategoryNames: audienceSubCategoryNames,
-      blockNames: blockNames,
-      events: events,
-      performances: performances,
-      seatCategoryNames: seatCategoryNames,
-      subTopicNames: subTopicNames,
-      subjectNames: subjectNames,
-      topicNames: topicNames,
-      topicSynced: topicSynced,
-      venueNames: venueNames,
+      areaNames: _$v$AreaNames,
+      audienceSubCategoryNames: _$v$AudienceSubCategoryNames,
+      blockNames: _$v$BlockNames,
+      events: _$v$Events,
+      performances: _$v$Performances,
+      seatCategoryNames: _$v$SeatCategoryNames,
+      subTopicNames: _$v$SubTopicNames,
+      subjectNames: _$v$SubjectNames,
+      topicNames: _$v$TopicNames,
+      topicSynced: _$v$TopicSynced,
+      venueNames: _$v$VenueNames,
     );
   }
 
   @override
-  int encodedFieldCount(CitmCatalog instance) => 11;
+  int encodedFieldCount(CitmCatalog _$instance) => 11;
 
   @override
-  void encodeFields(CitmCatalog instance, KeyedEncoder keyed) {
+  void encodeFields(CitmCatalog _$instance, KeyedEncoder _$keyed) {
     {
-      final k = keyed
-          .nestedEncoder(_$CitmCatalogSchema.nameAreaNames)
-          .keyed(length: instance.areaNames.length);
-      for (final entry in instance.areaNames.entries) {
-        k.encodeString(entry.key, entry.value);
+      final _$k = _$keyed
+          .nestedEncoder(_$CitmCatalogSchema._$name$AreaNames)
+          .keyed(length: _$instance.areaNames.length);
+      for (final _$entry in _$instance.areaNames.entries) {
+        _$k.encodeString(_$entry.key, _$entry.value);
       }
     }
     {
-      final k = keyed
-          .nestedEncoder(_$CitmCatalogSchema.nameAudienceSubCategoryNames)
-          .keyed(length: instance.audienceSubCategoryNames.length);
-      for (final entry in instance.audienceSubCategoryNames.entries) {
-        k.encodeString(entry.key, entry.value);
+      final _$k = _$keyed
+          .nestedEncoder(_$CitmCatalogSchema._$name$AudienceSubCategoryNames)
+          .keyed(length: _$instance.audienceSubCategoryNames.length);
+      for (final _$entry in _$instance.audienceSubCategoryNames.entries) {
+        _$k.encodeString(_$entry.key, _$entry.value);
       }
     }
     {
-      final k = keyed
-          .nestedEncoder(_$CitmCatalogSchema.nameBlockNames)
-          .keyed(length: instance.blockNames.length);
-      for (final entry in instance.blockNames.entries) {
-        k.encodeString(entry.key, entry.value);
+      final _$k = _$keyed
+          .nestedEncoder(_$CitmCatalogSchema._$name$BlockNames)
+          .keyed(length: _$instance.blockNames.length);
+      for (final _$entry in _$instance.blockNames.entries) {
+        _$k.encodeString(_$entry.key, _$entry.value);
       }
     }
     {
-      final k = keyed
-          .nestedEncoder(_$CitmCatalogSchema.nameEvents)
-          .keyed(length: instance.events.length);
-      for (final entry in instance.events.entries) {
+      final _$k = _$keyed
+          .nestedEncoder(_$CitmCatalogSchema._$name$Events)
+          .keyed(length: _$instance.events.length);
+      for (final _$entry in _$instance.events.entries) {
         const CitmEventCodable().encode(
-          entry.value,
-          k.nestedEncoder(entry.key),
+          _$entry.value,
+          _$k.nestedEncoder(_$entry.key),
         );
       }
     }
-    keyed.encodeList(
-      _$CitmCatalogSchema.namePerformances,
-      instance.performances,
+    _$keyed.encodeList(
+      _$CitmCatalogSchema._$name$Performances,
+      _$instance.performances,
       const CitmPerformanceCodable(),
     );
     {
-      final k = keyed
-          .nestedEncoder(_$CitmCatalogSchema.nameSeatCategoryNames)
-          .keyed(length: instance.seatCategoryNames.length);
-      for (final entry in instance.seatCategoryNames.entries) {
-        k.encodeString(entry.key, entry.value);
+      final _$k = _$keyed
+          .nestedEncoder(_$CitmCatalogSchema._$name$SeatCategoryNames)
+          .keyed(length: _$instance.seatCategoryNames.length);
+      for (final _$entry in _$instance.seatCategoryNames.entries) {
+        _$k.encodeString(_$entry.key, _$entry.value);
       }
     }
     {
-      final k = keyed
-          .nestedEncoder(_$CitmCatalogSchema.nameSubTopicNames)
-          .keyed(length: instance.subTopicNames.length);
-      for (final entry in instance.subTopicNames.entries) {
-        k.encodeString(entry.key, entry.value);
+      final _$k = _$keyed
+          .nestedEncoder(_$CitmCatalogSchema._$name$SubTopicNames)
+          .keyed(length: _$instance.subTopicNames.length);
+      for (final _$entry in _$instance.subTopicNames.entries) {
+        _$k.encodeString(_$entry.key, _$entry.value);
       }
     }
     {
-      final k = keyed
-          .nestedEncoder(_$CitmCatalogSchema.nameSubjectNames)
-          .keyed(length: instance.subjectNames.length);
-      for (final entry in instance.subjectNames.entries) {
-        k.encodeString(entry.key, entry.value);
+      final _$k = _$keyed
+          .nestedEncoder(_$CitmCatalogSchema._$name$SubjectNames)
+          .keyed(length: _$instance.subjectNames.length);
+      for (final _$entry in _$instance.subjectNames.entries) {
+        _$k.encodeString(_$entry.key, _$entry.value);
       }
     }
     {
-      final k = keyed
-          .nestedEncoder(_$CitmCatalogSchema.nameTopicNames)
-          .keyed(length: instance.topicNames.length);
-      for (final entry in instance.topicNames.entries) {
-        k.encodeString(entry.key, entry.value);
+      final _$k = _$keyed
+          .nestedEncoder(_$CitmCatalogSchema._$name$TopicNames)
+          .keyed(length: _$instance.topicNames.length);
+      for (final _$entry in _$instance.topicNames.entries) {
+        _$k.encodeString(_$entry.key, _$entry.value);
       }
     }
     {
-      final k = keyed
-          .nestedEncoder(_$CitmCatalogSchema.nameTopicSynced)
-          .keyed(length: instance.topicSynced.length);
-      for (final entry in instance.topicSynced.entries) {
-        k.encodeBool(entry.key, entry.value);
+      final _$k = _$keyed
+          .nestedEncoder(_$CitmCatalogSchema._$name$TopicSynced)
+          .keyed(length: _$instance.topicSynced.length);
+      for (final _$entry in _$instance.topicSynced.entries) {
+        _$k.encodeBool(_$entry.key, _$entry.value);
       }
     }
     {
-      final k = keyed
-          .nestedEncoder(_$CitmCatalogSchema.nameVenueNames)
-          .keyed(length: instance.venueNames.length);
-      for (final entry in instance.venueNames.entries) {
-        k.encodeString(entry.key, entry.value);
+      final _$k = _$keyed
+          .nestedEncoder(_$CitmCatalogSchema._$name$VenueNames)
+          .keyed(length: _$instance.venueNames.length);
+      for (final _$entry in _$instance.venueNames.entries) {
+        _$k.encodeString(_$entry.key, _$entry.value);
       }
     }
   }
 
   @override
-  void encode(CitmCatalog instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 11));
+  void encode(CitmCatalog _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 11));
   }
 }
 
@@ -338,47 +310,48 @@ final class CitmCatalogCodable implements KeyedCodable<CitmCatalog> {
 // =============================================================================
 extension type const _$CitmEventSchema(int _value) {
   // String Name Constants
-  static const String nameDescription = 'description';
-  static const String nameId = 'id';
-  static const String nameLogo = 'logo';
-  static const String nameName = 'name';
-  static const String nameSubTopicIds = 'subTopicIds';
-  static const String nameSubjectCode = 'subjectCode';
-  static const String nameSubtitle = 'subtitle';
-  static const String nameTopicIds = 'topicIds';
+  static const String _$name$Description = 'description';
+  static const String _$name$Id = 'id';
+  static const String _$name$Logo = 'logo';
+  static const String _$name$Name = 'name';
+  static const String _$name$SubTopicIds = 'subTopicIds';
+  static const String _$name$SubjectCode = 'subjectCode';
+  static const String _$name$Subtitle = 'subtitle';
+  static const String _$name$TopicIds = 'topicIds';
 
   // Key Indices for selectKeyIndex()
-  static const int keyDescription = 0;
-  static const int keyId = 1;
-  static const int keyLogo = 2;
-  static const int keyName = 3;
-  static const int keySubTopicIds = 4;
-  static const int keySubjectCode = 5;
-  static const int keySubtitle = 6;
-  static const int keyTopicIds = 7;
+  static const int _$key$Description = 0;
+  static const int _$key$Id = 1;
+  static const int _$key$Logo = 2;
+  static const int _$key$Name = 3;
+  static const int _$key$SubTopicIds = 4;
+  static const int _$key$SubjectCode = 5;
+  static const int _$key$Subtitle = 6;
+  static const int _$key$TopicIds = 7;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$CitmEventSchema.nameDescription,
-    _$CitmEventSchema.nameId,
-    _$CitmEventSchema.nameLogo,
-    _$CitmEventSchema.nameName,
-    _$CitmEventSchema.nameSubTopicIds,
-    _$CitmEventSchema.nameSubjectCode,
-    _$CitmEventSchema.nameSubtitle,
-    _$CitmEventSchema.nameTopicIds,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$CitmEventSchema._$name$Description,
+    _$CitmEventSchema._$name$Id,
+    _$CitmEventSchema._$name$Logo,
+    _$CitmEventSchema._$name$Name,
+    _$CitmEventSchema._$name$SubTopicIds,
+    _$CitmEventSchema._$name$SubjectCode,
+    _$CitmEventSchema._$name$Subtitle,
+    _$CitmEventSchema._$name$TopicIds,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CitmEventSchema none = _$CitmEventSchema(0);
-  static const int _idBit = 1 << 0;
-  static const _$CitmEventSchema id = _$CitmEventSchema(_idBit);
-  static const int _nameBit = 1 << 1;
-  static const _$CitmEventSchema name = _$CitmEventSchema(_nameBit);
+  static const _$CitmEventSchema _$none = _$CitmEventSchema(0);
+  static const int _$bit$Id = 1 << 0;
+  static const _$CitmEventSchema _$flag$Id = _$CitmEventSchema(_$bit$Id);
+  static const int _$bit$Name = 1 << 1;
+  static const _$CitmEventSchema _$flag$Name = _$CitmEventSchema(_$bit$Name);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$CitmEventSchema golden = _$CitmEventSchema(_idBit | _nameBit);
+  static const _$CitmEventSchema _$golden = _$CitmEventSchema(
+    _$bit$Id | _$bit$Name,
+  );
 
   @pragma('vm:prefer-inline')
   _$CitmEventSchema operator |(_$CitmEventSchema other) =>
@@ -386,23 +359,23 @@ extension type const _$CitmEventSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _idBit) == 0) {
-      missing.add(nameId);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Id) == 0) {
+      _$missing.add(_$name$Id);
     }
-    if ((_value & _nameBit) == 0) {
-      missing.add(nameName);
+    if ((_value & _$bit$Name) == 0) {
+      _$missing.add(_$name$Name);
     }
     throw CodableException(
-      'Missing required fields for CitmEvent: ${missing.join(", ")}',
+      'Missing required fields for CitmEvent: ${_$missing.join(", ")}',
     );
   }
 }
@@ -414,162 +387,165 @@ final class CitmEventCodable implements KeyedCodable<CitmEvent> {
   const CitmEventCodable();
 
   @override
-  CitmEvent decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$CitmEventSchema.keyOptions);
+  CitmEvent decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$CitmEventSchema._$keyOptions);
 
-    String? description;
-    int? id;
-    String? logo;
-    String? name;
-    List<int> subTopicIds = const [];
-    int? subjectCode;
-    String? subtitle;
-    List<int> topicIds = const [];
-    var seen = _$CitmEventSchema.none;
+    String? _$v$Description;
+    int? _$v$Id;
+    String? _$v$Logo;
+    String? _$v$Name;
+    List<int> _$v$SubTopicIds = const [];
+    int? _$v$SubjectCode;
+    String? _$v$Subtitle;
+    List<int> _$v$TopicIds = const [];
+    var _$seen = _$CitmEventSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$CitmEventSchema.keyOptions)) {
-        case _$CitmEventSchema.keyDescription:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            description = null;
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$CitmEventSchema._$keyOptions)) {
+        case _$CitmEventSchema._$key$Description:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$Description = null;
           } else {
-            description = keyed.readString();
+            _$v$Description = _$keyed.readString();
           }
-          break;
-        case _$CitmEventSchema.keyId:
-          if ((seen._value & _$CitmEventSchema.id._value) != 0) {
+        case _$CitmEventSchema._$key$Id:
+          if ((_$seen._value & _$CitmEventSchema._$bit$Id) != 0) {
             throw const CodableException('Duplicate field "id"');
           }
-          id = keyed.readInt();
-          seen |= _$CitmEventSchema.id;
-          break;
-        case _$CitmEventSchema.keyLogo:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            logo = null;
+          _$v$Id = _$keyed.readInt();
+          _$seen |= _$CitmEventSchema._$flag$Id;
+        case _$CitmEventSchema._$key$Logo:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$Logo = null;
           } else {
-            logo = keyed.readString();
+            _$v$Logo = _$keyed.readString();
           }
-          break;
-        case _$CitmEventSchema.keyName:
-          if ((seen._value & _$CitmEventSchema.name._value) != 0) {
+        case _$CitmEventSchema._$key$Name:
+          if ((_$seen._value & _$CitmEventSchema._$bit$Name) != 0) {
             throw const CodableException('Duplicate field "name"');
           }
-          name = keyed.readString();
-          seen |= _$CitmEventSchema.name;
-          break;
-        case _$CitmEventSchema.keySubTopicIds:
-          subTopicIds = keyed.decodeIntList();
-          break;
-        case _$CitmEventSchema.keySubjectCode:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            subjectCode = null;
+          _$v$Name = _$keyed.readString();
+          _$seen |= _$CitmEventSchema._$flag$Name;
+        case _$CitmEventSchema._$key$SubTopicIds:
+          _$v$SubTopicIds = _$keyed.decodeIntList();
+        case _$CitmEventSchema._$key$SubjectCode:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$SubjectCode = null;
           } else {
-            subjectCode = keyed.readInt();
+            _$v$SubjectCode = _$keyed.readInt();
           }
-          break;
-        case _$CitmEventSchema.keySubtitle:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            subtitle = null;
+        case _$CitmEventSchema._$key$Subtitle:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$Subtitle = null;
           } else {
-            subtitle = keyed.readString();
+            _$v$Subtitle = _$keyed.readString();
           }
-          break;
-        case _$CitmEventSchema.keyTopicIds:
-          topicIds = keyed.decodeIntList();
-          break;
+        case _$CitmEventSchema._$key$TopicIds:
+          _$v$TopicIds = _$keyed.decodeIntList();
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
     return CitmEvent(
-      description: description,
-      id: id!,
-      logo: logo,
-      name: name!,
-      subTopicIds: subTopicIds,
-      subjectCode: subjectCode,
-      subtitle: subtitle,
-      topicIds: topicIds,
+      description: _$v$Description,
+      id: _$v$Id!,
+      logo: _$v$Logo,
+      name: _$v$Name!,
+      subTopicIds: _$v$SubTopicIds,
+      subjectCode: _$v$SubjectCode,
+      subtitle: _$v$Subtitle,
+      topicIds: _$v$TopicIds,
     );
   }
 
   @override
-  int encodedFieldCount(CitmEvent instance) {
-    var count$ = 4;
-    if (instance.description != null) count$++;
-    if (instance.logo != null) count$++;
-    if (instance.subjectCode != null) count$++;
-    if (instance.subtitle != null) count$++;
-    return count$;
+  int encodedFieldCount(CitmEvent _$instance) {
+    var _$count = 4;
+    if (_$instance.description != null) _$count++;
+    if (_$instance.logo != null) _$count++;
+    if (_$instance.subjectCode != null) _$count++;
+    if (_$instance.subtitle != null) _$count++;
+    return _$count;
   }
 
   @override
-  void encodeFields(CitmEvent instance, KeyedEncoder keyed) {
-    final v$Description = instance.description;
-    if (v$Description != null) {
-      keyed.encodeString(_$CitmEventSchema.nameDescription, v$Description);
+  void encodeFields(CitmEvent _$instance, KeyedEncoder _$keyed) {
+    final _$v$Description = _$instance.description;
+    if (_$v$Description != null) {
+      _$keyed.encodeString(
+        _$CitmEventSchema._$name$Description,
+        _$v$Description,
+      );
     }
-    keyed.encodeInt(_$CitmEventSchema.nameId, instance.id);
-    final v$Logo = instance.logo;
-    if (v$Logo != null) {
-      keyed.encodeString(_$CitmEventSchema.nameLogo, v$Logo);
+    _$keyed.encodeInt(_$CitmEventSchema._$name$Id, _$instance.id);
+    final _$v$Logo = _$instance.logo;
+    if (_$v$Logo != null) {
+      _$keyed.encodeString(_$CitmEventSchema._$name$Logo, _$v$Logo);
     }
-    keyed.encodeString(_$CitmEventSchema.nameName, instance.name);
-    keyed.encodeIntList(
-      _$CitmEventSchema.nameSubTopicIds,
-      instance.subTopicIds,
+    _$keyed.encodeString(_$CitmEventSchema._$name$Name, _$instance.name);
+    _$keyed.encodeIntList(
+      _$CitmEventSchema._$name$SubTopicIds,
+      _$instance.subTopicIds,
     );
-    final v$SubjectCode = instance.subjectCode;
-    if (v$SubjectCode != null) {
-      keyed.encodeInt(_$CitmEventSchema.nameSubjectCode, v$SubjectCode);
+    final _$v$SubjectCode = _$instance.subjectCode;
+    if (_$v$SubjectCode != null) {
+      _$keyed.encodeInt(_$CitmEventSchema._$name$SubjectCode, _$v$SubjectCode);
     }
-    final v$Subtitle = instance.subtitle;
-    if (v$Subtitle != null) {
-      keyed.encodeString(_$CitmEventSchema.nameSubtitle, v$Subtitle);
+    final _$v$Subtitle = _$instance.subtitle;
+    if (_$v$Subtitle != null) {
+      _$keyed.encodeString(_$CitmEventSchema._$name$Subtitle, _$v$Subtitle);
     }
-    keyed.encodeIntList(_$CitmEventSchema.nameTopicIds, instance.topicIds);
+    _$keyed.encodeIntList(
+      _$CitmEventSchema._$name$TopicIds,
+      _$instance.topicIds,
+    );
   }
 
   @override
-  void encode(CitmEvent instance, Encoder encoder) {
-    var count$ = 4;
-    final v$Description = instance.description;
-    if (v$Description != null) count$++;
-    final v$Logo = instance.logo;
-    if (v$Logo != null) count$++;
-    final v$SubjectCode = instance.subjectCode;
-    if (v$SubjectCode != null) count$++;
-    final v$Subtitle = instance.subtitle;
-    if (v$Subtitle != null) count$++;
-    final keyed = encoder.keyed(length: count$);
-    if (v$Description != null) {
-      keyed.encodeString(_$CitmEventSchema.nameDescription, v$Description);
+  void encode(CitmEvent _$instance, Encoder _$encoder) {
+    var _$count = 4;
+    final _$v$Description = _$instance.description;
+    if (_$v$Description != null) _$count++;
+    final _$v$Logo = _$instance.logo;
+    if (_$v$Logo != null) _$count++;
+    final _$v$SubjectCode = _$instance.subjectCode;
+    if (_$v$SubjectCode != null) _$count++;
+    final _$v$Subtitle = _$instance.subtitle;
+    if (_$v$Subtitle != null) _$count++;
+    final _$keyed = _$encoder.keyed(length: _$count);
+    if (_$v$Description != null) {
+      _$keyed.encodeString(
+        _$CitmEventSchema._$name$Description,
+        _$v$Description,
+      );
     }
-    keyed.encodeInt(_$CitmEventSchema.nameId, instance.id);
-    if (v$Logo != null) {
-      keyed.encodeString(_$CitmEventSchema.nameLogo, v$Logo);
+    _$keyed.encodeInt(_$CitmEventSchema._$name$Id, _$instance.id);
+    if (_$v$Logo != null) {
+      _$keyed.encodeString(_$CitmEventSchema._$name$Logo, _$v$Logo);
     }
-    keyed.encodeString(_$CitmEventSchema.nameName, instance.name);
-    keyed.encodeIntList(
-      _$CitmEventSchema.nameSubTopicIds,
-      instance.subTopicIds,
+    _$keyed.encodeString(_$CitmEventSchema._$name$Name, _$instance.name);
+    _$keyed.encodeIntList(
+      _$CitmEventSchema._$name$SubTopicIds,
+      _$instance.subTopicIds,
     );
-    if (v$SubjectCode != null) {
-      keyed.encodeInt(_$CitmEventSchema.nameSubjectCode, v$SubjectCode);
+    if (_$v$SubjectCode != null) {
+      _$keyed.encodeInt(_$CitmEventSchema._$name$SubjectCode, _$v$SubjectCode);
     }
-    if (v$Subtitle != null) {
-      keyed.encodeString(_$CitmEventSchema.nameSubtitle, v$Subtitle);
+    if (_$v$Subtitle != null) {
+      _$keyed.encodeString(_$CitmEventSchema._$name$Subtitle, _$v$Subtitle);
     }
-    keyed.encodeIntList(_$CitmEventSchema.nameTopicIds, instance.topicIds);
+    _$keyed.encodeIntList(
+      _$CitmEventSchema._$name$TopicIds,
+      _$instance.topicIds,
+    );
   }
 }
 
@@ -578,58 +554,58 @@ final class CitmEventCodable implements KeyedCodable<CitmEvent> {
 // =============================================================================
 extension type const _$CitmPerformanceSchema(int _value) {
   // String Name Constants
-  static const String nameEventId = 'eventId';
-  static const String nameId = 'id';
-  static const String nameLogo = 'logo';
-  static const String nameName = 'name';
-  static const String namePrices = 'prices';
-  static const String nameSeatCategories = 'seatCategories';
-  static const String nameStart = 'start';
-  static const String nameVenueCode = 'venueCode';
+  static const String _$name$EventId = 'eventId';
+  static const String _$name$Id = 'id';
+  static const String _$name$Logo = 'logo';
+  static const String _$name$Name = 'name';
+  static const String _$name$Prices = 'prices';
+  static const String _$name$SeatCategories = 'seatCategories';
+  static const String _$name$Start = 'start';
+  static const String _$name$VenueCode = 'venueCode';
 
   // Key Indices for selectKeyIndex()
-  static const int keyEventId = 0;
-  static const int keyId = 1;
-  static const int keyLogo = 2;
-  static const int keyName = 3;
-  static const int keyPrices = 4;
-  static const int keySeatCategories = 5;
-  static const int keyStart = 6;
-  static const int keyVenueCode = 7;
+  static const int _$key$EventId = 0;
+  static const int _$key$Id = 1;
+  static const int _$key$Logo = 2;
+  static const int _$key$Name = 3;
+  static const int _$key$Prices = 4;
+  static const int _$key$SeatCategories = 5;
+  static const int _$key$Start = 6;
+  static const int _$key$VenueCode = 7;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$CitmPerformanceSchema.nameEventId,
-    _$CitmPerformanceSchema.nameId,
-    _$CitmPerformanceSchema.nameLogo,
-    _$CitmPerformanceSchema.nameName,
-    _$CitmPerformanceSchema.namePrices,
-    _$CitmPerformanceSchema.nameSeatCategories,
-    _$CitmPerformanceSchema.nameStart,
-    _$CitmPerformanceSchema.nameVenueCode,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$CitmPerformanceSchema._$name$EventId,
+    _$CitmPerformanceSchema._$name$Id,
+    _$CitmPerformanceSchema._$name$Logo,
+    _$CitmPerformanceSchema._$name$Name,
+    _$CitmPerformanceSchema._$name$Prices,
+    _$CitmPerformanceSchema._$name$SeatCategories,
+    _$CitmPerformanceSchema._$name$Start,
+    _$CitmPerformanceSchema._$name$VenueCode,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CitmPerformanceSchema none = _$CitmPerformanceSchema(0);
-  static const int _eventIdBit = 1 << 0;
-  static const _$CitmPerformanceSchema eventId = _$CitmPerformanceSchema(
-    _eventIdBit,
+  static const _$CitmPerformanceSchema _$none = _$CitmPerformanceSchema(0);
+  static const int _$bit$EventId = 1 << 0;
+  static const _$CitmPerformanceSchema _$flag$EventId = _$CitmPerformanceSchema(
+    _$bit$EventId,
   );
-  static const int _idBit = 1 << 1;
-  static const _$CitmPerformanceSchema id = _$CitmPerformanceSchema(_idBit);
-  static const int _startBit = 1 << 2;
-  static const _$CitmPerformanceSchema start = _$CitmPerformanceSchema(
-    _startBit,
+  static const int _$bit$Id = 1 << 1;
+  static const _$CitmPerformanceSchema _$flag$Id = _$CitmPerformanceSchema(
+    _$bit$Id,
   );
-  static const int _venueCodeBit = 1 << 3;
-  static const _$CitmPerformanceSchema venueCode = _$CitmPerformanceSchema(
-    _venueCodeBit,
+  static const int _$bit$Start = 1 << 2;
+  static const _$CitmPerformanceSchema _$flag$Start = _$CitmPerformanceSchema(
+    _$bit$Start,
   );
+  static const int _$bit$VenueCode = 1 << 3;
+  static const _$CitmPerformanceSchema _$flag$VenueCode =
+      _$CitmPerformanceSchema(_$bit$VenueCode);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$CitmPerformanceSchema golden = _$CitmPerformanceSchema(
-    _eventIdBit | _idBit | _startBit | _venueCodeBit,
+  static const _$CitmPerformanceSchema _$golden = _$CitmPerformanceSchema(
+    _$bit$EventId | _$bit$Id | _$bit$Start | _$bit$VenueCode,
   );
 
   @pragma('vm:prefer-inline')
@@ -638,29 +614,29 @@ extension type const _$CitmPerformanceSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _eventIdBit) == 0) {
-      missing.add(nameEventId);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$EventId) == 0) {
+      _$missing.add(_$name$EventId);
     }
-    if ((_value & _idBit) == 0) {
-      missing.add(nameId);
+    if ((_value & _$bit$Id) == 0) {
+      _$missing.add(_$name$Id);
     }
-    if ((_value & _startBit) == 0) {
-      missing.add(nameStart);
+    if ((_value & _$bit$Start) == 0) {
+      _$missing.add(_$name$Start);
     }
-    if ((_value & _venueCodeBit) == 0) {
-      missing.add(nameVenueCode);
+    if ((_value & _$bit$VenueCode) == 0) {
+      _$missing.add(_$name$VenueCode);
     }
     throw CodableException(
-      'Missing required fields for CitmPerformance: ${missing.join(", ")}',
+      'Missing required fields for CitmPerformance: ${_$missing.join(", ")}',
     );
   }
 }
@@ -672,161 +648,162 @@ final class CitmPerformanceCodable implements KeyedCodable<CitmPerformance> {
   const CitmPerformanceCodable();
 
   @override
-  CitmPerformance decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$CitmPerformanceSchema.keyOptions);
+  CitmPerformance decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$CitmPerformanceSchema._$keyOptions,
+    );
 
-    int? eventId;
-    int? id;
-    String? logo;
-    String? name;
-    List<CitmPrice> prices = const [];
-    List<CitmSeatCategory> seatCategories = const [];
-    int? start;
-    String? venueCode;
-    var seen = _$CitmPerformanceSchema.none;
+    int? _$v$EventId;
+    int? _$v$Id;
+    String? _$v$Logo;
+    String? _$v$Name;
+    List<CitmPrice> _$v$Prices = const [];
+    List<CitmSeatCategory> _$v$SeatCategories = const [];
+    int? _$v$Start;
+    String? _$v$VenueCode;
+    var _$seen = _$CitmPerformanceSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$CitmPerformanceSchema.keyOptions)) {
-        case _$CitmPerformanceSchema.keyEventId:
-          if ((seen._value & _$CitmPerformanceSchema.eventId._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$CitmPerformanceSchema._$keyOptions)) {
+        case _$CitmPerformanceSchema._$key$EventId:
+          if ((_$seen._value & _$CitmPerformanceSchema._$bit$EventId) != 0) {
             throw const CodableException('Duplicate field "eventId"');
           }
-          eventId = keyed.readInt();
-          seen |= _$CitmPerformanceSchema.eventId;
-          break;
-        case _$CitmPerformanceSchema.keyId:
-          if ((seen._value & _$CitmPerformanceSchema.id._value) != 0) {
+          _$v$EventId = _$keyed.readInt();
+          _$seen |= _$CitmPerformanceSchema._$flag$EventId;
+        case _$CitmPerformanceSchema._$key$Id:
+          if ((_$seen._value & _$CitmPerformanceSchema._$bit$Id) != 0) {
             throw const CodableException('Duplicate field "id"');
           }
-          id = keyed.readInt();
-          seen |= _$CitmPerformanceSchema.id;
-          break;
-        case _$CitmPerformanceSchema.keyLogo:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            logo = null;
+          _$v$Id = _$keyed.readInt();
+          _$seen |= _$CitmPerformanceSchema._$flag$Id;
+        case _$CitmPerformanceSchema._$key$Logo:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$Logo = null;
           } else {
-            logo = keyed.readString();
+            _$v$Logo = _$keyed.readString();
           }
-          break;
-        case _$CitmPerformanceSchema.keyName:
-          if (keyed.isNextNull()) {
-            keyed.readNull();
-            name = null;
+        case _$CitmPerformanceSchema._$key$Name:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$Name = null;
           } else {
-            name = keyed.readString();
+            _$v$Name = _$keyed.readString();
           }
-          break;
-        case _$CitmPerformanceSchema.keyPrices:
-          prices = const CitmPriceCodable().decodeList(keyed.nestedDecoder());
-          break;
-        case _$CitmPerformanceSchema.keySeatCategories:
-          seatCategories = const CitmSeatCategoryCodable().decodeList(
-            keyed.nestedDecoder(),
+        case _$CitmPerformanceSchema._$key$Prices:
+          _$v$Prices = const CitmPriceCodable().decodeList(
+            _$keyed.nestedDecoder(),
           );
-          break;
-        case _$CitmPerformanceSchema.keyStart:
-          if ((seen._value & _$CitmPerformanceSchema.start._value) != 0) {
+        case _$CitmPerformanceSchema._$key$SeatCategories:
+          _$v$SeatCategories = const CitmSeatCategoryCodable().decodeList(
+            _$keyed.nestedDecoder(),
+          );
+        case _$CitmPerformanceSchema._$key$Start:
+          if ((_$seen._value & _$CitmPerformanceSchema._$bit$Start) != 0) {
             throw const CodableException('Duplicate field "start"');
           }
-          start = keyed.readInt();
-          seen |= _$CitmPerformanceSchema.start;
-          break;
-        case _$CitmPerformanceSchema.keyVenueCode:
-          if ((seen._value & _$CitmPerformanceSchema.venueCode._value) != 0) {
+          _$v$Start = _$keyed.readInt();
+          _$seen |= _$CitmPerformanceSchema._$flag$Start;
+        case _$CitmPerformanceSchema._$key$VenueCode:
+          if ((_$seen._value & _$CitmPerformanceSchema._$bit$VenueCode) != 0) {
             throw const CodableException('Duplicate field "venueCode"');
           }
-          venueCode = keyed.readString();
-          seen |= _$CitmPerformanceSchema.venueCode;
-          break;
+          _$v$VenueCode = _$keyed.readString();
+          _$seen |= _$CitmPerformanceSchema._$flag$VenueCode;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
     return CitmPerformance(
-      eventId: eventId!,
-      id: id!,
-      logo: logo,
-      name: name,
-      prices: prices,
-      seatCategories: seatCategories,
-      start: start!,
-      venueCode: venueCode!,
+      eventId: _$v$EventId!,
+      id: _$v$Id!,
+      logo: _$v$Logo,
+      name: _$v$Name,
+      prices: _$v$Prices,
+      seatCategories: _$v$SeatCategories,
+      start: _$v$Start!,
+      venueCode: _$v$VenueCode!,
     );
   }
 
   @override
-  int encodedFieldCount(CitmPerformance instance) {
-    var count$ = 6;
-    if (instance.logo != null) count$++;
-    if (instance.name != null) count$++;
-    return count$;
+  int encodedFieldCount(CitmPerformance _$instance) {
+    var _$count = 6;
+    if (_$instance.logo != null) _$count++;
+    if (_$instance.name != null) _$count++;
+    return _$count;
   }
 
   @override
-  void encodeFields(CitmPerformance instance, KeyedEncoder keyed) {
-    keyed.encodeInt(_$CitmPerformanceSchema.nameEventId, instance.eventId);
-    keyed.encodeInt(_$CitmPerformanceSchema.nameId, instance.id);
-    final v$Logo = instance.logo;
-    if (v$Logo != null) {
-      keyed.encodeString(_$CitmPerformanceSchema.nameLogo, v$Logo);
+  void encodeFields(CitmPerformance _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeInt(
+      _$CitmPerformanceSchema._$name$EventId,
+      _$instance.eventId,
+    );
+    _$keyed.encodeInt(_$CitmPerformanceSchema._$name$Id, _$instance.id);
+    final _$v$Logo = _$instance.logo;
+    if (_$v$Logo != null) {
+      _$keyed.encodeString(_$CitmPerformanceSchema._$name$Logo, _$v$Logo);
     }
-    final v$Name = instance.name;
-    if (v$Name != null) {
-      keyed.encodeString(_$CitmPerformanceSchema.nameName, v$Name);
+    final _$v$Name = _$instance.name;
+    if (_$v$Name != null) {
+      _$keyed.encodeString(_$CitmPerformanceSchema._$name$Name, _$v$Name);
     }
-    keyed.encodeList(
-      _$CitmPerformanceSchema.namePrices,
-      instance.prices,
+    _$keyed.encodeList(
+      _$CitmPerformanceSchema._$name$Prices,
+      _$instance.prices,
       const CitmPriceCodable(),
     );
-    keyed.encodeList(
-      _$CitmPerformanceSchema.nameSeatCategories,
-      instance.seatCategories,
+    _$keyed.encodeList(
+      _$CitmPerformanceSchema._$name$SeatCategories,
+      _$instance.seatCategories,
       const CitmSeatCategoryCodable(),
     );
-    keyed.encodeInt(_$CitmPerformanceSchema.nameStart, instance.start);
-    keyed.encodeString(
-      _$CitmPerformanceSchema.nameVenueCode,
-      instance.venueCode,
+    _$keyed.encodeInt(_$CitmPerformanceSchema._$name$Start, _$instance.start);
+    _$keyed.encodeString(
+      _$CitmPerformanceSchema._$name$VenueCode,
+      _$instance.venueCode,
     );
   }
 
   @override
-  void encode(CitmPerformance instance, Encoder encoder) {
-    var count$ = 6;
-    final v$Logo = instance.logo;
-    if (v$Logo != null) count$++;
-    final v$Name = instance.name;
-    if (v$Name != null) count$++;
-    final keyed = encoder.keyed(length: count$);
-    keyed.encodeInt(_$CitmPerformanceSchema.nameEventId, instance.eventId);
-    keyed.encodeInt(_$CitmPerformanceSchema.nameId, instance.id);
-    if (v$Logo != null) {
-      keyed.encodeString(_$CitmPerformanceSchema.nameLogo, v$Logo);
+  void encode(CitmPerformance _$instance, Encoder _$encoder) {
+    var _$count = 6;
+    final _$v$Logo = _$instance.logo;
+    if (_$v$Logo != null) _$count++;
+    final _$v$Name = _$instance.name;
+    if (_$v$Name != null) _$count++;
+    final _$keyed = _$encoder.keyed(length: _$count);
+    _$keyed.encodeInt(
+      _$CitmPerformanceSchema._$name$EventId,
+      _$instance.eventId,
+    );
+    _$keyed.encodeInt(_$CitmPerformanceSchema._$name$Id, _$instance.id);
+    if (_$v$Logo != null) {
+      _$keyed.encodeString(_$CitmPerformanceSchema._$name$Logo, _$v$Logo);
     }
-    if (v$Name != null) {
-      keyed.encodeString(_$CitmPerformanceSchema.nameName, v$Name);
+    if (_$v$Name != null) {
+      _$keyed.encodeString(_$CitmPerformanceSchema._$name$Name, _$v$Name);
     }
-    keyed.encodeList(
-      _$CitmPerformanceSchema.namePrices,
-      instance.prices,
+    _$keyed.encodeList(
+      _$CitmPerformanceSchema._$name$Prices,
+      _$instance.prices,
       const CitmPriceCodable(),
     );
-    keyed.encodeList(
-      _$CitmPerformanceSchema.nameSeatCategories,
-      instance.seatCategories,
+    _$keyed.encodeList(
+      _$CitmPerformanceSchema._$name$SeatCategories,
+      _$instance.seatCategories,
       const CitmSeatCategoryCodable(),
     );
-    keyed.encodeInt(_$CitmPerformanceSchema.nameStart, instance.start);
-    keyed.encodeString(
-      _$CitmPerformanceSchema.nameVenueCode,
-      instance.venueCode,
+    _$keyed.encodeInt(_$CitmPerformanceSchema._$name$Start, _$instance.start);
+    _$keyed.encodeString(
+      _$CitmPerformanceSchema._$name$VenueCode,
+      _$instance.venueCode,
     );
   }
 }
@@ -836,39 +813,39 @@ final class CitmPerformanceCodable implements KeyedCodable<CitmPerformance> {
 // =============================================================================
 extension type const _$CitmPriceSchema(int _value) {
   // String Name Constants
-  static const String nameAmount = 'amount';
-  static const String nameAudienceSubCategoryId = 'audienceSubCategoryId';
-  static const String nameSeatCategoryId = 'seatCategoryId';
+  static const String _$name$Amount = 'amount';
+  static const String _$name$AudienceSubCategoryId = 'audienceSubCategoryId';
+  static const String _$name$SeatCategoryId = 'seatCategoryId';
 
   // Key Indices for selectKeyIndex()
-  static const int keyAmount = 0;
-  static const int keyAudienceSubCategoryId = 1;
-  static const int keySeatCategoryId = 2;
+  static const int _$key$Amount = 0;
+  static const int _$key$AudienceSubCategoryId = 1;
+  static const int _$key$SeatCategoryId = 2;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$CitmPriceSchema.nameAmount,
-    _$CitmPriceSchema.nameAudienceSubCategoryId,
-    _$CitmPriceSchema.nameSeatCategoryId,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$CitmPriceSchema._$name$Amount,
+    _$CitmPriceSchema._$name$AudienceSubCategoryId,
+    _$CitmPriceSchema._$name$SeatCategoryId,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CitmPriceSchema none = _$CitmPriceSchema(0);
-  static const int _amountBit = 1 << 0;
-  static const _$CitmPriceSchema amount = _$CitmPriceSchema(_amountBit);
-  static const int _audienceSubCategoryIdBit = 1 << 1;
-  static const _$CitmPriceSchema audienceSubCategoryId = _$CitmPriceSchema(
-    _audienceSubCategoryIdBit,
+  static const _$CitmPriceSchema _$none = _$CitmPriceSchema(0);
+  static const int _$bit$Amount = 1 << 0;
+  static const _$CitmPriceSchema _$flag$Amount = _$CitmPriceSchema(
+    _$bit$Amount,
   );
-  static const int _seatCategoryIdBit = 1 << 2;
-  static const _$CitmPriceSchema seatCategoryId = _$CitmPriceSchema(
-    _seatCategoryIdBit,
+  static const int _$bit$AudienceSubCategoryId = 1 << 1;
+  static const _$CitmPriceSchema _$flag$AudienceSubCategoryId =
+      _$CitmPriceSchema(_$bit$AudienceSubCategoryId);
+  static const int _$bit$SeatCategoryId = 1 << 2;
+  static const _$CitmPriceSchema _$flag$SeatCategoryId = _$CitmPriceSchema(
+    _$bit$SeatCategoryId,
   );
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$CitmPriceSchema golden = _$CitmPriceSchema(
-    _amountBit | _audienceSubCategoryIdBit | _seatCategoryIdBit,
+  static const _$CitmPriceSchema _$golden = _$CitmPriceSchema(
+    _$bit$Amount | _$bit$AudienceSubCategoryId | _$bit$SeatCategoryId,
   );
 
   @pragma('vm:prefer-inline')
@@ -877,26 +854,26 @@ extension type const _$CitmPriceSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _amountBit) == 0) {
-      missing.add(nameAmount);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Amount) == 0) {
+      _$missing.add(_$name$Amount);
     }
-    if ((_value & _audienceSubCategoryIdBit) == 0) {
-      missing.add(nameAudienceSubCategoryId);
+    if ((_value & _$bit$AudienceSubCategoryId) == 0) {
+      _$missing.add(_$name$AudienceSubCategoryId);
     }
-    if ((_value & _seatCategoryIdBit) == 0) {
-      missing.add(nameSeatCategoryId);
+    if ((_value & _$bit$SeatCategoryId) == 0) {
+      _$missing.add(_$name$SeatCategoryId);
     }
     throw CodableException(
-      'Missing required fields for CitmPrice: ${missing.join(", ")}',
+      'Missing required fields for CitmPrice: ${_$missing.join(", ")}',
     );
   }
 }
@@ -908,75 +885,71 @@ final class CitmPriceCodable implements KeyedCodable<CitmPrice> {
   const CitmPriceCodable();
 
   @override
-  CitmPrice decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$CitmPriceSchema.keyOptions);
+  CitmPrice decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$CitmPriceSchema._$keyOptions);
 
-    int? amount;
-    int? audienceSubCategoryId;
-    int? seatCategoryId;
-    var seen = _$CitmPriceSchema.none;
+    int? _$v$Amount;
+    int? _$v$AudienceSubCategoryId;
+    int? _$v$SeatCategoryId;
+    var _$seen = _$CitmPriceSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$CitmPriceSchema.keyOptions)) {
-        case _$CitmPriceSchema.keyAmount:
-          if ((seen._value & _$CitmPriceSchema.amount._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$CitmPriceSchema._$keyOptions)) {
+        case _$CitmPriceSchema._$key$Amount:
+          if ((_$seen._value & _$CitmPriceSchema._$bit$Amount) != 0) {
             throw const CodableException('Duplicate field "amount"');
           }
-          amount = keyed.readInt();
-          seen |= _$CitmPriceSchema.amount;
-          break;
-        case _$CitmPriceSchema.keyAudienceSubCategoryId:
-          if ((seen._value & _$CitmPriceSchema.audienceSubCategoryId._value) !=
+          _$v$Amount = _$keyed.readInt();
+          _$seen |= _$CitmPriceSchema._$flag$Amount;
+        case _$CitmPriceSchema._$key$AudienceSubCategoryId:
+          if ((_$seen._value & _$CitmPriceSchema._$bit$AudienceSubCategoryId) !=
               0) {
             throw const CodableException(
               'Duplicate field "audienceSubCategoryId"',
             );
           }
-          audienceSubCategoryId = keyed.readInt();
-          seen |= _$CitmPriceSchema.audienceSubCategoryId;
-          break;
-        case _$CitmPriceSchema.keySeatCategoryId:
-          if ((seen._value & _$CitmPriceSchema.seatCategoryId._value) != 0) {
+          _$v$AudienceSubCategoryId = _$keyed.readInt();
+          _$seen |= _$CitmPriceSchema._$flag$AudienceSubCategoryId;
+        case _$CitmPriceSchema._$key$SeatCategoryId:
+          if ((_$seen._value & _$CitmPriceSchema._$bit$SeatCategoryId) != 0) {
             throw const CodableException('Duplicate field "seatCategoryId"');
           }
-          seatCategoryId = keyed.readInt();
-          seen |= _$CitmPriceSchema.seatCategoryId;
-          break;
+          _$v$SeatCategoryId = _$keyed.readInt();
+          _$seen |= _$CitmPriceSchema._$flag$SeatCategoryId;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
     return CitmPrice(
-      amount: amount!,
-      audienceSubCategoryId: audienceSubCategoryId!,
-      seatCategoryId: seatCategoryId!,
+      amount: _$v$Amount!,
+      audienceSubCategoryId: _$v$AudienceSubCategoryId!,
+      seatCategoryId: _$v$SeatCategoryId!,
     );
   }
 
   @override
-  int encodedFieldCount(CitmPrice instance) => 3;
+  int encodedFieldCount(CitmPrice _$instance) => 3;
 
   @override
-  void encodeFields(CitmPrice instance, KeyedEncoder keyed) {
-    keyed.encodeInt(_$CitmPriceSchema.nameAmount, instance.amount);
-    keyed.encodeInt(
-      _$CitmPriceSchema.nameAudienceSubCategoryId,
-      instance.audienceSubCategoryId,
+  void encodeFields(CitmPrice _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeInt(_$CitmPriceSchema._$name$Amount, _$instance.amount);
+    _$keyed.encodeInt(
+      _$CitmPriceSchema._$name$AudienceSubCategoryId,
+      _$instance.audienceSubCategoryId,
     );
-    keyed.encodeInt(
-      _$CitmPriceSchema.nameSeatCategoryId,
-      instance.seatCategoryId,
+    _$keyed.encodeInt(
+      _$CitmPriceSchema._$name$SeatCategoryId,
+      _$instance.seatCategoryId,
     );
   }
 
   @override
-  void encode(CitmPrice instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 3));
+  void encode(CitmPrice _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 3));
   }
 }
 
@@ -985,29 +958,28 @@ final class CitmPriceCodable implements KeyedCodable<CitmPrice> {
 // =============================================================================
 extension type const _$CitmSeatCategorySchema(int _value) {
   // String Name Constants
-  static const String nameAreas = 'areas';
-  static const String nameSeatCategoryId = 'seatCategoryId';
+  static const String _$name$Areas = 'areas';
+  static const String _$name$SeatCategoryId = 'seatCategoryId';
 
   // Key Indices for selectKeyIndex()
-  static const int keyAreas = 0;
-  static const int keySeatCategoryId = 1;
+  static const int _$key$Areas = 0;
+  static const int _$key$SeatCategoryId = 1;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$CitmSeatCategorySchema.nameAreas,
-    _$CitmSeatCategorySchema.nameSeatCategoryId,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$CitmSeatCategorySchema._$name$Areas,
+    _$CitmSeatCategorySchema._$name$SeatCategoryId,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CitmSeatCategorySchema none = _$CitmSeatCategorySchema(0);
-  static const int _seatCategoryIdBit = 1 << 0;
-  static const _$CitmSeatCategorySchema seatCategoryId =
-      _$CitmSeatCategorySchema(_seatCategoryIdBit);
+  static const _$CitmSeatCategorySchema _$none = _$CitmSeatCategorySchema(0);
+  static const int _$bit$SeatCategoryId = 1 << 0;
+  static const _$CitmSeatCategorySchema _$flag$SeatCategoryId =
+      _$CitmSeatCategorySchema(_$bit$SeatCategoryId);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$CitmSeatCategorySchema golden = _$CitmSeatCategorySchema(
-    _seatCategoryIdBit,
+  static const _$CitmSeatCategorySchema _$golden = _$CitmSeatCategorySchema(
+    _$bit$SeatCategoryId,
   );
 
   @pragma('vm:prefer-inline')
@@ -1016,20 +988,20 @@ extension type const _$CitmSeatCategorySchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _seatCategoryIdBit) == 0) {
-      missing.add(nameSeatCategoryId);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$SeatCategoryId) == 0) {
+      _$missing.add(_$name$SeatCategoryId);
     }
     throw CodableException(
-      'Missing required fields for CitmSeatCategory: ${missing.join(", ")}',
+      'Missing required fields for CitmSeatCategory: ${_$missing.join(", ")}',
     );
   }
 }
@@ -1041,57 +1013,61 @@ final class CitmSeatCategoryCodable implements KeyedCodable<CitmSeatCategory> {
   const CitmSeatCategoryCodable();
 
   @override
-  CitmSeatCategory decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$CitmSeatCategorySchema.keyOptions);
+  CitmSeatCategory decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$CitmSeatCategorySchema._$keyOptions,
+    );
 
-    List<CitmArea> areas = const [];
-    int? seatCategoryId;
-    var seen = _$CitmSeatCategorySchema.none;
+    List<CitmArea> _$v$Areas = const [];
+    int? _$v$SeatCategoryId;
+    var _$seen = _$CitmSeatCategorySchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$CitmSeatCategorySchema.keyOptions)) {
-        case _$CitmSeatCategorySchema.keyAreas:
-          areas = const CitmAreaCodable().decodeList(keyed.nestedDecoder());
-          break;
-        case _$CitmSeatCategorySchema.keySeatCategoryId:
-          if ((seen._value & _$CitmSeatCategorySchema.seatCategoryId._value) !=
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$CitmSeatCategorySchema._$keyOptions)) {
+        case _$CitmSeatCategorySchema._$key$Areas:
+          _$v$Areas = const CitmAreaCodable().decodeList(
+            _$keyed.nestedDecoder(),
+          );
+        case _$CitmSeatCategorySchema._$key$SeatCategoryId:
+          if ((_$seen._value & _$CitmSeatCategorySchema._$bit$SeatCategoryId) !=
               0) {
             throw const CodableException('Duplicate field "seatCategoryId"');
           }
-          seatCategoryId = keyed.readInt();
-          seen |= _$CitmSeatCategorySchema.seatCategoryId;
-          break;
+          _$v$SeatCategoryId = _$keyed.readInt();
+          _$seen |= _$CitmSeatCategorySchema._$flag$SeatCategoryId;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return CitmSeatCategory(areas: areas, seatCategoryId: seatCategoryId!);
+    return CitmSeatCategory(
+      areas: _$v$Areas,
+      seatCategoryId: _$v$SeatCategoryId!,
+    );
   }
 
   @override
-  int encodedFieldCount(CitmSeatCategory instance) => 2;
+  int encodedFieldCount(CitmSeatCategory _$instance) => 2;
 
   @override
-  void encodeFields(CitmSeatCategory instance, KeyedEncoder keyed) {
-    keyed.encodeList(
-      _$CitmSeatCategorySchema.nameAreas,
-      instance.areas,
+  void encodeFields(CitmSeatCategory _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeList(
+      _$CitmSeatCategorySchema._$name$Areas,
+      _$instance.areas,
       const CitmAreaCodable(),
     );
-    keyed.encodeInt(
-      _$CitmSeatCategorySchema.nameSeatCategoryId,
-      instance.seatCategoryId,
+    _$keyed.encodeInt(
+      _$CitmSeatCategorySchema._$name$SeatCategoryId,
+      _$instance.seatCategoryId,
     );
   }
 
   @override
-  void encode(CitmSeatCategory instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 2));
+  void encode(CitmSeatCategory _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 2));
   }
 }
 
@@ -1100,27 +1076,26 @@ final class CitmSeatCategoryCodable implements KeyedCodable<CitmSeatCategory> {
 // =============================================================================
 extension type const _$CitmAreaSchema(int _value) {
   // String Name Constants
-  static const String nameAreaId = 'areaId';
-  static const String nameBlockIds = 'blockIds';
+  static const String _$name$AreaId = 'areaId';
+  static const String _$name$BlockIds = 'blockIds';
 
   // Key Indices for selectKeyIndex()
-  static const int keyAreaId = 0;
-  static const int keyBlockIds = 1;
+  static const int _$key$AreaId = 0;
+  static const int _$key$BlockIds = 1;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$CitmAreaSchema.nameAreaId,
-    _$CitmAreaSchema.nameBlockIds,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$CitmAreaSchema._$name$AreaId,
+    _$CitmAreaSchema._$name$BlockIds,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CitmAreaSchema none = _$CitmAreaSchema(0);
-  static const int _areaIdBit = 1 << 0;
-  static const _$CitmAreaSchema areaId = _$CitmAreaSchema(_areaIdBit);
+  static const _$CitmAreaSchema _$none = _$CitmAreaSchema(0);
+  static const int _$bit$AreaId = 1 << 0;
+  static const _$CitmAreaSchema _$flag$AreaId = _$CitmAreaSchema(_$bit$AreaId);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$CitmAreaSchema golden = _$CitmAreaSchema(_areaIdBit);
+  static const _$CitmAreaSchema _$golden = _$CitmAreaSchema(_$bit$AreaId);
 
   @pragma('vm:prefer-inline')
   _$CitmAreaSchema operator |(_$CitmAreaSchema other) =>
@@ -1128,20 +1103,20 @@ extension type const _$CitmAreaSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _areaIdBit) == 0) {
-      missing.add(nameAreaId);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$AreaId) == 0) {
+      _$missing.add(_$name$AreaId);
     }
     throw CodableException(
-      'Missing required fields for CitmArea: ${missing.join(", ")}',
+      'Missing required fields for CitmArea: ${_$missing.join(", ")}',
     );
   }
 }
@@ -1153,48 +1128,48 @@ final class CitmAreaCodable implements KeyedCodable<CitmArea> {
   const CitmAreaCodable();
 
   @override
-  CitmArea decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$CitmAreaSchema.keyOptions);
+  CitmArea decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$CitmAreaSchema._$keyOptions);
 
-    int? areaId;
-    List<int> blockIds = const [];
-    var seen = _$CitmAreaSchema.none;
+    int? _$v$AreaId;
+    List<int> _$v$BlockIds = const [];
+    var _$seen = _$CitmAreaSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$CitmAreaSchema.keyOptions)) {
-        case _$CitmAreaSchema.keyAreaId:
-          if ((seen._value & _$CitmAreaSchema.areaId._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$CitmAreaSchema._$keyOptions)) {
+        case _$CitmAreaSchema._$key$AreaId:
+          if ((_$seen._value & _$CitmAreaSchema._$bit$AreaId) != 0) {
             throw const CodableException('Duplicate field "areaId"');
           }
-          areaId = keyed.readInt();
-          seen |= _$CitmAreaSchema.areaId;
-          break;
-        case _$CitmAreaSchema.keyBlockIds:
-          blockIds = keyed.decodeIntList();
-          break;
+          _$v$AreaId = _$keyed.readInt();
+          _$seen |= _$CitmAreaSchema._$flag$AreaId;
+        case _$CitmAreaSchema._$key$BlockIds:
+          _$v$BlockIds = _$keyed.decodeIntList();
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return CitmArea(areaId: areaId!, blockIds: blockIds);
+    return CitmArea(areaId: _$v$AreaId!, blockIds: _$v$BlockIds);
   }
 
   @override
-  int encodedFieldCount(CitmArea instance) => 2;
+  int encodedFieldCount(CitmArea _$instance) => 2;
 
   @override
-  void encodeFields(CitmArea instance, KeyedEncoder keyed) {
-    keyed.encodeInt(_$CitmAreaSchema.nameAreaId, instance.areaId);
-    keyed.encodeIntList(_$CitmAreaSchema.nameBlockIds, instance.blockIds);
+  void encodeFields(CitmArea _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeInt(_$CitmAreaSchema._$name$AreaId, _$instance.areaId);
+    _$keyed.encodeIntList(
+      _$CitmAreaSchema._$name$BlockIds,
+      _$instance.blockIds,
+    );
   }
 
   @override
-  void encode(CitmArea instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 2));
+  void encode(CitmArea _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 2));
   }
 }

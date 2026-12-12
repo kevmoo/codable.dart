@@ -95,7 +95,7 @@ final class FieldDescriptor {
   /// Known enum constant names if this field is an enum.
   final List<String>? enumConstants;
 
-  /// Bitmask bit index ($0 \le reqBitIndex < 62$) for golden mask validation.
+  /// Bitmask bit index for required-field golden mask validation.
   final int? reqBitIndex;
 
   /// Index in the static `JsonKeyOptions.options` table.
@@ -261,6 +261,10 @@ final class ModelDescriptor {
   /// Whether the selected primary constructor is `const`.
   final bool isConstConstructor;
 
+  /// Selected constructor name (`''` for the unnamed constructor, or the
+  /// named identifier such as `'create'` for `MyClass.create`).
+  final String constructorName;
+
   /// Declared type parameters on a generic `@Codable()` model.
   final List<TypeParameterDescriptor> typeParameters;
 
@@ -273,6 +277,14 @@ final class ModelDescriptor {
 
   /// Whether [element] is an exhaustively sealed Dart class hierarchy.
   final bool isSealed;
+
+  /// Enum `KeyOptions` tables lazily registered by decoder/closure codegen,
+  /// keyed by canonical [EnumElement].
+  final List<({String name, String label, List<String> constants})>
+  enumKeyOptions = [];
+
+  final Map<EnumElement, String> _enumKeyOptionsRefByElement = {};
+  final Set<String> _usedEnumOptionSuffixes = {};
 
   /// Closed non-`const` codec expressions hoisted to `static final` fields on
   /// `_$<Model>Schema`.
@@ -298,6 +310,7 @@ final class ModelDescriptor {
     required this.requiredFields,
     required this.allOptionsKeys,
     this.isConstConstructor = false,
+    this.constructorName = '',
     this.typeParameters = const [],
     this.discriminatorKey,
     this.polymorphicSubtypes = const [],
@@ -324,6 +337,12 @@ final class ModelDescriptor {
   /// Instantiated class name (`Point` or `Envelope<T>`).
   String get instantiatedClassName => '$className$typeArgsApplication';
 
+  /// Constructor invocation target (`Point`, `Envelope<T>`, or
+  /// `NamedModel.create`).
+  String get constructorInvocationTarget => constructorName.isEmpty
+      ? instantiatedClassName
+      : '$instantiatedClassName.$constructorName';
+
   /// Looks up the companion codec field name (e.g. `_$t`) for [paramElement].
   String? codecFieldFor(Element? paramElement) {
     if (paramElement == null) return null;
@@ -336,6 +355,33 @@ final class ModelDescriptor {
     return null;
   }
 
+  /// Registers or deduplicates a static `KeyOptions` table for [enumElement]
+  /// on `_$<Model>Schema` and returns its static field reference.
+  String registerEnumKeyOptions(EnumElement enumElement) {
+    final canonical = enumElement.baseElement as EnumElement;
+    final existing = _enumKeyOptionsRefByElement[canonical];
+    if (existing != null) return existing;
+    final enumName = canonical.name ?? 'Enum';
+    final suffix = allocateUniqueSuffix(
+      toSafeIdentifierSuffix(enumName),
+      _usedEnumOptionSuffixes,
+    );
+    final fieldName = '_\$enum\$$suffix';
+    final constants = canonical.fields
+        .where((f) => f.isEnumConstant)
+        .map((f) => f.name)
+        .whereType<String>()
+        .toList();
+    enumKeyOptions.add((
+      name: fieldName,
+      label: enumName,
+      constants: constants,
+    ));
+    final ref = '_\$${className}Schema.$fieldName';
+    _enumKeyOptionsRefByElement[canonical] = ref;
+    return ref;
+  }
+
   /// Registers or deduplicates a closed non-`const` codec expression on
   /// `_$<Model>Schema` and returns its static field reference.
   String registerClosedCodec({
@@ -345,24 +391,29 @@ final class ModelDescriptor {
     final key = '$typeCode::$exprCode';
     final existing = _closedCodecRefByKey[key];
     if (existing != null) return existing;
-    final fieldName = 'codec${closedCodecs.length}';
+    final fieldName = '_\$codec\$${closedCodecs.length}';
     closedCodecs.add((name: fieldName, typeCode: typeCode, exprCode: exprCode));
     final ref = '_\$${className}Schema.$fieldName';
     _closedCodecRefByKey[key] = ref;
     return ref;
   }
 
-  /// Whether all non-ignored fields in this model are homogeneous, non-nullable
-  /// double primitives.
+  /// Whether all non-ignored fields in this model are homogeneous, required,
+  /// non-nullable double primitives eligible for the flat
+  /// `decodeUniformDoubleList` fast path.
   bool get isUniformDoubleModel {
     if (isPolymorphic) return false;
     final activeFields = fields.where((f) => !f.ignore).toList();
-    if (activeFields.isEmpty) return false;
+    if (activeFields.isEmpty || activeFields.length > 30) return false;
+    if (fields.any((f) => f.ignore && (f.isPositional || f.isRequired))) {
+      return false;
+    }
     return activeFields.every(
       (f) =>
           (f.category == TypeCategory.primitiveDouble ||
               f.type.isDartCoreDouble) &&
           !f.isNullable &&
+          !f.hasDefaultValue &&
           f.customDecoderCode == null &&
           f.customEncoderCode == null &&
           f.tupleLength == null,

@@ -8,43 +8,46 @@ part of 'coordinate.dart';
 // CodableGenerator
 // **************************************************************************
 
-// ignore_for_file: omit_local_variable_types
+// ignore_for_file: type=lint
 
 // =============================================================================
 // 1. Unified Schema Descriptor for Coordinate
 // =============================================================================
 extension type const _$CoordinateSchema(int _value) {
   // String Name Constants
-  static const String nameLatitude = 'latitude';
-  static const String aliasLatitudeLat = 'lat';
-  static const String nameLongitude = 'longitude';
-  static const String aliasLongitudeLon = 'lon';
+  static const String _$name$Latitude = 'latitude';
+  static const String _$alias$LatitudeLat = 'lat';
+  static const String _$name$Longitude = 'longitude';
+  static const String _$alias$LongitudeLon = 'lon';
 
   // Key Indices for selectKeyIndex()
-  static const int keyLatitude = 0;
-  static const int aliasKeyLatitudeLat = 1;
-  static const int keyLongitude = 2;
-  static const int aliasKeyLongitudeLon = 3;
+  static const int _$key$Latitude = 0;
+  static const int _$aliasKey$LatitudeLat = 1;
+  static const int _$key$Longitude = 2;
+  static const int _$aliasKey$LongitudeLon = 3;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$CoordinateSchema.nameLatitude,
-    _$CoordinateSchema.aliasLatitudeLat,
-    _$CoordinateSchema.nameLongitude,
-    _$CoordinateSchema.aliasLongitudeLon,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$CoordinateSchema._$name$Latitude,
+    _$CoordinateSchema._$alias$LatitudeLat,
+    _$CoordinateSchema._$name$Longitude,
+    _$CoordinateSchema._$alias$LongitudeLon,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CoordinateSchema none = _$CoordinateSchema(0);
-  static const int _latitudeBit = 1 << 0;
-  static const _$CoordinateSchema latitude = _$CoordinateSchema(_latitudeBit);
-  static const int _longitudeBit = 1 << 1;
-  static const _$CoordinateSchema longitude = _$CoordinateSchema(_longitudeBit);
+  static const _$CoordinateSchema _$none = _$CoordinateSchema(0);
+  static const int _$bit$Latitude = 1 << 0;
+  static const _$CoordinateSchema _$flag$Latitude = _$CoordinateSchema(
+    _$bit$Latitude,
+  );
+  static const int _$bit$Longitude = 1 << 1;
+  static const _$CoordinateSchema _$flag$Longitude = _$CoordinateSchema(
+    _$bit$Longitude,
+  );
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$CoordinateSchema golden = _$CoordinateSchema(
-    _latitudeBit | _longitudeBit,
+  static const _$CoordinateSchema _$golden = _$CoordinateSchema(
+    _$bit$Latitude | _$bit$Longitude,
   );
 
   @pragma('vm:prefer-inline')
@@ -53,23 +56,23 @@ extension type const _$CoordinateSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _latitudeBit) == 0) {
-      missing.add(nameLatitude);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Latitude) == 0) {
+      _$missing.add(_$name$Latitude);
     }
-    if ((_value & _longitudeBit) == 0) {
-      missing.add(nameLongitude);
+    if ((_value & _$bit$Longitude) == 0) {
+      _$missing.add(_$name$Longitude);
     }
     throw CodableException(
-      'Missing required fields for Coordinate: ${missing.join(", ")}',
+      'Missing required fields for Coordinate: ${_$missing.join(", ")}',
     );
   }
 }
@@ -81,79 +84,82 @@ final class CoordinateCodable implements KeyedCodable<Coordinate> {
   const CoordinateCodable();
 
   @override
-  Coordinate decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$CoordinateSchema.keyOptions);
+  Coordinate decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(options: _$CoordinateSchema._$keyOptions);
 
-    double? latitude;
-    double? longitude;
-    var seen = _$CoordinateSchema.none;
+    double? _$v$Latitude;
+    double? _$v$Longitude;
+    var _$seen = _$CoordinateSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$CoordinateSchema.keyOptions)) {
-        case _$CoordinateSchema.keyLatitude:
-        case _$CoordinateSchema.aliasKeyLatitudeLat:
-          if ((seen._value & _$CoordinateSchema.latitude._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$CoordinateSchema._$keyOptions)) {
+        case _$CoordinateSchema._$key$Latitude:
+        case _$CoordinateSchema._$aliasKey$LatitudeLat:
+          if ((_$seen._value & _$CoordinateSchema._$bit$Latitude) != 0) {
             throw const CodableException('Duplicate field "latitude"');
           }
-          latitude = keyed.readDouble();
-          seen |= _$CoordinateSchema.latitude;
-          break;
-        case _$CoordinateSchema.keyLongitude:
-        case _$CoordinateSchema.aliasKeyLongitudeLon:
-          if ((seen._value & _$CoordinateSchema.longitude._value) != 0) {
+          _$v$Latitude = _$keyed.readDouble();
+          _$seen |= _$CoordinateSchema._$flag$Latitude;
+        case _$CoordinateSchema._$key$Longitude:
+        case _$CoordinateSchema._$aliasKey$LongitudeLon:
+          if ((_$seen._value & _$CoordinateSchema._$bit$Longitude) != 0) {
             throw const CodableException('Duplicate field "longitude"');
           }
-          longitude = keyed.readDouble();
-          seen |= _$CoordinateSchema.longitude;
-          break;
+          _$v$Longitude = _$keyed.readDouble();
+          _$seen |= _$CoordinateSchema._$flag$Longitude;
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return Coordinate(latitude: latitude!, longitude: longitude!);
+    return Coordinate(latitude: _$v$Latitude!, longitude: _$v$Longitude!);
   }
 
-  List<Coordinate> decodeList(Decoder decoder) {
-    final flatDoubles = decoder.decodeUniformDoubleList(const [
+  List<Coordinate> decodeList(Decoder _$decoder) {
+    final _$flatDoubles = _$decoder.decodeUniformDoubleList(const [
       ['latitude', 'lat'],
       ['longitude', 'lon'],
     ]);
-    if (flatDoubles != null) {
-      final count = flatDoubles.length ~/ 2;
+    if (_$flatDoubles != null) {
+      final _$count = _$flatDoubles.length ~/ 2;
       return List<Coordinate>.generate(
-        count,
-        (i) => Coordinate(
-          latitude: flatDoubles[i * 2 + 0],
-          longitude: flatDoubles[i * 2 + 1],
+        _$count,
+        (_$i) => Coordinate(
+          latitude: _$flatDoubles[_$i * 2 + 0],
+          longitude: _$flatDoubles[_$i * 2 + 1],
         ),
         growable: true,
       );
     }
 
-    final unkeyed = decoder.unkeyed();
-    final list = <Coordinate>[];
-    while (unkeyed.moveNext()) {
-      list.add(decode(unkeyed.nestedDecoder()));
+    final _$unkeyed = _$decoder.unkeyed();
+    final _$list = <Coordinate>[];
+    while (_$unkeyed.moveNext()) {
+      _$list.add(decode(_$unkeyed.nestedDecoder()));
     }
-    return list;
+    return _$list;
   }
 
   @override
-  int encodedFieldCount(Coordinate instance) => 2;
+  int encodedFieldCount(Coordinate _$instance) => 2;
 
   @override
-  void encodeFields(Coordinate instance, KeyedEncoder keyed) {
-    keyed.encodeDouble(_$CoordinateSchema.nameLatitude, instance.latitude);
-    keyed.encodeDouble(_$CoordinateSchema.nameLongitude, instance.longitude);
+  void encodeFields(Coordinate _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeDouble(
+      _$CoordinateSchema._$name$Latitude,
+      _$instance.latitude,
+    );
+    _$keyed.encodeDouble(
+      _$CoordinateSchema._$name$Longitude,
+      _$instance.longitude,
+    );
   }
 
   @override
-  void encode(Coordinate instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 2));
+  void encode(Coordinate _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 2));
   }
 }

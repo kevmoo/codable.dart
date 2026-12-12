@@ -8,40 +8,43 @@ part of 'codable_yaml_example.dart';
 // CodableGenerator
 // **************************************************************************
 
-// ignore_for_file: omit_local_variable_types
+// ignore_for_file: type=lint
 
 // =============================================================================
 // 1. Unified Schema Descriptor for EndpointConfig
 // =============================================================================
 extension type const _$EndpointConfigSchema(int _value) {
   // String Name Constants
-  static const String nameHost = 'host';
-  static const String namePort = 'port';
-  static const String nameTls = 'tls';
+  static const String _$name$Host = 'host';
+  static const String _$name$Port = 'port';
+  static const String _$name$Tls = 'tls';
 
   // Key Indices for selectKeyIndex()
-  static const int keyHost = 0;
-  static const int keyPort = 1;
-  static const int keyTls = 2;
+  static const int _$key$Host = 0;
+  static const int _$key$Port = 1;
+  static const int _$key$Tls = 2;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$EndpointConfigSchema.nameHost,
-    _$EndpointConfigSchema.namePort,
-    _$EndpointConfigSchema.nameTls,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$EndpointConfigSchema._$name$Host,
+    _$EndpointConfigSchema._$name$Port,
+    _$EndpointConfigSchema._$name$Tls,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$EndpointConfigSchema none = _$EndpointConfigSchema(0);
-  static const int _hostBit = 1 << 0;
-  static const _$EndpointConfigSchema host = _$EndpointConfigSchema(_hostBit);
-  static const int _portBit = 1 << 1;
-  static const _$EndpointConfigSchema port = _$EndpointConfigSchema(_portBit);
+  static const _$EndpointConfigSchema _$none = _$EndpointConfigSchema(0);
+  static const int _$bit$Host = 1 << 0;
+  static const _$EndpointConfigSchema _$flag$Host = _$EndpointConfigSchema(
+    _$bit$Host,
+  );
+  static const int _$bit$Port = 1 << 1;
+  static const _$EndpointConfigSchema _$flag$Port = _$EndpointConfigSchema(
+    _$bit$Port,
+  );
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$EndpointConfigSchema golden = _$EndpointConfigSchema(
-    _hostBit | _portBit,
+  static const _$EndpointConfigSchema _$golden = _$EndpointConfigSchema(
+    _$bit$Host | _$bit$Port,
   );
 
   @pragma('vm:prefer-inline')
@@ -50,23 +53,23 @@ extension type const _$EndpointConfigSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _hostBit) == 0) {
-      missing.add(nameHost);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Host) == 0) {
+      _$missing.add(_$name$Host);
     }
-    if ((_value & _portBit) == 0) {
-      missing.add(namePort);
+    if ((_value & _$bit$Port) == 0) {
+      _$missing.add(_$name$Port);
     }
     throw CodableException(
-      'Missing required fields for EndpointConfig: ${missing.join(", ")}',
+      'Missing required fields for EndpointConfig: ${_$missing.join(", ")}',
     );
   }
 }
@@ -78,58 +81,56 @@ final class EndpointConfigCodable implements KeyedCodable<EndpointConfig> {
   const EndpointConfigCodable();
 
   @override
-  EndpointConfig decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$EndpointConfigSchema.keyOptions);
+  EndpointConfig decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$EndpointConfigSchema._$keyOptions,
+    );
 
-    String? host;
-    int? port;
-    bool tls = true;
-    var seen = _$EndpointConfigSchema.none;
+    String? _$v$Host;
+    int? _$v$Port;
+    bool _$v$Tls = true;
+    var _$seen = _$EndpointConfigSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$EndpointConfigSchema.keyOptions)) {
-        case _$EndpointConfigSchema.keyHost:
-          if ((seen._value & _$EndpointConfigSchema.host._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$EndpointConfigSchema._$keyOptions)) {
+        case _$EndpointConfigSchema._$key$Host:
+          if ((_$seen._value & _$EndpointConfigSchema._$bit$Host) != 0) {
             throw const CodableException('Duplicate field "host"');
           }
-          host = keyed.readString();
-          seen |= _$EndpointConfigSchema.host;
-          break;
-        case _$EndpointConfigSchema.keyPort:
-          if ((seen._value & _$EndpointConfigSchema.port._value) != 0) {
+          _$v$Host = _$keyed.readString();
+          _$seen |= _$EndpointConfigSchema._$flag$Host;
+        case _$EndpointConfigSchema._$key$Port:
+          if ((_$seen._value & _$EndpointConfigSchema._$bit$Port) != 0) {
             throw const CodableException('Duplicate field "port"');
           }
-          port = keyed.readInt();
-          seen |= _$EndpointConfigSchema.port;
-          break;
-        case _$EndpointConfigSchema.keyTls:
-          tls = keyed.readBool();
-          break;
+          _$v$Port = _$keyed.readInt();
+          _$seen |= _$EndpointConfigSchema._$flag$Port;
+        case _$EndpointConfigSchema._$key$Tls:
+          _$v$Tls = _$keyed.readBool();
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
-    return EndpointConfig(host: host!, port: port!, tls: tls);
+    return EndpointConfig(host: _$v$Host!, port: _$v$Port!, tls: _$v$Tls);
   }
 
   @override
-  int encodedFieldCount(EndpointConfig instance) => 3;
+  int encodedFieldCount(EndpointConfig _$instance) => 3;
 
   @override
-  void encodeFields(EndpointConfig instance, KeyedEncoder keyed) {
-    keyed.encodeString(_$EndpointConfigSchema.nameHost, instance.host);
-    keyed.encodeInt(_$EndpointConfigSchema.namePort, instance.port);
-    keyed.encodeBool(_$EndpointConfigSchema.nameTls, instance.tls);
+  void encodeFields(EndpointConfig _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeString(_$EndpointConfigSchema._$name$Host, _$instance.host);
+    _$keyed.encodeInt(_$EndpointConfigSchema._$name$Port, _$instance.port);
+    _$keyed.encodeBool(_$EndpointConfigSchema._$name$Tls, _$instance.tls);
   }
 
   @override
-  void encode(EndpointConfig instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 3));
+  void encode(EndpointConfig _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 3));
   }
 }
 
@@ -138,47 +139,45 @@ final class EndpointConfigCodable implements KeyedCodable<EndpointConfig> {
 // =============================================================================
 extension type const _$GatewayManifestSchema(int _value) {
   // String Name Constants
-  static const String nameService = 'service';
-  static const String namePrimary = 'primary';
-  static const String nameFallback = 'fallback';
-  static const String nameStatusRoutes = 'statusRoutes';
-  static const String nameAllowedOrigins = 'allowedOrigins';
+  static const String _$name$Service = 'service';
+  static const String _$name$Primary = 'primary';
+  static const String _$name$Fallback = 'fallback';
+  static const String _$name$StatusRoutes = 'statusRoutes';
+  static const String _$name$AllowedOrigins = 'allowedOrigins';
 
   // Key Indices for selectKeyIndex()
-  static const int keyService = 0;
-  static const int keyPrimary = 1;
-  static const int keyFallback = 2;
-  static const int keyStatusRoutes = 3;
-  static const int keyAllowedOrigins = 4;
+  static const int _$key$Service = 0;
+  static const int _$key$Primary = 1;
+  static const int _$key$Fallback = 2;
+  static const int _$key$StatusRoutes = 3;
+  static const int _$key$AllowedOrigins = 4;
 
   // KeyOptions Table
-  static final KeyOptions options = KeyOptions.of(const [
-    _$GatewayManifestSchema.nameService,
-    _$GatewayManifestSchema.namePrimary,
-    _$GatewayManifestSchema.nameFallback,
-    _$GatewayManifestSchema.nameStatusRoutes,
-    _$GatewayManifestSchema.nameAllowedOrigins,
+  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+    _$GatewayManifestSchema._$name$Service,
+    _$GatewayManifestSchema._$name$Primary,
+    _$GatewayManifestSchema._$name$Fallback,
+    _$GatewayManifestSchema._$name$StatusRoutes,
+    _$GatewayManifestSchema._$name$AllowedOrigins,
   ]);
-  static final KeyOptions keyOptions = options;
 
   // Bitmask Flags strictly for Required Fields
-  static const _$GatewayManifestSchema none = _$GatewayManifestSchema(0);
-  static const int _serviceBit = 1 << 0;
-  static const _$GatewayManifestSchema service = _$GatewayManifestSchema(
-    _serviceBit,
+  static const _$GatewayManifestSchema _$none = _$GatewayManifestSchema(0);
+  static const int _$bit$Service = 1 << 0;
+  static const _$GatewayManifestSchema _$flag$Service = _$GatewayManifestSchema(
+    _$bit$Service,
   );
-  static const int _primaryBit = 1 << 1;
-  static const _$GatewayManifestSchema primary = _$GatewayManifestSchema(
-    _primaryBit,
+  static const int _$bit$Primary = 1 << 1;
+  static const _$GatewayManifestSchema _$flag$Primary = _$GatewayManifestSchema(
+    _$bit$Primary,
   );
-  static const int _fallbackBit = 1 << 2;
-  static const _$GatewayManifestSchema fallback = _$GatewayManifestSchema(
-    _fallbackBit,
-  );
+  static const int _$bit$Fallback = 1 << 2;
+  static const _$GatewayManifestSchema _$flag$Fallback =
+      _$GatewayManifestSchema(_$bit$Fallback);
 
   // Combined Golden Bitmask for fast single-instruction check
-  static const _$GatewayManifestSchema golden = _$GatewayManifestSchema(
-    _serviceBit | _primaryBit | _fallbackBit,
+  static const _$GatewayManifestSchema _$golden = _$GatewayManifestSchema(
+    _$bit$Service | _$bit$Primary | _$bit$Fallback,
   );
 
   @pragma('vm:prefer-inline')
@@ -187,26 +186,26 @@ extension type const _$GatewayManifestSchema(int _value) {
 
   /// Validates required fields in 1 CPU test instruction on the fast path.
   @pragma('vm:prefer-inline')
-  void validate() {
-    if ((_value & golden._value) != golden._value) {
-      _throwMissingFields();
+  void _$validate() {
+    if ((_value & _$golden._value) != _$golden._value) {
+      _$throwMissingFields();
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  void _throwMissingFields() {
-    final missing = <String>[];
-    if ((_value & _serviceBit) == 0) {
-      missing.add(nameService);
+  Never _$throwMissingFields() {
+    final _$missing = <String>[];
+    if ((_value & _$bit$Service) == 0) {
+      _$missing.add(_$name$Service);
     }
-    if ((_value & _primaryBit) == 0) {
-      missing.add(namePrimary);
+    if ((_value & _$bit$Primary) == 0) {
+      _$missing.add(_$name$Primary);
     }
-    if ((_value & _fallbackBit) == 0) {
-      missing.add(nameFallback);
+    if ((_value & _$bit$Fallback) == 0) {
+      _$missing.add(_$name$Fallback);
     }
     throw CodableException(
-      'Missing required fields for GatewayManifest: ${missing.join(", ")}',
+      'Missing required fields for GatewayManifest: ${_$missing.join(", ")}',
     );
   }
 }
@@ -218,106 +217,107 @@ final class GatewayManifestCodable implements KeyedCodable<GatewayManifest> {
   const GatewayManifestCodable();
 
   @override
-  GatewayManifest decode(Decoder decoder) {
-    final keyed = decoder.keyed(options: _$GatewayManifestSchema.keyOptions);
+  GatewayManifest decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$GatewayManifestSchema._$keyOptions,
+    );
 
-    String? service;
-    EndpointConfig? primary;
-    EndpointConfig? fallback;
-    Map<int, String> statusRoutes = const {};
-    List<String> allowedOrigins = const [];
-    var seen = _$GatewayManifestSchema.none;
+    String? _$v$Service;
+    EndpointConfig? _$v$Primary;
+    EndpointConfig? _$v$Fallback;
+    Map<int, String> _$v$StatusRoutes = const {};
+    List<String> _$v$AllowedOrigins = const [];
+    var _$seen = _$GatewayManifestSchema._$none;
 
-    while (keyed.moveNextKey()) {
-      switch (keyed.selectKeyIndex(_$GatewayManifestSchema.keyOptions)) {
-        case _$GatewayManifestSchema.keyService:
-          if ((seen._value & _$GatewayManifestSchema.service._value) != 0) {
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(_$GatewayManifestSchema._$keyOptions)) {
+        case _$GatewayManifestSchema._$key$Service:
+          if ((_$seen._value & _$GatewayManifestSchema._$bit$Service) != 0) {
             throw const CodableException('Duplicate field "service"');
           }
-          service = keyed.readString();
-          seen |= _$GatewayManifestSchema.service;
-          break;
-        case _$GatewayManifestSchema.keyPrimary:
-          if ((seen._value & _$GatewayManifestSchema.primary._value) != 0) {
+          _$v$Service = _$keyed.readString();
+          _$seen |= _$GatewayManifestSchema._$flag$Service;
+        case _$GatewayManifestSchema._$key$Primary:
+          if ((_$seen._value & _$GatewayManifestSchema._$bit$Primary) != 0) {
             throw const CodableException('Duplicate field "primary"');
           }
-          primary = const EndpointConfigCodable().decode(keyed.nestedDecoder());
-          seen |= _$GatewayManifestSchema.primary;
-          break;
-        case _$GatewayManifestSchema.keyFallback:
-          if ((seen._value & _$GatewayManifestSchema.fallback._value) != 0) {
+          _$v$Primary = const EndpointConfigCodable().decode(
+            _$keyed.nestedDecoder(),
+          );
+          _$seen |= _$GatewayManifestSchema._$flag$Primary;
+        case _$GatewayManifestSchema._$key$Fallback:
+          if ((_$seen._value & _$GatewayManifestSchema._$bit$Fallback) != 0) {
             throw const CodableException('Duplicate field "fallback"');
           }
-          fallback = const EndpointConfigCodable().decode(
-            keyed.nestedDecoder(),
+          _$v$Fallback = const EndpointConfigCodable().decode(
+            _$keyed.nestedDecoder(),
           );
-          seen |= _$GatewayManifestSchema.fallback;
-          break;
-        case _$GatewayManifestSchema.keyStatusRoutes:
+          _$seen |= _$GatewayManifestSchema._$flag$Fallback;
+        case _$GatewayManifestSchema._$key$StatusRoutes:
           {
-            final mDecoder = keyed.nestedDecoder().map();
-            final m = <int, String>{};
-            while (mDecoder.moveNextEntry()) {
-              final key = mDecoder.keyDecoder().singleValue().readInt();
-              m[key] = mDecoder.valueDecoder().singleValue().readString();
+            final _$mDecoder = _$keyed.nestedDecoder().map();
+            final _$m = <int, String>{};
+            while (_$mDecoder.moveNextEntry()) {
+              final _$key = _$mDecoder.keyDecoder().singleValue().readInt();
+              _$m[_$key] = _$mDecoder.valueDecoder().singleValue().readString();
             }
-            statusRoutes = m;
+            _$v$StatusRoutes = _$m;
           }
-          break;
-        case _$GatewayManifestSchema.keyAllowedOrigins:
-          allowedOrigins = keyed.decodeStringList();
-          break;
+        case _$GatewayManifestSchema._$key$AllowedOrigins:
+          _$v$AllowedOrigins = _$keyed.decodeStringList();
         default:
-          keyed.skipValue();
-          break;
+          _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    seen.validate();
+    _$seen._$validate();
 
     return GatewayManifest(
-      service: service!,
-      primary: primary!,
-      fallback: fallback!,
-      statusRoutes: statusRoutes,
-      allowedOrigins: allowedOrigins,
+      service: _$v$Service!,
+      primary: _$v$Primary!,
+      fallback: _$v$Fallback!,
+      statusRoutes: _$v$StatusRoutes,
+      allowedOrigins: _$v$AllowedOrigins,
     );
   }
 
   @override
-  int encodedFieldCount(GatewayManifest instance) => 5;
+  int encodedFieldCount(GatewayManifest _$instance) => 5;
 
   @override
-  void encodeFields(GatewayManifest instance, KeyedEncoder keyed) {
-    keyed.encodeString(_$GatewayManifestSchema.nameService, instance.service);
-    keyed.encodeValue(
-      _$GatewayManifestSchema.namePrimary,
-      instance.primary,
+  void encodeFields(GatewayManifest _$instance, KeyedEncoder _$keyed) {
+    _$keyed.encodeString(
+      _$GatewayManifestSchema._$name$Service,
+      _$instance.service,
+    );
+    _$keyed.encodeValue(
+      _$GatewayManifestSchema._$name$Primary,
+      _$instance.primary,
       const EndpointConfigCodable(),
     );
-    keyed.encodeValue(
-      _$GatewayManifestSchema.nameFallback,
-      instance.fallback,
+    _$keyed.encodeValue(
+      _$GatewayManifestSchema._$name$Fallback,
+      _$instance.fallback,
       const EndpointConfigCodable(),
     );
     {
-      final m = keyed
-          .nestedEncoder(_$GatewayManifestSchema.nameStatusRoutes)
-          .map(length: instance.statusRoutes.length);
-      for (final entry in instance.statusRoutes.entries) {
-        m.keyEncoder().singleValue().encodeInt(entry.key);
-        m.valueEncoder().singleValue().encodeString(entry.value);
+      final _$m = _$keyed
+          .nestedEncoder(_$GatewayManifestSchema._$name$StatusRoutes)
+          .map(length: _$instance.statusRoutes.length);
+      for (final _$entry in _$instance.statusRoutes.entries) {
+        _$m.keyEncoder().singleValue().encodeInt(_$entry.key);
+        _$m.valueEncoder().singleValue().encodeString(_$entry.value);
       }
     }
-    keyed.encodeStringList(
-      _$GatewayManifestSchema.nameAllowedOrigins,
-      instance.allowedOrigins,
+    _$keyed.encodeStringList(
+      _$GatewayManifestSchema._$name$AllowedOrigins,
+      _$instance.allowedOrigins,
     );
   }
 
   @override
-  void encode(GatewayManifest instance, Encoder encoder) {
-    encodeFields(instance, encoder.keyed(length: 5));
+  void encode(GatewayManifest _$instance, Encoder _$encoder) {
+    encodeFields(_$instance, _$encoder.keyed(length: 5));
   }
 }
