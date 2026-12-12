@@ -9,6 +9,9 @@ import 'package:yaml/yaml.dart';
 
 import 'yaml_exception.dart';
 
+const int _maxYamlDepth = 64;
+const int _maxYamlAliasVisits = 10000;
+
 List<Object> _resolveYamlErrorPath(_YamlTrace trace, CodableException e) {
   if (identical(e, trace.attributedError)) {
     return List<Object>.unmodifiable(e.path);
@@ -24,8 +27,26 @@ final class _YamlTrace {
   List<Object> containerPath = const [];
   List<Object> path = const [];
   CodableException? attributedError;
+  final Set<YamlNode> _seenNodes = Set<YamlNode>.identity();
+  int _aliasVisits = 0;
 
-  _YamlTrace(this.node);
+  _YamlTrace(this.node) {
+    _seenNodes.add(node);
+  }
+
+  bool enterChildNode(YamlNode nextNode, bool parentInAlias) {
+    final isAlias = parentInAlias || !_seenNodes.add(nextNode);
+    if (isAlias && ++_aliasVisits > _maxYamlAliasVisits) {
+      node = nextNode;
+      fail(
+        const CodableException(
+          'YAML alias expansion exceeds limit of '
+          '$_maxYamlAliasVisits node visits',
+        ),
+      );
+    }
+    return isAlias;
+  }
 
   void setContainer(YamlNode nextNode, List<Object> nextContainerPath) {
     node = nextNode;
@@ -70,7 +91,58 @@ ValueKind _yamlNodeKind(YamlNode node) => switch (node) {
   _ => throw CodableException('Unsupported YAML node: ${node.runtimeType}'),
 };
 
-Object? _scalarValue(YamlNode node) => node is YamlScalar ? node.value : node;
+void _pushYamlContainerChildren(
+  YamlNode node,
+  int depth,
+  bool isAlias,
+  List<(YamlNode, int, bool)> stack,
+  String? source,
+) {
+  if (node is! YamlList && node is! YamlMap) return;
+  final nextDepth = depth + 1;
+  if (nextDepth > _maxYamlDepth) {
+    throw YamlCodableException(
+      'YAML nesting depth exceeds limit of $_maxYamlDepth',
+      node.span,
+      source: source,
+    );
+  }
+  if (node is YamlList) {
+    final items = node.nodes;
+    for (var i = items.length - 1; i >= 0; i--) {
+      stack.add((items[i], nextDepth, isAlias));
+    }
+    return;
+  }
+  for (final entry in (node as YamlMap).nodes.entries) {
+    stack.add((entry.value, nextDepth, isAlias));
+    if (entry.key case final YamlNode keyNode) {
+      stack.add((keyNode, nextDepth, isAlias));
+    }
+  }
+}
+
+void _validateYamlTree(YamlNode root, {String? source}) {
+  final seen = Set<YamlNode>.identity();
+  final stack = <(YamlNode, int, bool)>[(root, 0, false)];
+  var aliasVisits = 0;
+
+  while (stack.isNotEmpty) {
+    final (node, depth, inAlias) = stack.removeLast();
+    final isAlias = inAlias || !seen.add(node);
+    if (isAlias && ++aliasVisits > _maxYamlAliasVisits) {
+      throw YamlCodableException(
+        'YAML alias expansion exceeds limit of '
+        '$_maxYamlAliasVisits node visits',
+        node.span,
+        source: source,
+      );
+    }
+    _pushYamlContainerChildren(node, depth, isAlias, stack, source);
+  }
+}
+
+Object? _scalarValue(YamlNode node) => node is YamlScalar ? node.value : null;
 
 const int _yamlTwoPow32 = 0x100000000;
 const int _yamlJsMaxSafeInt = 0x1fffff * _yamlTwoPow32 + 0xffffffff;
@@ -233,13 +305,33 @@ double _readYamlDouble(YamlNode node, {bool coerceString = false}) {
   throw CodableException.typeMismatch(expectedType: double, actualValue: v);
 }
 
+num _coerceYamlStringToNum(String v) {
+  final parsed = num.tryParse(v);
+  if (parsed == null) {
+    throw CodableException.typeMismatch(expectedType: num, actualValue: v);
+  }
+  if (identical(1.0, 1)) {
+    final big = BigInt.tryParse(v);
+    if (big != null && (big < _bigJsMinSafeInt || big > _bigJsMaxSafeInt)) {
+      throw CodableException(
+        'YAML integer $v exceeds JavaScript 53-bit safe integer range '
+        '[$_yamlJsMinSafeInt, $_yamlJsMaxSafeInt]',
+        actualValue: v,
+      );
+    }
+  }
+  return parsed;
+}
+
 num _readYamlNum(YamlNode node, {bool coerceString = false}) {
   final v = _scalarValue(node);
-  if (v is num) return v;
-  if (coerceString && v is String) {
-    final parsed = num.tryParse(v);
-    if (parsed != null) return parsed;
+  if (v is num) {
+    if (identical(1.0, 1) && v is int && !_isPlainYamlFloatOnJs(node)) {
+      _checkJsYamlSafeInt(node, v);
+    }
+    return v;
   }
+  if (coerceString && v is String) return _coerceYamlStringToNum(v);
   throw CodableException.typeMismatch(expectedType: num, actualValue: v);
 }
 
@@ -265,6 +357,8 @@ final class YamlCodableDecoder implements Decoder {
   final YamlNode _node;
   final List<Object> _path;
   final _YamlTrace _trace;
+  final int _depth;
+  final bool _inAlias;
   final bool _isMapKey;
 
   @override
@@ -274,13 +368,17 @@ final class YamlCodableDecoder implements Decoder {
   YamlCodableDecoder.fromNode(this._node, {this.userInfo = const {}})
     : _path = const [],
       _trace = _YamlTrace(_node),
+      _depth = 0,
+      _inAlias = false,
       _isMapKey = false;
 
   YamlCodableDecoder._(
     this._node,
     this._path,
-    this._trace, {
+    this._trace,
+    this._depth, {
     required this.userInfo,
+    this._inAlias = false,
     this._isMapKey = false,
   });
 
@@ -304,6 +402,7 @@ final class YamlCodableDecoder implements Decoder {
         source: yaml,
       );
     }
+    _validateYamlTree(rootNode, source: yaml);
     final decoder = YamlCodableDecoder.fromNode(rootNode, userInfo: userInfo);
     try {
       return decodable.decode(decoder);
@@ -333,9 +432,19 @@ final class YamlCodableDecoder implements Decoder {
     return _yamlNodeKind(_node);
   }
 
+  void _checkDepth() {
+    if (_depth >= _maxYamlDepth) {
+      _trace.fail(
+        const CodableException(
+          'YAML nesting depth exceeds limit of $_maxYamlDepth',
+        ),
+      );
+    }
+  }
+
   YamlMap _requireMap() {
     _trace.setContainer(_node, _path);
-    return switch (_node) {
+    final map = switch (_node) {
       final YamlMap map => map,
       final node => _trace.fail(
         CodableException.typeMismatch(
@@ -345,24 +454,45 @@ final class YamlCodableDecoder implements Decoder {
         ),
       ),
     };
+    _checkDepth();
+    return map;
   }
 
   @override
-  KeyedDecoder keyed({KeyOptions? options}) =>
-      _YamlKeyedDecoder(_requireMap(), _path, _trace, userInfo);
+  KeyedDecoder keyed({KeyOptions? options}) => _YamlKeyedDecoder(
+    _requireMap(),
+    _path,
+    _trace,
+    _depth + 1,
+    _inAlias,
+    userInfo,
+  );
 
   @override
-  MappedDecoder mapped() =>
-      _YamlMappedDecoder(_requireMap(), _path, _trace, userInfo);
+  MappedDecoder mapped() => _YamlMappedDecoder(
+    _requireMap(),
+    _path,
+    _trace,
+    _depth + 1,
+    _inAlias,
+    userInfo,
+  );
 
   @override
-  MapDecoder map() => _YamlMapDecoder(_requireMap(), _path, _trace, userInfo);
+  MapDecoder map() => _YamlMapDecoder(
+    _requireMap(),
+    _path,
+    _trace,
+    _depth + 1,
+    _inAlias,
+    userInfo,
+  );
 
   @override
   UnkeyedDecoder unkeyed() {
     _trace.setContainer(_node, _path);
-    return switch (_node) {
-      final YamlList list => _YamlUnkeyedDecoder(list, _path, _trace, userInfo),
+    final list = switch (_node) {
+      final YamlList list => list,
       final node => _trace.fail(
         CodableException.typeMismatch(
           expectedType: YamlList,
@@ -371,6 +501,15 @@ final class YamlCodableDecoder implements Decoder {
         ),
       ),
     };
+    _checkDepth();
+    return _YamlUnkeyedDecoder(
+      list,
+      _path,
+      _trace,
+      _depth + 1,
+      _inAlias,
+      userInfo,
+    );
   }
 
   @override
@@ -385,6 +524,8 @@ final class YamlCodableDecoder implements Decoder {
       _node,
       _path,
       _trace,
+      _depth,
+      _inAlias,
       userInfo,
       isMapKey: _isMapKey,
     );
@@ -398,6 +539,8 @@ final class YamlCodableDecoder implements Decoder {
 mixin _YamlSequentialCursorMixin {
   _YamlTrace get _trace;
   Map<Object, Object?> get _userInfo;
+  int get _childDepth;
+  bool get _inAlias;
   bool get _coerceStringScalars => false;
 
   YamlNode _peekNode();
@@ -422,7 +565,7 @@ mixin _YamlSequentialCursorMixin {
 
   void readNull() {
     final node = _peekNode();
-    if (_scalarValue(node) != null) {
+    if (node is! YamlScalar || node.value != null) {
       _trace.fail(
         CodableException.typeMismatch(
           expectedType: Null,
@@ -474,6 +617,7 @@ mixin _YamlSequentialCursorMixin {
   Decoder nestedDecoder() {
     final path = _peekPath();
     final node = _takeNode();
+    final isAlias = _trace.enterChildNode(node, _inAlias);
     if (!_coerceStringScalars) {
       _trace.setContainer(node, path);
     }
@@ -481,7 +625,9 @@ mixin _YamlSequentialCursorMixin {
       node,
       path,
       _trace,
+      _childDepth,
       userInfo: _userInfo,
+      inAlias: isAlias,
       isMapKey: _coerceStringScalars,
     );
   }
@@ -495,6 +641,10 @@ final class _YamlKeyedDecoder
   @override
   final _YamlTrace _trace;
   @override
+  final int _childDepth;
+  @override
+  final bool _inAlias;
+  @override
   final Map<Object, Object?> _userInfo;
   late final List<MapEntry<dynamic, YamlNode>> _entries = _map.nodes.entries
       .toList(growable: false);
@@ -506,7 +656,14 @@ final class _YamlKeyedDecoder
   YamlNode? _activeValueNode;
   List<Object> _activePath = const [];
 
-  _YamlKeyedDecoder(this._map, this._parentPath, this._trace, this._userInfo);
+  _YamlKeyedDecoder(
+    this._map,
+    this._parentPath,
+    this._trace,
+    this._childDepth,
+    this._inAlias,
+    this._userInfo,
+  );
 
   @override
   bool moveNextKey() {
@@ -598,9 +755,18 @@ final class _YamlMappedDecoder
   final YamlMap _map;
   final List<Object> _parentPath;
   final _YamlTrace _trace;
+  final int _childDepth;
+  final bool _inAlias;
   final Map<Object, Object?> _userInfo;
 
-  _YamlMappedDecoder(this._map, this._parentPath, this._trace, this._userInfo);
+  _YamlMappedDecoder(
+    this._map,
+    this._parentPath,
+    this._trace,
+    this._childDepth,
+    this._inAlias,
+    this._userInfo,
+  );
 
   YamlNode? _lookupNode(String key) {
     final node = _map.nodes[key];
@@ -661,8 +827,16 @@ final class _YamlMappedDecoder
   Decoder nestedDecoder(String key) {
     final node = _requireNode(key);
     final nextPath = [..._parentPath, key];
+    final isAlias = _trace.enterChildNode(node, _inAlias);
     _trace.setContainer(node, nextPath);
-    return YamlCodableDecoder._(node, nextPath, _trace, userInfo: _userInfo);
+    return YamlCodableDecoder._(
+      node,
+      nextPath,
+      _trace,
+      _childDepth,
+      userInfo: _userInfo,
+      inAlias: isAlias,
+    );
   }
 }
 
@@ -670,13 +844,22 @@ final class _YamlMapDecoder implements MapDecoder {
   final YamlMap _map;
   final List<Object> _parentPath;
   final _YamlTrace _trace;
+  final int _childDepth;
+  final bool _inAlias;
   final Map<Object, Object?> _userInfo;
   late final List<MapEntry<dynamic, YamlNode>> _entries = _map.nodes.entries
       .toList(growable: false);
 
   int _index = -1;
 
-  _YamlMapDecoder(this._map, this._parentPath, this._trace, this._userInfo);
+  _YamlMapDecoder(
+    this._map,
+    this._parentPath,
+    this._trace,
+    this._childDepth,
+    this._inAlias,
+    this._userInfo,
+  );
 
   @override
   int get length => _entries.length;
@@ -707,12 +890,15 @@ final class _YamlMapDecoder implements MapDecoder {
     final entry = _currentEntry();
     final keyNode = entry.key as YamlNode;
     final keyPath = [..._parentPath, _scalarValue(keyNode) ?? '?'];
+    final isAlias = _trace.enterChildNode(keyNode, _inAlias);
     _trace.setLeaf(keyNode, _parentPath, keyPath);
     return YamlCodableDecoder._(
       keyNode,
       keyPath,
       _trace,
+      _childDepth,
       userInfo: _userInfo,
+      inAlias: isAlias,
       isMapKey: true,
     );
   }
@@ -723,8 +909,16 @@ final class _YamlMapDecoder implements MapDecoder {
     final keyNode = entry.key as YamlNode;
     final valNode = entry.value;
     final valPath = [..._parentPath, _scalarValue(keyNode) ?? '?'];
+    final isAlias = _trace.enterChildNode(valNode, _inAlias);
     _trace.setContainer(valNode, valPath);
-    return YamlCodableDecoder._(valNode, valPath, _trace, userInfo: _userInfo);
+    return YamlCodableDecoder._(
+      valNode,
+      valPath,
+      _trace,
+      _childDepth,
+      userInfo: _userInfo,
+      inAlias: isAlias,
+    );
   }
 }
 
@@ -736,6 +930,10 @@ final class _YamlUnkeyedDecoder
   @override
   final _YamlTrace _trace;
   @override
+  final int _childDepth;
+  @override
+  final bool _inAlias;
+  @override
   final Map<Object, Object?> _userInfo;
 
   int _index = -1;
@@ -745,6 +943,8 @@ final class _YamlUnkeyedDecoder
     this._list,
     this._parentPath,
     this._trace,
+    this._childDepth,
+    this._inAlias,
     this._userInfo,
   );
 
@@ -801,6 +1001,10 @@ final class _YamlSingleValueDecoder
   @override
   final _YamlTrace _trace;
   @override
+  final int _childDepth;
+  @override
+  final bool _inAlias;
+  @override
   final Map<Object, Object?> _userInfo;
   @override
   final bool _coerceStringScalars;
@@ -809,6 +1013,8 @@ final class _YamlSingleValueDecoder
     this._node,
     this._path,
     this._trace,
+    this._childDepth,
+    this._inAlias,
     this._userInfo, {
     bool isMapKey = false,
   }) : _coerceStringScalars = isMapKey;
@@ -838,7 +1044,7 @@ final class _YamlSingleValueDecoder
       _trace.fail(
         CodableException(
           'Expected base64 string or byte list, got $kind',
-          actualValue: node is YamlScalar ? node.value : null,
+          actualValue: _scalarValue(node),
         ),
       );
     }

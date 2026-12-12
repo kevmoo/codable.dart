@@ -7,6 +7,7 @@ import 'dart:typed_data';
 
 import 'package:codable/codable_driver.dart';
 
+import 'toml_parser.dart';
 import 'toml_types.dart';
 
 /// Maximum nested container depth allowed during TOML encoding.
@@ -170,7 +171,8 @@ String _formatTomlDouble(double value) {
   return s;
 }
 
-void _validateRawDateTime(String raw, List<Object> path) {
+void _validateTomlDateTime(TomlDateTime value, List<Object> path) {
+  final raw = value.raw;
   if (raw.isEmpty) {
     throw TomlCodableException(
       'Invalid empty TOML date-time literal',
@@ -178,15 +180,24 @@ void _validateRawDateTime(String raw, List<Object> path) {
       actualValue: raw,
     );
   }
-  for (var i = 0; i < raw.length; i++) {
-    final c = raw.codeUnitAt(i);
-    if (c < 0x20 || c >= 0x7f || c == 0x23) {
-      throw TomlCodableException(
-        'Invalid character in TOML date-time literal',
-        path: path,
-        actualValue: raw,
-      );
-    }
+  final TomlDateTime parsed;
+  try {
+    parsed = parseTomlDateTimeLiteral(raw);
+  } on TomlCodableException catch (e) {
+    throw TomlCodableException(
+      e.message,
+      path: path,
+      actualValue: raw,
+      underlyingError: e.underlyingError,
+    );
+  }
+  if (parsed.kind != value.kind) {
+    throw TomlCodableException(
+      'TOML date-time literal "$raw" parsed as ${parsed.kind.name}, '
+      'expected ${value.kind.name}',
+      path: path,
+      actualValue: raw,
+    );
   }
 }
 
@@ -754,7 +765,7 @@ final class _TomlSingleValueEncoder
 
   @override
   void writeTomlDateTime(TomlDateTime value) {
-    _validateRawDateTime(value.raw, _parent._path);
+    _validateTomlDateTime(value, _parent._path);
     _parent._setScalar(_TomlScalar(value.raw));
   }
 

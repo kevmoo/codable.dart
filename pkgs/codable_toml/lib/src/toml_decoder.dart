@@ -10,10 +10,6 @@ import 'package:codable/codable_driver.dart';
 import 'toml_parser.dart';
 import 'toml_types.dart';
 
-Map<String, int> _compileTomlKeyMap(List<String> keys) => <String, int>{
-  for (var i = 0; i < keys.length; i++) keys[i]: i,
-};
-
 List<Object> _resolveTomlErrorPath(_TomlTrace trace, List<Object> errorPath) {
   if (errorPath.isEmpty) {
     return List<Object>.unmodifiable(trace.path);
@@ -436,10 +432,7 @@ mixin _TomlSequentialValueMixin {
     return _readTomlBytes(node, path, _trace);
   }
 
-  int selectStringIndex(KeyOptions options) {
-    final value = readString();
-    return options.compiled<Map<String, int>>(_compileTomlKeyMap)[value] ?? -1;
-  }
+  int selectStringIndex(KeyOptions options) => options.indexOf(readString());
 
   Decoder nestedDecoder() {
     final path = _peekPath();
@@ -515,8 +508,7 @@ final class _TomlKeyedDecoder
   int selectKeyIndex(KeyOptions options) {
     if (!moveNextKey()) return -1;
     _phase = 2;
-    final map = options.compiled<Map<String, int>>(_compileTomlKeyMap);
-    return map[_activeEntry!.key] ?? -1;
+    return options.indexOf(_activeEntry!.key);
   }
 
   @override

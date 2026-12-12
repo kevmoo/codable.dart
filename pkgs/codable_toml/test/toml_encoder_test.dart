@@ -846,5 +846,67 @@ void _registerBoundaryExceptionTests() {
           .has('path.length', (e) => e.path.length)
           .equals(64);
     });
+
+    test('rejects malformed, injected, and kind-mismatched TomlDateTime.raw literals', () {
+      const badDateTimes = <TomlDateTime>[
+        TomlDateTime(
+          kind: TomlDateTimeKind.localDate,
+          raw: '1979-05-27, admin = true',
+        ),
+        TomlDateTime(
+          kind: TomlDateTimeKind.offsetDateTime,
+          raw: '1979-05-27T07:32:00Z, admin = true',
+        ),
+        TomlDateTime(
+          kind: TomlDateTimeKind.localDateTime,
+          raw: '1979-05-27 07:32:00, admin = true',
+        ),
+        TomlDateTime(
+          kind: TomlDateTimeKind.localTime,
+          raw: '07:32:00, admin = true',
+        ),
+        TomlDateTime(kind: TomlDateTimeKind.localDate, raw: '2023-02-29'),
+        TomlDateTime(kind: TomlDateTimeKind.offsetDateTime, raw: '1979-05-27'),
+        TomlDateTime(
+          kind: TomlDateTimeKind.localDate,
+          raw: '1979-05-27T07:32:00Z',
+        ),
+        TomlDateTime(kind: TomlDateTimeKind.localTime, raw: '1979-05-27'),
+      ];
+
+      for (final bad in badDateTimes) {
+        check(
+          () => TomlCodableEncoder.encode<void>(
+            null,
+            Encodable.fromFunction((_, e) {
+              final sv =
+                  e.keyed().nestedEncoder('ts').singleValue()
+                      as TomlNativeDateTimeSink;
+              sv.writeTomlDateTime(bad);
+            }),
+          ),
+        ).throws<TomlCodableException>().which(
+          .it()
+            ..has('path', (e) => e.path).deepEquals(['ts'])
+            ..has('actualValue', (e) => e.actualValue).equals(bad.raw),
+        );
+
+        // Also rejects inside inline tables where comma-injection would
+        // otherwise smuggle extra keys.
+        check(
+          () => TomlCodableEncoder.encode<void>(
+            null,
+            Encodable.fromFunction((_, e) {
+              final arr = e.keyed().nestedEncoder('items').unkeyed(length: 2);
+              arr.encodeInt(1);
+              final sv =
+                  arr.nestedEncoder().keyed().nestedEncoder('ts').singleValue()
+                      as TomlNativeDateTimeSink;
+              sv.writeTomlDateTime(bad);
+            }),
+          ),
+        ).throws<TomlCodableException>();
+      }
+    });
   });
 }

@@ -6,12 +6,14 @@ import 'package:checks/checks.dart';
 import 'package:codable/codable.dart';
 import 'package:codable_yaml/codable_yaml.dart';
 import 'package:test/test.dart';
+import 'package:yaml/yaml.dart';
 
 void main() {
   _registerJsIntFidelityTests();
   _registerAnchorTagAndCoercionParityTests();
   _registerFloatFormattingTests();
   _registerMapEncoderAndSurrogateTests();
+  _registerSecurityAndDiagnosticTests();
 }
 
 void _registerJsIntFidelityTests() {
@@ -456,4 +458,259 @@ void _registerMapEncoderAndSurrogateTests() {
       },
     );
   });
+}
+
+int _decodeNestedYamlList(Decoder decoder) {
+  if (decoder.peekKind() == ValueKind.list) {
+    final u = decoder.unkeyed();
+    check(u.moveNext()).isTrue;
+    return _decodeNestedYamlList(u.nestedDecoder());
+  }
+  return decoder.singleValue().readInt();
+}
+
+void _encodeNestedYamlList(int depth, Encoder encoder) {
+  if (depth == 0) {
+    encoder.singleValue().encodeInt(42);
+    return;
+  }
+  _encodeNestedYamlList(depth - 1, encoder.unkeyed(length: 1).nestedEncoder());
+}
+
+int _sumYamlTree(Decoder d) {
+  if (d.peekKind() == ValueKind.list) {
+    var total = 0;
+    final u = d.unkeyed();
+    while (u.moveNext()) {
+      total += _sumYamlTree(u.nestedDecoder());
+    }
+    return total;
+  }
+  return d.singleValue().readInt();
+}
+
+void _registerSecurityAndDiagnosticTests() {
+  group('YAML depth limits, alias-bomb budget, and diagnostics', () {
+    test(
+      'enforces depth limit of 64 on decode and fromNode',
+      _testYamlDecodeDepthLimit,
+    );
+    test(
+      'blocks exponential Billion Laughs alias bombs on decode and fromNode',
+      _testYamlAliasBombBudget,
+    );
+    test(
+      'enforces depth limit of 64 on encode in block and flow styles',
+      _testYamlEncodeDepthLimit,
+    );
+    test(
+      'never leaks container YamlNodes into CodableException.actualValue',
+      _testYamlContainerActualValueNull,
+    );
+    test(
+      'rejects >53-bit integer literals in readNum on JS',
+      _testYamlReadNumJsSafeInt,
+    );
+    test(
+      'quotes YAML 1.1 boolean-like y and n strings case-insensitively',
+      _testYamlReservedYAndNQuoting,
+    );
+    test(
+      'YamlCodableException.toString includes formattedPath when non-empty',
+      _testYamlExceptionToStringPath,
+    );
+  });
+}
+
+void _testYamlDecodeDepthLimit() {
+  final depth64 = '${'[' * 64}42${']' * 64}\n';
+  final decoded = YamlCodableDecoder.decode<int>(
+    depth64,
+    const Decodable.fromFunction(_decodeNestedYamlList),
+  );
+  check(decoded).equals(42);
+
+  final depth65 = '${'[' * 65}42${']' * 65}\n';
+  check(
+        () => YamlCodableDecoder.decode<int>(
+          depth65,
+          const Decodable.fromFunction(_decodeNestedYamlList),
+        ),
+      )
+      .throws<YamlCodableException>()
+      .has('message', (e) => e.message)
+      .contains('64');
+
+  // Direct fromNode also enforces the depth cap during traversal.
+  final deepNode = loadYamlNode(depth65);
+  check(
+    () =>
+        const Decodable.fromFunction(_decodeNestedYamlList)
+            .decode(YamlCodableDecoder.fromNode(deepNode)),
+  ).throws<CodableException>().has('message', (e) => e.message).contains('64');
+}
+
+void _testYamlAliasBombBudget() {
+  final sb = StringBuffer('a0: &a0 [1, 1]\n');
+  for (var i = 1; i <= 20; i++) {
+    sb.writeln('a$i: &a$i [*a${i - 1}, *a${i - 1}]');
+  }
+  final bombYaml = sb.toString();
+
+  check(
+        () => YamlCodableDecoder.decode<Object?>(
+          bombYaml,
+          Decodable.fromFunction((d) => d.mapped().readInt('a0')),
+        ),
+      )
+      .throws<YamlCodableException>()
+      .has('message', (e) => e.message)
+      .contains('alias');
+
+  final bombNode = loadYamlNode(bombYaml);
+  check(
+        () => Decodable.fromFunction(
+          (d) => _sumYamlTree(d.mapped().nestedDecoder('a20')),
+        ).decode(YamlCodableDecoder.fromNode(bombNode)),
+      )
+      .throws<CodableException>()
+      .has('message', (e) => e.message)
+      .contains('alias');
+}
+
+void _testYamlEncodeDepthLimit() {
+  for (final flow in const [false, true]) {
+    final okYaml = YamlCodableEncoder.encode<int>(
+      64,
+      const Encodable.fromFunction(_encodeNestedYamlList),
+      flow: flow,
+    );
+    check(
+      YamlCodableDecoder.decode<int>(
+        okYaml,
+        const Decodable.fromFunction(_decodeNestedYamlList),
+      ),
+    ).equals(42);
+
+    check(
+          () => YamlCodableEncoder.encode<int>(
+            65,
+            const Encodable.fromFunction(_encodeNestedYamlList),
+            flow: flow,
+          ),
+        )
+        .throws<CodableException>()
+        .has('message', (e) => e.message)
+        .contains('64');
+  }
+}
+
+void _testYamlContainerActualValueNull() {
+  final cases = <(String, void Function(Decoder))>[
+    ('a: 1\nb: 2\n', (d) => d.singleValue().readInt()),
+    (
+      'a: {nested: 1}\n',
+      (d) {
+        final k = d.keyed();
+        k.moveNextKey();
+        k.nextKey();
+        k.readNull();
+      },
+    ),
+    ('[1, 2]\n', (d) => d.singleValue().readNull()),
+    ('[1, 2]\n', (d) => d.keyed()),
+    ('a: 1\n', (d) => d.unkeyed()),
+  ];
+  for (final (yaml, decode) in cases) {
+    check(
+          () => YamlCodableDecoder.decode<void>(
+            yaml,
+            Decodable.fromFunction(decode),
+          ),
+        )
+        .throws<YamlCodableException>()
+        .has('actualValue', (e) => e.actualValue)
+        .isNull;
+  }
+}
+
+void _testYamlReadNumJsSafeInt() {
+  check(
+    YamlCodableDecoder.decode<num>(
+      'v: 1e25\n',
+      Decodable.fromFunction((d) => d.mapped().readNum('v')),
+    ),
+  ).equals(1e25);
+
+  if (!identical(1.0, 1)) return;
+  for (final unsafe in const [
+    '9007199254740992',
+    '9007199254740993',
+    '-9007199254740993',
+    '0x20000000000000',
+  ]) {
+    check(
+      () => YamlCodableDecoder.decode<num>(
+        'v: $unsafe\n',
+        Decodable.fromFunction((d) => d.mapped().readNum('v')),
+      ),
+    ).throws<YamlCodableException>();
+
+    check(
+      () => YamlCodableDecoder.decode<num>(
+        '"$unsafe": 1\n',
+        Decodable.fromFunction((d) {
+          final m = d.map();
+          m.moveNextEntry();
+          return m.keyDecoder().singleValue().readNum();
+        }),
+      ),
+    ).throws<YamlCodableException>();
+  }
+}
+
+void _testYamlReservedYAndNQuoting() {
+  const words = ['y', 'Y', 'n', 'N'];
+  final listCodec = Codable<List<String>>.fromFunctions(
+    decode: (d) => [for (final u = d.unkeyed(); u.moveNext();) u.readString()],
+    encode: (list, e) {
+      final u = e.unkeyed(length: list.length);
+      for (final s in list) {
+        u.encodeString(s);
+      }
+    },
+  );
+  for (final flow in const [false, true]) {
+    final yaml = YamlCodableEncoder.encode(words, listCodec, flow: flow);
+    for (final w in words) {
+      check(yaml).contains('"$w"');
+    }
+    check(YamlCodableDecoder.decode(yaml, listCodec)).deepEquals(words);
+  }
+}
+
+void _testYamlExceptionToStringPath() {
+  final noSpan = YamlCodableException(
+    'Bad value',
+    null,
+    path: const ['items', 2, 'name'],
+  );
+  check(noSpan.toString()).equals('Bad value at path items[2].name');
+
+  final emptyPath = YamlCodableException('Bad root', null);
+  check(emptyPath.toString()).equals('Bad root');
+
+  YamlCodableException? withSpan;
+  try {
+    YamlCodableDecoder.decode<int>(
+      'server:\n  port: nope\n',
+      Decodable.fromFunction(
+        (d) => d.mapped().nestedDecoder('server').mapped().readInt('port'),
+      ),
+    );
+  } on YamlCodableException catch (e) {
+    withSpan = e;
+  }
+  check(withSpan).isNotNull();
+  check(withSpan!.toString()).contains('at path server.port');
 }

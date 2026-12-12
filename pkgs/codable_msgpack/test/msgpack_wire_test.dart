@@ -8,6 +8,7 @@ import 'dart:typed_data';
 import 'package:checks/checks.dart';
 import 'package:codable/codable.dart';
 import 'package:codable_msgpack/codable_msgpack.dart';
+import 'package:codable_msgpack/src/msgpack_reader.dart';
 import 'package:test/test.dart';
 
 import 'fuzz/msgpack_fuzz.dart';
@@ -864,7 +865,250 @@ void _registerMalformedAndFuzzTests() {
         }
       },
     );
+
+    test(
+      'rejects trailing garbage bytes after root value in decode()',
+      _testMsgPackTrailingGarbageBytes,
+    );
+    test(
+      'restores MsgPackReader.offset when mid-token read fails',
+      _testMsgPackReaderOffsetRestore,
+    );
+    test(
+      'rejects invalid UTF-8 on unknown/skipped MessagePack strings while allowing raw bin',
+      _testMsgPackInvalidUtf8SkippedStrings,
+    );
+    test(
+      'rejects calling root container/singleValue twice on MsgPackCodableEncoder',
+      _testMsgPackDoubleRootEncodeRejected,
+    );
   });
+}
+
+void _testMsgPackTrailingGarbageBytes() {
+  final mapWithTrailing = Uint8List.fromList([
+    0x81,
+    0xa1,
+    0x61,
+    0x01,
+    0xc1,
+    0xc1,
+  ]);
+  check(
+        () => MsgPackCodableDecoder.decode<int>(
+          mapWithTrailing,
+          Decodable.fromFunction((d) => d.mapped().readInt('a')),
+        ),
+      )
+      .throws<CodableException>()
+      .has('message', (e) => e.message)
+      .contains('trailing');
+
+  check(
+        () => MsgPackCodableDecoder.decode<int>(
+          mapWithTrailing,
+          Decodable.fromFunction((d) {
+            final k = d.keyed();
+            check(k.nextKey()).equals('a');
+            return k.readInt();
+          }),
+        ),
+      )
+      .throws<CodableException>()
+      .has('message', (e) => e.message)
+      .contains('trailing');
+
+  final scalarWithTrailing = Uint8List.fromList([0x01, 0x02]);
+  check(
+        () => MsgPackCodableDecoder.decode<int>(
+          scalarWithTrailing,
+          Decodable.fromFunction((d) => d.singleValue().readInt()),
+        ),
+      )
+      .throws<CodableException>()
+      .has('message', (e) => e.message)
+      .contains('trailing');
+
+  final arrWithTrailing = Uint8List.fromList([0x91, 0x01, 0x00]);
+  check(
+        () => MsgPackCodableDecoder.decode<List<int>>(
+          arrWithTrailing,
+          Decodable.fromFunction(
+            (d) => [for (final u = d.unkeyed(); u.moveNext();) u.readInt()],
+          ),
+        ),
+      )
+      .throws<CodableException>()
+      .has('message', (e) => e.message)
+      .contains('trailing');
+}
+
+void _testMsgPackReaderOffsetRestore() {
+  final truncInt = MsgPackReader(Uint8List.fromList([0x01, 0xce, 0x00, 0x01]));
+  check(truncInt.readInt()).equals(1);
+  check(truncInt.readInt).throws<CodableException>();
+  check(truncInt.offset).equals(1);
+
+  final overflowInt = MsgPackReader(
+    Uint8List.fromList([0xcf, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff]),
+  );
+  check(overflowInt.readInt).throws<CodableException>();
+  check(overflowInt.offset).equals(0);
+
+  final truncFloat = MsgPackReader(Uint8List.fromList([0xcb, 0x3f, 0xf0]));
+  check(truncFloat.readDouble).throws<CodableException>();
+  check(truncFloat.offset).equals(0);
+
+  final truncMap = MsgPackReader(Uint8List.fromList([0xde, 0x00]));
+  check(truncMap.readMapLength).throws<CodableException>();
+  check(truncMap.offset).equals(0);
+
+  final truncArr = MsgPackReader(Uint8List.fromList([0xdc, 0x00]));
+  check(truncArr.readArrayLength).throws<CodableException>();
+  check(truncArr.offset).equals(0);
+
+  final truncBin = MsgPackReader(Uint8List.fromList([0xc4, 0x05, 0x01]));
+  check(truncBin.readBytes).throws<CodableException>();
+  check(truncBin.offset).equals(0);
+
+  final badUtf8 = Uint8List.fromList([0xa2, 0xff, 0xfe]);
+  final rStr = MsgPackReader(badUtf8);
+  check(rStr.readString).throws<CodableException>();
+  check(rStr.offset).equals(0);
+
+  final rSel = MsgPackReader(badUtf8);
+  check(() => rSel.selectString(KeyOptions.of(const ['a'])))
+      .throws<CodableException>();
+  check(rSel.offset).equals(0);
+
+  final rSpan = MsgPackReader(badUtf8);
+  check(rSpan.readTextStringSpan).throws<CodableException>();
+  check(rSpan.offset).equals(0);
+
+  final rSkip = MsgPackReader(badUtf8);
+  check(rSkip.skipItem).throws<CodableException>();
+  check(rSkip.offset).equals(0);
+}
+
+int _decodeMsgPackKeyedFieldA(Decoder d, KeyOptions opts) {
+  final k = d.keyed(options: opts);
+  var a = 0;
+  while (k.moveNextKey()) {
+    if (k.selectKeyIndex(opts) == 0) {
+      a = k.readInt();
+    } else {
+      k.skipValue();
+    }
+  }
+  return a;
+}
+
+void _testMsgPackInvalidUtf8SkippedStrings() {
+  final badFixStrKey = Uint8List.fromList([0x81, 0xa2, 0xff, 0xfe, 0x01]);
+  final badStr8Key = Uint8List.fromList([0x81, 0xd9, 0x02, 0xff, 0xfe, 0x01]);
+  final opts = KeyOptions.of(const ['a']);
+  final decodeA = Decodable<int>.fromFunction(
+    (d) => _decodeMsgPackKeyedFieldA(d, opts),
+  );
+
+  for (final payload in [badFixStrKey, badStr8Key]) {
+    check(() => MsgPackCodableDecoder.decode<int>(payload, decodeA))
+        .throws<CodableException>();
+  }
+
+  final badKeyThenGood = Uint8List.fromList([
+    0x82,
+    0xa2,
+    0xff,
+    0xfe,
+    0x01,
+    0xa1,
+    0x61,
+    0x02,
+  ]);
+  check(
+    () => MsgPackCodableDecoder.decode<int>(
+      badKeyThenGood,
+      Decodable.fromFunction((d) => d.mapped().readInt('a')),
+    ),
+  ).throws<CodableException>();
+
+  final badSkippedVal = Uint8List.fromList([
+    0x82,
+    0xa4,
+    ...utf8.encode('skip'),
+    0xd9,
+    0x02,
+    0xff,
+    0xfe,
+    0xa1,
+    0x61,
+    0x02,
+  ]);
+  check(() => MsgPackCodableDecoder.decode<int>(badSkippedVal, decodeA))
+      .throws<CodableException>();
+
+  final validBinSkip = Uint8List.fromList([
+    0x82,
+    0xa4,
+    ...utf8.encode('blob'),
+    0xc4,
+    0x02,
+    0xff,
+    0xfe,
+    0xa1,
+    0x61,
+    0x07,
+  ]);
+  check(MsgPackCodableDecoder.decode<int>(validBinSkip, decodeA)).equals(7);
+}
+
+void _testMsgPackDoubleRootEncodeRejected() {
+  for (final secondOpen in <void Function(MsgPackCodableEncoder)>[
+    (e) => e.keyed(length: 0),
+    (e) => e.unkeyed(length: 0),
+    (e) => e.map(length: 0),
+    (e) => e.singleValue(),
+  ]) {
+    final e1 = MsgPackCodableEncoder();
+    e1.keyed(length: 1).encodeInt('a', 1);
+    check(() => secondOpen(e1)).throws<CodableException>();
+
+    final e2 = MsgPackCodableEncoder();
+    e2.unkeyed(length: 1).encodeInt(1);
+    check(() => secondOpen(e2)).throws<CodableException>();
+
+    final e3 = MsgPackCodableEncoder();
+    e3.map(length: 0);
+    check(() => secondOpen(e3)).throws<CodableException>();
+
+    final e4 = MsgPackCodableEncoder();
+    e4.singleValue().encodeInt(1);
+    check(() => secondOpen(e4)).throws<CodableException>();
+  }
+
+  final e5 = MsgPackCodableEncoder();
+  final sv = e5.singleValue();
+  sv.encodeInt(1);
+  check(() => sv.encodeInt(2)).throws<CodableException>();
+
+  final delegated = MsgPackCodableEncoder.encode<int>(
+    99,
+    Encodable.fromFunction(
+      (v, e) => e.singleValue().encode<int>(
+        v,
+        Encodable<int>.fromFunction(
+          (inner, ie) => ie.keyed(length: 1).encodeInt('v', inner),
+        ),
+      ),
+    ),
+  );
+  check(
+    MsgPackCodableDecoder.decode<int>(
+      delegated,
+      Decodable.fromFunction((d) => d.mapped().readInt('v')),
+    ),
+  ).equals(99);
 }
 
 Object? _decodeAnyMalformedProbe(Decoder d) => switch (d.peekKind()) {

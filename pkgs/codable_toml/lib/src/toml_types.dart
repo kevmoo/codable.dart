@@ -161,9 +161,20 @@ final class TomlCodableException extends CodableException {
 
   @override
   String toString() {
-    final loc = line != null
-        ? ' (line $line${column != null ? ', column $column' : ''})'
-        : '';
-    return 'TomlCodableException$loc: ${super.toString()}';
+    final buffer = StringBuffer('TomlCodableException');
+    if (line != null) {
+      buffer.write(' (line $line');
+      if (column != null) buffer.write(', column $column');
+      buffer.write(')');
+    }
+    buffer.write(': $message');
+    final p = formattedPath;
+    if (p.isNotEmpty) {
+      buffer.write(' at path $p');
+    }
+    if (underlyingError != null) {
+      buffer.write(' (caused by: $underlyingError)');
+    }
+    return buffer.toString();
   }
 }

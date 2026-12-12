@@ -936,6 +936,67 @@ list_of_bytes = ["AAEC", [10, 20]]
           'v = ${List<String>.filled(65, '{ a = ').join()}1${'}' * 65}\n';
       check(() => TomlCodableDecoder.fromString(overLimitInline))
           .throws<TomlCodableException>();
+
+      // Propagates activeTable header depth into key/value parsing so header +
+      // dotted keys / arrays / inline tables cannot bypass the depth-64 cap.
+      final header63 =
+          '[${List<String>.filled(63, 'a').join('.')}]\nleaf = 42\n';
+      Decoder headerCursor = TomlCodableDecoder.fromString(header63);
+      for (var i = 0; i < 63; i++) {
+        headerCursor = headerCursor.mapped().nestedDecoder('a');
+      }
+      check(headerCursor.mapped().readInt('leaf')).equals(42);
+
+      final header64 = '[${List<String>.filled(64, 'a').join('.')}]\nb = 1\n';
+      check(() => TomlCodableDecoder.fromString(header64))
+          .throws<TomlCodableException>();
+
+      final header40PlusArrays =
+          '[${List<String>.filled(40, 'a').join('.')}]\n'
+          'b = ${'[' * 25}1${']' * 25}\n';
+      check(() => TomlCodableDecoder.fromString(header40PlusArrays))
+          .throws<TomlCodableException>();
+
+      final header40PlusDotted =
+          '[${List<String>.filled(40, 'a').join('.')}]\n'
+          '${List<String>.filled(25, 'k').join('.')} = 1\n';
+      check(() => TomlCodableDecoder.fromString(header40PlusDotted))
+          .throws<TomlCodableException>();
+
+      final deepArrayOfTables = StringBuffer();
+      for (var i = 1; i <= 32; i++) {
+        deepArrayOfTables.writeln(
+          '[[${List<String>.generate(i, (j) => 't$j').join('.')}]]',
+        );
+      }
+      check(() => TomlCodableDecoder.fromString(deepArrayOfTables.toString()))
+          .throws<TomlCodableException>();
+    });
+
+    test('does not poison KeyOptions.compiled<Map<String, int>> cache', () {
+      final opts = KeyOptions.of(const <String>['alpha', 'beta']);
+      final enumOpts = KeyOptions.of(const <String>['one', 'two']);
+      final dec = TomlCodableDecoder.fromString('alpha = "two"\n')
+          .keyed(options: opts);
+      check(dec.moveNextKey()).isTrue;
+      check(dec.selectKeyIndex(opts)).equals(0);
+      check(dec.selectStringIndex(enumOpts)).equals(1);
+
+      var builtKeyCache = false;
+      final sentinel = opts.compiled<Map<String, int>>((_) {
+        builtKeyCache = true;
+        return const <String, int>{'sentinel': 999};
+      });
+      check(builtKeyCache).isTrue;
+      check(sentinel['sentinel']).equals(999);
+
+      var builtEnumCache = false;
+      final enumSentinel = enumOpts.compiled<Map<String, int>>((_) {
+        builtEnumCache = true;
+        return const <String, int>{'sentinel': 777};
+      });
+      check(builtEnumCache).isTrue;
+      check(enumSentinel['sentinel']).equals(777);
     });
   });
 }
@@ -954,6 +1015,21 @@ void _registerDiagnosticsAndFuzzerTests() {
           check(synErr.line).equals(3);
           check(synErr.column).equals(8);
           check(synErr.toString()).contains('line 3, column 8');
+          check(synErr.toString()).not(.it()..contains('CodableException:'));
+
+          const formattedWithPath = TomlCodableException(
+            'Bad port',
+            line: 2,
+            column: 14,
+            path: ['server', 'ports', 1],
+          );
+          check(formattedWithPath.toString()).equals(
+            'TomlCodableException (line 2, column 14): '
+            'Bad port at path server.ports[1]',
+          );
+          const formattedNoLoc = TomlCodableException('Bad root');
+          check(formattedNoLoc.toString())
+              .equals('TomlCodableException: Bad root');
 
           const typeBad = '''
 [server]

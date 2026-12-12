@@ -341,7 +341,6 @@ final class MsgPackReader {
     _require(8);
     final hi = _bd.getUint32(offset);
     final lo = _bd.getUint32(offset + 4);
-    offset += 8;
     if (identical(1.0, 1)) {
       if (hi > msgPackJsMaxSafeHi) {
         fail(
@@ -351,6 +350,7 @@ final class MsgPackReader {
     } else if (hi >= 0x80000000) {
       fail('MessagePack uint64 overflows signed 64-bit int');
     }
+    offset += 8;
     return hi * msgPackTwoPow32 + lo;
   }
 
@@ -358,13 +358,13 @@ final class MsgPackReader {
     _require(8);
     final hi = _bd.getUint32(offset);
     final lo = _bd.getUint32(offset + 4);
-    offset += 8;
     if (hi < 0x80000000) {
       if (identical(1.0, 1) && hi > msgPackJsMaxSafeHi) {
         fail(
           'MessagePack int64 exceeds 53-bit safe integer range on JavaScript',
         );
       }
+      offset += 8;
       return hi * msgPackTwoPow32 + lo;
     }
     final notHi = 0xffffffff - hi;
@@ -374,6 +374,7 @@ final class MsgPackReader {
             (notHi == msgPackJsMaxSafeHi && notLo == 0xffffffff))) {
       fail('MessagePack int64 exceeds 53-bit safe integer range on JavaScript');
     }
+    offset += 8;
     return -1 - (notHi * msgPackTwoPow32 + notLo);
   }
 
@@ -405,38 +406,46 @@ final class MsgPackReader {
 
   int readMapLength() {
     final saved = offset;
-    final b = readByte();
-    final int pairs;
-    if (b >= 0x80 && b <= 0x8f) {
-      pairs = b & 0x0f;
-    } else if (b == 0xde) {
-      pairs = _readUint16();
-    } else if (b == 0xdf) {
-      pairs = _readUint32();
-    } else {
+    try {
+      final b = readByte();
+      final int pairs;
+      if (b >= 0x80 && b <= 0x8f) {
+        pairs = b & 0x0f;
+      } else if (b == 0xde) {
+        pairs = _readUint16();
+      } else if (b == 0xdf) {
+        pairs = _readUint32();
+      } else {
+        fail('Expected MessagePack map, got 0x${b.toRadixString(16)}');
+      }
+      _checkMapRemaining(pairs);
+      return pairs;
+    } on Object {
       offset = saved;
-      fail('Expected MessagePack map, got 0x${b.toRadixString(16)}');
+      rethrow;
     }
-    _checkMapRemaining(pairs);
-    return pairs;
   }
 
   int readArrayLength() {
     final saved = offset;
-    final b = readByte();
-    final int len;
-    if (b >= 0x90 && b <= 0x9f) {
-      len = b & 0x0f;
-    } else if (b == 0xdc) {
-      len = _readUint16();
-    } else if (b == 0xdd) {
-      len = _readUint32();
-    } else {
+    try {
+      final b = readByte();
+      final int len;
+      if (b >= 0x90 && b <= 0x9f) {
+        len = b & 0x0f;
+      } else if (b == 0xdc) {
+        len = _readUint16();
+      } else if (b == 0xdd) {
+        len = _readUint32();
+      } else {
+        fail('Expected MessagePack array, got 0x${b.toRadixString(16)}');
+      }
+      _checkArrayRemaining(len);
+      return len;
+    } on Object {
       offset = saved;
-      fail('Expected MessagePack array, got 0x${b.toRadixString(16)}');
+      rethrow;
     }
-    _checkArrayRemaining(len);
-    return len;
   }
 
   void readNull() {
@@ -462,55 +471,82 @@ final class MsgPackReader {
 
   int readInt() {
     final saved = offset;
-    final b = readByte();
-    if (b <= 0x7f) return b;
-    if (b >= 0xe0) return b - 0x100;
-    return switch (b) {
-      0xcc => readByte(),
-      0xcd => _readUint16(),
-      0xce => _readUint32(),
-      0xcf => _readUint64(),
-      0xd0 => _readInt8(),
-      0xd1 => _readInt16(),
-      0xd2 => _readInt32(),
-      0xd3 => _readInt64(),
-      _ => _restoreAndFailInt(saved, b),
-    };
-  }
-
-  Never _restoreAndFailInt(int saved, int b) {
-    offset = saved;
-    fail('Expected MessagePack integer, got 0x${b.toRadixString(16)}');
+    try {
+      final b = readByte();
+      if (b <= 0x7f) return b;
+      if (b >= 0xe0) return b - 0x100;
+      return switch (b) {
+        0xcc => readByte(),
+        0xcd => _readUint16(),
+        0xce => _readUint32(),
+        0xcf => _readUint64(),
+        0xd0 => _readInt8(),
+        0xd1 => _readInt16(),
+        0xd2 => _readInt32(),
+        0xd3 => _readInt64(),
+        _ => fail('Expected MessagePack integer, got 0x${b.toRadixString(16)}'),
+      };
+    } on Object {
+      offset = saved;
+      rethrow;
+    }
   }
 
   double readDouble() {
-    final b = peekByte();
-    if (b == 0xca) {
-      offset++;
-      return _readFloat32();
+    final saved = offset;
+    try {
+      final b = peekByte();
+      if (b == 0xca) {
+        offset++;
+        return _readFloat32();
+      }
+      if (b == 0xcb) {
+        offset++;
+        return _readFloat64();
+      }
+      return readInt().toDouble();
+    } on Object {
+      offset = saved;
+      rethrow;
     }
-    if (b == 0xcb) {
-      offset++;
-      return _readFloat64();
-    }
-    return readInt().toDouble();
   }
 
   num readNum() {
-    final b = peekByte();
-    if (b == 0xca) {
-      offset++;
-      return _readFloat32();
+    final saved = offset;
+    try {
+      final b = peekByte();
+      if (b == 0xca) {
+        offset++;
+        return _readFloat32();
+      }
+      if (b == 0xcb) {
+        offset++;
+        return _readFloat64();
+      }
+      return readInt();
+    } on Object {
+      offset = saved;
+      rethrow;
     }
-    if (b == 0xcb) {
-      offset++;
-      return _readFloat64();
-    }
-    return readInt();
   }
 
-  (int start, int end) readTextStringSpan() {
-    final saved = offset;
+  void _validateUtf8Span(int start, int end) {
+    for (var i = start; i < end; i++) {
+      if (bytes[i] >= 0x80) {
+        try {
+          utf8.decode(Uint8List.sublistView(bytes, start, end));
+        } on FormatException catch (e) {
+          fail(
+            'Invalid UTF-8 in MessagePack string: ${e.message}',
+            underlyingError: e,
+          );
+        }
+        return;
+      }
+    }
+  }
+
+  (int start, int end) _readTextStringSpanUnchecked() {
     final b = readByte();
     final int len;
     if (b >= 0xa0 && b <= 0xbf) {
@@ -522,7 +558,6 @@ final class MsgPackReader {
     } else if (b == 0xdb) {
       len = _readUint32();
     } else {
-      offset = saved;
       fail('Expected MessagePack string, got 0x${b.toRadixString(16)}');
     }
     _require(len);
@@ -532,96 +567,140 @@ final class MsgPackReader {
     return (start, end);
   }
 
-  String readString() {
-    final (start, end) = readTextStringSpan();
+  (int start, int end) readTextStringSpan() {
+    final saved = offset;
     try {
-      return utf8.decode(Uint8List.sublistView(bytes, start, end));
-    } on FormatException catch (e) {
-      fail(
-        'Invalid UTF-8 in MessagePack string: ${e.message}',
-        underlyingError: e,
-      );
+      final (start, end) = _readTextStringSpanUnchecked();
+      _validateUtf8Span(start, end);
+      return (start, end);
+    } on Object {
+      offset = saved;
+      rethrow;
+    }
+  }
+
+  String readString() {
+    final saved = offset;
+    try {
+      final (start, end) = _readTextStringSpanUnchecked();
+      try {
+        return utf8.decode(Uint8List.sublistView(bytes, start, end));
+      } on FormatException catch (e) {
+        fail(
+          'Invalid UTF-8 in MessagePack string: ${e.message}',
+          underlyingError: e,
+        );
+      }
+    } on Object {
+      offset = saved;
+      rethrow;
     }
   }
 
   int selectString(KeyOptions options) {
-    final (start, end) = readTextStringSpan();
-    return options
-        .compiled<_MsgPackCompiledKeys>(_MsgPackCompiledKeys.new)
-        .match(bytes, start, end - start);
+    final saved = offset;
+    try {
+      final (start, end) = _readTextStringSpanUnchecked();
+      final idx = options
+          .compiled<_MsgPackCompiledKeys>(_MsgPackCompiledKeys.new)
+          .match(bytes, start, end - start);
+      if (idx < 0) _validateUtf8Span(start, end);
+      return idx;
+    } on Object {
+      offset = saved;
+      rethrow;
+    }
   }
 
   Uint8List readBytes() {
-    final b = peekByte();
-    if (b >= 0xc4 && b <= 0xc6) {
-      offset++;
-      final len = switch (b) {
-        0xc4 => readByte(),
-        0xc5 => _readUint16(),
-        _ => _readUint32(),
-      };
-      _require(len);
-      final start = offset;
-      offset = start + len;
-      return Uint8List.sublistView(bytes, start, offset);
+    final saved = offset;
+    try {
+      final b = peekByte();
+      if (b >= 0xc4 && b <= 0xc6) {
+        offset++;
+        final len = switch (b) {
+          0xc4 => readByte(),
+          0xc5 => _readUint16(),
+          _ => _readUint32(),
+        };
+        _require(len);
+        final start = offset;
+        offset = start + len;
+        return Uint8List.sublistView(bytes, start, offset);
+      }
+      if ((b >= 0x90 && b <= 0x9f) || b == 0xdc || b == 0xdd) {
+        return _readByteArrayFallback();
+      }
+      fail(
+        'Expected MessagePack bin or byte array, got 0x${b.toRadixString(16)}',
+      );
+    } on Object {
+      offset = saved;
+      rethrow;
     }
-    if ((b >= 0x90 && b <= 0x9f) || b == 0xdc || b == 0xdd) {
-      return _readByteArrayFallback();
-    }
-    fail(
-      'Expected MessagePack bin or byte array, got 0x${b.toRadixString(16)}',
-    );
   }
 
   Uint8List _readByteArrayFallback() {
-    final len = readArrayLength();
-    final out = Uint8List(len);
-    for (var i = 0; i < len; i++) {
-      final probe = MsgPackReader(bytes, offset);
-      final int b;
-      try {
-        b = probe.readInt();
-      } on CodableException catch (e) {
-        fail(
-          e.message,
-          extraSegment: i,
-          actualValue: e.actualValue,
-          underlyingError: e.underlyingError,
-        );
+    final saved = offset;
+    try {
+      final len = readArrayLength();
+      final out = Uint8List(len);
+      for (var i = 0; i < len; i++) {
+        final probe = MsgPackReader(bytes, offset);
+        final int b;
+        try {
+          b = probe.readInt();
+        } on CodableException catch (e) {
+          fail(
+            e.message,
+            extraSegment: i,
+            actualValue: e.actualValue,
+            underlyingError: e.underlyingError,
+          );
+        }
+        offset = probe.offset;
+        if (b < 0 || b > 255) {
+          fail(
+            'Expected byte in range 0..255, got $b',
+            extraSegment: i,
+            actualValue: b,
+          );
+        }
+        out[i] = b;
       }
-      offset = probe.offset;
-      if (b < 0 || b > 255) {
-        fail(
-          'Expected byte in range 0..255, got $b',
-          extraSegment: i,
-          actualValue: b,
-        );
-      }
-      out[i] = b;
+      return out;
+    } on Object {
+      offset = saved;
+      rethrow;
     }
-    return out;
   }
 
   void skipItem([int baseDepth = 0]) {
-    final firstChildren = _consumeItemOrChildCount(readByte());
-    if (firstChildren < 0) return;
-    checkMsgPackDepth(baseDepth, pathState);
-    if (firstChildren == 0) return;
-    final stack = _skipStack;
-    var sp = 0;
-    stack[0] = firstChildren;
-    while (sp >= 0) {
-      final rem = stack[sp];
-      if (rem == 0) {
-        sp--;
-        continue;
+    final saved = offset;
+    try {
+      final firstChildren = _consumeItemOrChildCount(readByte());
+      if (firstChildren < 0) return;
+      checkMsgPackDepth(baseDepth, pathState);
+      if (firstChildren == 0) return;
+      final stack = _skipStack;
+      var sp = 0;
+      stack[0] = firstChildren;
+      while (sp >= 0) {
+        final rem = stack[sp];
+        if (rem == 0) {
+          sp--;
+          continue;
+        }
+        stack[sp] = rem - 1;
+        final nested = _consumeItemOrChildCount(readByte());
+        if (nested >= 0) {
+          checkMsgPackDepth(baseDepth + sp + 1, pathState);
+          if (nested > 0) stack[++sp] = nested;
+        }
       }
-      stack[sp] = rem - 1;
-      final nested = _consumeItemOrChildCount(readByte());
-      if (nested >= 0) {
-        checkMsgPackDepth(baseDepth + sp + 1, pathState);
-        if (nested > 0) stack[++sp] = nested;
-      }
+    } on Object {
+      offset = saved;
+      rethrow;
     }
   }
 
@@ -629,15 +708,18 @@ final class MsgPackReader {
     if (b <= 0x7f || b >= 0xe0) return -1;
     if (b <= 0x8f) return _skipMapCount(b & 0x0f);
     if (b <= 0x9f) return _skipArrayCount(b & 0x0f);
-    if (b <= 0xbf) return _skipScalarBytes(b & 0x1f);
+    if (b <= 0xbf) return _skipTextString(b & 0x1f);
     return _consumeTaggedItem(b);
   }
 
   int _consumeTaggedItem(int b) => switch (b) {
     0xc0 || 0xc2 || 0xc3 => -1,
-    0xc4 || 0xd9 => _skipScalarBytes(readByte()),
-    0xc5 || 0xda => _skipScalarBytes(_readUint16()),
-    0xc6 || 0xdb => _skipScalarBytes(_readUint32()),
+    0xc4 => _skipScalarBytes(readByte()),
+    0xc5 => _skipScalarBytes(_readUint16()),
+    0xc6 => _skipScalarBytes(_readUint32()),
+    0xd9 => _skipTextString(readByte()),
+    0xda => _skipTextString(_readUint16()),
+    0xdb => _skipTextString(_readUint32()),
     0xc7 => _skipExtBytes(readByte()),
     0xc8 => _skipExtBytes(_readUint16()),
     0xc9 => _skipExtBytes(_readUint32()),
@@ -658,6 +740,13 @@ final class MsgPackReader {
 
   int _skipScalarBytes(int len) {
     _require(len);
+    offset += len;
+    return -1;
+  }
+
+  int _skipTextString(int len) {
+    _require(len);
+    _validateUtf8Span(offset, offset + len);
     offset += len;
     return -1;
   }

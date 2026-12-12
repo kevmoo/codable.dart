@@ -35,13 +35,14 @@ final class YamlCodableException extends SourceSpanFormatException
 
   @override
   String toString({Object? color}) {
+    final pathSuffix = path.isEmpty ? '' : ' at path $formattedPath';
     final s = span;
-    if (s == null) return message;
+    if (s == null) return '$message$pathSuffix';
     final buffer = StringBuffer(
       'Error on line ${s.start.line + 1}, column ${s.start.column + 1}',
     );
     if (s.sourceUrl != null) buffer.write(' of ${s.sourceUrl}');
-    buffer.write(': $message');
+    buffer.write(': $message$pathSuffix');
     final highlight = s.highlight(color: color);
     if (highlight.isNotEmpty) {
       buffer

@@ -6,6 +6,8 @@ import 'dart:convert';
 
 import 'package:codable/codable_driver.dart';
 
+const int _maxYamlDepth = 64;
+
 const int _yamlTwoPow32 = 0x100000000;
 const int _yamlJsMaxSafeInt = 0x1fffff * _yamlTwoPow32 + 0xffffffff;
 const int _yamlJsMinSafeInt = -_yamlJsMaxSafeInt;
@@ -17,6 +19,8 @@ const Set<String> _yamlReservedWords = {
   'null',
   'yes',
   'no',
+  'y',
+  'n',
   'on',
   'off',
   'nan',
@@ -248,14 +252,23 @@ final class YamlCodableEncoder implements Encoder {
   /// (`{a: 1, b: [2, 3]}`) rather than indented block style.
   final bool flow;
 
+  final int _depth;
   _YamlOut? _out;
 
   /// Creates a [YamlCodableEncoder] with optional [userInfo] and [flow] style.
-  YamlCodableEncoder({this.userInfo = const {}, this.flow = false});
+  YamlCodableEncoder({this.userInfo = const {}, this.flow = false})
+    : _depth = 0;
+
+  YamlCodableEncoder._child(
+    this._depth, {
+    required this.userInfo,
+    required this.flow,
+  });
 
   YamlCodableEncoder._scalar(String text)
     : userInfo = const {},
       flow = false,
+      _depth = 0,
       _out = _YamlOutScalar(text);
 
   /// Encodes [value] into a YAML document string using [encodable].
@@ -288,25 +301,36 @@ final class YamlCodableEncoder implements Encoder {
   @override
   bool get isHumanReadable => true;
 
+  void _checkDepth() {
+    if (_depth >= _maxYamlDepth) {
+      throw const CodableException(
+        'YAML nesting depth exceeds limit of $_maxYamlDepth',
+      );
+    }
+  }
+
   @override
   KeyedEncoder keyed({KeyOptions? options, int? length}) {
+    _checkDepth();
     final mapOut = _YamlOutMap();
     _out = mapOut;
-    return _YamlKeyedEncoder(mapOut, userInfo, flow);
+    return _YamlKeyedEncoder(mapOut, userInfo, flow, _depth + 1);
   }
 
   @override
   UnkeyedEncoder unkeyed({int? length}) {
+    _checkDepth();
     final seqOut = _YamlOutSeq();
     _out = seqOut;
-    return _YamlUnkeyedEncoder(seqOut, userInfo, flow);
+    return _YamlUnkeyedEncoder(seqOut, userInfo, flow, _depth + 1);
   }
 
   @override
   MapEncoder map({int? length}) {
+    _checkDepth();
     final mapOut = _YamlOutMap();
     _out = mapOut;
-    return _YamlMapEncoder(mapOut, userInfo, flow);
+    return _YamlMapEncoder(mapOut, userInfo, flow, _depth + 1);
   }
 
   @override
@@ -319,8 +343,9 @@ final class _YamlKeyedEncoder
   final _YamlOutMap _mapOut;
   final Map<Object, Object?> _userInfo;
   final bool _flow;
+  final int _childDepth;
 
-  _YamlKeyedEncoder(this._mapOut, this._userInfo, this._flow);
+  _YamlKeyedEncoder(this._mapOut, this._userInfo, this._flow, this._childDepth);
 
   void _putScalar(String key, String text) {
     _mapOut.entries.add((
@@ -350,7 +375,11 @@ final class _YamlKeyedEncoder
 
   @override
   Encoder nestedEncoder(String key) {
-    final child = YamlCodableEncoder(userInfo: _userInfo, flow: _flow);
+    final child = YamlCodableEncoder._child(
+      _childDepth,
+      userInfo: _userInfo,
+      flow: _flow,
+    );
     _mapOut.entries.add((
       YamlCodableEncoder._scalar(_formatYamlString(key)),
       child,
@@ -365,8 +394,14 @@ final class _YamlUnkeyedEncoder
   final _YamlOutSeq _seqOut;
   final Map<Object, Object?> _userInfo;
   final bool _flow;
+  final int _childDepth;
 
-  _YamlUnkeyedEncoder(this._seqOut, this._userInfo, this._flow);
+  _YamlUnkeyedEncoder(
+    this._seqOut,
+    this._userInfo,
+    this._flow,
+    this._childDepth,
+  );
 
   void _addScalar(String text) {
     _seqOut.items.add(YamlCodableEncoder._scalar(text));
@@ -389,7 +424,11 @@ final class _YamlUnkeyedEncoder
 
   @override
   Encoder nestedEncoder() {
-    final child = YamlCodableEncoder(userInfo: _userInfo, flow: _flow);
+    final child = YamlCodableEncoder._child(
+      _childDepth,
+      userInfo: _userInfo,
+      flow: _flow,
+    );
     _seqOut.items.add(child);
     return child;
   }
@@ -399,8 +438,9 @@ final class _YamlMapEncoder implements MapEncoder {
   final _YamlOutMap _mapOut;
   final Map<Object, Object?> _userInfo;
   final bool _flow;
+  final int _childDepth;
 
-  _YamlMapEncoder(this._mapOut, this._userInfo, this._flow);
+  _YamlMapEncoder(this._mapOut, this._userInfo, this._flow, this._childDepth);
 
   @override
   Encoder keyEncoder() {
@@ -414,7 +454,11 @@ final class _YamlMapEncoder implements MapEncoder {
         'YAML map value encoder did not write a value',
       );
     }
-    final keyEnc = YamlCodableEncoder(userInfo: _userInfo, flow: _flow);
+    final keyEnc = YamlCodableEncoder._child(
+      _childDepth,
+      userInfo: _userInfo,
+      flow: _flow,
+    );
     _mapOut.pendingKey = keyEnc;
     return keyEnc;
   }
@@ -431,7 +475,11 @@ final class _YamlMapEncoder implements MapEncoder {
       throw const CodableException('YAML map key encoder did not write a key');
     }
     _mapOut.pendingKey = null;
-    final valEnc = YamlCodableEncoder(userInfo: _userInfo, flow: _flow);
+    final valEnc = YamlCodableEncoder._child(
+      _childDepth,
+      userInfo: _userInfo,
+      flow: _flow,
+    );
     _mapOut.entries.add((keyEnc, valEnc));
     return valEnc;
   }
