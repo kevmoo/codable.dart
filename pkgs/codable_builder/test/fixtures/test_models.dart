@@ -1740,3 +1740,154 @@ final class DoubleWithIgnoredPositional {
     @CodableKey(ignore: true) this.tag = 9,
   ]);
 }
+
+@Codable()
+final class DoubleWithIgnoredOptionalNamedDefault {
+  final double x;
+  final double y;
+  final int? hidden;
+
+  const DoubleWithIgnoredOptionalNamedDefault({
+    required this.x,
+    required this.y,
+    @CodableKey(ignore: true, defaultValue: 7) this.hidden,
+  });
+}
+
+// =============================================================================
+// Wave 4 Regression Fixtures (A7-A10)
+// =============================================================================
+
+int _decodeLocalPlusOne(Decoder decoder) => decoder.singleValue().readInt() + 1;
+
+void _encodeLocalMinusOne(int value, Encoder encoder) {
+  encoder.singleValue().encodeInt(value - 1);
+}
+
+const kLocalFromFunctionsCodec = Codable<int>.fromFunctions(
+  decode: _decodeLocalPlusOne,
+  encode: _encodeLocalMinusOne,
+);
+
+@Codable()
+final class FromFunctionsCodecModel {
+  @CodableKey(codable: kLocalFromFunctionsCodec)
+  final int localVal;
+
+  @CodableKey(codable: alt.kFromFunctionsIntCodec)
+  final int altVal;
+
+  const FromFunctionsCodecModel({required this.localVal, required this.altVal});
+}
+
+mixin AuditTimestampMixin {
+  final int createdAtMs = 12345;
+}
+
+class BaseEntity {
+  final String tag = 'base';
+
+  const BaseEntity();
+}
+
+@Codable()
+final class ZeroArgSubclassWithMixin extends BaseEntity
+    with AuditTimestampMixin {
+  final List<String> _cache = [];
+
+  ZeroArgSubclassWithMixin();
+
+  int get cacheLength => _cache.length;
+}
+
+@Codable()
+final class EmptyGeneric<T> {
+  const EmptyGeneric();
+}
+
+final class TransformIntCodec implements Codable<int> {
+  final int Function(int) fn;
+  final alt.AltRange range;
+
+  const TransformIntCodec(this.fn, {this.range = const alt.AltRange(0)});
+
+  @override
+  int decode(Decoder decoder) {
+    final value = fn(decoder.singleValue().readInt());
+    return value < range.min ? range.min : value;
+  }
+
+  @override
+  void encode(int value, Encoder encoder) {
+    encoder.singleValue().encodeInt(value);
+  }
+}
+
+@Codable()
+final class TearOffAndStaticConstCodecModel {
+  @CodableKey(codable: TransformIntCodec(alt.doubleInt, range: alt.AltRange(0)))
+  final int doubled;
+
+  @CodableKey(codable: TransformIntCodec(alt.AltIntOps.triple))
+  final int tripled;
+
+  const TearOffAndStaticConstCodecModel({
+    required this.doubled,
+    required this.tripled,
+  });
+}
+
+@Codable()
+final class ValidTypeLiteralCodecModel {
+  @CodableKey(codable: ZipCodeDecoder)
+  final String zip;
+
+  const ValidTypeLiteralCodecModel({required this.zip});
+}
+
+@Codable()
+final class InvalidTypeLiteralParameterizedCodec {
+  @CodableKey(codable: ClampedIntCodec)
+  final int value;
+
+  const InvalidTypeLiteralParameterizedCodec({required this.value});
+}
+
+abstract class AbstractIntCodec implements Codable<int> {
+  const AbstractIntCodec();
+}
+
+@Codable()
+final class InvalidTypeLiteralAbstractCodec {
+  @CodableKey(codable: AbstractIntCodec)
+  final int value;
+
+  const InvalidTypeLiteralAbstractCodec({required this.value});
+}
+
+final class NonConstIntCodec implements Codable<int> {
+  NonConstIntCodec();
+
+  @override
+  int decode(Decoder decoder) => decoder.singleValue().readInt();
+
+  @override
+  void encode(int value, Encoder encoder) {
+    encoder.singleValue().encodeInt(value);
+  }
+}
+
+@Codable()
+final class InvalidTypeLiteralNonConstCodec {
+  @CodableKey(codable: NonConstIntCodec)
+  final int value;
+
+  const InvalidTypeLiteralNonConstCodec({required this.value});
+}
+
+@Codable()
+final class InvalidIncompatibleGetterTypeModel {
+  int? get x => null;
+
+  const InvalidIncompatibleGetterTypeModel(int x);
+}

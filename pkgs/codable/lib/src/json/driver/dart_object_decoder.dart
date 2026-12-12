@@ -216,13 +216,11 @@ final class DartObjectDecoder implements Decoder {
     return _dartObjectToValueKind(_value, path: _path, errorState: _errorState);
   }
 
-  Map<String, Object?> _requireStringKeyedMap(String containerName) {
+  Map<Object?, Object?> _requireStringKeyedMap(String containerName) {
     final v = _value;
     if (v is Map<String, Object?>) return v;
     if (v is Map) {
-      final out = <String, Object?>{};
-      for (final entry in v.entries) {
-        final key = entry.key;
+      for (final key in v.keys) {
         if (key is! String) {
           _throwDartObjectError(
             'Expected String keys in object for $containerName(), '
@@ -232,9 +230,8 @@ final class DartObjectDecoder implements Decoder {
             errorState: _errorState,
           );
         }
-        out[key] = entry.value;
       }
-      return out;
+      return v;
     }
     _throwDartObjectError(
       'Expected object for $containerName(), found $v',
@@ -323,11 +320,11 @@ final class DartObjectDecoder implements Decoder {
       null;
 }
 
-/// Random-access [MappedDecoder] over a parsed `Map<String, Object?>`.
+/// Random-access [MappedDecoder] over a String-keyed [Map].
 final class DartObjectMappedDecoder
     with BaseMappedDecoderMixin
     implements MappedDecoder {
-  final Map<String, Object?> _map;
+  final Map<Object?, Object?> _map;
   final Map<Object, Object?> _userInfo;
   final List<Object> _path;
   final DartObjectErrorState? _errorState;
@@ -557,17 +554,17 @@ mixin _DartObjectSequentialMixin {
   }
 }
 
-/// Sequential [KeyedDecoder] over a parsed `Map<String, Object?>`.
+/// Sequential [KeyedDecoder] over a String-keyed [Map].
 final class DartObjectKeyedDecoder
     with BaseKeyedDecoderMixin, _DartObjectSequentialMixin
     implements KeyedDecoder {
-  final Map<String, Object?> _map;
+  final Map<Object?, Object?> _map;
   @override
   final Map<Object, Object?> _userInfo;
   final List<Object> _path;
   @override
   final DartObjectErrorState? _errorState;
-  late final List<String> _keys = _map.keys.toList(growable: false);
+  late final List<Object?> _keys = _map.keys.toList(growable: false);
   int _index = 0;
   String? _activeKey;
   String? _lastKey;
@@ -593,7 +590,7 @@ final class DartObjectKeyedDecoder
       _errorState?.setContainer(_path);
       return false;
     }
-    final key = _keys[_index++];
+    final key = _keys[_index++] as String;
     _activeKey = key;
     _lastKey = key;
     _activeValue = _map[key];

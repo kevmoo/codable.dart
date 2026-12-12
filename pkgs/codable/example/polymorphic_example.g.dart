@@ -136,34 +136,26 @@ extension type const _$CarSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CarSchema _$none = _$CarSchema(0);
   static const int _$bit$MaxSpeed = 1 << 0;
-  static const _$CarSchema _$flag$MaxSpeed = _$CarSchema(_$bit$MaxSpeed);
   static const int _$bit$Doors = 1 << 1;
-  static const _$CarSchema _$flag$Doors = _$CarSchema(_$bit$Doors);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$CarSchema _$golden = _$CarSchema(_$bit$MaxSpeed | _$bit$Doors);
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$MaxSpeed | _$bit$Doors;
 
   @pragma('vm:prefer-inline')
-  _$CarSchema operator |(_$CarSchema other) =>
-      _$CarSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$MaxSpeed) == 0) {
+    if ((_$seen0 & _$bit$MaxSpeed) == 0) {
       _$missing.add(_$name$MaxSpeed);
     }
-    if ((_value & _$bit$Doors) == 0) {
+    if ((_$seen0 & _$bit$Doors) == 0) {
       _$missing.add(_$name$Doors);
     }
     throw CodableException(
@@ -184,29 +176,29 @@ final class CarCodable implements KeyedCodable<Car> {
 
     int? _$v$MaxSpeed;
     int? _$v$Doors;
-    var _$seen = _$CarSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$CarSchema._$keyOptions)) {
         case _$CarSchema._$key$MaxSpeed:
-          if ((_$seen._value & _$CarSchema._$bit$MaxSpeed) != 0) {
+          if ((_$seen0 & _$CarSchema._$bit$MaxSpeed) != 0) {
             throw const CodableException('Duplicate field "maxSpeed"');
           }
           _$v$MaxSpeed = _$keyed.readInt();
-          _$seen |= _$CarSchema._$flag$MaxSpeed;
+          _$seen0 |= _$CarSchema._$bit$MaxSpeed;
         case _$CarSchema._$key$Doors:
-          if ((_$seen._value & _$CarSchema._$bit$Doors) != 0) {
+          if ((_$seen0 & _$CarSchema._$bit$Doors) != 0) {
             throw const CodableException('Duplicate field "doors"');
           }
           _$v$Doors = _$keyed.readInt();
-          _$seen |= _$CarSchema._$flag$Doors;
+          _$seen0 |= _$CarSchema._$bit$Doors;
         default:
           _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$CarSchema._$validate(_$seen0);
 
     return Car(maxSpeed: _$v$MaxSpeed!, doors: _$v$Doors!);
   }
@@ -245,38 +237,26 @@ extension type const _$BicycleSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$BicycleSchema _$none = _$BicycleSchema(0);
   static const int _$bit$MaxSpeed = 1 << 0;
-  static const _$BicycleSchema _$flag$MaxSpeed = _$BicycleSchema(
-    _$bit$MaxSpeed,
-  );
   static const int _$bit$HasBell = 1 << 1;
-  static const _$BicycleSchema _$flag$HasBell = _$BicycleSchema(_$bit$HasBell);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$BicycleSchema _$golden = _$BicycleSchema(
-    _$bit$MaxSpeed | _$bit$HasBell,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$MaxSpeed | _$bit$HasBell;
 
   @pragma('vm:prefer-inline')
-  _$BicycleSchema operator |(_$BicycleSchema other) =>
-      _$BicycleSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$MaxSpeed) == 0) {
+    if ((_$seen0 & _$bit$MaxSpeed) == 0) {
       _$missing.add(_$name$MaxSpeed);
     }
-    if ((_value & _$bit$HasBell) == 0) {
+    if ((_$seen0 & _$bit$HasBell) == 0) {
       _$missing.add(_$name$HasBell);
     }
     throw CodableException(
@@ -297,29 +277,29 @@ final class BicycleCodable implements KeyedCodable<Bicycle> {
 
     int? _$v$MaxSpeed;
     bool? _$v$HasBell;
-    var _$seen = _$BicycleSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$BicycleSchema._$keyOptions)) {
         case _$BicycleSchema._$key$MaxSpeed:
-          if ((_$seen._value & _$BicycleSchema._$bit$MaxSpeed) != 0) {
+          if ((_$seen0 & _$BicycleSchema._$bit$MaxSpeed) != 0) {
             throw const CodableException('Duplicate field "maxSpeed"');
           }
           _$v$MaxSpeed = _$keyed.readInt();
-          _$seen |= _$BicycleSchema._$flag$MaxSpeed;
+          _$seen0 |= _$BicycleSchema._$bit$MaxSpeed;
         case _$BicycleSchema._$key$HasBell:
-          if ((_$seen._value & _$BicycleSchema._$bit$HasBell) != 0) {
+          if ((_$seen0 & _$BicycleSchema._$bit$HasBell) != 0) {
             throw const CodableException('Duplicate field "hasBell"');
           }
           _$v$HasBell = _$keyed.readBool();
-          _$seen |= _$BicycleSchema._$flag$HasBell;
+          _$seen0 |= _$BicycleSchema._$bit$HasBell;
         default:
           _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$BicycleSchema._$validate(_$seen0);
 
     return Bicycle(maxSpeed: _$v$MaxSpeed!, hasBell: _$v$HasBell!);
   }
@@ -358,40 +338,26 @@ extension type const _$CargoVanSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CargoVanSchema _$none = _$CargoVanSchema(0);
   static const int _$bit$MaxSpeed = 1 << 0;
-  static const _$CargoVanSchema _$flag$MaxSpeed = _$CargoVanSchema(
-    _$bit$MaxSpeed,
-  );
   static const int _$bit$PayloadTons = 1 << 1;
-  static const _$CargoVanSchema _$flag$PayloadTons = _$CargoVanSchema(
-    _$bit$PayloadTons,
-  );
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$CargoVanSchema _$golden = _$CargoVanSchema(
-    _$bit$MaxSpeed | _$bit$PayloadTons,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$MaxSpeed | _$bit$PayloadTons;
 
   @pragma('vm:prefer-inline')
-  _$CargoVanSchema operator |(_$CargoVanSchema other) =>
-      _$CargoVanSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$MaxSpeed) == 0) {
+    if ((_$seen0 & _$bit$MaxSpeed) == 0) {
       _$missing.add(_$name$MaxSpeed);
     }
-    if ((_value & _$bit$PayloadTons) == 0) {
+    if ((_$seen0 & _$bit$PayloadTons) == 0) {
       _$missing.add(_$name$PayloadTons);
     }
     throw CodableException(
@@ -412,29 +378,29 @@ final class CargoVanCodable implements KeyedCodable<CargoVan> {
 
     int? _$v$MaxSpeed;
     double? _$v$PayloadTons;
-    var _$seen = _$CargoVanSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$CargoVanSchema._$keyOptions)) {
         case _$CargoVanSchema._$key$MaxSpeed:
-          if ((_$seen._value & _$CargoVanSchema._$bit$MaxSpeed) != 0) {
+          if ((_$seen0 & _$CargoVanSchema._$bit$MaxSpeed) != 0) {
             throw const CodableException('Duplicate field "maxSpeed"');
           }
           _$v$MaxSpeed = _$keyed.readInt();
-          _$seen |= _$CargoVanSchema._$flag$MaxSpeed;
+          _$seen0 |= _$CargoVanSchema._$bit$MaxSpeed;
         case _$CargoVanSchema._$key$PayloadTons:
-          if ((_$seen._value & _$CargoVanSchema._$bit$PayloadTons) != 0) {
+          if ((_$seen0 & _$CargoVanSchema._$bit$PayloadTons) != 0) {
             throw const CodableException('Duplicate field "payloadTons"');
           }
           _$v$PayloadTons = _$keyed.readDouble();
-          _$seen |= _$CargoVanSchema._$flag$PayloadTons;
+          _$seen0 |= _$CargoVanSchema._$bit$PayloadTons;
         default:
           _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$CargoVanSchema._$validate(_$seen0);
 
     return CargoVan(maxSpeed: _$v$MaxSpeed!, payloadTons: _$v$PayloadTons!);
   }

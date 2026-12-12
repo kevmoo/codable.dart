@@ -35,40 +35,26 @@ extension type const _$CoordinateSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CoordinateSchema _$none = _$CoordinateSchema(0);
   static const int _$bit$Latitude = 1 << 0;
-  static const _$CoordinateSchema _$flag$Latitude = _$CoordinateSchema(
-    _$bit$Latitude,
-  );
   static const int _$bit$Longitude = 1 << 1;
-  static const _$CoordinateSchema _$flag$Longitude = _$CoordinateSchema(
-    _$bit$Longitude,
-  );
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$CoordinateSchema _$golden = _$CoordinateSchema(
-    _$bit$Latitude | _$bit$Longitude,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Latitude | _$bit$Longitude;
 
   @pragma('vm:prefer-inline')
-  _$CoordinateSchema operator |(_$CoordinateSchema other) =>
-      _$CoordinateSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Latitude) == 0) {
+    if ((_$seen0 & _$bit$Latitude) == 0) {
       _$missing.add(_$name$Latitude);
     }
-    if ((_value & _$bit$Longitude) == 0) {
+    if ((_$seen0 & _$bit$Longitude) == 0) {
       _$missing.add(_$name$Longitude);
     }
     throw CodableException(
@@ -89,31 +75,31 @@ final class CoordinateCodable implements KeyedCodable<Coordinate> {
 
     double? _$v$Latitude;
     double? _$v$Longitude;
-    var _$seen = _$CoordinateSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$CoordinateSchema._$keyOptions)) {
         case _$CoordinateSchema._$key$Latitude:
         case _$CoordinateSchema._$aliasKey$LatitudeLat:
-          if ((_$seen._value & _$CoordinateSchema._$bit$Latitude) != 0) {
+          if ((_$seen0 & _$CoordinateSchema._$bit$Latitude) != 0) {
             throw const CodableException('Duplicate field "latitude"');
           }
           _$v$Latitude = _$keyed.readDouble();
-          _$seen |= _$CoordinateSchema._$flag$Latitude;
+          _$seen0 |= _$CoordinateSchema._$bit$Latitude;
         case _$CoordinateSchema._$key$Longitude:
         case _$CoordinateSchema._$aliasKey$LongitudeLon:
-          if ((_$seen._value & _$CoordinateSchema._$bit$Longitude) != 0) {
+          if ((_$seen0 & _$CoordinateSchema._$bit$Longitude) != 0) {
             throw const CodableException('Duplicate field "longitude"');
           }
           _$v$Longitude = _$keyed.readDouble();
-          _$seen |= _$CoordinateSchema._$flag$Longitude;
+          _$seen0 |= _$CoordinateSchema._$bit$Longitude;
         default:
           _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$CoordinateSchema._$validate(_$seen0);
 
     return Coordinate(latitude: _$v$Latitude!, longitude: _$v$Longitude!);
   }
@@ -192,50 +178,34 @@ extension type const _$UserProfileSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$UserProfileSchema _$none = _$UserProfileSchema(0);
   static const int _$bit$Id = 1 << 0;
-  static const _$UserProfileSchema _$flag$Id = _$UserProfileSchema(_$bit$Id);
   static const int _$bit$Email = 1 << 1;
-  static const _$UserProfileSchema _$flag$Email = _$UserProfileSchema(
-    _$bit$Email,
-  );
   static const int _$bit$Role = 1 << 2;
-  static const _$UserProfileSchema _$flag$Role = _$UserProfileSchema(
-    _$bit$Role,
-  );
   static const int _$bit$Zip = 1 << 3;
-  static const _$UserProfileSchema _$flag$Zip = _$UserProfileSchema(_$bit$Zip);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$UserProfileSchema _$golden = _$UserProfileSchema(
-    _$bit$Id | _$bit$Email | _$bit$Role | _$bit$Zip,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Id | _$bit$Email | _$bit$Role | _$bit$Zip;
 
   @pragma('vm:prefer-inline')
-  _$UserProfileSchema operator |(_$UserProfileSchema other) =>
-      _$UserProfileSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Id) == 0) {
+    if ((_$seen0 & _$bit$Id) == 0) {
       _$missing.add(_$name$Id);
     }
-    if ((_value & _$bit$Email) == 0) {
+    if ((_$seen0 & _$bit$Email) == 0) {
       _$missing.add(_$name$Email);
     }
-    if ((_value & _$bit$Role) == 0) {
+    if ((_$seen0 & _$bit$Role) == 0) {
       _$missing.add(_$name$Role);
     }
-    if ((_value & _$bit$Zip) == 0) {
+    if ((_$seen0 & _$bit$Zip) == 0) {
       _$missing.add(_$name$Zip);
     }
     throw CodableException(
@@ -266,24 +236,24 @@ final class UserProfileCodable implements KeyedCodable<UserProfile> {
     UserRole? _$v$Role;
     String? _$v$Zip;
     List<String> _$v$Tags = const [];
-    var _$seen = _$UserProfileSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$UserProfileSchema._$keyOptions)) {
         case _$UserProfileSchema._$key$Id:
-          if ((_$seen._value & _$UserProfileSchema._$bit$Id) != 0) {
+          if ((_$seen0 & _$UserProfileSchema._$bit$Id) != 0) {
             throw const CodableException('Duplicate field "id"');
           }
           _$v$Id = _$keyed.readString();
-          _$seen |= _$UserProfileSchema._$flag$Id;
+          _$seen0 |= _$UserProfileSchema._$bit$Id;
         case _$UserProfileSchema._$key$Email:
-          if ((_$seen._value & _$UserProfileSchema._$bit$Email) != 0) {
+          if ((_$seen0 & _$UserProfileSchema._$bit$Email) != 0) {
             throw const CodableException('Duplicate field "email"');
           }
           _$v$Email = _$keyed.readString();
-          _$seen |= _$UserProfileSchema._$flag$Email;
+          _$seen0 |= _$UserProfileSchema._$bit$Email;
         case _$UserProfileSchema._$key$Role:
-          if ((_$seen._value & _$UserProfileSchema._$bit$Role) != 0) {
+          if ((_$seen0 & _$UserProfileSchema._$bit$Role) != 0) {
             throw const CodableException('Duplicate field "role"');
           }
           final _$enumIndex = _$keyed.selectStringIndex(
@@ -294,13 +264,13 @@ final class UserProfileCodable implements KeyedCodable<UserProfile> {
           } else {
             throw const CodableException('Unknown UserRole value');
           }
-          _$seen |= _$UserProfileSchema._$flag$Role;
+          _$seen0 |= _$UserProfileSchema._$bit$Role;
         case _$UserProfileSchema._$key$Zip:
-          if ((_$seen._value & _$UserProfileSchema._$bit$Zip) != 0) {
+          if ((_$seen0 & _$UserProfileSchema._$bit$Zip) != 0) {
             throw const CodableException('Duplicate field "zip"');
           }
           _$v$Zip = _$keyed.decodeValue(const ZipCodeDecoder());
-          _$seen |= _$UserProfileSchema._$flag$Zip;
+          _$seen0 |= _$UserProfileSchema._$bit$Zip;
         case _$UserProfileSchema._$key$Tags:
           _$v$Tags = _$keyed.decodeStringList();
         default:
@@ -309,7 +279,7 @@ final class UserProfileCodable implements KeyedCodable<UserProfile> {
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$UserProfileSchema._$validate(_$seen0);
 
     return UserProfile(
       id: _$v$Id!,
@@ -361,34 +331,26 @@ extension type const _$CarSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CarSchema _$none = _$CarSchema(0);
   static const int _$bit$MaxSpeed = 1 << 0;
-  static const _$CarSchema _$flag$MaxSpeed = _$CarSchema(_$bit$MaxSpeed);
   static const int _$bit$Doors = 1 << 1;
-  static const _$CarSchema _$flag$Doors = _$CarSchema(_$bit$Doors);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$CarSchema _$golden = _$CarSchema(_$bit$MaxSpeed | _$bit$Doors);
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$MaxSpeed | _$bit$Doors;
 
   @pragma('vm:prefer-inline')
-  _$CarSchema operator |(_$CarSchema other) =>
-      _$CarSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$MaxSpeed) == 0) {
+    if ((_$seen0 & _$bit$MaxSpeed) == 0) {
       _$missing.add(_$name$MaxSpeed);
     }
-    if ((_value & _$bit$Doors) == 0) {
+    if ((_$seen0 & _$bit$Doors) == 0) {
       _$missing.add(_$name$Doors);
     }
     throw CodableException(
@@ -409,29 +371,29 @@ final class CarCodable implements KeyedCodable<Car> {
 
     int? _$v$MaxSpeed;
     int? _$v$Doors;
-    var _$seen = _$CarSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$CarSchema._$keyOptions)) {
         case _$CarSchema._$key$MaxSpeed:
-          if ((_$seen._value & _$CarSchema._$bit$MaxSpeed) != 0) {
+          if ((_$seen0 & _$CarSchema._$bit$MaxSpeed) != 0) {
             throw const CodableException('Duplicate field "maxSpeed"');
           }
           _$v$MaxSpeed = _$keyed.readInt();
-          _$seen |= _$CarSchema._$flag$MaxSpeed;
+          _$seen0 |= _$CarSchema._$bit$MaxSpeed;
         case _$CarSchema._$key$Doors:
-          if ((_$seen._value & _$CarSchema._$bit$Doors) != 0) {
+          if ((_$seen0 & _$CarSchema._$bit$Doors) != 0) {
             throw const CodableException('Duplicate field "doors"');
           }
           _$v$Doors = _$keyed.readInt();
-          _$seen |= _$CarSchema._$flag$Doors;
+          _$seen0 |= _$CarSchema._$bit$Doors;
         default:
           _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$CarSchema._$validate(_$seen0);
 
     return Car(maxSpeed: _$v$MaxSpeed!, doors: _$v$Doors!);
   }
@@ -470,38 +432,26 @@ extension type const _$BicycleSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$BicycleSchema _$none = _$BicycleSchema(0);
   static const int _$bit$MaxSpeed = 1 << 0;
-  static const _$BicycleSchema _$flag$MaxSpeed = _$BicycleSchema(
-    _$bit$MaxSpeed,
-  );
   static const int _$bit$HasBell = 1 << 1;
-  static const _$BicycleSchema _$flag$HasBell = _$BicycleSchema(_$bit$HasBell);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$BicycleSchema _$golden = _$BicycleSchema(
-    _$bit$MaxSpeed | _$bit$HasBell,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$MaxSpeed | _$bit$HasBell;
 
   @pragma('vm:prefer-inline')
-  _$BicycleSchema operator |(_$BicycleSchema other) =>
-      _$BicycleSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$MaxSpeed) == 0) {
+    if ((_$seen0 & _$bit$MaxSpeed) == 0) {
       _$missing.add(_$name$MaxSpeed);
     }
-    if ((_value & _$bit$HasBell) == 0) {
+    if ((_$seen0 & _$bit$HasBell) == 0) {
       _$missing.add(_$name$HasBell);
     }
     throw CodableException(
@@ -522,29 +472,29 @@ final class BicycleCodable implements KeyedCodable<Bicycle> {
 
     int? _$v$MaxSpeed;
     bool? _$v$HasBell;
-    var _$seen = _$BicycleSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$BicycleSchema._$keyOptions)) {
         case _$BicycleSchema._$key$MaxSpeed:
-          if ((_$seen._value & _$BicycleSchema._$bit$MaxSpeed) != 0) {
+          if ((_$seen0 & _$BicycleSchema._$bit$MaxSpeed) != 0) {
             throw const CodableException('Duplicate field "maxSpeed"');
           }
           _$v$MaxSpeed = _$keyed.readInt();
-          _$seen |= _$BicycleSchema._$flag$MaxSpeed;
+          _$seen0 |= _$BicycleSchema._$bit$MaxSpeed;
         case _$BicycleSchema._$key$HasBell:
-          if ((_$seen._value & _$BicycleSchema._$bit$HasBell) != 0) {
+          if ((_$seen0 & _$BicycleSchema._$bit$HasBell) != 0) {
             throw const CodableException('Duplicate field "hasBell"');
           }
           _$v$HasBell = _$keyed.readBool();
-          _$seen |= _$BicycleSchema._$flag$HasBell;
+          _$seen0 |= _$BicycleSchema._$bit$HasBell;
         default:
           _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$BicycleSchema._$validate(_$seen0);
 
     return Bicycle(maxSpeed: _$v$MaxSpeed!, hasBell: _$v$HasBell!);
   }
@@ -604,62 +554,43 @@ extension type const _$TelemetryPacketSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$TelemetryPacketSchema _$none = _$TelemetryPacketSchema(0);
   static const int _$bit$PacketId = 1 << 0;
-  static const _$TelemetryPacketSchema _$flag$PacketId =
-      _$TelemetryPacketSchema(_$bit$PacketId);
   static const int _$bit$RegionZip = 1 << 1;
-  static const _$TelemetryPacketSchema _$flag$RegionZip =
-      _$TelemetryPacketSchema(_$bit$RegionZip);
   static const int _$bit$StatusCode = 1 << 2;
-  static const _$TelemetryPacketSchema _$flag$StatusCode =
-      _$TelemetryPacketSchema(_$bit$StatusCode);
   static const int _$bit$Reading = 1 << 3;
-  static const _$TelemetryPacketSchema _$flag$Reading = _$TelemetryPacketSchema(
-    _$bit$Reading,
-  );
   static const int _$bit$Vehicle = 1 << 4;
-  static const _$TelemetryPacketSchema _$flag$Vehicle = _$TelemetryPacketSchema(
-    _$bit$Vehicle,
-  );
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$TelemetryPacketSchema _$golden = _$TelemetryPacketSchema(
-    _$bit$PacketId |
-        _$bit$RegionZip |
-        _$bit$StatusCode |
-        _$bit$Reading |
-        _$bit$Vehicle,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 =
+      _$bit$PacketId |
+      _$bit$RegionZip |
+      _$bit$StatusCode |
+      _$bit$Reading |
+      _$bit$Vehicle;
 
   @pragma('vm:prefer-inline')
-  _$TelemetryPacketSchema operator |(_$TelemetryPacketSchema other) =>
-      _$TelemetryPacketSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$PacketId) == 0) {
+    if ((_$seen0 & _$bit$PacketId) == 0) {
       _$missing.add(_$name$PacketId);
     }
-    if ((_value & _$bit$RegionZip) == 0) {
+    if ((_$seen0 & _$bit$RegionZip) == 0) {
       _$missing.add(_$name$RegionZip);
     }
-    if ((_value & _$bit$StatusCode) == 0) {
+    if ((_$seen0 & _$bit$StatusCode) == 0) {
       _$missing.add(_$name$StatusCode);
     }
-    if ((_value & _$bit$Reading) == 0) {
+    if ((_$seen0 & _$bit$Reading) == 0) {
       _$missing.add(_$name$Reading);
     }
-    if ((_value & _$bit$Vehicle) == 0) {
+    if ((_$seen0 & _$bit$Vehicle) == 0) {
       _$missing.add(_$name$Vehicle);
     }
     throw CodableException(
@@ -689,34 +620,34 @@ final class TelemetryPacketCodable implements KeyedCodable<TelemetryPacket> {
     Map<String, num> _$v$Counters = const {};
     Vehicle? _$v$Vehicle;
     String? _$v$Notes;
-    var _$seen = _$TelemetryPacketSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$TelemetryPacketSchema._$keyOptions)) {
         case _$TelemetryPacketSchema._$key$PacketId:
-          if ((_$seen._value & _$TelemetryPacketSchema._$bit$PacketId) != 0) {
+          if ((_$seen0 & _$TelemetryPacketSchema._$bit$PacketId) != 0) {
             throw const CodableException('Duplicate field "packetId"');
           }
           _$v$PacketId = _$keyed.decodeValue(const FlexibleIdDecoder());
-          _$seen |= _$TelemetryPacketSchema._$flag$PacketId;
+          _$seen0 |= _$TelemetryPacketSchema._$bit$PacketId;
         case _$TelemetryPacketSchema._$key$RegionZip:
-          if ((_$seen._value & _$TelemetryPacketSchema._$bit$RegionZip) != 0) {
+          if ((_$seen0 & _$TelemetryPacketSchema._$bit$RegionZip) != 0) {
             throw const CodableException('Duplicate field "regionZip"');
           }
           _$v$RegionZip = _$keyed.decodeValue(const ZipCodeDecoder());
-          _$seen |= _$TelemetryPacketSchema._$flag$RegionZip;
+          _$seen0 |= _$TelemetryPacketSchema._$bit$RegionZip;
         case _$TelemetryPacketSchema._$key$StatusCode:
-          if ((_$seen._value & _$TelemetryPacketSchema._$bit$StatusCode) != 0) {
+          if ((_$seen0 & _$TelemetryPacketSchema._$bit$StatusCode) != 0) {
             throw const CodableException('Duplicate field "statusCode"');
           }
           _$v$StatusCode = _$keyed.readString();
-          _$seen |= _$TelemetryPacketSchema._$flag$StatusCode;
+          _$seen0 |= _$TelemetryPacketSchema._$bit$StatusCode;
         case _$TelemetryPacketSchema._$key$Reading:
-          if ((_$seen._value & _$TelemetryPacketSchema._$bit$Reading) != 0) {
+          if ((_$seen0 & _$TelemetryPacketSchema._$bit$Reading) != 0) {
             throw const CodableException('Duplicate field "reading"');
           }
           _$v$Reading = _$keyed.readNum();
-          _$seen |= _$TelemetryPacketSchema._$flag$Reading;
+          _$seen0 |= _$TelemetryPacketSchema._$bit$Reading;
         case _$TelemetryPacketSchema._$key$Delta:
           if (_$keyed.isNextNull()) {
             _$keyed.readNull();
@@ -739,11 +670,11 @@ final class TelemetryPacketCodable implements KeyedCodable<TelemetryPacket> {
             _$v$Counters = _$m;
           }
         case _$TelemetryPacketSchema._$key$Vehicle:
-          if ((_$seen._value & _$TelemetryPacketSchema._$bit$Vehicle) != 0) {
+          if ((_$seen0 & _$TelemetryPacketSchema._$bit$Vehicle) != 0) {
             throw const CodableException('Duplicate field "vehicle"');
           }
           _$v$Vehicle = _$keyed.decodeValue(const VehicleSuperDecodable());
-          _$seen |= _$TelemetryPacketSchema._$flag$Vehicle;
+          _$seen0 |= _$TelemetryPacketSchema._$bit$Vehicle;
         case _$TelemetryPacketSchema._$key$Notes:
           if (_$keyed.isNextNull()) {
             _$keyed.readNull();
@@ -757,7 +688,7 @@ final class TelemetryPacketCodable implements KeyedCodable<TelemetryPacket> {
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$TelemetryPacketSchema._$validate(_$seen0);
 
     return TelemetryPacket(
       packetId: _$v$PacketId!,
@@ -950,38 +881,26 @@ extension type const _$UserWithLocationSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$UserWithLocationSchema _$none = _$UserWithLocationSchema(0);
   static const int _$bit$Profile = 1 << 0;
-  static const _$UserWithLocationSchema _$flag$Profile =
-      _$UserWithLocationSchema(_$bit$Profile);
   static const int _$bit$Location = 1 << 1;
-  static const _$UserWithLocationSchema _$flag$Location =
-      _$UserWithLocationSchema(_$bit$Location);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$UserWithLocationSchema _$golden = _$UserWithLocationSchema(
-    _$bit$Profile | _$bit$Location,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Profile | _$bit$Location;
 
   @pragma('vm:prefer-inline')
-  _$UserWithLocationSchema operator |(_$UserWithLocationSchema other) =>
-      _$UserWithLocationSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Profile) == 0) {
+    if ((_$seen0 & _$bit$Profile) == 0) {
       _$missing.add(_$name$Profile);
     }
-    if ((_value & _$bit$Location) == 0) {
+    if ((_$seen0 & _$bit$Location) == 0) {
       _$missing.add(_$name$Location);
     }
     throw CodableException(
@@ -1004,33 +923,33 @@ final class UserWithLocationCodable implements KeyedCodable<UserWithLocation> {
 
     UserProfile? _$v$Profile;
     Coordinate? _$v$Location;
-    var _$seen = _$UserWithLocationSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$UserWithLocationSchema._$keyOptions)) {
         case _$UserWithLocationSchema._$key$Profile:
-          if ((_$seen._value & _$UserWithLocationSchema._$bit$Profile) != 0) {
+          if ((_$seen0 & _$UserWithLocationSchema._$bit$Profile) != 0) {
             throw const CodableException('Duplicate field "profile"');
           }
           _$v$Profile = const UserProfileCodable().decode(
             _$keyed.nestedDecoder(),
           );
-          _$seen |= _$UserWithLocationSchema._$flag$Profile;
+          _$seen0 |= _$UserWithLocationSchema._$bit$Profile;
         case _$UserWithLocationSchema._$key$Location:
-          if ((_$seen._value & _$UserWithLocationSchema._$bit$Location) != 0) {
+          if ((_$seen0 & _$UserWithLocationSchema._$bit$Location) != 0) {
             throw const CodableException('Duplicate field "location"');
           }
           _$v$Location = const CoordinateCodable().decode(
             _$keyed.nestedDecoder(),
           );
-          _$seen |= _$UserWithLocationSchema._$flag$Location;
+          _$seen0 |= _$UserWithLocationSchema._$bit$Location;
         default:
           _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$UserWithLocationSchema._$validate(_$seen0);
 
     return UserWithLocation(profile: _$v$Profile!, location: _$v$Location!);
   }

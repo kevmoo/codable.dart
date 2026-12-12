@@ -84,19 +84,15 @@ void main() {
         check(output).contains('_\$name\$X,');
         check(output).contains('_\$name\$Y,');
         check(output).contains('static const int _\$bit\$X = 1 << 0;');
-        check(output).contains(
-          'static const _\$PointSchema _\$flag\$X = _\$PointSchema(_\$bit\$X);',
-        );
         check(output).contains('static const int _\$bit\$Y = 1 << 1;');
-        check(output).contains(
-          'static const _\$PointSchema _\$flag\$Y = _\$PointSchema(_\$bit\$Y);',
-        );
-        check(output).contains(
-          'static const _\$PointSchema _\$golden = _\$PointSchema(_\$bit\$X | _\$bit\$Y);',
-        );
+        check(output)
+            .contains('static const int _\$golden0 = _\$bit\$X | _\$bit\$Y;');
+        check(output).not(.it()..contains('_\$flag\$'));
+        check(output).not(.it()..contains('_\$none'));
+        check(output).not(.it()..contains('operator |'));
 
-        check(output).contains('void _\$validate()');
-        check(output).contains('_\$throwMissingFields()');
+        check(output).contains('static void _\$validate(int _\$seen0)');
+        check(output).contains('_\$throwMissingFields(int _\$seen0)');
 
         // Verify companion class and universal decoder
         check(
@@ -112,17 +108,18 @@ void main() {
         check(output).contains(
           'final _\$keyed = _\$decoder.keyed(options: _\$PointSchema._\$keyOptions);',
         );
+        check(output).contains('var _\$seen0 = 0;');
         check(output).contains('while (_\$keyed.moveNextKey())');
         check(output).contains(
           'switch (_\$keyed.selectKeyIndex(_\$PointSchema._\$keyOptions))',
         );
         check(output).contains('case _\$PointSchema._\$key\$X:');
         check(output).contains('_\$v\$X = _\$keyed.readDouble();');
-        check(output).contains('_\$seen |= _\$PointSchema._\$flag\$X;');
+        check(output).contains('_\$seen0 |= _\$PointSchema._\$bit\$X;');
         check(output).contains('case _\$PointSchema._\$key\$Y:');
         check(output).contains('_\$v\$Y = _\$keyed.readDouble();');
-        check(output).contains('_\$seen |= _\$PointSchema._\$flag\$Y;');
-        check(output).contains('_\$seen._\$validate();');
+        check(output).contains('_\$seen0 |= _\$PointSchema._\$bit\$Y;');
+        check(output).contains('_\$PointSchema._\$validate(_\$seen0);');
         // No redundant `break;` in switch cases
         check(output).not(.it()..contains('break;'));
         // Positional constructor call
@@ -287,7 +284,7 @@ void main() {
         check(out35).contains('static const int _\$bit\$F34 = 1 << 4;');
         check(out35).contains('static const int _\$golden0 =');
         check(out35).contains('static const int _\$golden1 =');
-        check(out35).contains('_\$validateChunks(_\$seen0, _\$seen1)');
+        check(out35).contains('_\$validate(_\$seen0, _\$seen1)');
         check(out35).not(.it()..contains('1 << 30'));
         check(out35).not(.it()..contains('operator |'));
 
@@ -295,9 +292,13 @@ void main() {
         check(out63).contains('static const int _\$golden0 =');
         check(out63).contains('static const int _\$golden1 =');
         check(out63).contains('static const int _\$golden2 =');
-        check(out63)
-            .contains('_\$validateChunks(_\$seen0, _\$seen1, _\$seen2)');
+        check(out63).contains('_\$validate(_\$seen0, _\$seen1, _\$seen2)');
         check(out63).not(.it()..contains('1 << 30'));
+
+        // Zero-arg generic const constructor must omit `const` (invalid with type params)
+        final emptyGenOut = runGeneratorFor('EmptyGeneric');
+        check(emptyGenOut).contains('return EmptyGeneric<T>();');
+        check(emptyGenOut).not(.it()..contains('const EmptyGeneric<T>()'));
       },
     );
 

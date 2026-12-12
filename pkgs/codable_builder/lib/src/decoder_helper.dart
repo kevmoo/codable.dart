@@ -126,7 +126,7 @@ final class DecoderGeneratorHelper {
       _writeSchemaIndexConstants(buffer, nonIgnoredFields);
       _writeSchemaKeyOptionsTable(buffer, schemaName, nonIgnoredFields);
       if (model.requiredFields.isNotEmpty && model.useGoldenMask) {
-        _writeSchemaBitmaskValidation(buffer, schemaName);
+        _writeSchemaBitmaskValidation(buffer);
       }
     }
     for (final enumOpt in model.enumKeyOptions) {
@@ -237,77 +237,10 @@ final class DecoderGeneratorHelper {
     return out.toString();
   }
 
-  void _writeSchemaBitmaskValidation(StringBuffer buffer, String schemaName) {
+  void _writeSchemaBitmaskValidation(StringBuffer buffer) {
     final chunkCount = _maskChunkCount;
     buffer.writeln();
     buffer.writeln('  // Bitmask Flags strictly for Required Fields');
-    if (chunkCount == 1) {
-      _writeSingleChunkSchemaBitmask(buffer, schemaName);
-    } else {
-      _writeMultiChunkSchemaBitmask(buffer, chunkCount);
-    }
-  }
-
-  void _writeSingleChunkSchemaBitmask(StringBuffer buffer, String schemaName) {
-    buffer.writeln('  static const $schemaName _\$none = $schemaName(0);');
-    for (final reqField in model.requiredFields) {
-      final suffix = reqField.schemaSuffix;
-      buffer.writeln(
-        '  static const int _\$bit\$$suffix = 1 << ${reqField.reqBitIndex};',
-      );
-      buffer.writeln(
-        '  static const $schemaName _\$flag\$$suffix = '
-        '$schemaName(_\$bit\$$suffix);',
-      );
-    }
-
-    buffer.writeln();
-    buffer.writeln(
-      '  // Combined Golden Bitmask for fast single-instruction check',
-    );
-    final goldenExpr = model.requiredFields
-        .map((f) => '_\$bit\$${f.schemaSuffix}')
-        .join(' | ');
-    buffer.writeln(
-      '  static const $schemaName _\$golden = $schemaName($goldenExpr);',
-    );
-
-    buffer.writeln();
-    buffer.writeln("  @pragma('vm:prefer-inline')");
-    buffer.writeln('  $schemaName operator |($schemaName other) =>');
-    buffer.writeln('      $schemaName(_value | other._value);');
-
-    buffer.writeln();
-    buffer.writeln(
-      '  /// Validates required fields in 1 CPU test instruction on the fast path.',
-    );
-    buffer.writeln("  @pragma('vm:prefer-inline')");
-    buffer.writeln('  void _\$validate() {');
-    buffer.writeln(
-      '    if ((_value & _\$golden._value) != _\$golden._value) {',
-    );
-    buffer.writeln('      _\$throwMissingFields();');
-    buffer.writeln('    }');
-    buffer.writeln('  }');
-
-    buffer.writeln();
-    buffer.writeln('  /// Out-of-line cold diagnostic reporting');
-    buffer.writeln('  Never _\$throwMissingFields() {');
-    buffer.writeln('    final _\$missing = <String>[];');
-    for (final reqField in model.requiredFields) {
-      final suffix = reqField.schemaSuffix;
-      buffer.writeln('    if ((_value & _\$bit\$$suffix) == 0) {');
-      buffer.writeln('      _\$missing.add(_\$name\$$suffix);');
-      buffer.writeln('    }');
-    }
-    buffer.writeln(
-      "    throw CodableException('Missing required fields for "
-      "${model.className}: \${_\$missing.join(\", \")}');",
-    );
-    buffer.writeln('  }');
-  }
-
-  void _writeMultiChunkSchemaBitmask(StringBuffer buffer, int chunkCount) {
     for (final reqField in model.requiredFields) {
       final suffix = reqField.schemaSuffix;
       final localBit = reqField.reqBitIndex! % _bitsPerMaskChunk;
@@ -316,7 +249,7 @@ final class DecoderGeneratorHelper {
 
     buffer.writeln();
     buffer.writeln(
-      '  // Chunked 30-bit Golden Bitmasks (Smi-safe across VM, Wasm, and JS)',
+      '  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)',
     );
     for (var c = 0; c < chunkCount; c++) {
       final chunkFields = model.requiredFields.where(
@@ -338,7 +271,7 @@ final class DecoderGeneratorHelper {
 
     buffer.writeln();
     buffer.writeln("  @pragma('vm:prefer-inline')");
-    buffer.writeln('  static void _\$validateChunks($params) {');
+    buffer.writeln('  static void _\$validate($params) {');
     buffer.writeln('    if ($checks) {');
     buffer.writeln('      _\$throwMissingFields($args);');
     buffer.writeln('    }');
@@ -419,7 +352,6 @@ final class DecoderGeneratorHelper {
     if (hasRequired) {
       _writeSeenVarDeclarations(
         buffer,
-        schemaName,
         useGolden: useGolden,
         chunkCount: chunkCount,
       );
@@ -433,7 +365,7 @@ final class DecoderGeneratorHelper {
 
     final nonIgnoredFields = model.fields.where((f) => !f.ignore).toList();
     for (final field in nonIgnoredFields) {
-      _writeKeyedFieldCase(buffer, field, schemaName, chunkCount: chunkCount);
+      _writeKeyedFieldCase(buffer, field, schemaName);
     }
 
     buffer.writeln('      default:');
@@ -454,14 +386,11 @@ final class DecoderGeneratorHelper {
   }
 
   void _writeSeenVarDeclarations(
-    StringBuffer buffer,
-    String schemaName, {
+    StringBuffer buffer, {
     required bool useGolden,
     required int chunkCount,
   }) {
-    if (useGolden && chunkCount == 1) {
-      buffer.writeln('  var _\$seen = $schemaName._\$none;');
-    } else if (useGolden) {
+    if (useGolden) {
       for (var c = 0; c < chunkCount; c++) {
         buffer.writeln('  var _\$seen$c = 0;');
       }
@@ -479,20 +408,11 @@ final class DecoderGeneratorHelper {
     required int chunkCount,
   }) {
     if (useGolden) {
-      _writeUnboundedTypeParamMaskMarks(
-        buffer,
-        schemaName,
-        chunkCount: chunkCount,
-      );
-      if (chunkCount == 1) {
-        buffer.writeln('  // Inlined fast-path check');
-        buffer.writeln('  _\$seen._\$validate();');
-      } else {
-        final args = [for (var c = 0; c < chunkCount; c++) '_\$seen$c']
-            .join(', ');
-        buffer.writeln('  // Inlined chunked fast-path check');
-        buffer.writeln('  $schemaName._\$validateChunks($args);');
-      }
+      _writeUnboundedTypeParamMaskMarks(buffer, schemaName);
+      final args = [for (var c = 0; c < chunkCount; c++) '_\$seen$c']
+          .join(', ');
+      buffer.writeln('  // Inlined fast-path check');
+      buffer.writeln('  $schemaName._\$validate($args);');
       return;
     }
     for (final reqField in model.requiredFields) {
@@ -512,23 +432,16 @@ final class DecoderGeneratorHelper {
 
   void _writeUnboundedTypeParamMaskMarks(
     StringBuffer buffer,
-    String schemaName, {
-    required int chunkCount,
-  }) {
+    String schemaName,
+  ) {
     for (final reqField in model.requiredFields) {
       if (!reqField.isUnboundedTypeParameter) continue;
       final typeStr = renderTypeSource(reqField.type, _library);
+      final chunk = reqField.reqBitIndex! ~/ _bitsPerMaskChunk;
       buffer.writeln('  if (null is $typeStr) {');
-      if (chunkCount == 1) {
-        buffer.writeln(
-          '    _\$seen |= $schemaName._\$flag\$${reqField.schemaSuffix};',
-        );
-      } else {
-        final chunk = reqField.reqBitIndex! ~/ _bitsPerMaskChunk;
-        buffer.writeln(
-          '    _\$seen$chunk |= $schemaName._\$bit\$${reqField.schemaSuffix};',
-        );
-      }
+      buffer.writeln(
+        '    _\$seen$chunk |= $schemaName._\$bit\$${reqField.schemaSuffix};',
+      );
       buffer.writeln('  }');
     }
   }
@@ -536,9 +449,8 @@ final class DecoderGeneratorHelper {
   void _writeKeyedFieldCase(
     StringBuffer buffer,
     FieldDescriptor field,
-    String schemaName, {
-    required int chunkCount,
-  }) {
+    String schemaName,
+  ) {
     final suffix = field.schemaSuffix;
     final localVar = _fieldLocalVar(field);
     buffer.writeln('      case $schemaName._\$key\$$suffix:');
@@ -547,21 +459,7 @@ final class DecoderGeneratorHelper {
     }
 
     if (field.participatesInGoldenMask) {
-      final dupMsg = escapeDartString('Duplicate field "${field.wireName}"');
-      if (model.useGoldenMask && chunkCount == 1) {
-        buffer.writeln(
-          '        if ((_\$seen._value & $schemaName._\$bit\$$suffix) != 0) {',
-        );
-      } else if (model.useGoldenMask) {
-        final chunk = field.reqBitIndex! ~/ _bitsPerMaskChunk;
-        buffer.writeln(
-          '        if ((_\$seen$chunk & $schemaName._\$bit\$$suffix) != 0) {',
-        );
-      } else {
-        buffer.writeln('        if (_\$seen\$$suffix) {');
-      }
-      buffer.writeln('          throw const CodableException($dupMsg);');
-      buffer.writeln('        }');
+      _writeDuplicateFieldCheck(buffer, field, schemaName);
     }
 
     if (field.isNullable) {
@@ -582,26 +480,42 @@ final class DecoderGeneratorHelper {
       _writeKeyedFieldRead(buffer, field, indent: '          ');
       buffer.writeln('        }');
       if (field.participatesInGoldenMask) {
-        _writeMarkFieldSeen(buffer, field, schemaName, chunkCount: chunkCount);
+        _writeMarkFieldSeen(buffer, field, schemaName);
       }
     } else {
       _writeKeyedFieldRead(buffer, field, indent: '        ');
       if (field.participatesInGoldenMask) {
-        _writeMarkFieldSeen(buffer, field, schemaName, chunkCount: chunkCount);
+        _writeMarkFieldSeen(buffer, field, schemaName);
       }
     }
+  }
+
+  void _writeDuplicateFieldCheck(
+    StringBuffer buffer,
+    FieldDescriptor field,
+    String schemaName,
+  ) {
+    final suffix = field.schemaSuffix;
+    final dupMsg = escapeDartString('Duplicate field "${field.wireName}"');
+    if (model.useGoldenMask) {
+      final chunk = field.reqBitIndex! ~/ _bitsPerMaskChunk;
+      buffer.writeln(
+        '        if ((_\$seen$chunk & $schemaName._\$bit\$$suffix) != 0) {',
+      );
+    } else {
+      buffer.writeln('        if (_\$seen\$$suffix) {');
+    }
+    buffer.writeln('          throw const CodableException($dupMsg);');
+    buffer.writeln('        }');
   }
 
   void _writeMarkFieldSeen(
     StringBuffer buffer,
     FieldDescriptor field,
-    String schemaName, {
-    required int chunkCount,
-  }) {
+    String schemaName,
+  ) {
     final suffix = field.schemaSuffix;
-    if (model.useGoldenMask && chunkCount == 1) {
-      buffer.writeln('        _\$seen |= $schemaName._\$flag\$$suffix;');
-    } else if (model.useGoldenMask) {
+    if (model.useGoldenMask) {
       final chunk = field.reqBitIndex! ~/ _bitsPerMaskChunk;
       buffer.writeln('        _\$seen$chunk |= $schemaName._\$bit\$$suffix;');
     } else {
@@ -1775,7 +1689,9 @@ final class DecoderGeneratorHelper {
   void _writeDecoderReturn(StringBuffer buffer) {
     final ctorTarget = model.constructorInvocationTarget;
     if (model.fields.isEmpty) {
-      final constPrefix = model.isConstConstructor ? 'const ' : '';
+      final constPrefix = model.isConstConstructor && !model.isGeneric
+          ? 'const '
+          : '';
       buffer.writeln('  return $constPrefix$ctorTarget();');
       buffer.writeln('}');
       return;
@@ -1802,44 +1718,39 @@ final class DecoderGeneratorHelper {
 
   void _writeListDecoder(StringBuffer buffer) {
     final nonIgnoredFields = model.fields.where((f) => !f.ignore).toList();
-    final isUniformDouble = model.isUniformDoubleModel;
     final instantiated = model.instantiatedClassName;
     final ctorTarget = model.constructorInvocationTarget;
+    final kCount = nonIgnoredFields.length;
 
     buffer.writeln('List<$instantiated> decodeList(Decoder _\$decoder) {');
-
-    if (isUniformDouble) {
-      final kCount = nonIgnoredFields.length;
-      buffer.writeln(
-        '  final _\$flatDoubles = _\$decoder.decodeUniformDoubleList(const [',
-      );
-      for (final field in nonIgnoredFields) {
-        final allAliases = [field.wireName, ...field.aliases];
-        final formatted = allAliases.map(escapeDartString).join(', ');
-        buffer.writeln('    [$formatted],');
-      }
-      buffer.writeln('  ]);');
-      buffer.writeln('  if (_\$flatDoubles != null) {');
-      buffer.writeln('    final _\$count = _\$flatDoubles.length ~/ $kCount;');
-      buffer.writeln('    return List<$instantiated>.generate(');
-      buffer.writeln('      _\$count,');
-      buffer.writeln('      (_\$i) => $ctorTarget(');
-      for (var k = 0; k < kCount; k++) {
-        final field = nonIgnoredFields[k];
-        final access = '_\$flatDoubles[_\$i * $kCount + $k]';
-        if (field.isPositional) {
-          buffer.writeln('        $access,');
-        } else {
-          buffer.writeln('        ${field.name}: $access,');
-        }
-      }
-      buffer.writeln('      ),');
-      buffer.writeln('      growable: true,');
-      buffer.writeln('    );');
-      buffer.writeln('  }');
-      buffer.writeln();
+    buffer.writeln(
+      '  final _\$flatDoubles = _\$decoder.decodeUniformDoubleList(const [',
+    );
+    for (final field in nonIgnoredFields) {
+      final allAliases = [field.wireName, ...field.aliases];
+      final formatted = allAliases.map(escapeDartString).join(', ');
+      buffer.writeln('    [$formatted],');
     }
-
+    buffer.writeln('  ]);');
+    buffer.writeln('  if (_\$flatDoubles != null) {');
+    buffer.writeln('    final _\$count = _\$flatDoubles.length ~/ $kCount;');
+    buffer.writeln('    return List<$instantiated>.generate(');
+    buffer.writeln('      _\$count,');
+    buffer.writeln('      (_\$i) => $ctorTarget(');
+    for (var k = 0; k < kCount; k++) {
+      final field = nonIgnoredFields[k];
+      final access = '_\$flatDoubles[_\$i * $kCount + $k]';
+      if (field.isPositional) {
+        buffer.writeln('        $access,');
+      } else {
+        buffer.writeln('        ${field.name}: $access,');
+      }
+    }
+    buffer.writeln('      ),');
+    buffer.writeln('      growable: true,');
+    buffer.writeln('    );');
+    buffer.writeln('  }');
+    buffer.writeln();
     buffer.writeln('  final _\$unkeyed = _\$decoder.unkeyed();');
     buffer.writeln('  final _\$list = <$instantiated>[];');
     buffer.writeln('  while (_\$unkeyed.moveNext()) {');

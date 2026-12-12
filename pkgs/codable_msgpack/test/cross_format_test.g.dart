@@ -198,52 +198,34 @@ extension type const _$WideNullableRecordSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$WideNullableRecordSchema _$none = _$WideNullableRecordSchema(
-    0,
-  );
   static const int _$bit$F01 = 1 << 0;
-  static const _$WideNullableRecordSchema _$flag$F01 =
-      _$WideNullableRecordSchema(_$bit$F01);
   static const int _$bit$F02 = 1 << 1;
-  static const _$WideNullableRecordSchema _$flag$F02 =
-      _$WideNullableRecordSchema(_$bit$F02);
   static const int _$bit$F03 = 1 << 2;
-  static const _$WideNullableRecordSchema _$flag$F03 =
-      _$WideNullableRecordSchema(_$bit$F03);
   static const int _$bit$F04 = 1 << 3;
-  static const _$WideNullableRecordSchema _$flag$F04 =
-      _$WideNullableRecordSchema(_$bit$F04);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$WideNullableRecordSchema _$golden = _$WideNullableRecordSchema(
-    _$bit$F01 | _$bit$F02 | _$bit$F03 | _$bit$F04,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$F01 | _$bit$F02 | _$bit$F03 | _$bit$F04;
 
   @pragma('vm:prefer-inline')
-  _$WideNullableRecordSchema operator |(_$WideNullableRecordSchema other) =>
-      _$WideNullableRecordSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$F01) == 0) {
+    if ((_$seen0 & _$bit$F01) == 0) {
       _$missing.add(_$name$F01);
     }
-    if ((_value & _$bit$F02) == 0) {
+    if ((_$seen0 & _$bit$F02) == 0) {
       _$missing.add(_$name$F02);
     }
-    if ((_value & _$bit$F03) == 0) {
+    if ((_$seen0 & _$bit$F03) == 0) {
       _$missing.add(_$name$F03);
     }
-    if ((_value & _$bit$F04) == 0) {
+    if ((_$seen0 & _$bit$F04) == 0) {
       _$missing.add(_$name$F04);
     }
     throw CodableException(
@@ -285,34 +267,34 @@ final class WideNullableRecordCodable
     String? _$v$F18;
     bool? _$v$F19;
     int? _$v$F20;
-    var _$seen = _$WideNullableRecordSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$WideNullableRecordSchema._$keyOptions)) {
         case _$WideNullableRecordSchema._$key$F01:
-          if ((_$seen._value & _$WideNullableRecordSchema._$bit$F01) != 0) {
+          if ((_$seen0 & _$WideNullableRecordSchema._$bit$F01) != 0) {
             throw const CodableException('Duplicate field "f01"');
           }
           _$v$F01 = _$keyed.readInt();
-          _$seen |= _$WideNullableRecordSchema._$flag$F01;
+          _$seen0 |= _$WideNullableRecordSchema._$bit$F01;
         case _$WideNullableRecordSchema._$key$F02:
-          if ((_$seen._value & _$WideNullableRecordSchema._$bit$F02) != 0) {
+          if ((_$seen0 & _$WideNullableRecordSchema._$bit$F02) != 0) {
             throw const CodableException('Duplicate field "f02"');
           }
           _$v$F02 = _$keyed.readString();
-          _$seen |= _$WideNullableRecordSchema._$flag$F02;
+          _$seen0 |= _$WideNullableRecordSchema._$bit$F02;
         case _$WideNullableRecordSchema._$key$F03:
-          if ((_$seen._value & _$WideNullableRecordSchema._$bit$F03) != 0) {
+          if ((_$seen0 & _$WideNullableRecordSchema._$bit$F03) != 0) {
             throw const CodableException('Duplicate field "f03"');
           }
           _$v$F03 = _$keyed.readBool();
-          _$seen |= _$WideNullableRecordSchema._$flag$F03;
+          _$seen0 |= _$WideNullableRecordSchema._$bit$F03;
         case _$WideNullableRecordSchema._$key$F04:
-          if ((_$seen._value & _$WideNullableRecordSchema._$bit$F04) != 0) {
+          if ((_$seen0 & _$WideNullableRecordSchema._$bit$F04) != 0) {
             throw const CodableException('Duplicate field "f04"');
           }
           _$v$F04 = _$keyed.readDouble();
-          _$seen |= _$WideNullableRecordSchema._$flag$F04;
+          _$seen0 |= _$WideNullableRecordSchema._$bit$F04;
         case _$WideNullableRecordSchema._$key$F05:
           if (_$keyed.isNextNull()) {
             _$keyed.readNull();
@@ -431,7 +413,7 @@ final class WideNullableRecordCodable
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$WideNullableRecordSchema._$validate(_$seen0);
 
     return WideNullableRecord(
       f01: _$v$F01!,
@@ -664,40 +646,26 @@ extension type const _$NestedMetaSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$NestedMetaSchema _$none = _$NestedMetaSchema(0);
   static const int _$bit$Region = 1 << 0;
-  static const _$NestedMetaSchema _$flag$Region = _$NestedMetaSchema(
-    _$bit$Region,
-  );
   static const int _$bit$Revision = 1 << 1;
-  static const _$NestedMetaSchema _$flag$Revision = _$NestedMetaSchema(
-    _$bit$Revision,
-  );
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$NestedMetaSchema _$golden = _$NestedMetaSchema(
-    _$bit$Region | _$bit$Revision,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Region | _$bit$Revision;
 
   @pragma('vm:prefer-inline')
-  _$NestedMetaSchema operator |(_$NestedMetaSchema other) =>
-      _$NestedMetaSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Region) == 0) {
+    if ((_$seen0 & _$bit$Region) == 0) {
       _$missing.add(_$name$Region);
     }
-    if ((_value & _$bit$Revision) == 0) {
+    if ((_$seen0 & _$bit$Revision) == 0) {
       _$missing.add(_$name$Revision);
     }
     throw CodableException(
@@ -719,22 +687,22 @@ final class NestedMetaCodable implements KeyedCodable<NestedMeta> {
     String? _$v$Region;
     int? _$v$Revision;
     String? _$v$Note;
-    var _$seen = _$NestedMetaSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$NestedMetaSchema._$keyOptions)) {
         case _$NestedMetaSchema._$key$Region:
-          if ((_$seen._value & _$NestedMetaSchema._$bit$Region) != 0) {
+          if ((_$seen0 & _$NestedMetaSchema._$bit$Region) != 0) {
             throw const CodableException('Duplicate field "region"');
           }
           _$v$Region = _$keyed.readString();
-          _$seen |= _$NestedMetaSchema._$flag$Region;
+          _$seen0 |= _$NestedMetaSchema._$bit$Region;
         case _$NestedMetaSchema._$key$Revision:
-          if ((_$seen._value & _$NestedMetaSchema._$bit$Revision) != 0) {
+          if ((_$seen0 & _$NestedMetaSchema._$bit$Revision) != 0) {
             throw const CodableException('Duplicate field "revision"');
           }
           _$v$Revision = _$keyed.readInt();
-          _$seen |= _$NestedMetaSchema._$flag$Revision;
+          _$seen0 |= _$NestedMetaSchema._$bit$Revision;
         case _$NestedMetaSchema._$key$Note:
           if (_$keyed.isNextNull()) {
             _$keyed.readNull();
@@ -748,7 +716,7 @@ final class NestedMetaCodable implements KeyedCodable<NestedMeta> {
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$NestedMetaSchema._$validate(_$seen0);
 
     return NestedMeta(
       region: _$v$Region!,
@@ -846,70 +814,48 @@ extension type const _$CrossFormatEnvelopeSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CrossFormatEnvelopeSchema _$none = _$CrossFormatEnvelopeSchema(
-    0,
-  );
   static const int _$bit$Id = 1 << 0;
-  static const _$CrossFormatEnvelopeSchema _$flag$Id =
-      _$CrossFormatEnvelopeSchema(_$bit$Id);
   static const int _$bit$PrimaryMeta = 1 << 1;
-  static const _$CrossFormatEnvelopeSchema _$flag$PrimaryMeta =
-      _$CrossFormatEnvelopeSchema(_$bit$PrimaryMeta);
   static const int _$bit$Payload = 1 << 2;
-  static const _$CrossFormatEnvelopeSchema _$flag$Payload =
-      _$CrossFormatEnvelopeSchema(_$bit$Payload);
   static const int _$bit$Samples = 1 << 3;
-  static const _$CrossFormatEnvelopeSchema _$flag$Samples =
-      _$CrossFormatEnvelopeSchema(_$bit$Samples);
   static const int _$bit$PrimaryMetric = 1 << 4;
-  static const _$CrossFormatEnvelopeSchema _$flag$PrimaryMetric =
-      _$CrossFormatEnvelopeSchema(_$bit$PrimaryMetric);
   static const int _$bit$SecondaryMetric = 1 << 5;
-  static const _$CrossFormatEnvelopeSchema _$flag$SecondaryMetric =
-      _$CrossFormatEnvelopeSchema(_$bit$SecondaryMetric);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$CrossFormatEnvelopeSchema _$golden =
-      _$CrossFormatEnvelopeSchema(
-        _$bit$Id |
-            _$bit$PrimaryMeta |
-            _$bit$Payload |
-            _$bit$Samples |
-            _$bit$PrimaryMetric |
-            _$bit$SecondaryMetric,
-      );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 =
+      _$bit$Id |
+      _$bit$PrimaryMeta |
+      _$bit$Payload |
+      _$bit$Samples |
+      _$bit$PrimaryMetric |
+      _$bit$SecondaryMetric;
 
   @pragma('vm:prefer-inline')
-  _$CrossFormatEnvelopeSchema operator |(_$CrossFormatEnvelopeSchema other) =>
-      _$CrossFormatEnvelopeSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Id) == 0) {
+    if ((_$seen0 & _$bit$Id) == 0) {
       _$missing.add(_$name$Id);
     }
-    if ((_value & _$bit$PrimaryMeta) == 0) {
+    if ((_$seen0 & _$bit$PrimaryMeta) == 0) {
       _$missing.add(_$name$PrimaryMeta);
     }
-    if ((_value & _$bit$Payload) == 0) {
+    if ((_$seen0 & _$bit$Payload) == 0) {
       _$missing.add(_$name$Payload);
     }
-    if ((_value & _$bit$Samples) == 0) {
+    if ((_$seen0 & _$bit$Samples) == 0) {
       _$missing.add(_$name$Samples);
     }
-    if ((_value & _$bit$PrimaryMetric) == 0) {
+    if ((_$seen0 & _$bit$PrimaryMetric) == 0) {
       _$missing.add(_$name$PrimaryMetric);
     }
-    if ((_value & _$bit$SecondaryMetric) == 0) {
+    if ((_$seen0 & _$bit$SecondaryMetric) == 0) {
       _$missing.add(_$name$SecondaryMetric);
     }
     throw CodableException(
@@ -954,27 +900,26 @@ final class CrossFormatEnvelopeCodable
     num? _$v$PrimaryMetric;
     num? _$v$SecondaryMetric;
     num? _$v$OptionalMetric;
-    var _$seen = _$CrossFormatEnvelopeSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(
         _$CrossFormatEnvelopeSchema._$keyOptions,
       )) {
         case _$CrossFormatEnvelopeSchema._$key$Id:
-          if ((_$seen._value & _$CrossFormatEnvelopeSchema._$bit$Id) != 0) {
+          if ((_$seen0 & _$CrossFormatEnvelopeSchema._$bit$Id) != 0) {
             throw const CodableException('Duplicate field "id"');
           }
           _$v$Id = _$keyed.readString();
-          _$seen |= _$CrossFormatEnvelopeSchema._$flag$Id;
+          _$seen0 |= _$CrossFormatEnvelopeSchema._$bit$Id;
         case _$CrossFormatEnvelopeSchema._$key$PrimaryMeta:
-          if ((_$seen._value & _$CrossFormatEnvelopeSchema._$bit$PrimaryMeta) !=
-              0) {
+          if ((_$seen0 & _$CrossFormatEnvelopeSchema._$bit$PrimaryMeta) != 0) {
             throw const CodableException('Duplicate field "primaryMeta"');
           }
           _$v$PrimaryMeta = const NestedMetaCodable().decode(
             _$keyed.nestedDecoder(),
           );
-          _$seen |= _$CrossFormatEnvelopeSchema._$flag$PrimaryMeta;
+          _$seen0 |= _$CrossFormatEnvelopeSchema._$bit$PrimaryMeta;
         case _$CrossFormatEnvelopeSchema._$key$BackupMeta:
           if (_$keyed.isNextNull()) {
             _$keyed.readNull();
@@ -993,12 +938,11 @@ final class CrossFormatEnvelopeCodable
         case _$CrossFormatEnvelopeSchema._$key$Ports:
           _$v$Ports = _$keyed.decodeIntList().toSet();
         case _$CrossFormatEnvelopeSchema._$key$Payload:
-          if ((_$seen._value & _$CrossFormatEnvelopeSchema._$bit$Payload) !=
-              0) {
+          if ((_$seen0 & _$CrossFormatEnvelopeSchema._$bit$Payload) != 0) {
             throw const CodableException('Duplicate field "payload"');
           }
           _$v$Payload = _$keyed.readBytes();
-          _$seen |= _$CrossFormatEnvelopeSchema._$flag$Payload;
+          _$seen0 |= _$CrossFormatEnvelopeSchema._$bit$Payload;
         case _$CrossFormatEnvelopeSchema._$key$Signature:
           if (_$keyed.isNextNull()) {
             _$keyed.readNull();
@@ -1007,12 +951,11 @@ final class CrossFormatEnvelopeCodable
             _$v$Signature = _$keyed.readBytes();
           }
         case _$CrossFormatEnvelopeSchema._$key$Samples:
-          if ((_$seen._value & _$CrossFormatEnvelopeSchema._$bit$Samples) !=
-              0) {
+          if ((_$seen0 & _$CrossFormatEnvelopeSchema._$bit$Samples) != 0) {
             throw const CodableException('Duplicate field "samples"');
           }
           _$v$Samples = _$keyed.decodeFloat64List();
-          _$seen |= _$CrossFormatEnvelopeSchema._$flag$Samples;
+          _$seen0 |= _$CrossFormatEnvelopeSchema._$bit$Samples;
         case _$CrossFormatEnvelopeSchema._$key$Counters:
           {
             final _$k = _$keyed.nestedDecoder().keyed();
@@ -1057,21 +1000,19 @@ final class CrossFormatEnvelopeCodable
             _$v$Quotas = _$m;
           }
         case _$CrossFormatEnvelopeSchema._$key$PrimaryMetric:
-          if ((_$seen._value &
-                  _$CrossFormatEnvelopeSchema._$bit$PrimaryMetric) !=
+          if ((_$seen0 & _$CrossFormatEnvelopeSchema._$bit$PrimaryMetric) !=
               0) {
             throw const CodableException('Duplicate field "primaryMetric"');
           }
           _$v$PrimaryMetric = _$keyed.readNum();
-          _$seen |= _$CrossFormatEnvelopeSchema._$flag$PrimaryMetric;
+          _$seen0 |= _$CrossFormatEnvelopeSchema._$bit$PrimaryMetric;
         case _$CrossFormatEnvelopeSchema._$key$SecondaryMetric:
-          if ((_$seen._value &
-                  _$CrossFormatEnvelopeSchema._$bit$SecondaryMetric) !=
+          if ((_$seen0 & _$CrossFormatEnvelopeSchema._$bit$SecondaryMetric) !=
               0) {
             throw const CodableException('Duplicate field "secondaryMetric"');
           }
           _$v$SecondaryMetric = _$keyed.readNum();
-          _$seen |= _$CrossFormatEnvelopeSchema._$flag$SecondaryMetric;
+          _$seen0 |= _$CrossFormatEnvelopeSchema._$bit$SecondaryMetric;
         case _$CrossFormatEnvelopeSchema._$key$OptionalMetric:
           if (_$keyed.isNextNull()) {
             _$keyed.readNull();
@@ -1085,7 +1026,7 @@ final class CrossFormatEnvelopeCodable
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$CrossFormatEnvelopeSchema._$validate(_$seen0);
 
     return CrossFormatEnvelope(
       id: _$v$Id!,
@@ -1365,31 +1306,22 @@ extension type const _$CircleNodeSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CircleNodeSchema _$none = _$CircleNodeSchema(0);
   static const int _$bit$Radius = 1 << 0;
-  static const _$CircleNodeSchema _$flag$Radius = _$CircleNodeSchema(
-    _$bit$Radius,
-  );
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$CircleNodeSchema _$golden = _$CircleNodeSchema(_$bit$Radius);
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Radius;
 
   @pragma('vm:prefer-inline')
-  _$CircleNodeSchema operator |(_$CircleNodeSchema other) =>
-      _$CircleNodeSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Radius) == 0) {
+    if ((_$seen0 & _$bit$Radius) == 0) {
       _$missing.add(_$name$Radius);
     }
     throw CodableException(
@@ -1411,16 +1343,16 @@ final class CircleNodeCodable implements KeyedCodable<CircleNode> {
     double? _$v$Radius;
     String? _$v$Label;
     String _$v$Kind = 'circle';
-    var _$seen = _$CircleNodeSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$CircleNodeSchema._$keyOptions)) {
         case _$CircleNodeSchema._$key$Radius:
-          if ((_$seen._value & _$CircleNodeSchema._$bit$Radius) != 0) {
+          if ((_$seen0 & _$CircleNodeSchema._$bit$Radius) != 0) {
             throw const CodableException('Duplicate field "radius"');
           }
           _$v$Radius = _$keyed.readDouble();
-          _$seen |= _$CircleNodeSchema._$flag$Radius;
+          _$seen0 |= _$CircleNodeSchema._$bit$Radius;
         case _$CircleNodeSchema._$key$Label:
           if (_$keyed.isNextNull()) {
             _$keyed.readNull();
@@ -1436,7 +1368,7 @@ final class CircleNodeCodable implements KeyedCodable<CircleNode> {
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$CircleNodeSchema._$validate(_$seen0);
 
     return CircleNode(_$v$Radius!, label: _$v$Label, kind: _$v$Kind);
   }
@@ -1494,33 +1426,22 @@ extension type const _$PolygonNodeSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$PolygonNodeSchema _$none = _$PolygonNodeSchema(0);
   static const int _$bit$Vertices = 1 << 0;
-  static const _$PolygonNodeSchema _$flag$Vertices = _$PolygonNodeSchema(
-    _$bit$Vertices,
-  );
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$PolygonNodeSchema _$golden = _$PolygonNodeSchema(
-    _$bit$Vertices,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Vertices;
 
   @pragma('vm:prefer-inline')
-  _$PolygonNodeSchema operator |(_$PolygonNodeSchema other) =>
-      _$PolygonNodeSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Vertices) == 0) {
+    if ((_$seen0 & _$bit$Vertices) == 0) {
       _$missing.add(_$name$Vertices);
     }
     throw CodableException(
@@ -1542,16 +1463,16 @@ final class PolygonNodeCodable implements KeyedCodable<PolygonNode> {
     List<int>? _$v$Vertices;
     bool _$v$Closed = true;
     String _$v$Kind = 'polygon';
-    var _$seen = _$PolygonNodeSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$PolygonNodeSchema._$keyOptions)) {
         case _$PolygonNodeSchema._$key$Vertices:
-          if ((_$seen._value & _$PolygonNodeSchema._$bit$Vertices) != 0) {
+          if ((_$seen0 & _$PolygonNodeSchema._$bit$Vertices) != 0) {
             throw const CodableException('Duplicate field "vertices"');
           }
           _$v$Vertices = _$keyed.decodeIntList();
-          _$seen |= _$PolygonNodeSchema._$flag$Vertices;
+          _$seen0 |= _$PolygonNodeSchema._$bit$Vertices;
         case _$PolygonNodeSchema._$key$Closed:
           _$v$Closed = _$keyed.readBool();
         case _$PolygonNodeSchema._$key$Kind:
@@ -1562,7 +1483,7 @@ final class PolygonNodeCodable implements KeyedCodable<PolygonNode> {
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$PolygonNodeSchema._$validate(_$seen0);
 
     return PolygonNode(_$v$Vertices!, closed: _$v$Closed, kind: _$v$Kind);
   }
@@ -1611,46 +1532,30 @@ extension type const _$AdaptiveAuditEventSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$AdaptiveAuditEventSchema _$none = _$AdaptiveAuditEventSchema(
-    0,
-  );
   static const int _$bit$Actor = 1 << 0;
-  static const _$AdaptiveAuditEventSchema _$flag$Actor =
-      _$AdaptiveAuditEventSchema(_$bit$Actor);
   static const int _$bit$OccurredAt = 1 << 1;
-  static const _$AdaptiveAuditEventSchema _$flag$OccurredAt =
-      _$AdaptiveAuditEventSchema(_$bit$OccurredAt);
   static const int _$bit$TraceId = 1 << 2;
-  static const _$AdaptiveAuditEventSchema _$flag$TraceId =
-      _$AdaptiveAuditEventSchema(_$bit$TraceId);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$AdaptiveAuditEventSchema _$golden = _$AdaptiveAuditEventSchema(
-    _$bit$Actor | _$bit$OccurredAt | _$bit$TraceId,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Actor | _$bit$OccurredAt | _$bit$TraceId;
 
   @pragma('vm:prefer-inline')
-  _$AdaptiveAuditEventSchema operator |(_$AdaptiveAuditEventSchema other) =>
-      _$AdaptiveAuditEventSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Actor) == 0) {
+    if ((_$seen0 & _$bit$Actor) == 0) {
       _$missing.add(_$name$Actor);
     }
-    if ((_value & _$bit$OccurredAt) == 0) {
+    if ((_$seen0 & _$bit$OccurredAt) == 0) {
       _$missing.add(_$name$OccurredAt);
     }
-    if ((_value & _$bit$TraceId) == 0) {
+    if ((_$seen0 & _$bit$TraceId) == 0) {
       _$missing.add(_$name$TraceId);
     }
     throw CodableException(
@@ -1676,25 +1581,24 @@ final class AdaptiveAuditEventCodable
     DateTime? _$v$OccurredAt;
     DateTime? _$v$ExpiresAt;
     Uint8List? _$v$TraceId;
-    var _$seen = _$AdaptiveAuditEventSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$AdaptiveAuditEventSchema._$keyOptions)) {
         case _$AdaptiveAuditEventSchema._$key$Actor:
-          if ((_$seen._value & _$AdaptiveAuditEventSchema._$bit$Actor) != 0) {
+          if ((_$seen0 & _$AdaptiveAuditEventSchema._$bit$Actor) != 0) {
             throw const CodableException('Duplicate field "actor"');
           }
           _$v$Actor = _$keyed.readString();
-          _$seen |= _$AdaptiveAuditEventSchema._$flag$Actor;
+          _$seen0 |= _$AdaptiveAuditEventSchema._$bit$Actor;
         case _$AdaptiveAuditEventSchema._$key$OccurredAt:
-          if ((_$seen._value & _$AdaptiveAuditEventSchema._$bit$OccurredAt) !=
-              0) {
+          if ((_$seen0 & _$AdaptiveAuditEventSchema._$bit$OccurredAt) != 0) {
             throw const CodableException('Duplicate field "occurredAt"');
           }
           _$v$OccurredAt = _$keyed.decodeValue(
             const AdaptiveEpochOrIsoDateTimeCodable(),
           );
-          _$seen |= _$AdaptiveAuditEventSchema._$flag$OccurredAt;
+          _$seen0 |= _$AdaptiveAuditEventSchema._$bit$OccurredAt;
         case _$AdaptiveAuditEventSchema._$key$ExpiresAt:
           if (_$keyed.isNextNull()) {
             _$keyed.readNull();
@@ -1705,18 +1609,18 @@ final class AdaptiveAuditEventCodable
             );
           }
         case _$AdaptiveAuditEventSchema._$key$TraceId:
-          if ((_$seen._value & _$AdaptiveAuditEventSchema._$bit$TraceId) != 0) {
+          if ((_$seen0 & _$AdaptiveAuditEventSchema._$bit$TraceId) != 0) {
             throw const CodableException('Duplicate field "traceId"');
           }
           _$v$TraceId = _$keyed.readBytes();
-          _$seen |= _$AdaptiveAuditEventSchema._$flag$TraceId;
+          _$seen0 |= _$AdaptiveAuditEventSchema._$bit$TraceId;
         default:
           _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$AdaptiveAuditEventSchema._$validate(_$seen0);
 
     return AdaptiveAuditEvent(
       actor: _$v$Actor!,
@@ -1846,36 +1750,26 @@ extension type const _$MatrixCellSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$MatrixCellSchema _$none = _$MatrixCellSchema(0);
   static const int _$bit$X = 1 << 0;
-  static const _$MatrixCellSchema _$flag$X = _$MatrixCellSchema(_$bit$X);
   static const int _$bit$Y = 1 << 1;
-  static const _$MatrixCellSchema _$flag$Y = _$MatrixCellSchema(_$bit$Y);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$MatrixCellSchema _$golden = _$MatrixCellSchema(
-    _$bit$X | _$bit$Y,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$X | _$bit$Y;
 
   @pragma('vm:prefer-inline')
-  _$MatrixCellSchema operator |(_$MatrixCellSchema other) =>
-      _$MatrixCellSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$X) == 0) {
+    if ((_$seen0 & _$bit$X) == 0) {
       _$missing.add(_$name$X);
     }
-    if ((_value & _$bit$Y) == 0) {
+    if ((_$seen0 & _$bit$Y) == 0) {
       _$missing.add(_$name$Y);
     }
     throw CodableException(
@@ -1896,29 +1790,29 @@ final class MatrixCellCodable implements KeyedCodable<MatrixCell> {
 
     int? _$v$X;
     int? _$v$Y;
-    var _$seen = _$MatrixCellSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$MatrixCellSchema._$keyOptions)) {
         case _$MatrixCellSchema._$key$X:
-          if ((_$seen._value & _$MatrixCellSchema._$bit$X) != 0) {
+          if ((_$seen0 & _$MatrixCellSchema._$bit$X) != 0) {
             throw const CodableException('Duplicate field "x"');
           }
           _$v$X = _$keyed.readInt();
-          _$seen |= _$MatrixCellSchema._$flag$X;
+          _$seen0 |= _$MatrixCellSchema._$bit$X;
         case _$MatrixCellSchema._$key$Y:
-          if ((_$seen._value & _$MatrixCellSchema._$bit$Y) != 0) {
+          if ((_$seen0 & _$MatrixCellSchema._$bit$Y) != 0) {
             throw const CodableException('Duplicate field "y"');
           }
           _$v$Y = _$keyed.readInt();
-          _$seen |= _$MatrixCellSchema._$flag$Y;
+          _$seen0 |= _$MatrixCellSchema._$bit$Y;
         default:
           _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$MatrixCellSchema._$validate(_$seen0);
 
     return MatrixCell(_$v$X!, _$v$Y!);
   }

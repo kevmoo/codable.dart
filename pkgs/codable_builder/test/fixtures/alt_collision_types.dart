@@ -55,3 +55,33 @@ final class AltClampedIntCodec implements Codable<int> {
 }
 
 const kAltClampedIntCodec = AltClampedIntCodec(0, 50, offset: 2);
+
+int _decodeOffsetInt(Decoder decoder) => decoder.singleValue().readInt() + 10;
+
+void _encodeOffsetInt(int value, Encoder encoder) {
+  encoder.singleValue().encodeInt(value - 10);
+}
+
+/// Top-level `const` wrapping `Codable.fromFunctions` (which redirects to a
+/// private implementation class in `package:codable`).
+const kFromFunctionsIntCodec = Codable<int>.fromFunctions(
+  decode: _decodeOffsetInt,
+  encode: _encodeOffsetInt,
+);
+
+/// Top-level function tear-off target for prefixed constant revival tests.
+int doubleInt(int v) => v * 2;
+
+/// Static method tear-off target for prefixed constant revival tests.
+final class AltIntOps {
+  static int triple(int v) => v * 3;
+}
+
+/// Constant value class with a `static const` matching a constructor value.
+final class AltRange {
+  final int min;
+
+  const AltRange(this.min);
+
+  static const zero = AltRange(0);
+}

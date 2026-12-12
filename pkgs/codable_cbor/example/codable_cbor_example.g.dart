@@ -29,40 +29,26 @@ extension type const _$SensorCoordinateSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$SensorCoordinateSchema _$none = _$SensorCoordinateSchema(0);
   static const int _$bit$Rack = 1 << 0;
-  static const _$SensorCoordinateSchema _$flag$Rack = _$SensorCoordinateSchema(
-    _$bit$Rack,
-  );
   static const int _$bit$Slot = 1 << 1;
-  static const _$SensorCoordinateSchema _$flag$Slot = _$SensorCoordinateSchema(
-    _$bit$Slot,
-  );
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$SensorCoordinateSchema _$golden = _$SensorCoordinateSchema(
-    _$bit$Rack | _$bit$Slot,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Rack | _$bit$Slot;
 
   @pragma('vm:prefer-inline')
-  _$SensorCoordinateSchema operator |(_$SensorCoordinateSchema other) =>
-      _$SensorCoordinateSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Rack) == 0) {
+    if ((_$seen0 & _$bit$Rack) == 0) {
       _$missing.add(_$name$Rack);
     }
-    if ((_value & _$bit$Slot) == 0) {
+    if ((_$seen0 & _$bit$Slot) == 0) {
       _$missing.add(_$name$Slot);
     }
     throw CodableException(
@@ -85,29 +71,29 @@ final class SensorCoordinateCodable implements KeyedCodable<SensorCoordinate> {
 
     int? _$v$Rack;
     int? _$v$Slot;
-    var _$seen = _$SensorCoordinateSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$SensorCoordinateSchema._$keyOptions)) {
         case _$SensorCoordinateSchema._$key$Rack:
-          if ((_$seen._value & _$SensorCoordinateSchema._$bit$Rack) != 0) {
+          if ((_$seen0 & _$SensorCoordinateSchema._$bit$Rack) != 0) {
             throw const CodableException('Duplicate field "rack"');
           }
           _$v$Rack = _$keyed.readInt();
-          _$seen |= _$SensorCoordinateSchema._$flag$Rack;
+          _$seen0 |= _$SensorCoordinateSchema._$bit$Rack;
         case _$SensorCoordinateSchema._$key$Slot:
-          if ((_$seen._value & _$SensorCoordinateSchema._$bit$Slot) != 0) {
+          if ((_$seen0 & _$SensorCoordinateSchema._$bit$Slot) != 0) {
             throw const CodableException('Duplicate field "slot"');
           }
           _$v$Slot = _$keyed.readInt();
-          _$seen |= _$SensorCoordinateSchema._$flag$Slot;
+          _$seen0 |= _$SensorCoordinateSchema._$bit$Slot;
         default:
           _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$SensorCoordinateSchema._$validate(_$seen0);
 
     return SensorCoordinate(_$v$Rack!, _$v$Slot!);
   }
@@ -152,47 +138,30 @@ extension type const _$SensorBatchSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$SensorBatchSchema _$none = _$SensorBatchSchema(0);
   static const int _$bit$BatchId = 1 << 0;
-  static const _$SensorBatchSchema _$flag$BatchId = _$SensorBatchSchema(
-    _$bit$BatchId,
-  );
   static const int _$bit$RawSample = 1 << 1;
-  static const _$SensorBatchSchema _$flag$RawSample = _$SensorBatchSchema(
-    _$bit$RawSample,
-  );
   static const int _$bit$Readings = 1 << 2;
-  static const _$SensorBatchSchema _$flag$Readings = _$SensorBatchSchema(
-    _$bit$Readings,
-  );
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$SensorBatchSchema _$golden = _$SensorBatchSchema(
-    _$bit$BatchId | _$bit$RawSample | _$bit$Readings,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$BatchId | _$bit$RawSample | _$bit$Readings;
 
   @pragma('vm:prefer-inline')
-  _$SensorBatchSchema operator |(_$SensorBatchSchema other) =>
-      _$SensorBatchSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$BatchId) == 0) {
+    if ((_$seen0 & _$bit$BatchId) == 0) {
       _$missing.add(_$name$BatchId);
     }
-    if ((_value & _$bit$RawSample) == 0) {
+    if ((_$seen0 & _$bit$RawSample) == 0) {
       _$missing.add(_$name$RawSample);
     }
-    if ((_value & _$bit$Readings) == 0) {
+    if ((_$seen0 & _$bit$Readings) == 0) {
       _$missing.add(_$name$Readings);
     }
     throw CodableException(
@@ -215,28 +184,28 @@ final class SensorBatchCodable implements KeyedCodable<SensorBatch> {
     Uint8List? _$v$RawSample;
     Float64List? _$v$Readings;
     Map<SensorCoordinate, double> _$v$CalibrationOffsets = const {};
-    var _$seen = _$SensorBatchSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$SensorBatchSchema._$keyOptions)) {
         case _$SensorBatchSchema._$key$BatchId:
-          if ((_$seen._value & _$SensorBatchSchema._$bit$BatchId) != 0) {
+          if ((_$seen0 & _$SensorBatchSchema._$bit$BatchId) != 0) {
             throw const CodableException('Duplicate field "batchId"');
           }
           _$v$BatchId = _$keyed.readInt();
-          _$seen |= _$SensorBatchSchema._$flag$BatchId;
+          _$seen0 |= _$SensorBatchSchema._$bit$BatchId;
         case _$SensorBatchSchema._$key$RawSample:
-          if ((_$seen._value & _$SensorBatchSchema._$bit$RawSample) != 0) {
+          if ((_$seen0 & _$SensorBatchSchema._$bit$RawSample) != 0) {
             throw const CodableException('Duplicate field "rawSample"');
           }
           _$v$RawSample = _$keyed.readBytes();
-          _$seen |= _$SensorBatchSchema._$flag$RawSample;
+          _$seen0 |= _$SensorBatchSchema._$bit$RawSample;
         case _$SensorBatchSchema._$key$Readings:
-          if ((_$seen._value & _$SensorBatchSchema._$bit$Readings) != 0) {
+          if ((_$seen0 & _$SensorBatchSchema._$bit$Readings) != 0) {
             throw const CodableException('Duplicate field "readings"');
           }
           _$v$Readings = _$keyed.decodeFloat64List();
-          _$seen |= _$SensorBatchSchema._$flag$Readings;
+          _$seen0 |= _$SensorBatchSchema._$bit$Readings;
         case _$SensorBatchSchema._$key$CalibrationOffsets:
           {
             final _$mDecoder = _$keyed.nestedDecoder().map();
@@ -255,7 +224,7 @@ final class SensorBatchCodable implements KeyedCodable<SensorBatch> {
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$SensorBatchSchema._$validate(_$seen0);
 
     return SensorBatch(
       batchId: _$v$BatchId!,

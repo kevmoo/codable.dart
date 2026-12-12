@@ -342,36 +342,26 @@ extension type const _$CitmEventSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CitmEventSchema _$none = _$CitmEventSchema(0);
   static const int _$bit$Id = 1 << 0;
-  static const _$CitmEventSchema _$flag$Id = _$CitmEventSchema(_$bit$Id);
   static const int _$bit$Name = 1 << 1;
-  static const _$CitmEventSchema _$flag$Name = _$CitmEventSchema(_$bit$Name);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$CitmEventSchema _$golden = _$CitmEventSchema(
-    _$bit$Id | _$bit$Name,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Id | _$bit$Name;
 
   @pragma('vm:prefer-inline')
-  _$CitmEventSchema operator |(_$CitmEventSchema other) =>
-      _$CitmEventSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Id) == 0) {
+    if ((_$seen0 & _$bit$Id) == 0) {
       _$missing.add(_$name$Id);
     }
-    if ((_value & _$bit$Name) == 0) {
+    if ((_$seen0 & _$bit$Name) == 0) {
       _$missing.add(_$name$Name);
     }
     throw CodableException(
@@ -398,7 +388,7 @@ final class CitmEventCodable implements KeyedCodable<CitmEvent> {
     int? _$v$SubjectCode;
     String? _$v$Subtitle;
     List<int> _$v$TopicIds = const [];
-    var _$seen = _$CitmEventSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$CitmEventSchema._$keyOptions)) {
@@ -410,11 +400,11 @@ final class CitmEventCodable implements KeyedCodable<CitmEvent> {
             _$v$Description = _$keyed.readString();
           }
         case _$CitmEventSchema._$key$Id:
-          if ((_$seen._value & _$CitmEventSchema._$bit$Id) != 0) {
+          if ((_$seen0 & _$CitmEventSchema._$bit$Id) != 0) {
             throw const CodableException('Duplicate field "id"');
           }
           _$v$Id = _$keyed.readInt();
-          _$seen |= _$CitmEventSchema._$flag$Id;
+          _$seen0 |= _$CitmEventSchema._$bit$Id;
         case _$CitmEventSchema._$key$Logo:
           if (_$keyed.isNextNull()) {
             _$keyed.readNull();
@@ -423,11 +413,11 @@ final class CitmEventCodable implements KeyedCodable<CitmEvent> {
             _$v$Logo = _$keyed.readString();
           }
         case _$CitmEventSchema._$key$Name:
-          if ((_$seen._value & _$CitmEventSchema._$bit$Name) != 0) {
+          if ((_$seen0 & _$CitmEventSchema._$bit$Name) != 0) {
             throw const CodableException('Duplicate field "name"');
           }
           _$v$Name = _$keyed.readString();
-          _$seen |= _$CitmEventSchema._$flag$Name;
+          _$seen0 |= _$CitmEventSchema._$bit$Name;
         case _$CitmEventSchema._$key$SubTopicIds:
           _$v$SubTopicIds = _$keyed.decodeIntList();
         case _$CitmEventSchema._$key$SubjectCode:
@@ -452,7 +442,7 @@ final class CitmEventCodable implements KeyedCodable<CitmEvent> {
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$CitmEventSchema._$validate(_$seen0);
 
     return CitmEvent(
       description: _$v$Description,
@@ -586,53 +576,35 @@ extension type const _$CitmPerformanceSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CitmPerformanceSchema _$none = _$CitmPerformanceSchema(0);
   static const int _$bit$EventId = 1 << 0;
-  static const _$CitmPerformanceSchema _$flag$EventId = _$CitmPerformanceSchema(
-    _$bit$EventId,
-  );
   static const int _$bit$Id = 1 << 1;
-  static const _$CitmPerformanceSchema _$flag$Id = _$CitmPerformanceSchema(
-    _$bit$Id,
-  );
   static const int _$bit$Start = 1 << 2;
-  static const _$CitmPerformanceSchema _$flag$Start = _$CitmPerformanceSchema(
-    _$bit$Start,
-  );
   static const int _$bit$VenueCode = 1 << 3;
-  static const _$CitmPerformanceSchema _$flag$VenueCode =
-      _$CitmPerformanceSchema(_$bit$VenueCode);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$CitmPerformanceSchema _$golden = _$CitmPerformanceSchema(
-    _$bit$EventId | _$bit$Id | _$bit$Start | _$bit$VenueCode,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 =
+      _$bit$EventId | _$bit$Id | _$bit$Start | _$bit$VenueCode;
 
   @pragma('vm:prefer-inline')
-  _$CitmPerformanceSchema operator |(_$CitmPerformanceSchema other) =>
-      _$CitmPerformanceSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$EventId) == 0) {
+    if ((_$seen0 & _$bit$EventId) == 0) {
       _$missing.add(_$name$EventId);
     }
-    if ((_value & _$bit$Id) == 0) {
+    if ((_$seen0 & _$bit$Id) == 0) {
       _$missing.add(_$name$Id);
     }
-    if ((_value & _$bit$Start) == 0) {
+    if ((_$seen0 & _$bit$Start) == 0) {
       _$missing.add(_$name$Start);
     }
-    if ((_value & _$bit$VenueCode) == 0) {
+    if ((_$seen0 & _$bit$VenueCode) == 0) {
       _$missing.add(_$name$VenueCode);
     }
     throw CodableException(
@@ -661,22 +633,22 @@ final class CitmPerformanceCodable implements KeyedCodable<CitmPerformance> {
     List<CitmSeatCategory> _$v$SeatCategories = const [];
     int? _$v$Start;
     String? _$v$VenueCode;
-    var _$seen = _$CitmPerformanceSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$CitmPerformanceSchema._$keyOptions)) {
         case _$CitmPerformanceSchema._$key$EventId:
-          if ((_$seen._value & _$CitmPerformanceSchema._$bit$EventId) != 0) {
+          if ((_$seen0 & _$CitmPerformanceSchema._$bit$EventId) != 0) {
             throw const CodableException('Duplicate field "eventId"');
           }
           _$v$EventId = _$keyed.readInt();
-          _$seen |= _$CitmPerformanceSchema._$flag$EventId;
+          _$seen0 |= _$CitmPerformanceSchema._$bit$EventId;
         case _$CitmPerformanceSchema._$key$Id:
-          if ((_$seen._value & _$CitmPerformanceSchema._$bit$Id) != 0) {
+          if ((_$seen0 & _$CitmPerformanceSchema._$bit$Id) != 0) {
             throw const CodableException('Duplicate field "id"');
           }
           _$v$Id = _$keyed.readInt();
-          _$seen |= _$CitmPerformanceSchema._$flag$Id;
+          _$seen0 |= _$CitmPerformanceSchema._$bit$Id;
         case _$CitmPerformanceSchema._$key$Logo:
           if (_$keyed.isNextNull()) {
             _$keyed.readNull();
@@ -700,24 +672,24 @@ final class CitmPerformanceCodable implements KeyedCodable<CitmPerformance> {
             _$keyed.nestedDecoder(),
           );
         case _$CitmPerformanceSchema._$key$Start:
-          if ((_$seen._value & _$CitmPerformanceSchema._$bit$Start) != 0) {
+          if ((_$seen0 & _$CitmPerformanceSchema._$bit$Start) != 0) {
             throw const CodableException('Duplicate field "start"');
           }
           _$v$Start = _$keyed.readInt();
-          _$seen |= _$CitmPerformanceSchema._$flag$Start;
+          _$seen0 |= _$CitmPerformanceSchema._$bit$Start;
         case _$CitmPerformanceSchema._$key$VenueCode:
-          if ((_$seen._value & _$CitmPerformanceSchema._$bit$VenueCode) != 0) {
+          if ((_$seen0 & _$CitmPerformanceSchema._$bit$VenueCode) != 0) {
             throw const CodableException('Duplicate field "venueCode"');
           }
           _$v$VenueCode = _$keyed.readString();
-          _$seen |= _$CitmPerformanceSchema._$flag$VenueCode;
+          _$seen0 |= _$CitmPerformanceSchema._$bit$VenueCode;
         default:
           _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$CitmPerformanceSchema._$validate(_$seen0);
 
     return CitmPerformance(
       eventId: _$v$EventId!,
@@ -830,46 +802,31 @@ extension type const _$CitmPriceSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CitmPriceSchema _$none = _$CitmPriceSchema(0);
   static const int _$bit$Amount = 1 << 0;
-  static const _$CitmPriceSchema _$flag$Amount = _$CitmPriceSchema(
-    _$bit$Amount,
-  );
   static const int _$bit$AudienceSubCategoryId = 1 << 1;
-  static const _$CitmPriceSchema _$flag$AudienceSubCategoryId =
-      _$CitmPriceSchema(_$bit$AudienceSubCategoryId);
   static const int _$bit$SeatCategoryId = 1 << 2;
-  static const _$CitmPriceSchema _$flag$SeatCategoryId = _$CitmPriceSchema(
-    _$bit$SeatCategoryId,
-  );
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$CitmPriceSchema _$golden = _$CitmPriceSchema(
-    _$bit$Amount | _$bit$AudienceSubCategoryId | _$bit$SeatCategoryId,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 =
+      _$bit$Amount | _$bit$AudienceSubCategoryId | _$bit$SeatCategoryId;
 
   @pragma('vm:prefer-inline')
-  _$CitmPriceSchema operator |(_$CitmPriceSchema other) =>
-      _$CitmPriceSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Amount) == 0) {
+    if ((_$seen0 & _$bit$Amount) == 0) {
       _$missing.add(_$name$Amount);
     }
-    if ((_value & _$bit$AudienceSubCategoryId) == 0) {
+    if ((_$seen0 & _$bit$AudienceSubCategoryId) == 0) {
       _$missing.add(_$name$AudienceSubCategoryId);
     }
-    if ((_value & _$bit$SeatCategoryId) == 0) {
+    if ((_$seen0 & _$bit$SeatCategoryId) == 0) {
       _$missing.add(_$name$SeatCategoryId);
     }
     throw CodableException(
@@ -891,38 +848,37 @@ final class CitmPriceCodable implements KeyedCodable<CitmPrice> {
     int? _$v$Amount;
     int? _$v$AudienceSubCategoryId;
     int? _$v$SeatCategoryId;
-    var _$seen = _$CitmPriceSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$CitmPriceSchema._$keyOptions)) {
         case _$CitmPriceSchema._$key$Amount:
-          if ((_$seen._value & _$CitmPriceSchema._$bit$Amount) != 0) {
+          if ((_$seen0 & _$CitmPriceSchema._$bit$Amount) != 0) {
             throw const CodableException('Duplicate field "amount"');
           }
           _$v$Amount = _$keyed.readInt();
-          _$seen |= _$CitmPriceSchema._$flag$Amount;
+          _$seen0 |= _$CitmPriceSchema._$bit$Amount;
         case _$CitmPriceSchema._$key$AudienceSubCategoryId:
-          if ((_$seen._value & _$CitmPriceSchema._$bit$AudienceSubCategoryId) !=
-              0) {
+          if ((_$seen0 & _$CitmPriceSchema._$bit$AudienceSubCategoryId) != 0) {
             throw const CodableException(
               'Duplicate field "audienceSubCategoryId"',
             );
           }
           _$v$AudienceSubCategoryId = _$keyed.readInt();
-          _$seen |= _$CitmPriceSchema._$flag$AudienceSubCategoryId;
+          _$seen0 |= _$CitmPriceSchema._$bit$AudienceSubCategoryId;
         case _$CitmPriceSchema._$key$SeatCategoryId:
-          if ((_$seen._value & _$CitmPriceSchema._$bit$SeatCategoryId) != 0) {
+          if ((_$seen0 & _$CitmPriceSchema._$bit$SeatCategoryId) != 0) {
             throw const CodableException('Duplicate field "seatCategoryId"');
           }
           _$v$SeatCategoryId = _$keyed.readInt();
-          _$seen |= _$CitmPriceSchema._$flag$SeatCategoryId;
+          _$seen0 |= _$CitmPriceSchema._$bit$SeatCategoryId;
         default:
           _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$CitmPriceSchema._$validate(_$seen0);
 
     return CitmPrice(
       amount: _$v$Amount!,
@@ -972,32 +928,22 @@ extension type const _$CitmSeatCategorySchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CitmSeatCategorySchema _$none = _$CitmSeatCategorySchema(0);
   static const int _$bit$SeatCategoryId = 1 << 0;
-  static const _$CitmSeatCategorySchema _$flag$SeatCategoryId =
-      _$CitmSeatCategorySchema(_$bit$SeatCategoryId);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$CitmSeatCategorySchema _$golden = _$CitmSeatCategorySchema(
-    _$bit$SeatCategoryId,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$SeatCategoryId;
 
   @pragma('vm:prefer-inline')
-  _$CitmSeatCategorySchema operator |(_$CitmSeatCategorySchema other) =>
-      _$CitmSeatCategorySchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$SeatCategoryId) == 0) {
+    if ((_$seen0 & _$bit$SeatCategoryId) == 0) {
       _$missing.add(_$name$SeatCategoryId);
     }
     throw CodableException(
@@ -1020,7 +966,7 @@ final class CitmSeatCategoryCodable implements KeyedCodable<CitmSeatCategory> {
 
     List<CitmArea> _$v$Areas = const [];
     int? _$v$SeatCategoryId;
-    var _$seen = _$CitmSeatCategorySchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$CitmSeatCategorySchema._$keyOptions)) {
@@ -1029,19 +975,18 @@ final class CitmSeatCategoryCodable implements KeyedCodable<CitmSeatCategory> {
             _$keyed.nestedDecoder(),
           );
         case _$CitmSeatCategorySchema._$key$SeatCategoryId:
-          if ((_$seen._value & _$CitmSeatCategorySchema._$bit$SeatCategoryId) !=
-              0) {
+          if ((_$seen0 & _$CitmSeatCategorySchema._$bit$SeatCategoryId) != 0) {
             throw const CodableException('Duplicate field "seatCategoryId"');
           }
           _$v$SeatCategoryId = _$keyed.readInt();
-          _$seen |= _$CitmSeatCategorySchema._$flag$SeatCategoryId;
+          _$seen0 |= _$CitmSeatCategorySchema._$bit$SeatCategoryId;
         default:
           _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$CitmSeatCategorySchema._$validate(_$seen0);
 
     return CitmSeatCategory(
       areas: _$v$Areas,
@@ -1090,29 +1035,22 @@ extension type const _$CitmAreaSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CitmAreaSchema _$none = _$CitmAreaSchema(0);
   static const int _$bit$AreaId = 1 << 0;
-  static const _$CitmAreaSchema _$flag$AreaId = _$CitmAreaSchema(_$bit$AreaId);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$CitmAreaSchema _$golden = _$CitmAreaSchema(_$bit$AreaId);
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$AreaId;
 
   @pragma('vm:prefer-inline')
-  _$CitmAreaSchema operator |(_$CitmAreaSchema other) =>
-      _$CitmAreaSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$AreaId) == 0) {
+    if ((_$seen0 & _$bit$AreaId) == 0) {
       _$missing.add(_$name$AreaId);
     }
     throw CodableException(
@@ -1133,16 +1071,16 @@ final class CitmAreaCodable implements KeyedCodable<CitmArea> {
 
     int? _$v$AreaId;
     List<int> _$v$BlockIds = const [];
-    var _$seen = _$CitmAreaSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$CitmAreaSchema._$keyOptions)) {
         case _$CitmAreaSchema._$key$AreaId:
-          if ((_$seen._value & _$CitmAreaSchema._$bit$AreaId) != 0) {
+          if ((_$seen0 & _$CitmAreaSchema._$bit$AreaId) != 0) {
             throw const CodableException('Duplicate field "areaId"');
           }
           _$v$AreaId = _$keyed.readInt();
-          _$seen |= _$CitmAreaSchema._$flag$AreaId;
+          _$seen0 |= _$CitmAreaSchema._$bit$AreaId;
         case _$CitmAreaSchema._$key$BlockIds:
           _$v$BlockIds = _$keyed.decodeIntList();
         default:
@@ -1151,7 +1089,7 @@ final class CitmAreaCodable implements KeyedCodable<CitmArea> {
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$CitmAreaSchema._$validate(_$seen0);
 
     return CitmArea(areaId: _$v$AreaId!, blockIds: _$v$BlockIds);
   }

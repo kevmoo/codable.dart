@@ -26,33 +26,22 @@ extension type const _$DateTimeExampleSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$DateTimeExampleSchema _$none = _$DateTimeExampleSchema(0);
   static const int _$bit$When = 1 << 0;
-  static const _$DateTimeExampleSchema _$flag$When = _$DateTimeExampleSchema(
-    _$bit$When,
-  );
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$DateTimeExampleSchema _$golden = _$DateTimeExampleSchema(
-    _$bit$When,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$When;
 
   @pragma('vm:prefer-inline')
-  _$DateTimeExampleSchema operator |(_$DateTimeExampleSchema other) =>
-      _$DateTimeExampleSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$When) == 0) {
+    if ((_$seen0 & _$bit$When) == 0) {
       _$missing.add(_$name$When);
     }
     throw CodableException(
@@ -74,23 +63,23 @@ final class DateTimeExampleCodable implements KeyedCodable<DateTimeExample> {
     );
 
     DateTime? _$v$When;
-    var _$seen = _$DateTimeExampleSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$DateTimeExampleSchema._$keyOptions)) {
         case _$DateTimeExampleSchema._$key$When:
-          if ((_$seen._value & _$DateTimeExampleSchema._$bit$When) != 0) {
+          if ((_$seen0 & _$DateTimeExampleSchema._$bit$When) != 0) {
             throw const CodableException('Duplicate field "when"');
           }
           _$v$When = _$keyed.decodeValue(const DateTimeEpochDecoder());
-          _$seen |= _$DateTimeExampleSchema._$flag$When;
+          _$seen0 |= _$DateTimeExampleSchema._$bit$When;
         default:
           _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$DateTimeExampleSchema._$validate(_$seen0);
 
     return DateTimeExample(_$v$When!);
   }

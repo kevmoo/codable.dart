@@ -35,40 +35,26 @@ extension type const _$CoordinateSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CoordinateSchema _$none = _$CoordinateSchema(0);
   static const int _$bit$Latitude = 1 << 0;
-  static const _$CoordinateSchema _$flag$Latitude = _$CoordinateSchema(
-    _$bit$Latitude,
-  );
   static const int _$bit$Longitude = 1 << 1;
-  static const _$CoordinateSchema _$flag$Longitude = _$CoordinateSchema(
-    _$bit$Longitude,
-  );
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$CoordinateSchema _$golden = _$CoordinateSchema(
-    _$bit$Latitude | _$bit$Longitude,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Latitude | _$bit$Longitude;
 
   @pragma('vm:prefer-inline')
-  _$CoordinateSchema operator |(_$CoordinateSchema other) =>
-      _$CoordinateSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Latitude) == 0) {
+    if ((_$seen0 & _$bit$Latitude) == 0) {
       _$missing.add(_$name$Latitude);
     }
-    if ((_value & _$bit$Longitude) == 0) {
+    if ((_$seen0 & _$bit$Longitude) == 0) {
       _$missing.add(_$name$Longitude);
     }
     throw CodableException(
@@ -89,31 +75,31 @@ final class CoordinateCodable implements KeyedCodable<Coordinate> {
 
     double? _$v$Latitude;
     double? _$v$Longitude;
-    var _$seen = _$CoordinateSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$CoordinateSchema._$keyOptions)) {
         case _$CoordinateSchema._$key$Latitude:
         case _$CoordinateSchema._$aliasKey$LatitudeLat:
-          if ((_$seen._value & _$CoordinateSchema._$bit$Latitude) != 0) {
+          if ((_$seen0 & _$CoordinateSchema._$bit$Latitude) != 0) {
             throw const CodableException('Duplicate field "latitude"');
           }
           _$v$Latitude = _$keyed.readDouble();
-          _$seen |= _$CoordinateSchema._$flag$Latitude;
+          _$seen0 |= _$CoordinateSchema._$bit$Latitude;
         case _$CoordinateSchema._$key$Longitude:
         case _$CoordinateSchema._$aliasKey$LongitudeLon:
-          if ((_$seen._value & _$CoordinateSchema._$bit$Longitude) != 0) {
+          if ((_$seen0 & _$CoordinateSchema._$bit$Longitude) != 0) {
             throw const CodableException('Duplicate field "longitude"');
           }
           _$v$Longitude = _$keyed.readDouble();
-          _$seen |= _$CoordinateSchema._$flag$Longitude;
+          _$seen0 |= _$CoordinateSchema._$bit$Longitude;
         default:
           _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$CoordinateSchema._$validate(_$seen0);
 
     return Coordinate(latitude: _$v$Latitude!, longitude: _$v$Longitude!);
   }

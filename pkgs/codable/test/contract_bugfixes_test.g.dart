@@ -72,36 +72,26 @@ extension type const _$GridCellSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$GridCellSchema _$none = _$GridCellSchema(0);
   static const int _$bit$Row = 1 << 0;
-  static const _$GridCellSchema _$flag$Row = _$GridCellSchema(_$bit$Row);
   static const int _$bit$Col = 1 << 1;
-  static const _$GridCellSchema _$flag$Col = _$GridCellSchema(_$bit$Col);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$GridCellSchema _$golden = _$GridCellSchema(
-    _$bit$Row | _$bit$Col,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Row | _$bit$Col;
 
   @pragma('vm:prefer-inline')
-  _$GridCellSchema operator |(_$GridCellSchema other) =>
-      _$GridCellSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Row) == 0) {
+    if ((_$seen0 & _$bit$Row) == 0) {
       _$missing.add(_$name$Row);
     }
-    if ((_value & _$bit$Col) == 0) {
+    if ((_$seen0 & _$bit$Col) == 0) {
       _$missing.add(_$name$Col);
     }
     throw CodableException(
@@ -123,22 +113,22 @@ final class GridCellCodable implements KeyedCodable<GridCell> {
     int? _$v$Row;
     int? _$v$Col;
     String _$v$Label = '';
-    var _$seen = _$GridCellSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$GridCellSchema._$keyOptions)) {
         case _$GridCellSchema._$key$Row:
-          if ((_$seen._value & _$GridCellSchema._$bit$Row) != 0) {
+          if ((_$seen0 & _$GridCellSchema._$bit$Row) != 0) {
             throw const CodableException('Duplicate field "row"');
           }
           _$v$Row = _$keyed.readInt();
-          _$seen |= _$GridCellSchema._$flag$Row;
+          _$seen0 |= _$GridCellSchema._$bit$Row;
         case _$GridCellSchema._$key$Col:
-          if ((_$seen._value & _$GridCellSchema._$bit$Col) != 0) {
+          if ((_$seen0 & _$GridCellSchema._$bit$Col) != 0) {
             throw const CodableException('Duplicate field "col"');
           }
           _$v$Col = _$keyed.readInt();
-          _$seen |= _$GridCellSchema._$flag$Col;
+          _$seen0 |= _$GridCellSchema._$bit$Col;
         case _$GridCellSchema._$key$Label:
           _$v$Label = _$keyed.readString();
         default:
@@ -147,7 +137,7 @@ final class GridCellCodable implements KeyedCodable<GridCell> {
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$GridCellSchema._$validate(_$seen0);
 
     return GridCell(row: _$v$Row!, col: _$v$Col!, label: _$v$Label);
   }

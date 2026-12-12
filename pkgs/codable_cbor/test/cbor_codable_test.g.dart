@@ -41,38 +41,26 @@ extension type const _$CborEnvelopeSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CborEnvelopeSchema _$none = _$CborEnvelopeSchema(0);
   static const int _$bit$Id = 1 << 0;
-  static const _$CborEnvelopeSchema _$flag$Id = _$CborEnvelopeSchema(_$bit$Id);
   static const int _$bit$Body = 1 << 1;
-  static const _$CborEnvelopeSchema _$flag$Body = _$CborEnvelopeSchema(
-    _$bit$Body,
-  );
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$CborEnvelopeSchema _$golden = _$CborEnvelopeSchema(
-    _$bit$Id | _$bit$Body,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Id | _$bit$Body;
 
   @pragma('vm:prefer-inline')
-  _$CborEnvelopeSchema operator |(_$CborEnvelopeSchema other) =>
-      _$CborEnvelopeSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Id) == 0) {
+    if ((_$seen0 & _$bit$Id) == 0) {
       _$missing.add(_$name$Id);
     }
-    if ((_value & _$bit$Body) == 0) {
+    if ((_$seen0 & _$bit$Body) == 0) {
       _$missing.add(_$name$Body);
     }
     throw CodableException(
@@ -104,16 +92,16 @@ final class CborEnvelopeCodable implements KeyedCodable<CborEnvelope> {
     Uint8List? _$v$Digest;
     Map<int, String> _$v$Headers = const {};
     List<double> _$v$Metrics = const [];
-    var _$seen = _$CborEnvelopeSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$CborEnvelopeSchema._$keyOptions)) {
         case _$CborEnvelopeSchema._$key$Id:
-          if ((_$seen._value & _$CborEnvelopeSchema._$bit$Id) != 0) {
+          if ((_$seen0 & _$CborEnvelopeSchema._$bit$Id) != 0) {
             throw const CodableException('Duplicate field "id"');
           }
           _$v$Id = _$keyed.readInt();
-          _$seen |= _$CborEnvelopeSchema._$flag$Id;
+          _$seen0 |= _$CborEnvelopeSchema._$bit$Id;
         case _$CborEnvelopeSchema._$key$Priority:
           final _$enumIndex = _$keyed.selectStringIndex(
             _$CborEnvelopeSchema._$enum$FramePriority,
@@ -124,11 +112,11 @@ final class CborEnvelopeCodable implements KeyedCodable<CborEnvelope> {
             throw const CodableException('Unknown FramePriority value');
           }
         case _$CborEnvelopeSchema._$key$Body:
-          if ((_$seen._value & _$CborEnvelopeSchema._$bit$Body) != 0) {
+          if ((_$seen0 & _$CborEnvelopeSchema._$bit$Body) != 0) {
             throw const CodableException('Duplicate field "body"');
           }
           _$v$Body = _$keyed.readBytes();
-          _$seen |= _$CborEnvelopeSchema._$flag$Body;
+          _$seen0 |= _$CborEnvelopeSchema._$bit$Body;
         case _$CborEnvelopeSchema._$key$Digest:
           if (_$keyed.isNextNull()) {
             _$keyed.readNull();
@@ -154,7 +142,7 @@ final class CborEnvelopeCodable implements KeyedCodable<CborEnvelope> {
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$CborEnvelopeSchema._$validate(_$seen0);
 
     return CborEnvelope(
       id: _$v$Id!,

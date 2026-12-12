@@ -90,10 +90,12 @@ final class _MockJsonTokenReader implements JsonTokenReader {
 
   _MockJsonTokenReader(this._bytes);
 
+  @pragma('vm:prefer-inline')
+  @pragma('wasm:prefer-inline')
   bool _matchesRawAscii(String cached, int start, int len) {
     for (var i = 0; i < len; i++) {
       final b = _bytes[start + i];
-      if (b < 0x20 || b > 0x7F || b == 0x5C || b != cached.codeUnitAt(i)) {
+      if (b > 0x7F || b == 0x5C || b != cached.codeUnitAt(i)) {
         return false;
       }
     }
@@ -811,48 +813,65 @@ final class _MockJsonTokenReader implements JsonTokenReader {
       return;
     }
 
+    if (_stackLength > 0 && _topType == 1 && _topState == 2) {
+      _beforeReadingValue();
+      if (_offset >= _bytes.length) {
+        throw FormatException(
+          'Unexpected end of document after comma',
+          _bytes,
+          _offset,
+        );
+      }
+    }
+
     final b = _bytes[_offset];
-    if (b == 123) {
-      beginObject();
-      while (moveNext()) {
-        nextName();
-        skipValue();
-      }
-      endObject();
-    } else if (b == 91) {
-      beginArray();
-      while (moveNext()) {
-        skipValue();
-      }
-      endArray();
+    if (b == 123 || b == 91) {
+      _skipObjectOrArray(b);
     } else if (b == 34) {
       _beforeReadingValue();
       final (start, end) = _scanStringSpan();
       decodeStringUtf8(_bytes, start, end); // validates
       _afterReadingValue();
     } else {
-      _beforeReadingValue();
-      final (start, end) = _peekValueSpan();
-      if (start == end) {
-        throw FormatException(
-          'Unexpected token at offset $start',
-          _bytes,
-          start,
-        );
-      }
-      if (!isNullUtf8(_bytes, start, end) &&
-          tryParseBoolUtf8(_bytes, start, end) == null &&
-          tryParseIntUtf8(_bytes, start, end) == null &&
-          tryParseDoubleUtf8(_bytes, start, end) == null) {
-        throw FormatException(
-          'Invalid JSON value in byte span [$start, $end)',
-          _bytes,
-          start,
-        );
-      }
-      _offset = end;
-      _afterReadingValue();
+      _skipScalarValue();
     }
+  }
+
+  void _skipObjectOrArray(int openByte) {
+    if (openByte == 123) {
+      beginObject();
+      while (moveNext()) {
+        nextName();
+        skipValue();
+      }
+      endObject();
+    } else {
+      beginArray();
+      while (moveNext()) {
+        skipValue();
+      }
+      endArray();
+    }
+  }
+
+  void _skipScalarValue() {
+    _beforeReadingValue();
+    final (start, end) = _peekValueSpan();
+    if (start == end) {
+      throw FormatException('Unexpected token at offset $start', _bytes, start);
+    }
+    if (!isNullUtf8(_bytes, start, end) &&
+        tryParseBoolUtf8(_bytes, start, end) == null &&
+        tryParseIntUtf8(_bytes, start, end) == null &&
+        tryParseDoubleUtf8(_bytes, start, end) == null) {
+      throw FormatException(
+        'Invalid JSON value in byte span [$start, $end)',
+        _bytes,
+        start,
+      );
+    }
+    _offset = end;
+    _afterReadingValue();
   }
 
   @override

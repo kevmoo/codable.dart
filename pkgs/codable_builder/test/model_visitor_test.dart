@@ -487,7 +487,26 @@ void _registerCodecRevivalTests(ModelDescriptor Function(String) visit) {
       check(fields['score']!.customEncoderCode)
           .equals('const ClampedIntCodec(1, 100, offset: 5)');
       check(fields['level']!.customDecoderCode)
-          .equals('const alt.AltClampedIntCodec(0, 50, offset: 2)');
+          .equals('alt.kAltClampedIntCodec');
+
+      final fnModel = visit('FromFunctionsCodecModel');
+      final fnFields = {for (final f in fnModel.fields) f.name: f};
+      check(fnFields['localVal']!.customDecoderCode)
+          .equals('kLocalFromFunctionsCodec');
+      check(fnFields['altVal']!.customDecoderCode)
+          .equals('alt.kFromFunctionsIntCodec');
+
+      final tearOffModel = visit('TearOffAndStaticConstCodecModel');
+      final tearOffFields = {for (final f in tearOffModel.fields) f.name: f};
+      check(tearOffFields['doubled']!.customDecoderCode).equals(
+        'const TransformIntCodec(alt.doubleInt, range: alt.AltRange.zero)',
+      );
+      check(tearOffFields['tripled']!.customDecoderCode)
+          .equals('const TransformIntCodec(alt.AltIntOps.triple)');
+
+      final typeLitModel = visit('ValidTypeLiteralCodecModel');
+      check(typeLitModel.fields.single.customDecoderCode)
+          .equals('const ZipCodeDecoder()');
 
       for (final (className, snippet) in [
         ('InvalidPrivateCodecModel', 'private constant'),
@@ -496,6 +515,9 @@ void _registerCodecRevivalTests(ModelDescriptor Function(String) visit) {
         ('InvalidIncompatibleDecoderType', 'not assignable'),
         ('InvalidIncompatibleEncoderType', 'cannot accept'),
         ('InvalidNullableDecoderForNonNullField', 'not assignable'),
+        ('InvalidTypeLiteralParameterizedCodec', 'zero-argument const unnamed'),
+        ('InvalidTypeLiteralAbstractCodec', 'zero-argument const unnamed'),
+        ('InvalidTypeLiteralNonConstCodec', 'zero-argument const unnamed'),
       ]) {
         check(() => visit(className))
             .throws<InvalidGenerationSourceError>()
@@ -517,9 +539,11 @@ void _registerConstructorAndGuardTests(ModelDescriptor Function(String) visit) {
     check(namedGeneric.constructorInvocationTarget)
         .equals('NamedCtorGeneric<T>.wrap');
 
-    // Valid zero-arg empty/computed/ignored classes succeed.
+    // Valid zero-arg empty/computed/ignored/subclass-with-mixin/generic classes succeed.
     check(visit('EmptyWithComputedGetter').fields).isEmpty;
     check(visit('EmptyWithIgnoredField').fields).isEmpty;
+    check(visit('ZeroArgSubclassWithMixin').fields).isEmpty;
+    check(visit('EmptyGeneric').fields).isEmpty;
     // Decode-only computed param without getter succeeds.
     check(visit('DecodeOnlyComputedModel').fields.length).equals(1);
 
@@ -527,6 +551,11 @@ void _registerConstructorAndGuardTests(ModelDescriptor Function(String) visit) {
         .throws<InvalidGenerationSourceError>()
         .has('message', (e) => e.message)
         .contains('no matching readable getter');
+
+    check(() => visit('InvalidIncompatibleGetterTypeModel'))
+        .throws<InvalidGenerationSourceError>()
+        .has('message', (e) => e.message)
+        .contains('not assignable to parameter type');
 
     check(() => visit('InvalidMutableZeroArgModel'))
         .throws<InvalidGenerationSourceError>()
@@ -547,11 +576,13 @@ void _registerConstructorAndGuardTests(ModelDescriptor Function(String) visit) {
     check(shadowedByName['customList']!.category)
         .equals(TypeCategory.nestedCodable);
 
-    // Uniform-double guards reject defaulted or ignored positional/required-named fields.
+    // Uniform-double guards reject defaulted or ignored positional/required/defaulted-named fields.
     check(visit('Point').isUniformDoubleModel).isTrue;
     check(visit('NamedCtorPoint').isUniformDoubleModel).isTrue;
     check(visit('DoubleWithDefaultModel').isUniformDoubleModel).isFalse;
     check(visit('DoubleWithIgnoredRequiredNamed').isUniformDoubleModel).isFalse;
     check(visit('DoubleWithIgnoredPositional').isUniformDoubleModel).isFalse;
+    check(visit('DoubleWithIgnoredOptionalNamedDefault').isUniformDoubleModel)
+        .isFalse;
   });
 }

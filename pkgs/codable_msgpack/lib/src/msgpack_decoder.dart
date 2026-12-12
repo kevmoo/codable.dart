@@ -91,9 +91,12 @@ final class MsgPackCodableDecoder implements Decoder {
     try {
       final result = decodable.decode(decoder);
       decoder._drainActive();
-      if (decoder._reader.offset != bytes.length) {
+      if (bytes.isEmpty || decoder._reader.offset != bytes.length) {
         state.clearMapped();
         state.activeNode = null;
+        if (bytes.isEmpty) {
+          decoder._reader.fail('Unexpected end of MessagePack payload');
+        }
         decoder._reader.fail(
           'Unexpected trailing bytes in MessagePack payload '
           '(consumed ${decoder._reader.offset} of ${bytes.length} bytes)',

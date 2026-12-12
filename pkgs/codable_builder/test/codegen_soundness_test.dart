@@ -88,202 +88,8 @@ String _buildIndexedJson(int count, {Set<int> omit = const {}, int? dupIndex}) {
 }
 
 void main() {
-  group('Redteam Codegen Fixes (VM + dart2js)', () {
-    group('Fix 1: 30-bit Smi-safe chunked masks & useGoldenMask: false', () {
-      test('WideModel35 roundtrips and validates bits across chunk 0 & 1', () {
-        final json = _buildIndexedJson(35);
-        final decoded = JsonCodableDecoder.decodeBytes(
-          _utf8(json),
-          const WideModel35Codable(),
-        );
-        check(decoded.f00).equals(0);
-        check(decoded.f29).equals(29);
-        check(decoded.f30).equals(30);
-        check(decoded.f31).equals(31);
-        check(decoded.f34).equals(34);
-
-        final reencoded = utf8.decode(
-          JsonCodableEncoder.toBytes(decoded, const WideModel35Codable()),
-        );
-        check(reencoded).equals(json);
-
-        // Missing field in chunk 0 (bit 29) and chunk 1 (bits 0, 1, 4 -> f30, f31, f34)
-        for (final missing in [0, 29, 30, 31, 34]) {
-          final key = 'f${missing.toString().padLeft(2, '0')}';
-          check(
-                () => JsonCodableDecoder.decodeBytes(
-                  _utf8(_buildIndexedJson(35, omit: {missing})),
-                  const WideModel35Codable(),
-                ),
-              )
-              .throws<CodableException>()
-              .has('message', (e) => e.message)
-              .contains(key);
-        }
-
-        // Duplicate field in chunk 0 and chunk 1 (beyond JS 32-bit sign boundary)
-        for (final dup in [0, 29, 30, 31, 34]) {
-          final key = 'f${dup.toString().padLeft(2, '0')}';
-          check(
-                () => const WideModel35Codable().decode(
-                  _PairListDecoder(_buildIndexedEntries(35, dupIndex: dup)),
-                ),
-              )
-              .throws<CodableException>()
-              .has('message', (e) => e.message)
-              .contains('Duplicate field "$key"');
-          if (!_isJs) {
-            check(
-                  () => JsonCodableDecoder.decodeBytes(
-                    _utf8(_buildIndexedJson(35, dupIndex: dup)),
-                    const WideModel35Codable(),
-                  ),
-                )
-                .throws<CodableException>()
-                .has('message', (e) => e.message)
-                .contains('Duplicate field "$key"');
-          }
-        }
-      });
-
-      test('HugeModel63 roundtrips and validates bits across 3 chunks', () {
-        final json = _buildIndexedJson(63);
-        final decoded = JsonCodableDecoder.decodeBytes(
-          _utf8(json),
-          const HugeModel63Codable(),
-        );
-        check(decoded.f00).equals(0);
-        check(decoded.f29).equals(29);
-        check(decoded.f30).equals(30);
-        check(decoded.f59).equals(59);
-        check(decoded.f60).equals(60);
-        check(decoded.f62).equals(62);
-
-        final reencoded = utf8.decode(
-          JsonCodableEncoder.toBytes(decoded, const HugeModel63Codable()),
-        );
-        check(reencoded).equals(json);
-
-        // Missing fields spanning chunks 0, 1, and 2 simultaneously
-        check(
-              () => JsonCodableDecoder.decodeBytes(
-                _utf8(_buildIndexedJson(63, omit: {2, 31, 62})),
-                const HugeModel63Codable(),
-              ),
-            )
-            .throws<CodableException>()
-            .has('message', (e) => e.message)
-            .which(
-              .it()
-                ..contains('f02')
-                ..contains('f31')
-                ..contains('f62'),
-            );
-
-        // Duplicate field in chunk 2
-        check(
-              () => const HugeModel63Codable().decode(
-                _PairListDecoder(_buildIndexedEntries(63, dupIndex: 62)),
-              ),
-            )
-            .throws<CodableException>()
-            .has('message', (e) => e.message)
-            .contains('Duplicate field "f62"');
-        if (!_isJs) {
-          check(
-                () => JsonCodableDecoder.decodeBytes(
-                  _utf8(_buildIndexedJson(63, dupIndex: 62)),
-                  const HugeModel63Codable(),
-                ),
-              )
-              .throws<CodableException>()
-              .has('message', (e) => e.message)
-              .contains('Duplicate field "f62"');
-        }
-      });
-
-      test(
-        'useGoldenMask: false throws CodableException on missing/duplicate',
-        () {
-          const model = NoGoldenMaskModel(id: 'u1', name: 'Ada', tag: 'vip');
-          final bytes = JsonCodableEncoder.toBytes(
-            model,
-            const NoGoldenMaskModelCodable(),
-          );
-          final decoded = JsonCodableDecoder.decodeBytes(
-            bytes,
-            const NoGoldenMaskModelCodable(),
-          );
-          check(decoded.id).equals('u1');
-          check(decoded.name).equals('Ada');
-          check(decoded.tag).equals('vip');
-
-          check(
-                () => JsonCodableDecoder.decodeBytes(
-                  _utf8('{"id":"u1"}'),
-                  const NoGoldenMaskModelCodable(),
-                ),
-              )
-              .throws<CodableException>()
-              .has('message', (e) => e.message)
-              .contains('name');
-
-          check(
-                () => const NoGoldenMaskModelCodable().decode(
-                  _PairListDecoder([
-                    ('id', 'u1'),
-                    ('id', 'u2'),
-                    ('name', 'Ada'),
-                  ]),
-                ),
-              )
-              .throws<CodableException>()
-              .has('message', (e) => e.message)
-              .contains('Duplicate field "id"');
-          if (!_isJs) {
-            check(
-                  () => JsonCodableDecoder.decodeBytes(
-                    _utf8('{"id":"u1","id":"u2","name":"Ada"}'),
-                    const NoGoldenMaskModelCodable(),
-                  ),
-                )
-                .throws<CodableException>()
-                .has('message', (e) => e.message)
-                .contains('Duplicate field "id"');
-          }
-
-          // Unbounded generic T with useGoldenMask: false
-          final nullableCodec = NoGoldenMaskGenericCodable<String?>(
-            Codable<String?>.fromFunctions(
-              decode: (d) => d.singleValue().readNullableString(),
-              encode: (v, e) => e.singleValue().encodeNullableString(v),
-            ),
-          );
-          final omittedNullable = JsonCodableDecoder.decodeBytes(
-            _utf8('{"id":7}'),
-            nullableCodec,
-          );
-          check(omittedNullable.id).equals(7);
-          check(omittedNullable.data).isNull;
-
-          final nonNullCodec = NoGoldenMaskGenericCodable<String>(
-            Codable<String>.fromFunctions(
-              decode: (d) => d.singleValue().readString(),
-              encode: (v, e) => e.singleValue().encodeString(v),
-            ),
-          );
-          check(
-                () => JsonCodableDecoder.decodeBytes(
-                  _utf8('{"id":7}'),
-                  nonNullCodec,
-                ),
-              )
-              .throws<CodableException>()
-              .has('message', (e) => e.message)
-              .contains('data');
-        },
-      );
-    });
+  group('Codegen Soundness & Edge Cases (VM + dart2js + dart2wasm)', () {
+    _registerBitmaskAndNoGoldenMaskTests();
 
     group('Fix 2: Parameterized custom codec revival', () {
       test('preserves positional, named, and prefixed const codec arguments', () {
@@ -572,7 +378,283 @@ void main() {
         check(ignoredPos.single.x).equals(6.0);
         check(ignoredPos.single.y).equals(8.0);
         check(ignoredPos.single.tag).equals(9);
+
+        final ignoredOptDefault =
+            const DoubleWithIgnoredOptionalNamedDefaultCodable().decodeList(
+              JsonCodableDecoder.fromBytes(_utf8('[{"x":2.0,"y":3.0}]')),
+            );
+        check(ignoredOptDefault.single.x).equals(2.0);
+        check(ignoredOptDefault.single.y).equals(3.0);
+        check(ignoredOptDefault.single.hidden).equals(7);
       });
+    });
+
+    _registerConstantRevivalAndZeroArgTests();
+  });
+}
+
+void _registerBitmaskAndNoGoldenMaskTests() {
+  group('30-bit Smi-safe chunked masks & useGoldenMask: false', () {
+    test(
+      'WideModel35 roundtrips and validates bits across chunk 0 & 1',
+      _verifyWideModel35,
+    );
+
+    test(
+      'HugeModel63 roundtrips and validates bits across 3 chunks',
+      _verifyHugeModel63,
+    );
+
+    test(
+      'useGoldenMask: false throws CodableException on missing/duplicate',
+      _verifyNoGoldenMask,
+    );
+  });
+}
+
+void _verifyWideModel35() {
+  final json = _buildIndexedJson(35);
+  final decoded = JsonCodableDecoder.decodeBytes(
+    _utf8(json),
+    const WideModel35Codable(),
+  );
+  check(decoded.f00).equals(0);
+  check(decoded.f29).equals(29);
+  check(decoded.f30).equals(30);
+  check(decoded.f31).equals(31);
+  check(decoded.f34).equals(34);
+
+  final reencoded = utf8.decode(
+    JsonCodableEncoder.toBytes(decoded, const WideModel35Codable()),
+  );
+  check(reencoded).equals(json);
+
+  // Missing field in chunk 0 (bit 29) and chunk 1 (bits 0, 1, 4 -> f30, f31, f34)
+  for (final missing in [0, 29, 30, 31, 34]) {
+    final key = 'f${missing.toString().padLeft(2, '0')}';
+    check(
+      () => JsonCodableDecoder.decodeBytes(
+        _utf8(_buildIndexedJson(35, omit: {missing})),
+        const WideModel35Codable(),
+      ),
+    ).throws<CodableException>().has('message', (e) => e.message).contains(key);
+  }
+
+  // Duplicate field in chunk 0 and chunk 1 (beyond JS 32-bit sign boundary)
+  for (final dup in [0, 29, 30, 31, 34]) {
+    final key = 'f${dup.toString().padLeft(2, '0')}';
+    check(
+          () => const WideModel35Codable().decode(
+            _PairListDecoder(_buildIndexedEntries(35, dupIndex: dup)),
+          ),
+        )
+        .throws<CodableException>()
+        .has('message', (e) => e.message)
+        .contains('Duplicate field "$key"');
+    if (!_isJs) {
+      check(
+            () => JsonCodableDecoder.decodeBytes(
+              _utf8(_buildIndexedJson(35, dupIndex: dup)),
+              const WideModel35Codable(),
+            ),
+          )
+          .throws<CodableException>()
+          .has('message', (e) => e.message)
+          .contains('Duplicate field "$key"');
+    }
+  }
+}
+
+void _verifyHugeModel63() {
+  final json = _buildIndexedJson(63);
+  final decoded = JsonCodableDecoder.decodeBytes(
+    _utf8(json),
+    const HugeModel63Codable(),
+  );
+  check(decoded.f00).equals(0);
+  check(decoded.f29).equals(29);
+  check(decoded.f30).equals(30);
+  check(decoded.f59).equals(59);
+  check(decoded.f60).equals(60);
+  check(decoded.f62).equals(62);
+
+  final reencoded = utf8.decode(
+    JsonCodableEncoder.toBytes(decoded, const HugeModel63Codable()),
+  );
+  check(reencoded).equals(json);
+
+  // Missing fields spanning chunks 0, 1, and 2 simultaneously
+  check(
+        () => JsonCodableDecoder.decodeBytes(
+          _utf8(_buildIndexedJson(63, omit: {2, 31, 62})),
+          const HugeModel63Codable(),
+        ),
+      )
+      .throws<CodableException>()
+      .has('message', (e) => e.message)
+      .which(
+        .it()
+          ..contains('f02')
+          ..contains('f31')
+          ..contains('f62'),
+      );
+
+  // Duplicate field in chunk 2
+  check(
+        () => const HugeModel63Codable().decode(
+          _PairListDecoder(_buildIndexedEntries(63, dupIndex: 62)),
+        ),
+      )
+      .throws<CodableException>()
+      .has('message', (e) => e.message)
+      .contains('Duplicate field "f62"');
+  if (!_isJs) {
+    check(
+          () => JsonCodableDecoder.decodeBytes(
+            _utf8(_buildIndexedJson(63, dupIndex: 62)),
+            const HugeModel63Codable(),
+          ),
+        )
+        .throws<CodableException>()
+        .has('message', (e) => e.message)
+        .contains('Duplicate field "f62"');
+  }
+}
+
+void _verifyNoGoldenMask() {
+  const model = NoGoldenMaskModel(id: 'u1', name: 'Ada', tag: 'vip');
+  final bytes = JsonCodableEncoder.toBytes(
+    model,
+    const NoGoldenMaskModelCodable(),
+  );
+  final decoded = JsonCodableDecoder.decodeBytes(
+    bytes,
+    const NoGoldenMaskModelCodable(),
+  );
+  check(decoded.id).equals('u1');
+  check(decoded.name).equals('Ada');
+  check(decoded.tag).equals('vip');
+
+  check(
+        () => JsonCodableDecoder.decodeBytes(
+          _utf8('{"id":"u1"}'),
+          const NoGoldenMaskModelCodable(),
+        ),
+      )
+      .throws<CodableException>()
+      .has('message', (e) => e.message)
+      .contains('name');
+
+  check(
+        () => const NoGoldenMaskModelCodable().decode(
+          _PairListDecoder([('id', 'u1'), ('id', 'u2'), ('name', 'Ada')]),
+        ),
+      )
+      .throws<CodableException>()
+      .has('message', (e) => e.message)
+      .contains('Duplicate field "id"');
+  if (!_isJs) {
+    check(
+          () => JsonCodableDecoder.decodeBytes(
+            _utf8('{"id":"u1","id":"u2","name":"Ada"}'),
+            const NoGoldenMaskModelCodable(),
+          ),
+        )
+        .throws<CodableException>()
+        .has('message', (e) => e.message)
+        .contains('Duplicate field "id"');
+  }
+
+  // Unbounded generic T with useGoldenMask: false
+  final nullableCodec = NoGoldenMaskGenericCodable<String?>(
+    Codable<String?>.fromFunctions(
+      decode: (d) => d.singleValue().readNullableString(),
+      encode: (v, e) => e.singleValue().encodeNullableString(v),
+    ),
+  );
+  final omittedNullable = JsonCodableDecoder.decodeBytes(
+    _utf8('{"id":7}'),
+    nullableCodec,
+  );
+  check(omittedNullable.id).equals(7);
+  check(omittedNullable.data).isNull;
+
+  final nonNullCodec = NoGoldenMaskGenericCodable<String>(
+    Codable<String>.fromFunctions(
+      decode: (d) => d.singleValue().readString(),
+      encode: (v, e) => e.singleValue().encodeString(v),
+    ),
+  );
+  check(() => JsonCodableDecoder.decodeBytes(_utf8('{"id":7}'), nonNullCodec))
+      .throws<CodableException>()
+      .has('message', (e) => e.message)
+      .contains('data');
+}
+
+void _registerConstantRevivalAndZeroArgTests() {
+  group('Constant revival, tear-offs, and zero-arg subclasses/generics', () {
+    test('top-level const Codable.fromFunctions codecs roundtrip', () {
+      final decoded = JsonCodableDecoder.decodeBytes(
+        _utf8('{"localVal":5,"altVal":20}'),
+        const FromFunctionsCodecModelCodable(),
+      );
+      check(decoded.localVal).equals(6);
+      check(decoded.altVal).equals(30);
+
+      final json = utf8.decode(
+        JsonCodableEncoder.toBytes(
+          decoded,
+          const FromFunctionsCodecModelCodable(),
+        ),
+      );
+      check(json).equals('{"localVal":5,"altVal":20}');
+    });
+
+    test('prefixed function tear-offs and value-matched static const args roundtrip', () {
+      final decoded = JsonCodableDecoder.decodeBytes(
+        _utf8('{"doubled":7,"tripled":4}'),
+        const TearOffAndStaticConstCodecModelCodable(),
+      );
+      check(decoded.doubled).equals(14);
+      check(decoded.tripled).equals(12);
+
+      // Negative values clamped by alt.AltRange.zero (min: 0)
+      final clamped = JsonCodableDecoder.decodeBytes(
+        _utf8('{"doubled":-5,"tripled":-2}'),
+        const TearOffAndStaticConstCodecModelCodable(),
+      );
+      check(clamped.doubled).equals(0);
+      check(clamped.tripled).equals(0);
+    });
+
+    test('Type-literal codec, zero-arg mixin subclass, and EmptyGeneric<T> roundtrip', () {
+      final typeLit = JsonCodableDecoder.decodeBytes(
+        _utf8('{"zip":90210}'),
+        const ValidTypeLiteralCodecModelCodable(),
+      );
+      check(typeLit.zip).equals('90210');
+
+      final sub = JsonCodableDecoder.decodeBytes(
+        _utf8('{}'),
+        const ZeroArgSubclassWithMixinCodable(),
+      );
+      check(sub.tag).equals('base');
+      check(sub.createdAtMs).equals(12345);
+      check(sub.cacheLength).equals(0);
+
+      final emptyGenCodec = EmptyGenericCodable<String>(
+        Codable<String>.fromFunctions(
+          decode: (d) => d.singleValue().readString(),
+          encode: (v, e) => e.singleValue().encodeString(v),
+        ),
+      );
+      final emptyGen = JsonCodableDecoder.decodeBytes(
+        _utf8('{}'),
+        emptyGenCodec,
+      );
+      check(emptyGen).isA<EmptyGeneric<String>>();
+      check(utf8.decode(JsonCodableEncoder.toBytes(emptyGen, emptyGenCodec)))
+          .equals('{}');
     });
   });
 }

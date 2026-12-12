@@ -405,13 +405,14 @@ final class ModelDescriptor {
     if (isPolymorphic) return false;
     final activeFields = fields.where((f) => !f.ignore).toList();
     if (activeFields.isEmpty || activeFields.length > 30) return false;
-    if (fields.any((f) => f.ignore && (f.isPositional || f.isRequired))) {
+    if (fields.any(
+      (f) => f.ignore && (f.isPositional || f.isRequired || f.hasDefaultValue),
+    )) {
       return false;
     }
     return activeFields.every(
       (f) =>
-          (f.category == TypeCategory.primitiveDouble ||
-              f.type.isDartCoreDouble) &&
+          f.category == TypeCategory.primitiveDouble &&
           !f.isNullable &&
           !f.hasDefaultValue &&
           f.customDecoderCode == null &&

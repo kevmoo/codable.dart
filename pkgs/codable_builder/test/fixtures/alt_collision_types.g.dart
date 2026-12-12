@@ -1,14 +1,8 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-// ignore_for_file: lines_longer_than_80_chars, omit_local_variable_types, unnecessary_lambdas, deprecated_member_use, unused_element
+// ignore_for_file: type=lint
 
 part of 'alt_collision_types.dart';
-
-// **************************************************************************
-// CodableGenerator
-// **************************************************************************
-
-// ignore_for_file: type=lint
 
 // =============================================================================
 // 1. Unified Schema Descriptor for Map
@@ -26,29 +20,22 @@ extension type const _$MapSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$MapSchema _$none = _$MapSchema(0);
   static const int _$bit$Title = 1 << 0;
-  static const _$MapSchema _$flag$Title = _$MapSchema(_$bit$Title);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$MapSchema _$golden = _$MapSchema(_$bit$Title);
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Title;
 
   @pragma('vm:prefer-inline')
-  _$MapSchema operator |(_$MapSchema other) =>
-      _$MapSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Title) == 0) {
+    if ((_$seen0 & _$bit$Title) == 0) {
       _$missing.add(_$name$Title);
     }
     throw CodableException(
@@ -68,23 +55,23 @@ final class MapCodable implements KeyedCodable<Map> {
     final _$keyed = _$decoder.keyed(options: _$MapSchema._$keyOptions);
 
     String? _$v$Title;
-    var _$seen = _$MapSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$MapSchema._$keyOptions)) {
         case _$MapSchema._$key$Title:
-          if ((_$seen._value & _$MapSchema._$bit$Title) != 0) {
+          if ((_$seen0 & _$MapSchema._$bit$Title) != 0) {
             throw const CodableException('Duplicate field "title"');
           }
           _$v$Title = _$keyed.readString();
-          _$seen |= _$MapSchema._$flag$Title;
+          _$seen0 |= _$MapSchema._$bit$Title;
         default:
           _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$MapSchema._$validate(_$seen0);
 
     return Map(title: _$v$Title!);
   }
@@ -119,29 +106,22 @@ extension type const _$SetSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$SetSchema _$none = _$SetSchema(0);
   static const int _$bit$Count = 1 << 0;
-  static const _$SetSchema _$flag$Count = _$SetSchema(_$bit$Count);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$SetSchema _$golden = _$SetSchema(_$bit$Count);
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Count;
 
   @pragma('vm:prefer-inline')
-  _$SetSchema operator |(_$SetSchema other) =>
-      _$SetSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Count) == 0) {
+    if ((_$seen0 & _$bit$Count) == 0) {
       _$missing.add(_$name$Count);
     }
     throw CodableException(
@@ -161,23 +141,23 @@ final class SetCodable implements KeyedCodable<Set> {
     final _$keyed = _$decoder.keyed(options: _$SetSchema._$keyOptions);
 
     int? _$v$Count;
-    var _$seen = _$SetSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$SetSchema._$keyOptions)) {
         case _$SetSchema._$key$Count:
-          if ((_$seen._value & _$SetSchema._$bit$Count) != 0) {
+          if ((_$seen0 & _$SetSchema._$bit$Count) != 0) {
             throw const CodableException('Duplicate field "count"');
           }
           _$v$Count = _$keyed.readInt();
-          _$seen |= _$SetSchema._$flag$Count;
+          _$seen0 |= _$SetSchema._$bit$Count;
         default:
           _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$SetSchema._$validate(_$seen0);
 
     return Set(count: _$v$Count!);
   }
@@ -212,29 +192,22 @@ extension type const _$ListSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$ListSchema _$none = _$ListSchema(0);
   static const int _$bit$Label = 1 << 0;
-  static const _$ListSchema _$flag$Label = _$ListSchema(_$bit$Label);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$ListSchema _$golden = _$ListSchema(_$bit$Label);
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Label;
 
   @pragma('vm:prefer-inline')
-  _$ListSchema operator |(_$ListSchema other) =>
-      _$ListSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Label) == 0) {
+    if ((_$seen0 & _$bit$Label) == 0) {
       _$missing.add(_$name$Label);
     }
     throw CodableException(
@@ -254,23 +227,23 @@ final class ListCodable implements KeyedCodable<List> {
     final _$keyed = _$decoder.keyed(options: _$ListSchema._$keyOptions);
 
     String? _$v$Label;
-    var _$seen = _$ListSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$ListSchema._$keyOptions)) {
         case _$ListSchema._$key$Label:
-          if ((_$seen._value & _$ListSchema._$bit$Label) != 0) {
+          if ((_$seen0 & _$ListSchema._$bit$Label) != 0) {
             throw const CodableException('Duplicate field "label"');
           }
           _$v$Label = _$keyed.readString();
-          _$seen |= _$ListSchema._$flag$Label;
+          _$seen0 |= _$ListSchema._$bit$Label;
         default:
           _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$ListSchema._$validate(_$seen0);
 
     return List(label: _$v$Label!);
   }

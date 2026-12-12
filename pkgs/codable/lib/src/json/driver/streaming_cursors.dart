@@ -357,26 +357,12 @@ final class StreamingPathTracker {
   @pragma('wasm:prefer-inline')
   void popFrame(int frame) {
     atSyntaxBoundary = false;
-    if (activePrimKind != 0 || uniformError != null) {
-      clearPendingReadErrors();
-    }
-    final prev = _depth;
-    if (prev > frame) {
-      for (var f = frame; f < prev; f++) {
-        final ob = f * _objStride;
-        _objs[ob] = null;
-        _objs[ob + 1] = null;
-      }
-      _depth = frame;
-    }
+    if (_depth > frame) _depth = frame;
   }
 
   @pragma('vm:prefer-inline')
   @pragma('wasm:prefer-inline')
   void beforeMoveNextKey(int frame) {
-    if (activePrimKind != 0 || uniformError != null) {
-      clearPendingReadErrors();
-    }
     if (_depth != frame + 1) _depth = frame + 1;
     atSyntaxBoundary = true;
     final base = frame * _stride;
@@ -412,9 +398,6 @@ final class StreamingPathTracker {
   @pragma('vm:prefer-inline')
   @pragma('wasm:prefer-inline')
   void beforeMoveNextElem(int frame, bool hadChild) {
-    if (activePrimKind != 0 || uniformError != null) {
-      clearPendingReadErrors();
-    }
     atSyntaxBoundary = true;
     if (_depth != frame + 1) _depth = frame + 1;
     if (hadChild) {
@@ -434,9 +417,6 @@ final class StreamingPathTracker {
   @pragma('vm:prefer-inline')
   @pragma('wasm:prefer-inline')
   void beginMoveNextMapEntry(int frame) {
-    if (activePrimKind != 0 || uniformError != null) {
-      clearPendingReadErrors();
-    }
     atSyntaxBoundary = true;
     if (_depth != frame + 1) _depth = frame + 1;
     _ints[frame * _stride + 5] = _flagStarted;
@@ -734,6 +714,8 @@ Never rethrowStreamingFormatException(
   );
 }
 
+@pragma('vm:prefer-inline')
+@pragma('wasm:prefer-inline')
 bool _hasNonWhitespace(Uint8List bytes) {
   for (var i = 0; i < bytes.length; i++) {
     final b = bytes[i];
@@ -753,10 +735,40 @@ void verifyStreamingEndOfDocument(
 ) {
   final token = reader.peek();
   if (token == JsonTokenType.endOfDocument && tracker.topDepth == 0) {
-    if (_hasNonWhitespace(reader.bytes)) return;
+    if (tracker._highWaterDepth > 0 || _hasNonWhitespace(reader.bytes)) return;
     throw const FormatException('Unexpected end of input');
   }
   _drainAndVerifyEndOfDocument(reader, tracker, token);
+}
+
+void _drainSingleContainer(JsonTokenReader reader) {
+  while (reader.moveNext()) {
+    final token = reader.peek();
+    if (token == JsonTokenType.propertyName) {
+      reader.nextName();
+      reader.skipValue();
+    } else if (token == JsonTokenType.none) {
+      throw const FormatException('Unexpected token in JSON container');
+    } else {
+      reader.skipValue();
+    }
+  }
+  final closeToken = reader.peek();
+  if (closeToken == JsonTokenType.endObject) {
+    reader.endObject();
+  } else if (closeToken == JsonTokenType.endArray) {
+    reader.endArray();
+  } else {
+    throw const FormatException('Unexpected end of document inside container');
+  }
+}
+
+void _requireEndOfDocument(JsonTokenReader reader) {
+  if (reader.peek() != JsonTokenType.endOfDocument) {
+    throw const FormatException(
+      'Unexpected trailing characters after root value',
+    );
+  }
 }
 
 @pragma('vm:never-inline')
@@ -767,33 +779,27 @@ void _drainAndVerifyEndOfDocument(
   JsonTokenType initialToken,
 ) {
   var remainingContainers = tracker.startedFrameCount;
-  var token = initialToken;
-  while (token != JsonTokenType.endOfDocument) {
-    switch (token) {
-      case JsonTokenType.endObject:
-        reader.endObject();
-        remainingContainers--;
-      case JsonTokenType.endArray:
-        reader.endArray();
-        remainingContainers--;
-      case JsonTokenType.propertyName:
-        reader.nextName();
-        reader.skipValue();
-      case JsonTokenType.none:
-        throw const FormatException(
-          'Unexpected trailing characters after root value',
-        );
-      default:
-        reader.skipValue();
-    }
-    token = reader.peek();
-  }
   if (remainingContainers > 0) {
-    throw const FormatException('Unexpected end of document inside container');
+    while (remainingContainers > 0) {
+      _drainSingleContainer(reader);
+      remainingContainers--;
+    }
+    _requireEndOfDocument(reader);
+    return;
   }
-  if (!_hasNonWhitespace(reader.bytes)) {
-    throw const FormatException('Unexpected end of input');
+  if (initialToken == JsonTokenType.endOfDocument) {
+    if (!_hasNonWhitespace(reader.bytes)) {
+      throw const FormatException('Unexpected end of input');
+    }
+    return;
   }
+  if (initialToken == JsonTokenType.none) {
+    throw const FormatException(
+      'Unexpected trailing characters after root value',
+    );
+  }
+  reader.skipValue();
+  _requireEndOfDocument(reader);
 }
 
 int _activeMappedBufferCount = 0;

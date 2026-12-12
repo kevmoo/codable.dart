@@ -725,58 +725,54 @@ inside inline""" },
 
 void _registerDecoderContainerAndPolymorphicTests() {
   group('TomlCodableDecoder containers, KeyOptions, MapDecoder, and SuperDecodable', () {
-    test(
-      'exposes driver metadata, userInfo, and KeyOptions.compiled lookup',
-      () {
-        final dec = TomlCodableDecoder.fromString(
-          'alpha = "one"\nbeta = [1, 2, 3]\ngamma = [1.5, 2.5]\nflags = [true, false]\nwords = ["a", "b"]\n',
-          userInfo: const <Object, Object?>{'env': 'test'},
-        );
-        check(dec.isHumanReadable).isTrue;
-        check(dec.payload).isNull;
-        check(dec.decodeUniformDoubleList(const <List<String>>[])).isNull;
-        check(dec.userInfo['env']).equals('test');
-        check(dec.peekKind()).equals(ValueKind.map);
+    test('exposes driver metadata, userInfo, and KeyOptions lookup', () {
+      final dec = TomlCodableDecoder.fromString(
+        'alpha = "one"\nbeta = [1, 2, 3]\ngamma = [1.5, 2.5]\nflags = [true, false]\nwords = ["a", "b"]\n',
+        userInfo: const <Object, Object?>{'env': 'test'},
+      );
+      check(dec.isHumanReadable).isTrue;
+      check(dec.payload).isNull;
+      check(dec.decodeUniformDoubleList(const <List<String>>[])).isNull;
+      check(dec.userInfo['env']).equals('test');
+      check(dec.peekKind()).equals(ValueKind.map);
 
-        final opts = KeyOptions.of(const <String>[
-          'alpha',
-          'beta',
-          'gamma',
-          'flags',
-          'words',
-        ]);
-        final enumOpts = KeyOptions.of(const <String>['zero', 'one', 'two']);
-        final keyed = dec.keyed(options: opts);
-        check(keyed.peekKey()).equals('alpha');
-        check(keyed.readStringSpan).throws<UnsupportedError>();
-        check(keyed.selectKeyIndex(opts)).equals(0);
-        check(keyed.selectStringIndex(enumOpts)).equals(1);
-        check(keyed.selectKeyIndex(opts)).equals(1);
-        check(keyed.decodeIntList()).deepEquals(<int>[1, 2, 3]);
-        check(keyed.selectKeyIndex(opts)).equals(2);
-        check(keyed.decodeFloat64List()).deepEquals(<double>[1.5, 2.5]);
-        check(keyed.selectKeyIndex(opts)).equals(3);
-        check(keyed.decodeBoolList()).deepEquals(<bool>[true, false]);
-        check(keyed.selectKeyIndex(opts)).equals(4);
-        check(keyed.decodeStringList()).deepEquals(<String>['a', 'b']);
-        check(keyed.moveNextKey()).isFalse;
+      final opts = KeyOptions.of(const <String>[
+        'alpha',
+        'beta',
+        'gamma',
+        'flags',
+        'words',
+      ]);
+      final enumOpts = KeyOptions.of(const <String>['zero', 'one', 'two']);
+      final keyed = dec.keyed(options: opts);
+      check(keyed.peekKey()).equals('alpha');
+      check(keyed.readStringSpan).throws<UnsupportedError>();
+      check(keyed.selectKeyIndex(opts)).equals(0);
+      check(keyed.selectStringIndex(enumOpts)).equals(1);
+      check(keyed.selectKeyIndex(opts)).equals(1);
+      check(keyed.decodeIntList()).deepEquals(<int>[1, 2, 3]);
+      check(keyed.selectKeyIndex(opts)).equals(2);
+      check(keyed.decodeFloat64List()).deepEquals(<double>[1.5, 2.5]);
+      check(keyed.selectKeyIndex(opts)).equals(3);
+      check(keyed.decodeBoolList()).deepEquals(<bool>[true, false]);
+      check(keyed.selectKeyIndex(opts)).equals(4);
+      check(keyed.decodeStringList()).deepEquals(<String>['a', 'b']);
+      check(keyed.moveNextKey()).isFalse;
 
-        // Non-consuming peekKind() and isNextNull() after moveNextKey() must
-        // preserve the active key for nextKey() and selectKeyIndex().
-        final peekDec = TomlCodableDecoder.fromString('a = 1\nb = "two"\n')
-            .keyed();
-        check(peekDec.moveNextKey()).isTrue;
-        check(peekDec.peekKind()).equals(ValueKind.number);
-        check(peekDec.isNextNull()).isFalse;
-        check(peekDec.nextKey()).equals('a');
-        check(peekDec.readInt()).equals(1);
-        check(peekDec.moveNextKey()).isTrue;
-        check(peekDec.peekKind()).equals(ValueKind.string);
-        check(peekDec.selectKeyIndex(KeyOptions.of(const ['a', 'b'])))
-            .equals(1);
-        check(peekDec.readString()).equals('two');
-      },
-    );
+      // Non-consuming peekKind() and isNextNull() after moveNextKey() must
+      // preserve the active key for nextKey() and selectKeyIndex().
+      final peekDec = TomlCodableDecoder.fromString('a = 1\nb = "two"\n')
+          .keyed();
+      check(peekDec.moveNextKey()).isTrue;
+      check(peekDec.peekKind()).equals(ValueKind.number);
+      check(peekDec.isNextNull()).isFalse;
+      check(peekDec.nextKey()).equals('a');
+      check(peekDec.readInt()).equals(1);
+      check(peekDec.moveNextKey()).isTrue;
+      check(peekDec.peekKind()).equals(ValueKind.string);
+      check(peekDec.selectKeyIndex(KeyOptions.of(const ['a', 'b']))).equals(1);
+      check(peekDec.readString()).equals('two');
+    });
 
     test('supports SuperDecodable when discriminator is after fields or subtable', () {
       const circleToml = '''

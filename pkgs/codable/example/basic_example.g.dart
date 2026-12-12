@@ -44,45 +44,31 @@ extension type const _$PersonSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$PersonSchema _$none = _$PersonSchema(0);
   static const int _$bit$FirstName = 1 << 0;
-  static const _$PersonSchema _$flag$FirstName = _$PersonSchema(
-    _$bit$FirstName,
-  );
   static const int _$bit$LastName = 1 << 1;
-  static const _$PersonSchema _$flag$LastName = _$PersonSchema(_$bit$LastName);
   static const int _$bit$DateOfBirth = 1 << 2;
-  static const _$PersonSchema _$flag$DateOfBirth = _$PersonSchema(
-    _$bit$DateOfBirth,
-  );
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$PersonSchema _$golden = _$PersonSchema(
-    _$bit$FirstName | _$bit$LastName | _$bit$DateOfBirth,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 =
+      _$bit$FirstName | _$bit$LastName | _$bit$DateOfBirth;
 
   @pragma('vm:prefer-inline')
-  _$PersonSchema operator |(_$PersonSchema other) =>
-      _$PersonSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$FirstName) == 0) {
+    if ((_$seen0 & _$bit$FirstName) == 0) {
       _$missing.add(_$name$FirstName);
     }
-    if ((_value & _$bit$LastName) == 0) {
+    if ((_$seen0 & _$bit$LastName) == 0) {
       _$missing.add(_$name$LastName);
     }
-    if ((_value & _$bit$DateOfBirth) == 0) {
+    if ((_$seen0 & _$bit$DateOfBirth) == 0) {
       _$missing.add(_$name$DateOfBirth);
     }
     throw CodableException(
@@ -107,29 +93,29 @@ final class PersonCodable implements KeyedCodable<Person> {
     String? _$v$MiddleName;
     DateTime? _$v$LastOrder;
     List<Order> _$v$Orders = const [];
-    var _$seen = _$PersonSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$PersonSchema._$keyOptions)) {
         case _$PersonSchema._$key$FirstName:
-          if ((_$seen._value & _$PersonSchema._$bit$FirstName) != 0) {
+          if ((_$seen0 & _$PersonSchema._$bit$FirstName) != 0) {
             throw const CodableException('Duplicate field "firstName"');
           }
           _$v$FirstName = _$keyed.readString();
-          _$seen |= _$PersonSchema._$flag$FirstName;
+          _$seen0 |= _$PersonSchema._$bit$FirstName;
         case _$PersonSchema._$key$LastName:
-          if ((_$seen._value & _$PersonSchema._$bit$LastName) != 0) {
+          if ((_$seen0 & _$PersonSchema._$bit$LastName) != 0) {
             throw const CodableException('Duplicate field "lastName"');
           }
           _$v$LastName = _$keyed.readString();
-          _$seen |= _$PersonSchema._$flag$LastName;
+          _$seen0 |= _$PersonSchema._$bit$LastName;
         case _$PersonSchema._$key$DateOfBirth:
         case _$PersonSchema._$aliasKey$DateOfBirthDob:
-          if ((_$seen._value & _$PersonSchema._$bit$DateOfBirth) != 0) {
+          if ((_$seen0 & _$PersonSchema._$bit$DateOfBirth) != 0) {
             throw const CodableException('Duplicate field "date-of-birth"');
           }
           _$v$DateOfBirth = _$keyed.decodeValue(const DateTimeIsoDecoder());
-          _$seen |= _$PersonSchema._$flag$DateOfBirth;
+          _$seen0 |= _$PersonSchema._$bit$DateOfBirth;
         case _$PersonSchema._$key$MiddleName:
           if (_$keyed.isNextNull()) {
             _$keyed.readNull();
@@ -152,7 +138,7 @@ final class PersonCodable implements KeyedCodable<Person> {
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$PersonSchema._$validate(_$seen0);
 
     return Person(
       firstName: _$v$FirstName!,
@@ -264,29 +250,22 @@ extension type const _$OrderSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$OrderSchema _$none = _$OrderSchema(0);
   static const int _$bit$DateUs = 1 << 0;
-  static const _$OrderSchema _$flag$DateUs = _$OrderSchema(_$bit$DateUs);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$OrderSchema _$golden = _$OrderSchema(_$bit$DateUs);
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$DateUs;
 
   @pragma('vm:prefer-inline')
-  _$OrderSchema operator |(_$OrderSchema other) =>
-      _$OrderSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$DateUs) == 0) {
+    if ((_$seen0 & _$bit$DateUs) == 0) {
       _$missing.add(_$name$DateUs);
     }
     throw CodableException(
@@ -311,16 +290,16 @@ final class OrderCodable implements KeyedCodable<Order> {
     bool? _$v$IsRushed;
     Item? _$v$Item;
     int? _$v$PrepTimeMs;
-    var _$seen = _$OrderSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$OrderSchema._$keyOptions)) {
         case _$OrderSchema._$key$DateUs:
-          if ((_$seen._value & _$OrderSchema._$bit$DateUs) != 0) {
+          if ((_$seen0 & _$OrderSchema._$bit$DateUs) != 0) {
             throw const CodableException('Duplicate field "dateUs"');
           }
           _$v$DateUs = _$keyed.readInt();
-          _$seen |= _$OrderSchema._$flag$DateUs;
+          _$seen0 |= _$OrderSchema._$bit$DateUs;
         case _$OrderSchema._$key$Count:
           if (_$keyed.isNextNull()) {
             _$keyed.readNull();
@@ -362,7 +341,7 @@ final class OrderCodable implements KeyedCodable<Order> {
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$OrderSchema._$validate(_$seen0);
 
     return Order(
       dateUs: _$v$DateUs!,

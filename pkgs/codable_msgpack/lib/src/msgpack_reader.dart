@@ -277,11 +277,13 @@ final class MsgPackReader {
     );
   }
 
-  void _require(int count) {
-    if (count < 0 || count > bytes.length - offset) {
+  void _requireAt(int pos, int count) {
+    if (count < 0 || count > bytes.length - pos) {
       fail('Unexpected end of MessagePack payload');
     }
   }
+
+  void _require(int count) => _requireAt(offset, count);
 
   int peekByte() {
     _require(1);
@@ -304,43 +306,40 @@ final class MsgPackReader {
     return _peekTaggedKind(b, this);
   }
 
-  int _readUint16() {
-    _require(2);
-    final v = _bd.getUint16(offset);
-    offset += 2;
-    return v;
+  int _peekUint8At(int pos) {
+    _requireAt(pos, 1);
+    return bytes[pos];
   }
 
-  int _readUint32() {
-    _require(4);
-    final v = _bd.getUint32(offset);
-    offset += 4;
-    return v;
+  int _peekUint16At(int pos) {
+    _requireAt(pos, 2);
+    return _bd.getUint16(pos);
   }
 
-  int _readInt8() {
-    _require(1);
-    return _bd.getInt8(offset++);
+  int _peekUint32At(int pos) {
+    _requireAt(pos, 4);
+    return _bd.getUint32(pos);
   }
 
-  int _readInt16() {
-    _require(2);
-    final v = _bd.getInt16(offset);
-    offset += 2;
-    return v;
+  int _peekInt8At(int pos) {
+    _requireAt(pos, 1);
+    return _bd.getInt8(pos);
   }
 
-  int _readInt32() {
-    _require(4);
-    final v = _bd.getInt32(offset);
-    offset += 4;
-    return v;
+  int _peekInt16At(int pos) {
+    _requireAt(pos, 2);
+    return _bd.getInt16(pos);
   }
 
-  int _readUint64() {
-    _require(8);
-    final hi = _bd.getUint32(offset);
-    final lo = _bd.getUint32(offset + 4);
+  int _peekInt32At(int pos) {
+    _requireAt(pos, 4);
+    return _bd.getInt32(pos);
+  }
+
+  int _peekUint64At(int pos) {
+    _requireAt(pos, 8);
+    final hi = _bd.getUint32(pos);
+    final lo = _bd.getUint32(pos + 4);
     if (identical(1.0, 1)) {
       if (hi > msgPackJsMaxSafeHi) {
         fail(
@@ -350,21 +349,19 @@ final class MsgPackReader {
     } else if (hi >= 0x80000000) {
       fail('MessagePack uint64 overflows signed 64-bit int');
     }
-    offset += 8;
     return hi * msgPackTwoPow32 + lo;
   }
 
-  int _readInt64() {
-    _require(8);
-    final hi = _bd.getUint32(offset);
-    final lo = _bd.getUint32(offset + 4);
+  int _peekInt64At(int pos) {
+    _requireAt(pos, 8);
+    final hi = _bd.getUint32(pos);
+    final lo = _bd.getUint32(pos + 4);
     if (hi < 0x80000000) {
       if (identical(1.0, 1) && hi > msgPackJsMaxSafeHi) {
         fail(
           'MessagePack int64 exceeds 53-bit safe integer range on JavaScript',
         );
       }
-      offset += 8;
       return hi * msgPackTwoPow32 + lo;
     }
     final notHi = 0xffffffff - hi;
@@ -374,21 +371,18 @@ final class MsgPackReader {
             (notHi == msgPackJsMaxSafeHi && notLo == 0xffffffff))) {
       fail('MessagePack int64 exceeds 53-bit safe integer range on JavaScript');
     }
-    offset += 8;
     return -1 - (notHi * msgPackTwoPow32 + notLo);
   }
 
-  double _readFloat32() {
-    _require(4);
-    final v = _bd.getFloat32(offset);
-    offset += 4;
+  int _readUint16() {
+    final v = _peekUint16At(offset);
+    offset += 2;
     return v;
   }
 
-  double _readFloat64() {
-    _require(8);
-    final v = _bd.getFloat64(offset);
-    offset += 8;
+  int _readUint32() {
+    final v = _peekUint32At(offset);
+    offset += 4;
     return v;
   }
 
@@ -405,47 +399,49 @@ final class MsgPackReader {
   }
 
   int readMapLength() {
-    final saved = offset;
-    try {
-      final b = readByte();
-      final int pairs;
-      if (b >= 0x80 && b <= 0x8f) {
-        pairs = b & 0x0f;
-      } else if (b == 0xde) {
-        pairs = _readUint16();
-      } else if (b == 0xdf) {
-        pairs = _readUint32();
-      } else {
-        fail('Expected MessagePack map, got 0x${b.toRadixString(16)}');
-      }
-      _checkMapRemaining(pairs);
-      return pairs;
-    } on Object {
-      offset = saved;
-      rethrow;
+    final b = peekByte();
+    final int pairs;
+    final int next;
+    if (b >= 0x80 && b <= 0x8f) {
+      pairs = b & 0x0f;
+      next = offset + 1;
+    } else if (b == 0xde) {
+      pairs = _peekUint16At(offset + 1);
+      next = offset + 3;
+    } else if (b == 0xdf) {
+      pairs = _peekUint32At(offset + 1);
+      next = offset + 5;
+    } else {
+      fail('Expected MessagePack map, got 0x${b.toRadixString(16)}');
     }
+    if (pairs > (bytes.length - next) ~/ 2) {
+      fail('Unexpected end of MessagePack payload');
+    }
+    offset = next;
+    return pairs;
   }
 
   int readArrayLength() {
-    final saved = offset;
-    try {
-      final b = readByte();
-      final int len;
-      if (b >= 0x90 && b <= 0x9f) {
-        len = b & 0x0f;
-      } else if (b == 0xdc) {
-        len = _readUint16();
-      } else if (b == 0xdd) {
-        len = _readUint32();
-      } else {
-        fail('Expected MessagePack array, got 0x${b.toRadixString(16)}');
-      }
-      _checkArrayRemaining(len);
-      return len;
-    } on Object {
-      offset = saved;
-      rethrow;
+    final b = peekByte();
+    final int len;
+    final int next;
+    if (b >= 0x90 && b <= 0x9f) {
+      len = b & 0x0f;
+      next = offset + 1;
+    } else if (b == 0xdc) {
+      len = _peekUint16At(offset + 1);
+      next = offset + 3;
+    } else if (b == 0xdd) {
+      len = _peekUint32At(offset + 1);
+      next = offset + 5;
+    } else {
+      fail('Expected MessagePack array, got 0x${b.toRadixString(16)}');
     }
+    if (len > bytes.length - next) {
+      fail('Unexpected end of MessagePack payload');
+    }
+    offset = next;
+    return len;
   }
 
   void readNull() {
@@ -469,65 +465,53 @@ final class MsgPackReader {
     fail('Expected MessagePack bool, got 0x${b.toRadixString(16)}');
   }
 
+  int _commitInt(int value, int width) {
+    offset += width;
+    return value;
+  }
+
   int readInt() {
-    final saved = offset;
-    try {
-      final b = readByte();
-      if (b <= 0x7f) return b;
-      if (b >= 0xe0) return b - 0x100;
-      return switch (b) {
-        0xcc => readByte(),
-        0xcd => _readUint16(),
-        0xce => _readUint32(),
-        0xcf => _readUint64(),
-        0xd0 => _readInt8(),
-        0xd1 => _readInt16(),
-        0xd2 => _readInt32(),
-        0xd3 => _readInt64(),
-        _ => fail('Expected MessagePack integer, got 0x${b.toRadixString(16)}'),
-      };
-    } on Object {
-      offset = saved;
-      rethrow;
+    final b = peekByte();
+    if (b <= 0x7f) return _commitInt(b, 1);
+    if (b >= 0xe0) return _commitInt(b - 0x100, 1);
+    final pos = offset + 1;
+    return switch (b) {
+      0xcc => _commitInt(_peekUint8At(pos), 2),
+      0xcd => _commitInt(_peekUint16At(pos), 3),
+      0xce => _commitInt(_peekUint32At(pos), 5),
+      0xcf => _commitInt(_peekUint64At(pos), 9),
+      0xd0 => _commitInt(_peekInt8At(pos), 2),
+      0xd1 => _commitInt(_peekInt16At(pos), 3),
+      0xd2 => _commitInt(_peekInt32At(pos), 5),
+      0xd3 => _commitInt(_peekInt64At(pos), 9),
+      _ => fail('Expected MessagePack integer, got 0x${b.toRadixString(16)}'),
+    };
+  }
+
+  double _readTaggedFloat(int b) {
+    final pos = offset + 1;
+    if (b == 0xca) {
+      _requireAt(pos, 4);
+      final v = _bd.getFloat32(pos);
+      offset = pos + 4;
+      return v;
     }
+    _requireAt(pos, 8);
+    final v = _bd.getFloat64(pos);
+    offset = pos + 8;
+    return v;
   }
 
   double readDouble() {
-    final saved = offset;
-    try {
-      final b = peekByte();
-      if (b == 0xca) {
-        offset++;
-        return _readFloat32();
-      }
-      if (b == 0xcb) {
-        offset++;
-        return _readFloat64();
-      }
-      return readInt().toDouble();
-    } on Object {
-      offset = saved;
-      rethrow;
-    }
+    final b = peekByte();
+    if (b == 0xca || b == 0xcb) return _readTaggedFloat(b);
+    return readInt().toDouble();
   }
 
   num readNum() {
-    final saved = offset;
-    try {
-      final b = peekByte();
-      if (b == 0xca) {
-        offset++;
-        return _readFloat32();
-      }
-      if (b == 0xcb) {
-        offset++;
-        return _readFloat64();
-      }
-      return readInt();
-    } on Object {
-      offset = saved;
-      rethrow;
-    }
+    final b = peekByte();
+    if (b == 0xca || b == 0xcb) return _readTaggedFloat(b);
+    return readInt();
   }
 
   void _validateUtf8Span(int start, int end) {
@@ -546,98 +530,79 @@ final class MsgPackReader {
     }
   }
 
-  (int start, int end) _readTextStringSpanUnchecked() {
-    final b = readByte();
+  (int start, int end) _peekTextStringSpan() {
+    final b = peekByte();
     final int len;
+    final int start;
     if (b >= 0xa0 && b <= 0xbf) {
       len = b & 0x1f;
+      start = offset + 1;
     } else if (b == 0xd9) {
-      len = readByte();
+      len = _peekUint8At(offset + 1);
+      start = offset + 2;
     } else if (b == 0xda) {
-      len = _readUint16();
+      len = _peekUint16At(offset + 1);
+      start = offset + 3;
     } else if (b == 0xdb) {
-      len = _readUint32();
+      len = _peekUint32At(offset + 1);
+      start = offset + 5;
     } else {
       fail('Expected MessagePack string, got 0x${b.toRadixString(16)}');
     }
-    _require(len);
-    final start = offset;
-    final end = start + len;
+    _requireAt(start, len);
+    return (start, start + len);
+  }
+
+  (int start, int end) readTextStringSpan() {
+    final (start, end) = _peekTextStringSpan();
+    _validateUtf8Span(start, end);
     offset = end;
     return (start, end);
   }
 
-  (int start, int end) readTextStringSpan() {
-    final saved = offset;
-    try {
-      final (start, end) = _readTextStringSpanUnchecked();
-      _validateUtf8Span(start, end);
-      return (start, end);
-    } on Object {
-      offset = saved;
-      rethrow;
-    }
-  }
-
   String readString() {
-    final saved = offset;
+    final (start, end) = _peekTextStringSpan();
+    final String value;
     try {
-      final (start, end) = _readTextStringSpanUnchecked();
-      try {
-        return utf8.decode(Uint8List.sublistView(bytes, start, end));
-      } on FormatException catch (e) {
-        fail(
-          'Invalid UTF-8 in MessagePack string: ${e.message}',
-          underlyingError: e,
-        );
-      }
-    } on Object {
-      offset = saved;
-      rethrow;
+      value = utf8.decode(Uint8List.sublistView(bytes, start, end));
+    } on FormatException catch (e) {
+      fail(
+        'Invalid UTF-8 in MessagePack string: ${e.message}',
+        underlyingError: e,
+      );
     }
+    offset = end;
+    return value;
   }
 
   int selectString(KeyOptions options) {
-    final saved = offset;
-    try {
-      final (start, end) = _readTextStringSpanUnchecked();
-      final idx = options
-          .compiled<_MsgPackCompiledKeys>(_MsgPackCompiledKeys.new)
-          .match(bytes, start, end - start);
-      if (idx < 0) _validateUtf8Span(start, end);
-      return idx;
-    } on Object {
-      offset = saved;
-      rethrow;
-    }
+    final (start, end) = _peekTextStringSpan();
+    final idx = options
+        .compiled<_MsgPackCompiledKeys>(_MsgPackCompiledKeys.new)
+        .match(bytes, start, end - start);
+    if (idx < 0) _validateUtf8Span(start, end);
+    offset = end;
+    return idx;
   }
 
   Uint8List readBytes() {
-    final saved = offset;
-    try {
-      final b = peekByte();
-      if (b >= 0xc4 && b <= 0xc6) {
-        offset++;
-        final len = switch (b) {
-          0xc4 => readByte(),
-          0xc5 => _readUint16(),
-          _ => _readUint32(),
-        };
-        _require(len);
-        final start = offset;
-        offset = start + len;
-        return Uint8List.sublistView(bytes, start, offset);
-      }
-      if ((b >= 0x90 && b <= 0x9f) || b == 0xdc || b == 0xdd) {
-        return _readByteArrayFallback();
-      }
-      fail(
-        'Expected MessagePack bin or byte array, got 0x${b.toRadixString(16)}',
-      );
-    } on Object {
-      offset = saved;
-      rethrow;
+    final b = peekByte();
+    if (b >= 0xc4 && b <= 0xc6) {
+      final (len, start) = switch (b) {
+        0xc4 => (_peekUint8At(offset + 1), offset + 2),
+        0xc5 => (_peekUint16At(offset + 1), offset + 3),
+        _ => (_peekUint32At(offset + 1), offset + 5),
+      };
+      _requireAt(start, len);
+      offset = start + len;
+      return Uint8List.sublistView(bytes, start, offset);
     }
+    if ((b >= 0x90 && b <= 0x9f) || b == 0xdc || b == 0xdd) {
+      return _readByteArrayFallback();
+    }
+    fail(
+      'Expected MessagePack bin or byte array, got 0x${b.toRadixString(16)}',
+    );
   }
 
   Uint8List _readByteArrayFallback() {

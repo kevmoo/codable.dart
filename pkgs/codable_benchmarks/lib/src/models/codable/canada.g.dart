@@ -84,33 +84,22 @@ extension type const _$CanadaGeometrySchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CanadaGeometrySchema _$none = _$CanadaGeometrySchema(0);
   static const int _$bit$Type = 1 << 0;
-  static const _$CanadaGeometrySchema _$flag$Type = _$CanadaGeometrySchema(
-    _$bit$Type,
-  );
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$CanadaGeometrySchema _$golden = _$CanadaGeometrySchema(
-    _$bit$Type,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Type;
 
   @pragma('vm:prefer-inline')
-  _$CanadaGeometrySchema operator |(_$CanadaGeometrySchema other) =>
-      _$CanadaGeometrySchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Type) == 0) {
+    if ((_$seen0 & _$bit$Type) == 0) {
       _$missing.add(_$name$Type);
     }
     throw CodableException(
@@ -133,16 +122,16 @@ final class CanadaGeometryCodable implements KeyedCodable<CanadaGeometry> {
 
     String? _$v$Type;
     List<List<List<double>>> _$v$Coordinates = const [];
-    var _$seen = _$CanadaGeometrySchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$CanadaGeometrySchema._$keyOptions)) {
         case _$CanadaGeometrySchema._$key$Type:
-          if ((_$seen._value & _$CanadaGeometrySchema._$bit$Type) != 0) {
+          if ((_$seen0 & _$CanadaGeometrySchema._$bit$Type) != 0) {
             throw const CodableException('Duplicate field "type"');
           }
           _$v$Type = _$keyed.readString();
-          _$seen |= _$CanadaGeometrySchema._$flag$Type;
+          _$seen0 |= _$CanadaGeometrySchema._$bit$Type;
         case _$CanadaGeometrySchema._$key$Coordinates:
           _$v$Coordinates = _$keyed.decodeValue(
             const CanadaCoordinatesDecoder(),
@@ -153,7 +142,7 @@ final class CanadaGeometryCodable implements KeyedCodable<CanadaGeometry> {
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$CanadaGeometrySchema._$validate(_$seen0);
 
     return CanadaGeometry(type: _$v$Type!, coordinates: _$v$Coordinates);
   }
@@ -199,47 +188,30 @@ extension type const _$CanadaFeatureSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CanadaFeatureSchema _$none = _$CanadaFeatureSchema(0);
   static const int _$bit$Type = 1 << 0;
-  static const _$CanadaFeatureSchema _$flag$Type = _$CanadaFeatureSchema(
-    _$bit$Type,
-  );
   static const int _$bit$Properties = 1 << 1;
-  static const _$CanadaFeatureSchema _$flag$Properties = _$CanadaFeatureSchema(
-    _$bit$Properties,
-  );
   static const int _$bit$Geometry = 1 << 2;
-  static const _$CanadaFeatureSchema _$flag$Geometry = _$CanadaFeatureSchema(
-    _$bit$Geometry,
-  );
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$CanadaFeatureSchema _$golden = _$CanadaFeatureSchema(
-    _$bit$Type | _$bit$Properties | _$bit$Geometry,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Type | _$bit$Properties | _$bit$Geometry;
 
   @pragma('vm:prefer-inline')
-  _$CanadaFeatureSchema operator |(_$CanadaFeatureSchema other) =>
-      _$CanadaFeatureSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Type) == 0) {
+    if ((_$seen0 & _$bit$Type) == 0) {
       _$missing.add(_$name$Type);
     }
-    if ((_value & _$bit$Properties) == 0) {
+    if ((_$seen0 & _$bit$Properties) == 0) {
       _$missing.add(_$name$Properties);
     }
-    if ((_value & _$bit$Geometry) == 0) {
+    if ((_$seen0 & _$bit$Geometry) == 0) {
       _$missing.add(_$name$Geometry);
     }
     throw CodableException(
@@ -263,39 +235,39 @@ final class CanadaFeatureCodable implements KeyedCodable<CanadaFeature> {
     String? _$v$Type;
     CanadaProperties? _$v$Properties;
     CanadaGeometry? _$v$Geometry;
-    var _$seen = _$CanadaFeatureSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$CanadaFeatureSchema._$keyOptions)) {
         case _$CanadaFeatureSchema._$key$Type:
-          if ((_$seen._value & _$CanadaFeatureSchema._$bit$Type) != 0) {
+          if ((_$seen0 & _$CanadaFeatureSchema._$bit$Type) != 0) {
             throw const CodableException('Duplicate field "type"');
           }
           _$v$Type = _$keyed.readString();
-          _$seen |= _$CanadaFeatureSchema._$flag$Type;
+          _$seen0 |= _$CanadaFeatureSchema._$bit$Type;
         case _$CanadaFeatureSchema._$key$Properties:
-          if ((_$seen._value & _$CanadaFeatureSchema._$bit$Properties) != 0) {
+          if ((_$seen0 & _$CanadaFeatureSchema._$bit$Properties) != 0) {
             throw const CodableException('Duplicate field "properties"');
           }
           _$v$Properties = const CanadaPropertiesCodable().decode(
             _$keyed.nestedDecoder(),
           );
-          _$seen |= _$CanadaFeatureSchema._$flag$Properties;
+          _$seen0 |= _$CanadaFeatureSchema._$bit$Properties;
         case _$CanadaFeatureSchema._$key$Geometry:
-          if ((_$seen._value & _$CanadaFeatureSchema._$bit$Geometry) != 0) {
+          if ((_$seen0 & _$CanadaFeatureSchema._$bit$Geometry) != 0) {
             throw const CodableException('Duplicate field "geometry"');
           }
           _$v$Geometry = const CanadaGeometryCodable().decode(
             _$keyed.nestedDecoder(),
           );
-          _$seen |= _$CanadaFeatureSchema._$flag$Geometry;
+          _$seen0 |= _$CanadaFeatureSchema._$bit$Geometry;
         default:
           _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$CanadaFeatureSchema._$validate(_$seen0);
 
     return CanadaFeature(
       type: _$v$Type!,
@@ -347,33 +319,22 @@ extension type const _$CanadaFeatureCollectionSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$CanadaFeatureCollectionSchema _$none =
-      _$CanadaFeatureCollectionSchema(0);
   static const int _$bit$Type = 1 << 0;
-  static const _$CanadaFeatureCollectionSchema _$flag$Type =
-      _$CanadaFeatureCollectionSchema(_$bit$Type);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$CanadaFeatureCollectionSchema _$golden =
-      _$CanadaFeatureCollectionSchema(_$bit$Type);
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Type;
 
   @pragma('vm:prefer-inline')
-  _$CanadaFeatureCollectionSchema operator |(
-    _$CanadaFeatureCollectionSchema other,
-  ) => _$CanadaFeatureCollectionSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Type) == 0) {
+    if ((_$seen0 & _$bit$Type) == 0) {
       _$missing.add(_$name$Type);
     }
     throw CodableException(
@@ -397,19 +358,18 @@ final class CanadaFeatureCollectionCodable
 
     String? _$v$Type;
     List<CanadaFeature> _$v$Features = const [];
-    var _$seen = _$CanadaFeatureCollectionSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(
         _$CanadaFeatureCollectionSchema._$keyOptions,
       )) {
         case _$CanadaFeatureCollectionSchema._$key$Type:
-          if ((_$seen._value & _$CanadaFeatureCollectionSchema._$bit$Type) !=
-              0) {
+          if ((_$seen0 & _$CanadaFeatureCollectionSchema._$bit$Type) != 0) {
             throw const CodableException('Duplicate field "type"');
           }
           _$v$Type = _$keyed.readString();
-          _$seen |= _$CanadaFeatureCollectionSchema._$flag$Type;
+          _$seen0 |= _$CanadaFeatureCollectionSchema._$bit$Type;
         case _$CanadaFeatureCollectionSchema._$key$Features:
           _$v$Features = const CanadaFeatureCodable().decodeList(
             _$keyed.nestedDecoder(),
@@ -420,7 +380,7 @@ final class CanadaFeatureCollectionCodable
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$CanadaFeatureCollectionSchema._$validate(_$seen0);
 
     return CanadaFeatureCollection(type: _$v$Type!, features: _$v$Features);
   }

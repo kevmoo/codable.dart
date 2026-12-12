@@ -99,7 +99,7 @@ final class PolymorphicModelVisitor {
     final reader = annotation.peek('subtypes');
     if (reader == null || reader.isNull) return null;
     final result = <ClassElement>[];
-    final seen = <ClassElement>{};
+    final seen = <Element>{};
     for (final obj in reader.listValue) {
       final type = obj.toTypeValue();
       final subEl = type?.element;
@@ -117,7 +117,7 @@ final class PolymorphicModelVisitor {
           element: baseElement,
         );
       }
-      if (seen.add(subEl)) result.add(subEl);
+      if (seen.add(subEl.baseElement)) result.add(subEl);
     }
     return result;
   }

@@ -109,52 +109,35 @@ extension type const _$TwitterUserMentionSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$TwitterUserMentionSchema _$none = _$TwitterUserMentionSchema(
-    0,
-  );
   static const int _$bit$ScreenName = 1 << 0;
-  static const _$TwitterUserMentionSchema _$flag$ScreenName =
-      _$TwitterUserMentionSchema(_$bit$ScreenName);
   static const int _$bit$Name = 1 << 1;
-  static const _$TwitterUserMentionSchema _$flag$Name =
-      _$TwitterUserMentionSchema(_$bit$Name);
   static const int _$bit$Id = 1 << 2;
-  static const _$TwitterUserMentionSchema _$flag$Id =
-      _$TwitterUserMentionSchema(_$bit$Id);
   static const int _$bit$IdStr = 1 << 3;
-  static const _$TwitterUserMentionSchema _$flag$IdStr =
-      _$TwitterUserMentionSchema(_$bit$IdStr);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$TwitterUserMentionSchema _$golden = _$TwitterUserMentionSchema(
-    _$bit$ScreenName | _$bit$Name | _$bit$Id | _$bit$IdStr,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 =
+      _$bit$ScreenName | _$bit$Name | _$bit$Id | _$bit$IdStr;
 
   @pragma('vm:prefer-inline')
-  _$TwitterUserMentionSchema operator |(_$TwitterUserMentionSchema other) =>
-      _$TwitterUserMentionSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$ScreenName) == 0) {
+    if ((_$seen0 & _$bit$ScreenName) == 0) {
       _$missing.add(_$name$ScreenName);
     }
-    if ((_value & _$bit$Name) == 0) {
+    if ((_$seen0 & _$bit$Name) == 0) {
       _$missing.add(_$name$Name);
     }
-    if ((_value & _$bit$Id) == 0) {
+    if ((_$seen0 & _$bit$Id) == 0) {
       _$missing.add(_$name$Id);
     }
-    if ((_value & _$bit$IdStr) == 0) {
+    if ((_$seen0 & _$bit$IdStr) == 0) {
       _$missing.add(_$name$IdStr);
     }
     throw CodableException(
@@ -181,35 +164,34 @@ final class TwitterUserMentionCodable
     int? _$v$Id;
     String? _$v$IdStr;
     List<int> _$v$Indices = const [];
-    var _$seen = _$TwitterUserMentionSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$TwitterUserMentionSchema._$keyOptions)) {
         case _$TwitterUserMentionSchema._$key$ScreenName:
-          if ((_$seen._value & _$TwitterUserMentionSchema._$bit$ScreenName) !=
-              0) {
+          if ((_$seen0 & _$TwitterUserMentionSchema._$bit$ScreenName) != 0) {
             throw const CodableException('Duplicate field "screen_name"');
           }
           _$v$ScreenName = _$keyed.readString();
-          _$seen |= _$TwitterUserMentionSchema._$flag$ScreenName;
+          _$seen0 |= _$TwitterUserMentionSchema._$bit$ScreenName;
         case _$TwitterUserMentionSchema._$key$Name:
-          if ((_$seen._value & _$TwitterUserMentionSchema._$bit$Name) != 0) {
+          if ((_$seen0 & _$TwitterUserMentionSchema._$bit$Name) != 0) {
             throw const CodableException('Duplicate field "name"');
           }
           _$v$Name = _$keyed.readString();
-          _$seen |= _$TwitterUserMentionSchema._$flag$Name;
+          _$seen0 |= _$TwitterUserMentionSchema._$bit$Name;
         case _$TwitterUserMentionSchema._$key$Id:
-          if ((_$seen._value & _$TwitterUserMentionSchema._$bit$Id) != 0) {
+          if ((_$seen0 & _$TwitterUserMentionSchema._$bit$Id) != 0) {
             throw const CodableException('Duplicate field "id"');
           }
           _$v$Id = _$keyed.readInt();
-          _$seen |= _$TwitterUserMentionSchema._$flag$Id;
+          _$seen0 |= _$TwitterUserMentionSchema._$bit$Id;
         case _$TwitterUserMentionSchema._$key$IdStr:
-          if ((_$seen._value & _$TwitterUserMentionSchema._$bit$IdStr) != 0) {
+          if ((_$seen0 & _$TwitterUserMentionSchema._$bit$IdStr) != 0) {
             throw const CodableException('Duplicate field "id_str"');
           }
           _$v$IdStr = _$keyed.readString();
-          _$seen |= _$TwitterUserMentionSchema._$flag$IdStr;
+          _$seen0 |= _$TwitterUserMentionSchema._$bit$IdStr;
         case _$TwitterUserMentionSchema._$key$Indices:
           _$v$Indices = _$keyed.decodeIntList();
         default:
@@ -218,7 +200,7 @@ final class TwitterUserMentionCodable
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$TwitterUserMentionSchema._$validate(_$seen0);
 
     return TwitterUserMention(
       screenName: _$v$ScreenName!,
@@ -284,45 +266,30 @@ extension type const _$TwitterUrlSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$TwitterUrlSchema _$none = _$TwitterUrlSchema(0);
   static const int _$bit$Url = 1 << 0;
-  static const _$TwitterUrlSchema _$flag$Url = _$TwitterUrlSchema(_$bit$Url);
   static const int _$bit$ExpandedUrl = 1 << 1;
-  static const _$TwitterUrlSchema _$flag$ExpandedUrl = _$TwitterUrlSchema(
-    _$bit$ExpandedUrl,
-  );
   static const int _$bit$DisplayUrl = 1 << 2;
-  static const _$TwitterUrlSchema _$flag$DisplayUrl = _$TwitterUrlSchema(
-    _$bit$DisplayUrl,
-  );
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$TwitterUrlSchema _$golden = _$TwitterUrlSchema(
-    _$bit$Url | _$bit$ExpandedUrl | _$bit$DisplayUrl,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Url | _$bit$ExpandedUrl | _$bit$DisplayUrl;
 
   @pragma('vm:prefer-inline')
-  _$TwitterUrlSchema operator |(_$TwitterUrlSchema other) =>
-      _$TwitterUrlSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Url) == 0) {
+    if ((_$seen0 & _$bit$Url) == 0) {
       _$missing.add(_$name$Url);
     }
-    if ((_value & _$bit$ExpandedUrl) == 0) {
+    if ((_$seen0 & _$bit$ExpandedUrl) == 0) {
       _$missing.add(_$name$ExpandedUrl);
     }
-    if ((_value & _$bit$DisplayUrl) == 0) {
+    if ((_$seen0 & _$bit$DisplayUrl) == 0) {
       _$missing.add(_$name$DisplayUrl);
     }
     throw CodableException(
@@ -345,28 +312,28 @@ final class TwitterUrlCodable implements KeyedCodable<TwitterUrl> {
     String? _$v$ExpandedUrl;
     String? _$v$DisplayUrl;
     List<int> _$v$Indices = const [];
-    var _$seen = _$TwitterUrlSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$TwitterUrlSchema._$keyOptions)) {
         case _$TwitterUrlSchema._$key$Url:
-          if ((_$seen._value & _$TwitterUrlSchema._$bit$Url) != 0) {
+          if ((_$seen0 & _$TwitterUrlSchema._$bit$Url) != 0) {
             throw const CodableException('Duplicate field "url"');
           }
           _$v$Url = _$keyed.readString();
-          _$seen |= _$TwitterUrlSchema._$flag$Url;
+          _$seen0 |= _$TwitterUrlSchema._$bit$Url;
         case _$TwitterUrlSchema._$key$ExpandedUrl:
-          if ((_$seen._value & _$TwitterUrlSchema._$bit$ExpandedUrl) != 0) {
+          if ((_$seen0 & _$TwitterUrlSchema._$bit$ExpandedUrl) != 0) {
             throw const CodableException('Duplicate field "expanded_url"');
           }
           _$v$ExpandedUrl = _$keyed.readString();
-          _$seen |= _$TwitterUrlSchema._$flag$ExpandedUrl;
+          _$seen0 |= _$TwitterUrlSchema._$bit$ExpandedUrl;
         case _$TwitterUrlSchema._$key$DisplayUrl:
-          if ((_$seen._value & _$TwitterUrlSchema._$bit$DisplayUrl) != 0) {
+          if ((_$seen0 & _$TwitterUrlSchema._$bit$DisplayUrl) != 0) {
             throw const CodableException('Duplicate field "display_url"');
           }
           _$v$DisplayUrl = _$keyed.readString();
-          _$seen |= _$TwitterUrlSchema._$flag$DisplayUrl;
+          _$seen0 |= _$TwitterUrlSchema._$bit$DisplayUrl;
         case _$TwitterUrlSchema._$key$Indices:
           _$v$Indices = _$keyed.decodeIntList();
         default:
@@ -375,7 +342,7 @@ final class TwitterUrlCodable implements KeyedCodable<TwitterUrl> {
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$TwitterUrlSchema._$validate(_$seen0);
 
     return TwitterUrl(
       url: _$v$Url!,
@@ -805,59 +772,39 @@ extension type const _$TwitterUserSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$TwitterUserSchema _$none = _$TwitterUserSchema(0);
   static const int _$bit$Id = 1 << 0;
-  static const _$TwitterUserSchema _$flag$Id = _$TwitterUserSchema(_$bit$Id);
   static const int _$bit$IdStr = 1 << 1;
-  static const _$TwitterUserSchema _$flag$IdStr = _$TwitterUserSchema(
-    _$bit$IdStr,
-  );
   static const int _$bit$Name = 1 << 2;
-  static const _$TwitterUserSchema _$flag$Name = _$TwitterUserSchema(
-    _$bit$Name,
-  );
   static const int _$bit$ScreenName = 1 << 3;
-  static const _$TwitterUserSchema _$flag$ScreenName = _$TwitterUserSchema(
-    _$bit$ScreenName,
-  );
   static const int _$bit$CreatedAt = 1 << 4;
-  static const _$TwitterUserSchema _$flag$CreatedAt = _$TwitterUserSchema(
-    _$bit$CreatedAt,
-  );
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$TwitterUserSchema _$golden = _$TwitterUserSchema(
-    _$bit$Id | _$bit$IdStr | _$bit$Name | _$bit$ScreenName | _$bit$CreatedAt,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 =
+      _$bit$Id | _$bit$IdStr | _$bit$Name | _$bit$ScreenName | _$bit$CreatedAt;
 
   @pragma('vm:prefer-inline')
-  _$TwitterUserSchema operator |(_$TwitterUserSchema other) =>
-      _$TwitterUserSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Id) == 0) {
+    if ((_$seen0 & _$bit$Id) == 0) {
       _$missing.add(_$name$Id);
     }
-    if ((_value & _$bit$IdStr) == 0) {
+    if ((_$seen0 & _$bit$IdStr) == 0) {
       _$missing.add(_$name$IdStr);
     }
-    if ((_value & _$bit$Name) == 0) {
+    if ((_$seen0 & _$bit$Name) == 0) {
       _$missing.add(_$name$Name);
     }
-    if ((_value & _$bit$ScreenName) == 0) {
+    if ((_$seen0 & _$bit$ScreenName) == 0) {
       _$missing.add(_$name$ScreenName);
     }
-    if ((_value & _$bit$CreatedAt) == 0) {
+    if ((_$seen0 & _$bit$CreatedAt) == 0) {
       _$missing.add(_$name$CreatedAt);
     }
     throw CodableException(
@@ -916,34 +863,34 @@ final class TwitterUserCodable implements KeyedCodable<TwitterUser> {
     bool _$v$Following = false;
     bool _$v$FollowRequestSent = false;
     bool _$v$Notifications = false;
-    var _$seen = _$TwitterUserSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$TwitterUserSchema._$keyOptions)) {
         case _$TwitterUserSchema._$key$Id:
-          if ((_$seen._value & _$TwitterUserSchema._$bit$Id) != 0) {
+          if ((_$seen0 & _$TwitterUserSchema._$bit$Id) != 0) {
             throw const CodableException('Duplicate field "id"');
           }
           _$v$Id = _$keyed.readInt();
-          _$seen |= _$TwitterUserSchema._$flag$Id;
+          _$seen0 |= _$TwitterUserSchema._$bit$Id;
         case _$TwitterUserSchema._$key$IdStr:
-          if ((_$seen._value & _$TwitterUserSchema._$bit$IdStr) != 0) {
+          if ((_$seen0 & _$TwitterUserSchema._$bit$IdStr) != 0) {
             throw const CodableException('Duplicate field "id_str"');
           }
           _$v$IdStr = _$keyed.readString();
-          _$seen |= _$TwitterUserSchema._$flag$IdStr;
+          _$seen0 |= _$TwitterUserSchema._$bit$IdStr;
         case _$TwitterUserSchema._$key$Name:
-          if ((_$seen._value & _$TwitterUserSchema._$bit$Name) != 0) {
+          if ((_$seen0 & _$TwitterUserSchema._$bit$Name) != 0) {
             throw const CodableException('Duplicate field "name"');
           }
           _$v$Name = _$keyed.readString();
-          _$seen |= _$TwitterUserSchema._$flag$Name;
+          _$seen0 |= _$TwitterUserSchema._$bit$Name;
         case _$TwitterUserSchema._$key$ScreenName:
-          if ((_$seen._value & _$TwitterUserSchema._$bit$ScreenName) != 0) {
+          if ((_$seen0 & _$TwitterUserSchema._$bit$ScreenName) != 0) {
             throw const CodableException('Duplicate field "screen_name"');
           }
           _$v$ScreenName = _$keyed.readString();
-          _$seen |= _$TwitterUserSchema._$flag$ScreenName;
+          _$seen0 |= _$TwitterUserSchema._$bit$ScreenName;
         case _$TwitterUserSchema._$key$Location:
           _$v$Location = _$keyed.readString();
         case _$TwitterUserSchema._$key$Description:
@@ -973,11 +920,11 @@ final class TwitterUserCodable implements KeyedCodable<TwitterUser> {
         case _$TwitterUserSchema._$key$ListedCount:
           _$v$ListedCount = _$keyed.readInt();
         case _$TwitterUserSchema._$key$CreatedAt:
-          if ((_$seen._value & _$TwitterUserSchema._$bit$CreatedAt) != 0) {
+          if ((_$seen0 & _$TwitterUserSchema._$bit$CreatedAt) != 0) {
             throw const CodableException('Duplicate field "created_at"');
           }
           _$v$CreatedAt = _$keyed.readString();
-          _$seen |= _$TwitterUserSchema._$flag$CreatedAt;
+          _$seen0 |= _$TwitterUserSchema._$bit$CreatedAt;
         case _$TwitterUserSchema._$key$FavouritesCount:
           _$v$FavouritesCount = _$keyed.readInt();
         case _$TwitterUserSchema._$key$UtcOffset:
@@ -1053,7 +1000,7 @@ final class TwitterUserCodable implements KeyedCodable<TwitterUser> {
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$TwitterUserSchema._$validate(_$seen0);
 
     return TwitterUser(
       id: _$v$Id!,
@@ -1512,61 +1459,39 @@ extension type const _$TwitterStatusSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$TwitterStatusSchema _$none = _$TwitterStatusSchema(0);
   static const int _$bit$CreatedAt = 1 << 0;
-  static const _$TwitterStatusSchema _$flag$CreatedAt = _$TwitterStatusSchema(
-    _$bit$CreatedAt,
-  );
   static const int _$bit$Id = 1 << 1;
-  static const _$TwitterStatusSchema _$flag$Id = _$TwitterStatusSchema(
-    _$bit$Id,
-  );
   static const int _$bit$IdStr = 1 << 2;
-  static const _$TwitterStatusSchema _$flag$IdStr = _$TwitterStatusSchema(
-    _$bit$IdStr,
-  );
   static const int _$bit$Text = 1 << 3;
-  static const _$TwitterStatusSchema _$flag$Text = _$TwitterStatusSchema(
-    _$bit$Text,
-  );
   static const int _$bit$Source = 1 << 4;
-  static const _$TwitterStatusSchema _$flag$Source = _$TwitterStatusSchema(
-    _$bit$Source,
-  );
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$TwitterStatusSchema _$golden = _$TwitterStatusSchema(
-    _$bit$CreatedAt | _$bit$Id | _$bit$IdStr | _$bit$Text | _$bit$Source,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 =
+      _$bit$CreatedAt | _$bit$Id | _$bit$IdStr | _$bit$Text | _$bit$Source;
 
   @pragma('vm:prefer-inline')
-  _$TwitterStatusSchema operator |(_$TwitterStatusSchema other) =>
-      _$TwitterStatusSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$CreatedAt) == 0) {
+    if ((_$seen0 & _$bit$CreatedAt) == 0) {
       _$missing.add(_$name$CreatedAt);
     }
-    if ((_value & _$bit$Id) == 0) {
+    if ((_$seen0 & _$bit$Id) == 0) {
       _$missing.add(_$name$Id);
     }
-    if ((_value & _$bit$IdStr) == 0) {
+    if ((_$seen0 & _$bit$IdStr) == 0) {
       _$missing.add(_$name$IdStr);
     }
-    if ((_value & _$bit$Text) == 0) {
+    if ((_$seen0 & _$bit$Text) == 0) {
       _$missing.add(_$name$Text);
     }
-    if ((_value & _$bit$Source) == 0) {
+    if ((_$seen0 & _$bit$Source) == 0) {
       _$missing.add(_$name$Source);
     }
     throw CodableException(
@@ -1608,7 +1533,7 @@ final class TwitterStatusCodable implements KeyedCodable<TwitterStatus> {
     bool? _$v$PossiblySensitive;
     String _$v$Lang = 'en';
     TwitterStatus? _$v$RetweetedStatus;
-    var _$seen = _$TwitterStatusSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$TwitterStatusSchema._$keyOptions)) {
@@ -1622,35 +1547,35 @@ final class TwitterStatusCodable implements KeyedCodable<TwitterStatus> {
             );
           }
         case _$TwitterStatusSchema._$key$CreatedAt:
-          if ((_$seen._value & _$TwitterStatusSchema._$bit$CreatedAt) != 0) {
+          if ((_$seen0 & _$TwitterStatusSchema._$bit$CreatedAt) != 0) {
             throw const CodableException('Duplicate field "created_at"');
           }
           _$v$CreatedAt = _$keyed.readString();
-          _$seen |= _$TwitterStatusSchema._$flag$CreatedAt;
+          _$seen0 |= _$TwitterStatusSchema._$bit$CreatedAt;
         case _$TwitterStatusSchema._$key$Id:
-          if ((_$seen._value & _$TwitterStatusSchema._$bit$Id) != 0) {
+          if ((_$seen0 & _$TwitterStatusSchema._$bit$Id) != 0) {
             throw const CodableException('Duplicate field "id"');
           }
           _$v$Id = _$keyed.readInt();
-          _$seen |= _$TwitterStatusSchema._$flag$Id;
+          _$seen0 |= _$TwitterStatusSchema._$bit$Id;
         case _$TwitterStatusSchema._$key$IdStr:
-          if ((_$seen._value & _$TwitterStatusSchema._$bit$IdStr) != 0) {
+          if ((_$seen0 & _$TwitterStatusSchema._$bit$IdStr) != 0) {
             throw const CodableException('Duplicate field "id_str"');
           }
           _$v$IdStr = _$keyed.readString();
-          _$seen |= _$TwitterStatusSchema._$flag$IdStr;
+          _$seen0 |= _$TwitterStatusSchema._$bit$IdStr;
         case _$TwitterStatusSchema._$key$Text:
-          if ((_$seen._value & _$TwitterStatusSchema._$bit$Text) != 0) {
+          if ((_$seen0 & _$TwitterStatusSchema._$bit$Text) != 0) {
             throw const CodableException('Duplicate field "text"');
           }
           _$v$Text = _$keyed.readString();
-          _$seen |= _$TwitterStatusSchema._$flag$Text;
+          _$seen0 |= _$TwitterStatusSchema._$bit$Text;
         case _$TwitterStatusSchema._$key$Source:
-          if ((_$seen._value & _$TwitterStatusSchema._$bit$Source) != 0) {
+          if ((_$seen0 & _$TwitterStatusSchema._$bit$Source) != 0) {
             throw const CodableException('Duplicate field "source"');
           }
           _$v$Source = _$keyed.readString();
-          _$seen |= _$TwitterStatusSchema._$flag$Source;
+          _$seen0 |= _$TwitterStatusSchema._$bit$Source;
         case _$TwitterStatusSchema._$key$Truncated:
           _$v$Truncated = _$keyed.readBool();
         case _$TwitterStatusSchema._$key$InReplyToStatusId:
@@ -1738,7 +1663,7 @@ final class TwitterStatusCodable implements KeyedCodable<TwitterStatus> {
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$TwitterStatusSchema._$validate(_$seen0);
 
     return TwitterStatus(
       metadata: _$v$Metadata,
@@ -2054,63 +1979,43 @@ extension type const _$TwitterSearchMetadataSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$TwitterSearchMetadataSchema _$none =
-      _$TwitterSearchMetadataSchema(0);
   static const int _$bit$CompletedIn = 1 << 0;
-  static const _$TwitterSearchMetadataSchema _$flag$CompletedIn =
-      _$TwitterSearchMetadataSchema(_$bit$CompletedIn);
   static const int _$bit$MaxId = 1 << 1;
-  static const _$TwitterSearchMetadataSchema _$flag$MaxId =
-      _$TwitterSearchMetadataSchema(_$bit$MaxId);
   static const int _$bit$MaxIdStr = 1 << 2;
-  static const _$TwitterSearchMetadataSchema _$flag$MaxIdStr =
-      _$TwitterSearchMetadataSchema(_$bit$MaxIdStr);
   static const int _$bit$Query = 1 << 3;
-  static const _$TwitterSearchMetadataSchema _$flag$Query =
-      _$TwitterSearchMetadataSchema(_$bit$Query);
   static const int _$bit$Count = 1 << 4;
-  static const _$TwitterSearchMetadataSchema _$flag$Count =
-      _$TwitterSearchMetadataSchema(_$bit$Count);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$TwitterSearchMetadataSchema _$golden =
-      _$TwitterSearchMetadataSchema(
-        _$bit$CompletedIn |
-            _$bit$MaxId |
-            _$bit$MaxIdStr |
-            _$bit$Query |
-            _$bit$Count,
-      );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 =
+      _$bit$CompletedIn |
+      _$bit$MaxId |
+      _$bit$MaxIdStr |
+      _$bit$Query |
+      _$bit$Count;
 
   @pragma('vm:prefer-inline')
-  _$TwitterSearchMetadataSchema operator |(
-    _$TwitterSearchMetadataSchema other,
-  ) => _$TwitterSearchMetadataSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$CompletedIn) == 0) {
+    if ((_$seen0 & _$bit$CompletedIn) == 0) {
       _$missing.add(_$name$CompletedIn);
     }
-    if ((_value & _$bit$MaxId) == 0) {
+    if ((_$seen0 & _$bit$MaxId) == 0) {
       _$missing.add(_$name$MaxId);
     }
-    if ((_value & _$bit$MaxIdStr) == 0) {
+    if ((_$seen0 & _$bit$MaxIdStr) == 0) {
       _$missing.add(_$name$MaxIdStr);
     }
-    if ((_value & _$bit$Query) == 0) {
+    if ((_$seen0 & _$bit$Query) == 0) {
       _$missing.add(_$name$Query);
     }
-    if ((_value & _$bit$Count) == 0) {
+    if ((_$seen0 & _$bit$Count) == 0) {
       _$missing.add(_$name$Count);
     }
     throw CodableException(
@@ -2141,52 +2046,47 @@ final class TwitterSearchMetadataCodable
     int? _$v$Count;
     int _$v$SinceId = 0;
     String _$v$SinceIdStr = '0';
-    var _$seen = _$TwitterSearchMetadataSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(
         _$TwitterSearchMetadataSchema._$keyOptions,
       )) {
         case _$TwitterSearchMetadataSchema._$key$CompletedIn:
-          if ((_$seen._value &
-                  _$TwitterSearchMetadataSchema._$bit$CompletedIn) !=
+          if ((_$seen0 & _$TwitterSearchMetadataSchema._$bit$CompletedIn) !=
               0) {
             throw const CodableException('Duplicate field "completed_in"');
           }
           _$v$CompletedIn = _$keyed.readDouble();
-          _$seen |= _$TwitterSearchMetadataSchema._$flag$CompletedIn;
+          _$seen0 |= _$TwitterSearchMetadataSchema._$bit$CompletedIn;
         case _$TwitterSearchMetadataSchema._$key$MaxId:
-          if ((_$seen._value & _$TwitterSearchMetadataSchema._$bit$MaxId) !=
-              0) {
+          if ((_$seen0 & _$TwitterSearchMetadataSchema._$bit$MaxId) != 0) {
             throw const CodableException('Duplicate field "max_id"');
           }
           _$v$MaxId = _$keyed.readInt();
-          _$seen |= _$TwitterSearchMetadataSchema._$flag$MaxId;
+          _$seen0 |= _$TwitterSearchMetadataSchema._$bit$MaxId;
         case _$TwitterSearchMetadataSchema._$key$MaxIdStr:
-          if ((_$seen._value & _$TwitterSearchMetadataSchema._$bit$MaxIdStr) !=
-              0) {
+          if ((_$seen0 & _$TwitterSearchMetadataSchema._$bit$MaxIdStr) != 0) {
             throw const CodableException('Duplicate field "max_id_str"');
           }
           _$v$MaxIdStr = _$keyed.readString();
-          _$seen |= _$TwitterSearchMetadataSchema._$flag$MaxIdStr;
+          _$seen0 |= _$TwitterSearchMetadataSchema._$bit$MaxIdStr;
         case _$TwitterSearchMetadataSchema._$key$NextResults:
           _$v$NextResults = _$keyed.readString();
         case _$TwitterSearchMetadataSchema._$key$Query:
-          if ((_$seen._value & _$TwitterSearchMetadataSchema._$bit$Query) !=
-              0) {
+          if ((_$seen0 & _$TwitterSearchMetadataSchema._$bit$Query) != 0) {
             throw const CodableException('Duplicate field "query"');
           }
           _$v$Query = _$keyed.readString();
-          _$seen |= _$TwitterSearchMetadataSchema._$flag$Query;
+          _$seen0 |= _$TwitterSearchMetadataSchema._$bit$Query;
         case _$TwitterSearchMetadataSchema._$key$RefreshUrl:
           _$v$RefreshUrl = _$keyed.readString();
         case _$TwitterSearchMetadataSchema._$key$Count:
-          if ((_$seen._value & _$TwitterSearchMetadataSchema._$bit$Count) !=
-              0) {
+          if ((_$seen0 & _$TwitterSearchMetadataSchema._$bit$Count) != 0) {
             throw const CodableException('Duplicate field "count"');
           }
           _$v$Count = _$keyed.readInt();
-          _$seen |= _$TwitterSearchMetadataSchema._$flag$Count;
+          _$seen0 |= _$TwitterSearchMetadataSchema._$bit$Count;
         case _$TwitterSearchMetadataSchema._$key$SinceId:
           _$v$SinceId = _$keyed.readInt();
         case _$TwitterSearchMetadataSchema._$key$SinceIdStr:
@@ -2197,7 +2097,7 @@ final class TwitterSearchMetadataCodable
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$TwitterSearchMetadataSchema._$validate(_$seen0);
 
     return TwitterSearchMetadata(
       completedIn: _$v$CompletedIn!,
@@ -2280,32 +2180,22 @@ extension type const _$TwitterResponseSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$TwitterResponseSchema _$none = _$TwitterResponseSchema(0);
   static const int _$bit$SearchMetadata = 1 << 0;
-  static const _$TwitterResponseSchema _$flag$SearchMetadata =
-      _$TwitterResponseSchema(_$bit$SearchMetadata);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$TwitterResponseSchema _$golden = _$TwitterResponseSchema(
-    _$bit$SearchMetadata,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$SearchMetadata;
 
   @pragma('vm:prefer-inline')
-  _$TwitterResponseSchema operator |(_$TwitterResponseSchema other) =>
-      _$TwitterResponseSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$SearchMetadata) == 0) {
+    if ((_$seen0 & _$bit$SearchMetadata) == 0) {
       _$missing.add(_$name$SearchMetadata);
     }
     throw CodableException(
@@ -2328,7 +2218,7 @@ final class TwitterResponseCodable implements KeyedCodable<TwitterResponse> {
 
     List<TwitterStatus> _$v$Statuses = const [];
     TwitterSearchMetadata? _$v$SearchMetadata;
-    var _$seen = _$TwitterResponseSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$TwitterResponseSchema._$keyOptions)) {
@@ -2337,21 +2227,20 @@ final class TwitterResponseCodable implements KeyedCodable<TwitterResponse> {
             _$keyed.nestedDecoder(),
           );
         case _$TwitterResponseSchema._$key$SearchMetadata:
-          if ((_$seen._value & _$TwitterResponseSchema._$bit$SearchMetadata) !=
-              0) {
+          if ((_$seen0 & _$TwitterResponseSchema._$bit$SearchMetadata) != 0) {
             throw const CodableException('Duplicate field "search_metadata"');
           }
           _$v$SearchMetadata = const TwitterSearchMetadataCodable().decode(
             _$keyed.nestedDecoder(),
           );
-          _$seen |= _$TwitterResponseSchema._$flag$SearchMetadata;
+          _$seen0 |= _$TwitterResponseSchema._$bit$SearchMetadata;
         default:
           _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$TwitterResponseSchema._$validate(_$seen0);
 
     return TwitterResponse(
       statuses: _$v$Statuses,

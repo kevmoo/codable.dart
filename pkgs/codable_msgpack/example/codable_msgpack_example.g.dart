@@ -29,39 +29,26 @@ extension type const _$TelemetryCoordinateSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$TelemetryCoordinateSchema _$none = _$TelemetryCoordinateSchema(
-    0,
-  );
   static const int _$bit$Rack = 1 << 0;
-  static const _$TelemetryCoordinateSchema _$flag$Rack =
-      _$TelemetryCoordinateSchema(_$bit$Rack);
   static const int _$bit$Slot = 1 << 1;
-  static const _$TelemetryCoordinateSchema _$flag$Slot =
-      _$TelemetryCoordinateSchema(_$bit$Slot);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$TelemetryCoordinateSchema _$golden =
-      _$TelemetryCoordinateSchema(_$bit$Rack | _$bit$Slot);
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Rack | _$bit$Slot;
 
   @pragma('vm:prefer-inline')
-  _$TelemetryCoordinateSchema operator |(_$TelemetryCoordinateSchema other) =>
-      _$TelemetryCoordinateSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Rack) == 0) {
+    if ((_$seen0 & _$bit$Rack) == 0) {
       _$missing.add(_$name$Rack);
     }
-    if ((_value & _$bit$Slot) == 0) {
+    if ((_$seen0 & _$bit$Slot) == 0) {
       _$missing.add(_$name$Slot);
     }
     throw CodableException(
@@ -85,31 +72,31 @@ final class TelemetryCoordinateCodable
 
     int? _$v$Rack;
     int? _$v$Slot;
-    var _$seen = _$TelemetryCoordinateSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(
         _$TelemetryCoordinateSchema._$keyOptions,
       )) {
         case _$TelemetryCoordinateSchema._$key$Rack:
-          if ((_$seen._value & _$TelemetryCoordinateSchema._$bit$Rack) != 0) {
+          if ((_$seen0 & _$TelemetryCoordinateSchema._$bit$Rack) != 0) {
             throw const CodableException('Duplicate field "rack"');
           }
           _$v$Rack = _$keyed.readInt();
-          _$seen |= _$TelemetryCoordinateSchema._$flag$Rack;
+          _$seen0 |= _$TelemetryCoordinateSchema._$bit$Rack;
         case _$TelemetryCoordinateSchema._$key$Slot:
-          if ((_$seen._value & _$TelemetryCoordinateSchema._$bit$Slot) != 0) {
+          if ((_$seen0 & _$TelemetryCoordinateSchema._$bit$Slot) != 0) {
             throw const CodableException('Duplicate field "slot"');
           }
           _$v$Slot = _$keyed.readInt();
-          _$seen |= _$TelemetryCoordinateSchema._$flag$Slot;
+          _$seen0 |= _$TelemetryCoordinateSchema._$bit$Slot;
         default:
           _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$TelemetryCoordinateSchema._$validate(_$seen0);
 
     return TelemetryCoordinate(_$v$Rack!, _$v$Slot!);
   }
@@ -154,47 +141,30 @@ extension type const _$TelemetryBatchSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$TelemetryBatchSchema _$none = _$TelemetryBatchSchema(0);
   static const int _$bit$BatchId = 1 << 0;
-  static const _$TelemetryBatchSchema _$flag$BatchId = _$TelemetryBatchSchema(
-    _$bit$BatchId,
-  );
   static const int _$bit$RawSample = 1 << 1;
-  static const _$TelemetryBatchSchema _$flag$RawSample = _$TelemetryBatchSchema(
-    _$bit$RawSample,
-  );
   static const int _$bit$Readings = 1 << 2;
-  static const _$TelemetryBatchSchema _$flag$Readings = _$TelemetryBatchSchema(
-    _$bit$Readings,
-  );
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$TelemetryBatchSchema _$golden = _$TelemetryBatchSchema(
-    _$bit$BatchId | _$bit$RawSample | _$bit$Readings,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$BatchId | _$bit$RawSample | _$bit$Readings;
 
   @pragma('vm:prefer-inline')
-  _$TelemetryBatchSchema operator |(_$TelemetryBatchSchema other) =>
-      _$TelemetryBatchSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$BatchId) == 0) {
+    if ((_$seen0 & _$bit$BatchId) == 0) {
       _$missing.add(_$name$BatchId);
     }
-    if ((_value & _$bit$RawSample) == 0) {
+    if ((_$seen0 & _$bit$RawSample) == 0) {
       _$missing.add(_$name$RawSample);
     }
-    if ((_value & _$bit$Readings) == 0) {
+    if ((_$seen0 & _$bit$Readings) == 0) {
       _$missing.add(_$name$Readings);
     }
     throw CodableException(
@@ -219,28 +189,28 @@ final class TelemetryBatchCodable implements KeyedCodable<TelemetryBatch> {
     Uint8List? _$v$RawSample;
     Float64List? _$v$Readings;
     Map<TelemetryCoordinate, double> _$v$CalibrationOffsets = const {};
-    var _$seen = _$TelemetryBatchSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$TelemetryBatchSchema._$keyOptions)) {
         case _$TelemetryBatchSchema._$key$BatchId:
-          if ((_$seen._value & _$TelemetryBatchSchema._$bit$BatchId) != 0) {
+          if ((_$seen0 & _$TelemetryBatchSchema._$bit$BatchId) != 0) {
             throw const CodableException('Duplicate field "batchId"');
           }
           _$v$BatchId = _$keyed.readInt();
-          _$seen |= _$TelemetryBatchSchema._$flag$BatchId;
+          _$seen0 |= _$TelemetryBatchSchema._$bit$BatchId;
         case _$TelemetryBatchSchema._$key$RawSample:
-          if ((_$seen._value & _$TelemetryBatchSchema._$bit$RawSample) != 0) {
+          if ((_$seen0 & _$TelemetryBatchSchema._$bit$RawSample) != 0) {
             throw const CodableException('Duplicate field "rawSample"');
           }
           _$v$RawSample = _$keyed.readBytes();
-          _$seen |= _$TelemetryBatchSchema._$flag$RawSample;
+          _$seen0 |= _$TelemetryBatchSchema._$bit$RawSample;
         case _$TelemetryBatchSchema._$key$Readings:
-          if ((_$seen._value & _$TelemetryBatchSchema._$bit$Readings) != 0) {
+          if ((_$seen0 & _$TelemetryBatchSchema._$bit$Readings) != 0) {
             throw const CodableException('Duplicate field "readings"');
           }
           _$v$Readings = _$keyed.decodeFloat64List();
-          _$seen |= _$TelemetryBatchSchema._$flag$Readings;
+          _$seen0 |= _$TelemetryBatchSchema._$bit$Readings;
         case _$TelemetryBatchSchema._$key$CalibrationOffsets:
           {
             final _$mDecoder = _$keyed.nestedDecoder().map();
@@ -259,7 +229,7 @@ final class TelemetryBatchCodable implements KeyedCodable<TelemetryBatch> {
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$TelemetryBatchSchema._$validate(_$seen0);
 
     return TelemetryBatch(
       batchId: _$v$BatchId!,

@@ -477,18 +477,6 @@ void _encodeNestedYamlList(int depth, Encoder encoder) {
   _encodeNestedYamlList(depth - 1, encoder.unkeyed(length: 1).nestedEncoder());
 }
 
-int _sumYamlTree(Decoder d) {
-  if (d.peekKind() == ValueKind.list) {
-    var total = 0;
-    final u = d.unkeyed();
-    while (u.moveNext()) {
-      total += _sumYamlTree(u.nestedDecoder());
-    }
-    return total;
-  }
-  return d.singleValue().readInt();
-}
-
 void _registerSecurityAndDiagnosticTests() {
   group('YAML depth limits, alias-bomb budget, and diagnostics', () {
     test(
@@ -498,6 +486,10 @@ void _registerSecurityAndDiagnosticTests() {
     test(
       'blocks exponential Billion Laughs alias bombs on decode and fromNode',
       _testYamlAliasBombBudget,
+    );
+    test(
+      'allows large alias-free YAML decoded via singleValue().decode()',
+      _testYamlLargeAliasFreeSingleValueDecode,
     );
     test(
       'enforces depth limit of 64 on encode in block and flow styles',
@@ -541,13 +533,12 @@ void _testYamlDecodeDepthLimit() {
       .has('message', (e) => e.message)
       .contains('64');
 
-  // Direct fromNode also enforces the depth cap during traversal.
+  // Direct fromNode validates tree depth upfront.
   final deepNode = loadYamlNode(depth65);
-  check(
-    () =>
-        const Decodable.fromFunction(_decodeNestedYamlList)
-            .decode(YamlCodableDecoder.fromNode(deepNode)),
-  ).throws<CodableException>().has('message', (e) => e.message).contains('64');
+  check(() => YamlCodableDecoder.fromNode(deepNode))
+      .throws<YamlCodableException>()
+      .has('message', (e) => e.message)
+      .contains('64');
 }
 
 void _testYamlAliasBombBudget() {
@@ -568,14 +559,52 @@ void _testYamlAliasBombBudget() {
       .contains('alias');
 
   final bombNode = loadYamlNode(bombYaml);
-  check(
-        () => Decodable.fromFunction(
-          (d) => _sumYamlTree(d.mapped().nestedDecoder('a20')),
-        ).decode(YamlCodableDecoder.fromNode(bombNode)),
-      )
-      .throws<CodableException>()
+  check(() => YamlCodableDecoder.fromNode(bombNode))
+      .throws<YamlCodableException>()
       .has('message', (e) => e.message)
       .contains('alias');
+
+  // 3-level scalar-list alias bomb (20,000 expanded scalar visits from ~400 B)
+  // must also be rejected immediately by both decode() and fromNode().
+  final scalarBombYaml =
+      'a0: &a0 [${List<String>.filled(100, '1').join(',')}]\n'
+      'a1: &a1 [${List<String>.filled(10, '*a0').join(',')}]\n'
+      'a2: [${List<String>.filled(20, '*a1').join(',')}]\n';
+  check(
+        () => YamlCodableDecoder.decode<Object?>(
+          scalarBombYaml,
+          Decodable.fromFunction((d) => d.mapped().nestedDecoder('a2')),
+        ),
+      )
+      .throws<YamlCodableException>()
+      .has('message', (e) => e.message)
+      .contains('alias');
+
+  final scalarBombNode = loadYamlNode(scalarBombYaml);
+  check(() => YamlCodableDecoder.fromNode(scalarBombNode))
+      .throws<YamlCodableException>()
+      .has('message', (e) => e.message)
+      .contains('alias');
+}
+
+void _testYamlLargeAliasFreeSingleValueDecode() {
+  const count = 10050;
+  final largeYaml = '[${List<String>.filled(count, '1').join(',')}]\n';
+  final listDecodable = Decodable<List<int>>.fromFunction(
+    (d) => [for (final u = d.unkeyed(); u.moveNext();) u.readInt()],
+  );
+  final result = YamlCodableDecoder.decode<List<int>>(
+    largeYaml,
+    Decodable.fromFunction((d) => d.singleValue().decode(listDecodable)),
+  );
+  check(result.length).equals(count);
+  check(result.first).equals(1);
+  check(result.last).equals(1);
+
+  final fromNodeResult = YamlCodableDecoder.fromNode(loadYamlNode(largeYaml))
+      .singleValue()
+      .decode(listDecodable);
+  check(fromNodeResult.length).equals(count);
 }
 
 void _testYamlEncodeDepthLimit() {
@@ -606,10 +635,11 @@ void _testYamlEncodeDepthLimit() {
 }
 
 void _testYamlContainerActualValueNull() {
-  final cases = <(String, void Function(Decoder))>[
-    ('a: 1\nb: 2\n', (d) => d.singleValue().readInt()),
+  final cases = <(String, String, void Function(Decoder))>[
+    ('a: 1\nb: 2\n', 'YamlMap', (d) => d.singleValue().readInt()),
     (
       'a: {nested: 1}\n',
+      'YamlMap',
       (d) {
         final k = d.keyed();
         k.moveNextKey();
@@ -617,20 +647,21 @@ void _testYamlContainerActualValueNull() {
         k.readNull();
       },
     ),
-    ('[1, 2]\n', (d) => d.singleValue().readNull()),
-    ('[1, 2]\n', (d) => d.keyed()),
-    ('a: 1\n', (d) => d.unkeyed()),
+    ('[1, 2]\n', 'YamlList', (d) => d.singleValue().readNull()),
+    ('[1, 2]\n', 'YamlList', (d) => d.keyed()),
+    ('a: 1\n', 'YamlMap', (d) => d.unkeyed()),
+    ('? [1, 2]\n: 3\n', 'YamlList', (d) => d.keyed().nextKey()),
   ];
-  for (final (yaml, decode) in cases) {
+  for (final (yaml, expectedActualType, decode) in cases) {
     check(
-          () => YamlCodableDecoder.decode<void>(
-            yaml,
-            Decodable.fromFunction(decode),
-          ),
-        )
-        .throws<YamlCodableException>()
-        .has('actualValue', (e) => e.actualValue)
-        .isNull;
+      () =>
+          YamlCodableDecoder.decode<void>(yaml, Decodable.fromFunction(decode)),
+    ).throws<YamlCodableException>().which(
+      .it()
+        ..has('actualValue', (e) => e.actualValue).isNull
+        ..has('message', (e) => e.message).contains('got $expectedActualType')
+        ..has('message', (e) => e.message).not(.it()..contains('got Null')),
+    );
   }
 }
 

@@ -29,33 +29,22 @@ extension type const _$DatabaseConfigSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$DatabaseConfigSchema _$none = _$DatabaseConfigSchema(0);
   static const int _$bit$Host = 1 << 0;
-  static const _$DatabaseConfigSchema _$flag$Host = _$DatabaseConfigSchema(
-    _$bit$Host,
-  );
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$DatabaseConfigSchema _$golden = _$DatabaseConfigSchema(
-    _$bit$Host,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Host;
 
   @pragma('vm:prefer-inline')
-  _$DatabaseConfigSchema operator |(_$DatabaseConfigSchema other) =>
-      _$DatabaseConfigSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Host) == 0) {
+    if ((_$seen0 & _$bit$Host) == 0) {
       _$missing.add(_$name$Host);
     }
     throw CodableException(
@@ -78,16 +67,16 @@ final class DatabaseConfigCodable implements KeyedCodable<DatabaseConfig> {
 
     String? _$v$Host;
     int _$v$Port = 5432;
-    var _$seen = _$DatabaseConfigSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$DatabaseConfigSchema._$keyOptions)) {
         case _$DatabaseConfigSchema._$key$Host:
-          if ((_$seen._value & _$DatabaseConfigSchema._$bit$Host) != 0) {
+          if ((_$seen0 & _$DatabaseConfigSchema._$bit$Host) != 0) {
             throw const CodableException('Duplicate field "host"');
           }
           _$v$Host = _$keyed.readString();
-          _$seen |= _$DatabaseConfigSchema._$flag$Host;
+          _$seen0 |= _$DatabaseConfigSchema._$bit$Host;
         case _$DatabaseConfigSchema._$key$Port:
           _$v$Port = _$keyed.readInt();
         default:
@@ -96,7 +85,7 @@ final class DatabaseConfigCodable implements KeyedCodable<DatabaseConfig> {
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$DatabaseConfigSchema._$validate(_$seen0);
 
     return DatabaseConfig(host: _$v$Host!, port: _$v$Port);
   }
@@ -135,40 +124,26 @@ extension type const _$EndpointRuleSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$EndpointRuleSchema _$none = _$EndpointRuleSchema(0);
   static const int _$bit$Path = 1 << 0;
-  static const _$EndpointRuleSchema _$flag$Path = _$EndpointRuleSchema(
-    _$bit$Path,
-  );
   static const int _$bit$RateLimit = 1 << 1;
-  static const _$EndpointRuleSchema _$flag$RateLimit = _$EndpointRuleSchema(
-    _$bit$RateLimit,
-  );
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$EndpointRuleSchema _$golden = _$EndpointRuleSchema(
-    _$bit$Path | _$bit$RateLimit,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Path | _$bit$RateLimit;
 
   @pragma('vm:prefer-inline')
-  _$EndpointRuleSchema operator |(_$EndpointRuleSchema other) =>
-      _$EndpointRuleSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Path) == 0) {
+    if ((_$seen0 & _$bit$Path) == 0) {
       _$missing.add(_$name$Path);
     }
-    if ((_value & _$bit$RateLimit) == 0) {
+    if ((_$seen0 & _$bit$RateLimit) == 0) {
       _$missing.add(_$name$RateLimit);
     }
     throw CodableException(
@@ -189,29 +164,29 @@ final class EndpointRuleCodable implements KeyedCodable<EndpointRule> {
 
     String? _$v$Path;
     int? _$v$RateLimit;
-    var _$seen = _$EndpointRuleSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$EndpointRuleSchema._$keyOptions)) {
         case _$EndpointRuleSchema._$key$Path:
-          if ((_$seen._value & _$EndpointRuleSchema._$bit$Path) != 0) {
+          if ((_$seen0 & _$EndpointRuleSchema._$bit$Path) != 0) {
             throw const CodableException('Duplicate field "path"');
           }
           _$v$Path = _$keyed.readString();
-          _$seen |= _$EndpointRuleSchema._$flag$Path;
+          _$seen0 |= _$EndpointRuleSchema._$bit$Path;
         case _$EndpointRuleSchema._$key$RateLimit:
-          if ((_$seen._value & _$EndpointRuleSchema._$bit$RateLimit) != 0) {
+          if ((_$seen0 & _$EndpointRuleSchema._$bit$RateLimit) != 0) {
             throw const CodableException('Duplicate field "rateLimit"');
           }
           _$v$RateLimit = _$keyed.readInt();
-          _$seen |= _$EndpointRuleSchema._$flag$RateLimit;
+          _$seen0 |= _$EndpointRuleSchema._$bit$RateLimit;
         default:
           _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$EndpointRuleSchema._$validate(_$seen0);
 
     return EndpointRule(path: _$v$Path!, rateLimit: _$v$RateLimit!);
   }
@@ -262,45 +237,31 @@ extension type const _$ServiceManifestSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$ServiceManifestSchema _$none = _$ServiceManifestSchema(0);
   static const int _$bit$Database = 1 << 0;
-  static const _$ServiceManifestSchema _$flag$Database =
-      _$ServiceManifestSchema(_$bit$Database);
   static const int _$bit$Service = 1 << 1;
-  static const _$ServiceManifestSchema _$flag$Service = _$ServiceManifestSchema(
-    _$bit$Service,
-  );
   static const int _$bit$DeployedAt = 1 << 2;
-  static const _$ServiceManifestSchema _$flag$DeployedAt =
-      _$ServiceManifestSchema(_$bit$DeployedAt);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$ServiceManifestSchema _$golden = _$ServiceManifestSchema(
-    _$bit$Database | _$bit$Service | _$bit$DeployedAt,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 =
+      _$bit$Database | _$bit$Service | _$bit$DeployedAt;
 
   @pragma('vm:prefer-inline')
-  _$ServiceManifestSchema operator |(_$ServiceManifestSchema other) =>
-      _$ServiceManifestSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Database) == 0) {
+    if ((_$seen0 & _$bit$Database) == 0) {
       _$missing.add(_$name$Database);
     }
-    if ((_value & _$bit$Service) == 0) {
+    if ((_$seen0 & _$bit$Service) == 0) {
       _$missing.add(_$name$Service);
     }
-    if ((_value & _$bit$DeployedAt) == 0) {
+    if ((_$seen0 & _$bit$DeployedAt) == 0) {
       _$missing.add(_$name$DeployedAt);
     }
     throw CodableException(
@@ -326,34 +287,34 @@ final class ServiceManifestCodable implements KeyedCodable<ServiceManifest> {
     String? _$v$Service;
     DateTime? _$v$DeployedAt;
     Map<int, String> _$v$StatusLabels = const {};
-    var _$seen = _$ServiceManifestSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$ServiceManifestSchema._$keyOptions)) {
         case _$ServiceManifestSchema._$key$Database:
-          if ((_$seen._value & _$ServiceManifestSchema._$bit$Database) != 0) {
+          if ((_$seen0 & _$ServiceManifestSchema._$bit$Database) != 0) {
             throw const CodableException('Duplicate field "database"');
           }
           _$v$Database = const DatabaseConfigCodable().decode(
             _$keyed.nestedDecoder(),
           );
-          _$seen |= _$ServiceManifestSchema._$flag$Database;
+          _$seen0 |= _$ServiceManifestSchema._$bit$Database;
         case _$ServiceManifestSchema._$key$Endpoints:
           _$v$Endpoints = const EndpointRuleCodable().decodeList(
             _$keyed.nestedDecoder(),
           );
         case _$ServiceManifestSchema._$key$Service:
-          if ((_$seen._value & _$ServiceManifestSchema._$bit$Service) != 0) {
+          if ((_$seen0 & _$ServiceManifestSchema._$bit$Service) != 0) {
             throw const CodableException('Duplicate field "service"');
           }
           _$v$Service = _$keyed.readString();
-          _$seen |= _$ServiceManifestSchema._$flag$Service;
+          _$seen0 |= _$ServiceManifestSchema._$bit$Service;
         case _$ServiceManifestSchema._$key$DeployedAt:
-          if ((_$seen._value & _$ServiceManifestSchema._$bit$DeployedAt) != 0) {
+          if ((_$seen0 & _$ServiceManifestSchema._$bit$DeployedAt) != 0) {
             throw const CodableException('Duplicate field "deployedAt"');
           }
           _$v$DeployedAt = _$keyed.decodeValue(const TomlDateTimeCodec());
-          _$seen |= _$ServiceManifestSchema._$flag$DeployedAt;
+          _$seen0 |= _$ServiceManifestSchema._$bit$DeployedAt;
         case _$ServiceManifestSchema._$key$StatusLabels:
           {
             final _$mDecoder = _$keyed.nestedDecoder().map();
@@ -370,7 +331,7 @@ final class ServiceManifestCodable implements KeyedCodable<ServiceManifest> {
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$ServiceManifestSchema._$validate(_$seen0);
 
     return ServiceManifest(
       database: _$v$Database!,

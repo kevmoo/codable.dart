@@ -29,36 +29,26 @@ extension type const _$GridCoordSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$GridCoordSchema _$none = _$GridCoordSchema(0);
   static const int _$bit$Row = 1 << 0;
-  static const _$GridCoordSchema _$flag$Row = _$GridCoordSchema(_$bit$Row);
   static const int _$bit$Col = 1 << 1;
-  static const _$GridCoordSchema _$flag$Col = _$GridCoordSchema(_$bit$Col);
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$GridCoordSchema _$golden = _$GridCoordSchema(
-    _$bit$Row | _$bit$Col,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$Row | _$bit$Col;
 
   @pragma('vm:prefer-inline')
-  _$GridCoordSchema operator |(_$GridCoordSchema other) =>
-      _$GridCoordSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$Row) == 0) {
+    if ((_$seen0 & _$bit$Row) == 0) {
       _$missing.add(_$name$Row);
     }
-    if ((_value & _$bit$Col) == 0) {
+    if ((_$seen0 & _$bit$Col) == 0) {
       _$missing.add(_$name$Col);
     }
     throw CodableException(
@@ -79,29 +69,29 @@ final class GridCoordCodable implements KeyedCodable<GridCoord> {
 
     int? _$v$Row;
     int? _$v$Col;
-    var _$seen = _$GridCoordSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$GridCoordSchema._$keyOptions)) {
         case _$GridCoordSchema._$key$Row:
-          if ((_$seen._value & _$GridCoordSchema._$bit$Row) != 0) {
+          if ((_$seen0 & _$GridCoordSchema._$bit$Row) != 0) {
             throw const CodableException('Duplicate field "row"');
           }
           _$v$Row = _$keyed.readInt();
-          _$seen |= _$GridCoordSchema._$flag$Row;
+          _$seen0 |= _$GridCoordSchema._$bit$Row;
         case _$GridCoordSchema._$key$Col:
-          if ((_$seen._value & _$GridCoordSchema._$bit$Col) != 0) {
+          if ((_$seen0 & _$GridCoordSchema._$bit$Col) != 0) {
             throw const CodableException('Duplicate field "col"');
           }
           _$v$Col = _$keyed.readInt();
-          _$seen |= _$GridCoordSchema._$flag$Col;
+          _$seen0 |= _$GridCoordSchema._$bit$Col;
         default:
           _$keyed.skipValue();
       }
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$GridCoordSchema._$validate(_$seen0);
 
     return GridCoord(_$v$Row!, _$v$Col!);
   }
@@ -170,33 +160,22 @@ extension type const _$ServiceSpecSchema(int _value) {
   ]);
 
   // Bitmask Flags strictly for Required Fields
-  static const _$ServiceSpecSchema _$none = _$ServiceSpecSchema(0);
   static const int _$bit$ServiceName = 1 << 0;
-  static const _$ServiceSpecSchema _$flag$ServiceName = _$ServiceSpecSchema(
-    _$bit$ServiceName,
-  );
 
-  // Combined Golden Bitmask for fast single-instruction check
-  static const _$ServiceSpecSchema _$golden = _$ServiceSpecSchema(
-    _$bit$ServiceName,
-  );
+  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
+  static const int _$golden0 = _$bit$ServiceName;
 
   @pragma('vm:prefer-inline')
-  _$ServiceSpecSchema operator |(_$ServiceSpecSchema other) =>
-      _$ServiceSpecSchema(_value | other._value);
-
-  /// Validates required fields in 1 CPU test instruction on the fast path.
-  @pragma('vm:prefer-inline')
-  void _$validate() {
-    if ((_value & _$golden._value) != _$golden._value) {
-      _$throwMissingFields();
+  static void _$validate(int _$seen0) {
+    if ((_$seen0 & _$golden0) != _$golden0) {
+      _$throwMissingFields(_$seen0);
     }
   }
 
   /// Out-of-line cold diagnostic reporting
-  Never _$throwMissingFields() {
+  static Never _$throwMissingFields(int _$seen0) {
     final _$missing = <String>[];
-    if ((_value & _$bit$ServiceName) == 0) {
+    if ((_$seen0 & _$bit$ServiceName) == 0) {
       _$missing.add(_$name$ServiceName);
     }
     throw CodableException(
@@ -234,17 +213,17 @@ final class ServiceSpecCodable implements KeyedCodable<ServiceSpec> {
     Map<int, String> _$v$HttpCodes = const {};
     Map<LogLevel, bool> _$v$AlertByLevel = const {};
     Map<GridCoord, String> _$v$ZoneLabels = const {};
-    var _$seen = _$ServiceSpecSchema._$none;
+    var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
       switch (_$keyed.selectKeyIndex(_$ServiceSpecSchema._$keyOptions)) {
         case _$ServiceSpecSchema._$key$ServiceName:
         case _$ServiceSpecSchema._$aliasKey$ServiceNameName:
-          if ((_$seen._value & _$ServiceSpecSchema._$bit$ServiceName) != 0) {
+          if ((_$seen0 & _$ServiceSpecSchema._$bit$ServiceName) != 0) {
             throw const CodableException('Duplicate field "service_name"');
           }
           _$v$ServiceName = _$keyed.readString();
-          _$seen |= _$ServiceSpecSchema._$flag$ServiceName;
+          _$seen0 |= _$ServiceSpecSchema._$bit$ServiceName;
         case _$ServiceSpecSchema._$key$LogLevel:
           final _$enumIndex = _$keyed.selectStringIndex(
             _$ServiceSpecSchema._$enum$LogLevel,
@@ -346,7 +325,7 @@ final class ServiceSpecCodable implements KeyedCodable<ServiceSpec> {
     }
 
     // Inlined fast-path check
-    _$seen._$validate();
+    _$ServiceSpecSchema._$validate(_$seen0);
 
     return ServiceSpec(
       serviceName: _$v$ServiceName!,

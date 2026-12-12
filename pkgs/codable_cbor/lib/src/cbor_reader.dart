@@ -217,11 +217,13 @@ final class CborReader {
     );
   }
 
-  void _require(int count) {
-    if (count < 0 || count > bytes.length - offset) {
+  void _requireAt(int pos, int count) {
+    if (count < 0 || count > bytes.length - pos) {
       fail('Unexpected end of CBOR payload');
     }
   }
+
+  void _require(int count) => _requireAt(offset, count);
 
   int peekByte() {
     _require(1);
@@ -251,29 +253,34 @@ final class CborReader {
     };
   }
 
-  int readArg(int ai) {
-    if (ai < 24) return ai;
-    if (ai == 24) return readByte();
+  (int value, int nextOffset) _peekArg(int ai, int argOffset) {
+    if (ai < 24) return (ai, argOffset);
+    if (ai == 24) {
+      _requireAt(argOffset, 1);
+      return (bytes[argOffset], argOffset + 1);
+    }
     if (ai == 25) {
-      _require(2);
-      final v = _bd.getUint16(offset);
-      offset += 2;
-      return v;
+      _requireAt(argOffset, 2);
+      return (_bd.getUint16(argOffset), argOffset + 2);
     }
     if (ai == 26) {
-      _require(4);
-      final v = _bd.getUint32(offset);
-      offset += 4;
-      return v;
+      _requireAt(argOffset, 4);
+      return (_bd.getUint32(argOffset), argOffset + 4);
     }
-    if (ai == 27) return _readUint64();
+    if (ai == 27) return (_peekUint64At(argOffset), argOffset + 8);
     fail('Invalid CBOR additional info: $ai');
   }
 
-  int _readUint64() {
-    _require(8);
-    final hi = _bd.getUint32(offset);
-    final lo = _bd.getUint32(offset + 4);
+  int readArg(int ai) {
+    final (v, next) = _peekArg(ai, offset);
+    offset = next;
+    return v;
+  }
+
+  int _peekUint64At(int pos) {
+    _requireAt(pos, 8);
+    final hi = _bd.getUint32(pos);
+    final lo = _bd.getUint32(pos + 4);
     if (identical(1.0, 1)) {
       if (hi > cborJsMaxSafeHi) {
         fail('CBOR integer exceeds 53-bit safe integer range on JavaScript');
@@ -281,31 +288,30 @@ final class CborReader {
     } else if (hi >= 0x80000000) {
       fail('CBOR uint64 overflows signed 64-bit int');
     }
-    offset += 8;
     return hi * cborTwoPow32 + lo;
   }
 
-  int readContainerLength(int expectedMajorType) {
-    final saved = offset;
-    try {
-      final ib = readByte();
-      final mt = ib >>> 5;
-      final ai = ib & 0x1f;
-      if (mt != expectedMajorType || ai == 31) {
-        fail('Expected CBOR major type $expectedMajorType, got $mt (ai=$ai)');
-      }
-      final len = readArg(ai);
-      final maxPossible = expectedMajorType == 5
-          ? (bytes.length - offset) ~/ 2
-          : bytes.length - offset;
-      if (len > maxPossible) {
-        fail('Unexpected end of CBOR payload');
-      }
-      return len;
-    } on Object {
-      offset = saved;
-      rethrow;
+  (int len, int dataOffset) _peekContainerLength(int expectedMajorType) {
+    final ib = peekByte();
+    final mt = ib >>> 5;
+    final ai = ib & 0x1f;
+    if (mt != expectedMajorType || ai == 31) {
+      fail('Expected CBOR major type $expectedMajorType, got $mt (ai=$ai)');
     }
+    final (len, dataOffset) = _peekArg(ai, offset + 1);
+    final maxPossible = expectedMajorType == 5
+        ? (bytes.length - dataOffset) ~/ 2
+        : bytes.length - dataOffset;
+    if (len > maxPossible) {
+      fail('Unexpected end of CBOR payload');
+    }
+    return (len, dataOffset);
+  }
+
+  int readContainerLength(int expectedMajorType) {
+    final (len, dataOffset) = _peekContainerLength(expectedMajorType);
+    offset = dataOffset;
+    return len;
   }
 
   void readNull() {
@@ -330,24 +336,23 @@ final class CborReader {
   }
 
   int readInt() {
-    final saved = offset;
-    try {
-      final ib = readByte();
-      final mt = ib >>> 5;
-      final ai = ib & 0x1f;
-      if (mt == 0) return readArg(ai);
-      if (mt == 1) {
-        final arg = readArg(ai);
-        if (identical(1.0, 1) && arg == cborJsMaxSafeInt) {
-          fail('CBOR integer exceeds 53-bit safe integer range on JavaScript');
-        }
-        return -1 - arg;
-      }
-      fail('Expected CBOR integer, got major type $mt');
-    } on Object {
-      offset = saved;
-      rethrow;
+    final ib = peekByte();
+    final mt = ib >>> 5;
+    final ai = ib & 0x1f;
+    if (mt == 0) {
+      final (v, next) = _peekArg(ai, offset + 1);
+      offset = next;
+      return v;
     }
+    if (mt == 1) {
+      final (arg, next) = _peekArg(ai, offset + 1);
+      if (identical(1.0, 1) && arg == cborJsMaxSafeInt) {
+        fail('CBOR integer exceeds 53-bit safe integer range on JavaScript');
+      }
+      offset = next;
+      return -1 - arg;
+    }
+    fail('Expected CBOR integer, got major type $mt');
   }
 
   double readDouble() {
@@ -367,32 +372,27 @@ final class CborReader {
   }
 
   double _readMajor7Float() {
-    final saved = offset;
-    try {
-      final ai = readByte() & 0x1f;
-      if (ai == 25) {
-        _require(2);
-        final half = _bd.getUint16(offset);
-        offset += 2;
-        return _decodeFloat16Bits(half, _scratch);
-      }
-      if (ai == 26) {
-        _require(4);
-        final v = _bd.getFloat32(offset);
-        offset += 4;
-        return v;
-      }
-      if (ai == 27) {
-        _require(8);
-        final v = _bd.getFloat64(offset);
-        offset += 8;
-        return v;
-      }
-      fail('Expected CBOR float, got simple value $ai');
-    } on Object {
-      offset = saved;
-      rethrow;
+    final ai = peekByte() & 0x1f;
+    final dataPos = offset + 1;
+    if (ai == 25) {
+      _requireAt(dataPos, 2);
+      final half = _bd.getUint16(dataPos);
+      offset = dataPos + 2;
+      return _decodeFloat16Bits(half, _scratch);
     }
+    if (ai == 26) {
+      _requireAt(dataPos, 4);
+      final v = _bd.getFloat32(dataPos);
+      offset = dataPos + 4;
+      return v;
+    }
+    if (ai == 27) {
+      _requireAt(dataPos, 8);
+      final v = _bd.getFloat64(dataPos);
+      offset = dataPos + 8;
+      return v;
+    }
+    fail('Expected CBOR float, got simple value $ai');
   }
 
   void _validateUtf8Span(int start, int end) {
@@ -411,65 +411,48 @@ final class CborReader {
     }
   }
 
-  (int start, int end) _readTextStringSpanUnchecked() {
-    final len = readContainerLength(3);
-    final start = offset;
-    final end = start + len;
+  (int start, int end) _peekTextStringSpan() {
+    final (len, start) = _peekContainerLength(3);
+    return (start, start + len);
+  }
+
+  (int start, int end) readTextStringSpan() {
+    final (start, end) = _peekTextStringSpan();
+    _validateUtf8Span(start, end);
     offset = end;
     return (start, end);
   }
 
-  (int start, int end) readTextStringSpan() {
-    final saved = offset;
-    try {
-      final (start, end) = _readTextStringSpanUnchecked();
-      _validateUtf8Span(start, end);
-      return (start, end);
-    } on Object {
-      offset = saved;
-      rethrow;
-    }
-  }
-
   String readString() {
-    final saved = offset;
+    final (start, end) = _peekTextStringSpan();
+    final String value;
     try {
-      final (start, end) = _readTextStringSpanUnchecked();
-      try {
-        return utf8.decode(Uint8List.sublistView(bytes, start, end));
-      } on FormatException catch (e) {
-        fail(
-          'Invalid UTF-8 in CBOR text string: ${e.message}',
-          underlyingError: e,
-        );
-      }
-    } on Object {
-      offset = saved;
-      rethrow;
+      value = utf8.decode(Uint8List.sublistView(bytes, start, end));
+    } on FormatException catch (e) {
+      fail(
+        'Invalid UTF-8 in CBOR text string: ${e.message}',
+        underlyingError: e,
+      );
     }
+    offset = end;
+    return value;
   }
 
   int selectString(KeyOptions options) {
-    final saved = offset;
-    try {
-      final (start, end) = _readTextStringSpanUnchecked();
-      final idx = options
-          .compiled<_CborCompiledKeys>(_CborCompiledKeys.new)
-          .match(bytes, start, end - start);
-      if (idx < 0) _validateUtf8Span(start, end);
-      return idx;
-    } on Object {
-      offset = saved;
-      rethrow;
-    }
+    final (start, end) = _peekTextStringSpan();
+    final idx = options
+        .compiled<_CborCompiledKeys>(_CborCompiledKeys.new)
+        .match(bytes, start, end - start);
+    if (idx < 0) _validateUtf8Span(start, end);
+    offset = end;
+    return idx;
   }
 
   Uint8List readBytes() {
     final ib = peekByte();
     final mt = ib >>> 5;
     if (mt == 2) {
-      final len = readContainerLength(2);
-      final start = offset;
+      final (len, start) = _peekContainerLength(2);
       offset = start + len;
       return Uint8List.sublistView(bytes, start, offset);
     }
