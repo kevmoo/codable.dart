@@ -13,7 +13,7 @@ import 'package:test/test.dart';
 
 part 'contract_bugfixes_test.g.dart';
 
-@Codable()
+@codable
 final class EmptyMarker {
   const EmptyMarker();
 
@@ -24,7 +24,7 @@ final class EmptyMarker {
   int get hashCode => 0;
 }
 
-@Codable()
+@codable
 final class GridCell {
   final int row;
   final int col;
@@ -43,7 +43,7 @@ final class GridCell {
   int get hashCode => Object.hash(row, col, label);
 }
 
-@Codable()
+@codable
 final class GridBoard {
   final List<List<GridCell>> cells;
   final List<List<GridCell>?> nullableRows;
@@ -194,7 +194,7 @@ void _checkBoard(GridBoard decoded) {
 }
 
 void _registerEmptyMarkerAndEmptyKeyOptionsTests() {
-  group('Empty KeyOptions.of(const []) and zero-field @Codable()', () {
+  group('Empty KeyOptions(const []) and zero-field @codable', () {
     test('roundtrips EmptyMarker on {} and {"ignored": [1, 2]} across all JSON modes', () {
       final encoded = JsonCodableEncoder.encode(
         const EmptyMarker(),
@@ -239,8 +239,8 @@ void _registerEmptyMarkerAndEmptyKeyOptionsTests() {
       }
     });
 
-    test('supports direct KeyOptions.of(const []) in selectKeyIndex and selectStringIndex', () {
-      final emptyOpts = KeyOptions.of(const []);
+    test('supports direct KeyOptions(const []) in selectKeyIndex and selectStringIndex', () {
+      final emptyOpts = KeyOptions(const <String>[]);
       final bytes = Uint8List.fromList(
         utf8.encode('{"status": "ok", "count": 42}'),
       );
@@ -258,11 +258,13 @@ void _registerEmptyMarkerAndEmptyKeyOptionsTests() {
       // Also pass ad-hoc empty KeyOptions when keyed() was opened without options
       final unseededKeyed = JsonCodableDecoder.fromBytes(bytes).keyed();
       check(unseededKeyed.moveNextKey()).isTrue;
-      check(unseededKeyed.selectKeyIndex(KeyOptions.of(const []))).equals(-1);
-      check(unseededKeyed.selectStringIndex(KeyOptions.of(const [])))
+      check(unseededKeyed.selectKeyIndex(KeyOptions(const <String>[])))
+          .equals(-1);
+      check(unseededKeyed.selectStringIndex(KeyOptions(const <String>[])))
           .equals(-1);
       check(unseededKeyed.moveNextKey()).isTrue;
-      check(unseededKeyed.selectKeyIndex(KeyOptions.of(const []))).equals(-1);
+      check(unseededKeyed.selectKeyIndex(KeyOptions(const <String>[])))
+          .equals(-1);
       unseededKeyed.skipValue();
       check(unseededKeyed.moveNextKey()).isFalse;
     });
@@ -407,10 +409,9 @@ void _registerStringMapKeyHelperTests() {
     );
 
     test('validates scalars, selectStringIndex, and rejects null/NaN/Infinity/containers', () {
-      final enumOpts = KeyOptions.of(const ['low', 'high']);
+      final enumOpts = KeyOptions(const ['low', 'high']);
       final keyDec = StringMapKeyDecoder(const {'ctx': 1}, formatName: 'TOML');
       check(keyDec.isHumanReadable).isTrue;
-      check(keyDec.payload).isNull;
       check(keyDec.userInfo['ctx']).equals(1);
       check(keyDec.peekKind()).equals(ValueKind.string);
       check(keyDec.isNull()).isFalse;
@@ -563,9 +564,6 @@ final class _StrictListDecoder implements Decoder {
   Map<Object, Object?> get userInfo => const {};
 
   @override
-  Uint8List? get payload => null;
-
-  @override
   ValueKind peekKind() => switch (_value) {
     null => ValueKind.nullValue,
     List() => ValueKind.list,
@@ -594,10 +592,6 @@ final class _StrictListDecoder implements Decoder {
   @override
   SingleValueDecoder singleValue() =>
       _StrictSingleValueDecoder(_value, reportLength: reportLength);
-
-  @override
-  Float64List? decodeUniformDoubleList(List<List<String>> propertyAliases) =>
-      null;
 }
 
 final class _StrictUnkeyedDecoder

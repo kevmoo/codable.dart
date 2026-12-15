@@ -16,9 +16,12 @@ import 'exceptions.dart';
 import 'static_key.dart';
 
 /// Attaches cursor path diagnostics to an unattributed [CodableException]
-/// (such as a generated missing-field, duplicate-field, enum, tuple-length,
-/// `SuperDecodable`, or custom `Decodable` error) when [error] was not
-/// [alreadyAttributed] by the driver.
+/// (such as a generated missing-field, duplicate-field, enum, `SuperDecodable`,
+/// or custom `Decodable` error) when [error] was not [alreadyAttributed] by the
+/// driver.
+///
+/// Delegates to [CodableException.copyWithPath] so format-specific exception
+/// subclasses preserve location metadata such as line, column, or byte spans.
 CodableException enrichCodableException(
   CodableException error, {
   required CodableException? alreadyAttributed,
@@ -30,12 +33,7 @@ CodableException enrichCodableException(
       ? List<Object>.unmodifiable(leafPath())
       : List<Object>.unmodifiable(<Object>[...containerPath(), ...error.path]);
   if (resolved.isEmpty && error.path.isEmpty) return error;
-  return CodableException(
-    error.message,
-    path: resolved,
-    actualValue: error.actualValue,
-    underlyingError: error.underlyingError,
-  );
+  return error.copyWithPath(resolved);
 }
 
 Uint8List _decodeBase64String(String encoded) {
@@ -44,6 +42,7 @@ Uint8List _decodeBase64String(String encoded) {
   } on FormatException catch (e) {
     throw CodableException(
       'Invalid base64 string for bytes: ${e.message}',
+      kind: CodableErrorKind.invalidValue,
       actualValue: encoded,
       underlyingError: e,
     );
@@ -55,6 +54,7 @@ int _readByteElement(UnkeyedDecoder u) {
   if (b < 0 || b > 255) {
     throw CodableException(
       'Expected byte in range 0..255, got $b',
+      kind: CodableErrorKind.invalidValue,
       actualValue: b,
     );
   }
@@ -131,6 +131,31 @@ List<bool> _decodeUnkeyedBoolList(UnkeyedDecoder u) {
   return list;
 }
 
+/// Default implementations for top-level [Decoder] metadata properties.
+///
+/// Drivers only need to implement `peekKind`, `keyed`, `mapped`, `map`,
+/// `unkeyed`, and `singleValue`, overriding `isHumanReadable` or `userInfo` as
+/// needed.
+mixin BaseDecoderMixin implements Decoder {
+  @override
+  bool get isHumanReadable => true;
+
+  @override
+  Map<Object, Object?> get userInfo => const {};
+}
+
+/// Default implementations for top-level [Encoder] metadata properties.
+///
+/// Drivers only need to implement `keyed`, `unkeyed`, `map`, and
+/// `singleValue`, overriding `isHumanReadable` or `userInfo` as needed.
+mixin BaseEncoderMixin implements Encoder {
+  @override
+  bool get isHumanReadable => true;
+
+  @override
+  Map<Object, Object?> get userInfo => const {};
+}
+
 /// Default implementations for [KeyedDecoder] container methods.
 ///
 /// Drivers only need to implement core cursor navigation, `peekKind`, `readNull`,
@@ -139,11 +164,7 @@ List<bool> _decodeUnkeyedBoolList(UnkeyedDecoder u) {
 /// specialized fast paths (such as `selectKeyIndex` or `readBytes`) as needed.
 mixin BaseKeyedDecoderMixin implements KeyedDecoder {
   @override
-  String? peekKey() => null;
-
-  @override
-  int selectKeyIndex(KeyOptions options) =>
-      moveNextKey() ? options.indexOf(nextKey()) : -1;
+  int selectKeyIndex(KeyOptions options) => options.indexOf(nextKey());
 
   @override
   int selectStringIndex(KeyOptions options) => options.indexOf(readString());
@@ -188,20 +209,6 @@ mixin BaseKeyedDecoderMixin implements KeyedDecoder {
   }
 
   @override
-  (int start, int end) readStringSpan() => throw UnsupportedError(
-    'UTF-8 byte spans are not supported by this decoder.',
-  );
-
-  @override
-  (int start, int end)? readNullableStringSpan() {
-    if (isNextNull()) {
-      readNull();
-      return null;
-    }
-    return readStringSpan();
-  }
-
-  @override
   bool? readNullableBool() {
     if (isNextNull()) {
       readNull();
@@ -216,6 +223,7 @@ mixin BaseKeyedDecoderMixin implements KeyedDecoder {
     ValueKind.list => _decodeByteList(nestedDecoder().unkeyed()),
     final kind => throw CodableException(
       'Expected base64 string or byte list, got $kind',
+      kind: CodableErrorKind.typeMismatch,
     ),
   };
 
@@ -399,20 +407,6 @@ mixin BaseUnkeyedDecoderMixin implements UnkeyedDecoder {
   }
 
   @override
-  (int start, int end) readStringSpan() => throw UnsupportedError(
-    'UTF-8 byte spans are not supported by this decoder.',
-  );
-
-  @override
-  (int start, int end)? readNullableStringSpan() {
-    if (isNextNull()) {
-      readNull();
-      return null;
-    }
-    return readStringSpan();
-  }
-
-  @override
   bool? readNullableBool() {
     if (isNextNull()) {
       readNull();
@@ -427,6 +421,7 @@ mixin BaseUnkeyedDecoderMixin implements UnkeyedDecoder {
     ValueKind.list => _decodeByteList(nestedDecoder().unkeyed()),
     final kind => throw CodableException(
       'Expected base64 string or byte list, got $kind',
+      kind: CodableErrorKind.typeMismatch,
     ),
   };
 
@@ -531,20 +526,6 @@ mixin BaseSingleValueDecoderMixin implements SingleValueDecoder {
   }
 
   @override
-  (int start, int end) readStringSpan() => throw UnsupportedError(
-    'UTF-8 byte spans are not supported by this decoder.',
-  );
-
-  @override
-  (int start, int end)? readNullableStringSpan() {
-    if (isNull()) {
-      readNull();
-      return null;
-    }
-    return readStringSpan();
-  }
-
-  @override
   bool? readNullableBool() {
     if (isNull()) {
       readNull();
@@ -559,6 +540,7 @@ mixin BaseSingleValueDecoderMixin implements SingleValueDecoder {
     ValueKind.list => _decodeByteList(nestedDecoder().unkeyed()),
     final kind => throw CodableException(
       'Expected base64 string or byte list, got $kind',
+      kind: CodableErrorKind.typeMismatch,
     ),
   };
 
@@ -810,9 +792,6 @@ final class StringMapKeyDecoder
   bool get isHumanReadable => true;
 
   @override
-  Uint8List? get payload => null;
-
-  @override
   ValueKind peekKind() => ValueKind.string;
 
   @override
@@ -836,10 +815,6 @@ final class StringMapKeyDecoder
   @override
   UnkeyedDecoder unkeyed() =>
       _failKey('$formatName map keys are scalar strings, not arrays');
-
-  @override
-  Float64List? decodeUniformDoubleList(List<List<String>> propertyAliases) =>
-      null;
 
   @override
   bool isNull() => false;
@@ -940,10 +915,9 @@ mixin BaseStringMapKeyEncoderMixin implements Encoder, SingleValueEncoder {
   SingleValueEncoder singleValue() => this;
 
   @override
-  KeyedEncoder keyed({KeyOptions? options, int? length}) =>
-      throw CodableException(
-        '$formatName map keys must be scalar values, not keyed objects',
-      );
+  KeyedEncoder keyed({int? length}) => throw CodableException(
+    '$formatName map keys must be scalar values, not keyed objects',
+  );
 
   @override
   UnkeyedEncoder unkeyed({int? length}) => throw CodableException(

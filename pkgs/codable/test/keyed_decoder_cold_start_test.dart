@@ -61,19 +61,6 @@ void main() {
         keyed.skipValue();
       });
 
-      test('peekKey as the first call leaves the cursor usable', () {
-        // peekKey's return value is deliberately not asserted: the streaming
-        // drivers return null (peek unsupported) while the JS mapped decoder
-        // returns the real key. The contract under test is that calling it
-        // cold opens the object without consuming anything.
-        final keyed = keyedOver('{"a":1}', null);
-
-        keyed.peekKey();
-
-        check(keyed.nextKey()).equals('a');
-        check(keyed.readInt()).equals(1);
-      });
-
       test('warm path is unaffected (control)', () {
         final options = KeyOptions(['a', 'b']);
         final keyed = keyedOver('{"a":1,"b":2}', options);

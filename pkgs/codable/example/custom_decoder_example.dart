@@ -37,7 +37,7 @@ final class DateTimeEpochDecoder implements Codable<DateTime> {
   }
 }
 
-@Codable()
+@codable
 class DateTimeExample {
   @CodableKey(codable: DateTimeEpochDecoder())
   final DateTime when;
@@ -62,7 +62,7 @@ void main() {
   );
   print('ISO timestamp: ${ex2.when}');
 
-  final outBytes = JsonCodableEncoder.toBytes(
+  final outBytes = JsonCodableEncoder.encodeBytes(
     ex1,
     const DateTimeExampleCodable(),
   );

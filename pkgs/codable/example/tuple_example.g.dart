@@ -21,7 +21,7 @@ extension type const _$CoordinatePairSchema(int _value) {
   static const int _$key$Location = 0;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CoordinatePairSchema._$name$Location,
   ]);
 }
@@ -47,12 +47,6 @@ final class CoordinatePairCodable implements KeyedCodable<CoordinatePair> {
             _$v$Location = null;
           } else {
             _$v$Location = _$keyed.decodeFloat64List();
-            if (_$v$Location.length != 2) {
-              throw CodableException(
-                'Expected tuple of length 2 for "location", got ${_$v$Location.length}',
-                actualValue: _$v$Location.length,
-              );
-            }
           }
         default:
           _$keyed.skipValue();

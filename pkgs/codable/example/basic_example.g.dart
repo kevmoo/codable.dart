@@ -33,7 +33,7 @@ extension type const _$PersonSchema(int _value) {
   static const int _$key$Orders = 6;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$PersonSchema._$name$FirstName,
     _$PersonSchema._$name$LastName,
     _$PersonSchema._$name$DateOfBirth,
@@ -73,6 +73,7 @@ extension type const _$PersonSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for Person: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -99,20 +100,29 @@ final class PersonCodable implements KeyedCodable<Person> {
       switch (_$keyed.selectKeyIndex(_$PersonSchema._$keyOptions)) {
         case _$PersonSchema._$key$FirstName:
           if ((_$seen0 & _$PersonSchema._$bit$FirstName) != 0) {
-            throw const CodableException('Duplicate field "firstName"');
+            throw const CodableException(
+              'Duplicate field "firstName"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$FirstName = _$keyed.readString();
           _$seen0 |= _$PersonSchema._$bit$FirstName;
         case _$PersonSchema._$key$LastName:
           if ((_$seen0 & _$PersonSchema._$bit$LastName) != 0) {
-            throw const CodableException('Duplicate field "lastName"');
+            throw const CodableException(
+              'Duplicate field "lastName"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$LastName = _$keyed.readString();
           _$seen0 |= _$PersonSchema._$bit$LastName;
         case _$PersonSchema._$key$DateOfBirth:
         case _$PersonSchema._$aliasKey$DateOfBirthDob:
           if ((_$seen0 & _$PersonSchema._$bit$DateOfBirth) != 0) {
-            throw const CodableException('Duplicate field "date-of-birth"');
+            throw const CodableException(
+              'Duplicate field "date-of-birth"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$DateOfBirth = _$keyed.decodeValue(const DateTimeIsoDecoder());
           _$seen0 |= _$PersonSchema._$bit$DateOfBirth;
@@ -240,7 +250,7 @@ extension type const _$OrderSchema(int _value) {
   static const int _$key$PrepTimeMs = 5;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$OrderSchema._$name$DateUs,
     _$OrderSchema._$name$Count,
     _$OrderSchema._$name$ItemNumber,
@@ -270,6 +280,7 @@ extension type const _$OrderSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for Order: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -296,7 +307,10 @@ final class OrderCodable implements KeyedCodable<Order> {
       switch (_$keyed.selectKeyIndex(_$OrderSchema._$keyOptions)) {
         case _$OrderSchema._$key$DateUs:
           if ((_$seen0 & _$OrderSchema._$bit$DateUs) != 0) {
-            throw const CodableException('Duplicate field "dateUs"');
+            throw const CodableException(
+              'Duplicate field "dateUs"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$DateUs = _$keyed.readInt();
           _$seen0 |= _$OrderSchema._$bit$DateUs;
@@ -445,7 +459,7 @@ extension type const _$ItemSchema(int _value) {
   static const int _$key$IsRushed = 2;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$ItemSchema._$name$Count,
     _$ItemSchema._$name$ItemNumber,
     _$ItemSchema._$name$IsRushed,

@@ -31,130 +31,6 @@ external JSArray<JSAny?> _objectKeys(JSObject object);
 @JS('Object.hasOwn')
 external JSBoolean _objectHasOwn(JSObject object, JSString key);
 
-@JS('Function')
-external JSFunction? _createFunction(JSString arg1, JSString body);
-
-final _extractors = <String, JSFunction>{};
-final _extractorsFailed = <String>{};
-
-JSFunction? _getExtractor(List<List<String>> propertyAliases) {
-  final cacheKey = jsonEncode(propertyAliases);
-  if (_extractorsFailed.contains(cacheKey)) return null;
-  var fn = _extractors[cacheKey];
-  if (fn != null) return fn;
-
-  final kCount = propertyAliases.length;
-  final body = StringBuffer();
-  body.writeln('if (!arr || !arr.length) return new Float64Array(0);');
-  body.writeln('const len = arr.length;');
-  body.writeln('const out = new Float64Array(len * $kCount);');
-  body.writeln('let idx = 0;');
-  body.writeln('for (let i = 0; i < len; i++) {');
-  body.writeln('  const o = arr[i];');
-  body.writeln(
-    '  if (!o || typeof o !== "object" || Array.isArray(o) || '
-    'ArrayBuffer.isView(o)) return null;',
-  );
-  for (var k = 0; k < kCount; k++) {
-    final aliases = propertyAliases[k];
-    final conditions = aliases.map((String a) {
-      final escaped = jsonEncode(a);
-      return 'Object.hasOwn(o, $escaped) ? o[$escaped] : ';
-    }).join();
-    body.writeln('  const v$k = ${conditions}undefined;');
-    body.writeln('  if (typeof v$k !== "number" || isNaN(v$k)) return null;');
-    body.writeln('  out[idx++] = v$k;');
-  }
-  body.writeln('}');
-  body.writeln('return out;');
-
-  try {
-    fn = _createFunction('arr'.toJS, body.toString().toJS);
-    if (fn != null) {
-      _extractors[cacheKey] = fn;
-      return fn;
-    }
-  } catch (_) {
-    _extractorsFailed.add(cacheKey);
-  }
-  return null;
-}
-
-Float64List? _extractUniformFloat64Array(
-  JSAny? val,
-  List<List<String>> propertyAliases, [
-  JsonCodableDecoder? owner,
-  Object? seg1,
-]) {
-  if (val != null) {
-    if (val.isA<JSFloat64Array>()) {
-      return (val as JSFloat64Array).toDart;
-    }
-    if (val.isA<JSArray>()) {
-      final arr = val as JSArray;
-      if (propertyAliases.isEmpty) {
-        return _extractFloat64List(val, owner, seg1);
-      }
-      final fn = _getExtractor(propertyAliases);
-      if (fn != null) {
-        try {
-          final res = fn.callAsFunction(null, arr);
-          if (res != null && res.isA<JSFloat64Array>()) {
-            return (res as JSFloat64Array).toDart;
-          }
-          if (res == null) {
-            return null;
-          }
-        } catch (_) {
-          // CSP or runtime error; fallback to static traversal
-        }
-      }
-      return _extractUniformStaticFallback(arr, propertyAliases);
-    }
-  }
-  return null;
-}
-
-bool _isJsPlainObject(JSAny? val) =>
-    val != null &&
-    val.isA<JSObject>() &&
-    !val.isA<JSArray>() &&
-    !val.isA<JSUint8Array>();
-
-double? _readUniformProperty(JSObject obj, List<String> aliases) {
-  for (final alias in aliases) {
-    final jsKey = alias.toJS;
-    if (_objectHasOwn(obj, jsKey).toDart) {
-      final propVal = obj.getProperty<JSAny?>(jsKey);
-      if (propVal == null || !propVal.isA<JSNumber>()) return null;
-      final numVal = (propVal as JSNumber).toDartDouble;
-      return numVal.isNaN ? null : numVal;
-    }
-  }
-  return null;
-}
-
-Float64List? _extractUniformStaticFallback(
-  JSArray arr,
-  List<List<String>> propertyAliases,
-) {
-  final len = arr.length;
-  final kCount = propertyAliases.length;
-  final out = Float64List(len * kCount);
-  var idx = 0;
-  for (var i = 0; i < len; i++) {
-    final elem = arr.getProperty<JSAny?>(i.toJS);
-    if (!_isJsPlainObject(elem)) return null;
-    final obj = elem as JSObject;
-    for (var k = 0; k < kCount; k++) {
-      final numVal = _readUniformProperty(obj, propertyAliases[k]);
-      if (numVal == null) return null;
-      out[idx++] = numVal;
-    }
-  }
-  return out;
-}
-
 extension type JSTextDecoderOptions._(JSObject _) implements JSObject {
   external factory JSTextDecoderOptions({bool fatal, bool ignoreBOM});
 }
@@ -293,12 +169,7 @@ Uint8List _decodeJsBase64(
     final path = owner != null
         ? List<Object>.unmodifiable(owner._buildJsPath(seg1))
         : const <Object>[];
-    final enriched = CodableException(
-      e.message,
-      path: path,
-      actualValue: e.actualValue,
-      underlyingError: e.underlyingError,
-    );
+    final enriched = e.copyWithPath(path);
     owner?._recordJsError(enriched);
     throw enriched;
   }
@@ -315,7 +186,17 @@ Uint8List _extractByteArray(
     final e = arr.getProperty<JSAny?>(i.toJS);
     final asInt = _tryJsInt(e);
     if (asInt == null || asInt < 0 || asInt > 255) {
-      _throwJsExpected('byte 0..255 in list', e, owner, seg1, i);
+      _throwJsMismatch(
+        'Expected byte 0..255 in list, found ${_describeJsValue(e)}',
+        e,
+        owner,
+        seg1,
+        i,
+        _noOverrideSentinel,
+        asInt != null
+            ? CodableErrorKind.invalidValue
+            : CodableErrorKind.typeMismatch,
+      );
     }
     out[i] = asInt;
   }
@@ -336,36 +217,12 @@ num _jsNumberToNum(JSNumber n) {
 int? _tryJsInt(JSAny? val) {
   if (val != null && val.isA<JSNumber>()) {
     final d = (val as JSNumber).toDartDouble;
-    if (d.isFinite && d.truncateToDouble() == d) {
+    if (d.isFinite &&
+        d.truncateToDouble() == d &&
+        d >= -9007199254740991.0 &&
+        d <= 9007199254740991.0) {
       return d.toInt();
     }
-  }
-  return null;
-}
-
-Object? _jsToDart(JSAny? value) {
-  if (value == null) return null;
-  if (value.isA<JSString>()) return (value as JSString).toDart;
-  if (value.isA<JSNumber>()) return _jsNumberToNum(value as JSNumber);
-  if (value.isA<JSBoolean>()) return (value as JSBoolean).toDart;
-  if (value.isA<JSUint8Array>()) return (value as JSUint8Array).toDart;
-  if (value.isA<JSFloat64Array>()) return (value as JSFloat64Array).toDart;
-  if (value.isA<JSArray>()) {
-    final arr = value as JSArray;
-    final list = <Object?>[];
-    for (var i = 0; i < arr.length; i++) {
-      list.add(_jsToDart(arr.getProperty<JSAny?>(i.toJS)));
-    }
-    return list;
-  }
-  if (value.isA<JSObject>()) {
-    final obj = value as JSObject;
-    final map = <String, Object?>{};
-    final keys = _getKeys(obj);
-    for (final key in keys) {
-      map[key] = _jsToDart(obj.getProperty<JSAny?>(key.toJS));
-    }
-    return map;
   }
   return null;
 }
@@ -399,6 +256,7 @@ Never _throwJsMismatch(
   Object? seg1,
   Object? seg2,
   Object? overrideActualValue = _noOverrideSentinel,
+  CodableErrorKind kind = CodableErrorKind.typeMismatch,
 ]) {
   final path = owner != null
       ? List<Object>.unmodifiable(owner._buildJsPath(seg1, seg2))
@@ -406,7 +264,12 @@ Never _throwJsMismatch(
   final actual = identical(overrideActualValue, _noOverrideSentinel)
       ? _jsDiagnosticScalar(val)
       : overrideActualValue;
-  final ex = CodableException(message, path: path, actualValue: actual);
+  final ex = CodableException(
+    message,
+    kind: kind,
+    path: path,
+    actualValue: actual,
+  );
   owner?._recordJsError(ex);
   throw ex;
 }
@@ -472,7 +335,6 @@ List<T> _decodeJsModelList<T>(
     for (var i = 0; i < arr.length; i++) {
       final child = JsonCodableDecoder._(
         arr.getProperty<JSAny?>(i.toJS),
-        null,
         userInfo: userInfo,
         origin: origin,
         parent: parentDecoder,
@@ -577,21 +439,20 @@ List<bool> _extractBoolList(
   _throwJsExpected('List', val, owner, seg1);
 }
 
-/// Concrete high-performance JS object-tree JSON decoder connecting
-/// `package:codable` contracts directly to browser engine `JSON.parse` and
-/// native JavaScript objects.
+/// High-performance JSON [Decoder] for `package:codable` on Web targets.
 ///
-/// NOTE: Because `JSON.parse` uses IEEE-754 64-bit floating-point numbers on
-/// Web targets, integers outside the safe integer range
-/// $[-2^{53}+1, 2^{53}-1]$ ($[-9007199254740991, 9007199254740991]$) are
-/// subject to standard JavaScript precision limits. On standalone Wasm or
-/// Native targets, [JsonCodableDecoder] streams directly via [JsonTokenReader]
-/// with full 64-bit integer precision.
+/// **JavaScript (`dart2js`) Integer Semantics**: Because `JSON.parse` parses
+/// numbers as IEEE-754 doubles on JS targets, integers outside the 53-bit safe
+/// range (`-(2^53 - 1)` to `2^53 - 1`, i.e. `-9007199254740991` to
+/// `9007199254740991`) throw [CodableException] in `readInt()`, and
+/// integer-valued floats such as `1.0` decode as `int` on JS. Native VM and
+/// `dart2wasm` targets stream UTF-8 directly with full 64-bit integer
+/// precision.
 final class JsonCodableDecoder implements Decoder {
   final JSAny? _decoded;
   final JsonTokenReader? _reader;
-  final Uint8List? _bytes;
   final StreamingPathTracker? _streamingTracker;
+  final StreamingDepthState? _depthState;
   final JsonCodableDecoder? _origin;
   final JsonCodableDecoder? _parent;
   final Object? _segment1;
@@ -601,41 +462,28 @@ final class JsonCodableDecoder implements Decoder {
   bool _hasActiveJsLeaf = false;
   Object? _activeJsLeaf;
   CodableException? _attributedJsError;
-  bool _payloadEscaped = false;
-  JsonTokenReader? _cachedFallbackReader;
   @override
   final Map<Object, Object?> userInfo;
 
   JsonCodableDecoder._(
-    this._decoded,
-    this._bytes, {
+    this._decoded, {
     this.userInfo = const {},
     this._origin,
     this._parent,
     this._segment1,
     this._segment2,
   }) : _reader = null,
-       _streamingTracker = null;
-
-  JsonCodableDecoder.fromReader(
-    JsonTokenReader reader, {
-    this.userInfo = const {},
-  }) : _bytes = null,
-       _decoded = null,
-       _reader = reader,
        _streamingTracker = null,
-       _origin = null,
-       _parent = null,
-       _segment1 = null,
-       _segment2 = null;
+       _depthState = null;
 
   JsonCodableDecoder._fromReaderAtStart(
     JsonTokenReader reader,
-    this._bytes, {
+    StreamingDepthState depthState, {
     this.userInfo = const {},
     this._streamingTracker,
   }) : _decoded = null,
        _reader = reader,
+       _depthState = depthState,
        _origin = null,
        _parent = null,
        _segment1 = null,
@@ -716,12 +564,12 @@ final class JsonCodableDecoder implements Decoder {
     if (_isWasm && userInfo[#forceJsDom] != true) {
       return JsonCodableDecoder._fromReaderAtStart(
         JsonTokenReader.fromBytes(bytes),
-        bytes,
+        StreamingDepthState(),
         userInfo: userInfo,
       );
     }
     final decoded = _decodeAndParseJsJsonBytes(bytes);
-    return JsonCodableDecoder._(decoded, bytes, userInfo: userInfo);
+    return JsonCodableDecoder._(decoded, userInfo: userInfo);
   }
 
   factory JsonCodableDecoder.fromString(
@@ -733,7 +581,7 @@ final class JsonCodableDecoder implements Decoder {
       return JsonCodableDecoder.fromBytes(bytes, userInfo: userInfo);
     }
     final decoded = _parseJsJson(text.toJS, text);
-    return JsonCodableDecoder._(decoded, null, userInfo: userInfo);
+    return JsonCodableDecoder._(decoded, userInfo: userInfo);
   }
 
   static JsonCodableDecoder _createDecodeInstanceFromBytes(
@@ -741,15 +589,16 @@ final class JsonCodableDecoder implements Decoder {
     Map<Object, Object?> userInfo,
   ) {
     if (_isWasm && userInfo[#forceJsDom] != true) {
+      final tracker = StreamingPathTracker.acquire(bytes);
       return JsonCodableDecoder._fromReaderAtStart(
         JsonTokenReader.fromBytes(bytes),
-        bytes,
+        tracker,
         userInfo: userInfo,
-        streamingTracker: StreamingPathTracker.acquire(bytes),
+        streamingTracker: tracker,
       );
     }
     final decoded = _decodeAndParseJsJsonBytes(bytes);
-    return JsonCodableDecoder._(decoded, bytes, userInfo: userInfo);
+    return JsonCodableDecoder._(decoded, userInfo: userInfo);
   }
 
   static JsonCodableDecoder _createDecodeInstanceFromString(
@@ -761,7 +610,7 @@ final class JsonCodableDecoder implements Decoder {
       return _createDecodeInstanceFromBytes(bytes, userInfo);
     }
     final decoded = _parseJsJson(text.toJS, text);
-    return JsonCodableDecoder._(decoded, null, userInfo: userInfo);
+    return JsonCodableDecoder._(decoded, userInfo: userInfo);
   }
 
   static T _runDecode<T>(JsonCodableDecoder decoder, Decodable<T> decodable) {
@@ -815,21 +664,8 @@ final class JsonCodableDecoder implements Decoder {
     return ChunkedCodableDecoderSink<T>(sink, (bytes) {
       final decoder = _createDecodeInstanceFromBytes(bytes, userInfo);
       final value = _runDecode(decoder, decodable);
-      return (value, canPool: !decoder._payloadEscaped);
+      return (value, canPool: true);
     });
-  }
-
-  JsonTokenReader get reader {
-    _payloadEscaped = true;
-    if (_reader != null) return _reader;
-    final cached = _cachedFallbackReader;
-    if (cached != null) return cached;
-    final bytes =
-        _bytes ??
-        Uint8List.fromList(utf8.encode(jsonEncode(_jsToDart(_decoded))));
-    final fallback = JsonTokenReader.fromBytes(bytes);
-    _cachedFallbackReader = fallback;
-    return fallback;
   }
 
   @override
@@ -868,6 +704,7 @@ final class JsonCodableDecoder implements Decoder {
       return StreamingKeyedDecoder(
         _reader,
         this,
+        _depthState!,
         options: options,
         tracker: _streamingTracker,
       );
@@ -913,7 +750,7 @@ final class JsonCodableDecoder implements Decoder {
           errorState: state,
         );
       }
-      return StreamingMapDecoder(reader, this, _streamingTracker);
+      return StreamingMapDecoder(reader, this, _depthState!, _streamingTracker);
     }
     _setJsContainer();
     return _JsonCodableJsMapDecoder(this, _requireJsObject('map'));
@@ -934,7 +771,12 @@ final class JsonCodableDecoder implements Decoder {
           errorState: state,
         ).unkeyed();
       }
-      return StreamingUnkeyedDecoder(_reader, this, _streamingTracker);
+      return StreamingUnkeyedDecoder(
+        _reader,
+        this,
+        _depthState!,
+        _streamingTracker,
+      );
     }
     _setJsContainer();
     return _JsonCodableUnkeyedDecoder(
@@ -963,31 +805,6 @@ final class JsonCodableDecoder implements Decoder {
     }
     _setJsContainer();
     return _JsonCodableSingleValueDecoder(this, _decoded);
-  }
-
-  @override
-  Uint8List? get payload {
-    if (_reader == null || hasStreamingBufferedObject(this)) {
-      return null;
-    }
-    _payloadEscaped = true;
-    return _bytes ?? _reader.bytes;
-  }
-
-  @override
-  Float64List? decodeUniformDoubleList(List<List<String>> propertyAliases) {
-    if (_reader != null) {
-      return streaming_driver.decodeUniformDoubleListFromReader(
-        _reader,
-        propertyAliases,
-        _streamingTracker,
-      );
-    }
-    final target = _decoded;
-    if (target != null && target.isA<JSArray>()) {
-      return _extractUniformFloat64Array(target, propertyAliases, this);
-    }
-    return null;
   }
 }
 
@@ -1023,17 +840,6 @@ mixin _JsSequentialDecoderMixin {
       _throwJsExpected('null', v, _rootDecoder, _currentJsSegment());
     }
     _commitJsValue();
-  }
-
-  (int start, int end) readStringSpan() =>
-      throw UnsupportedError('String spans not supported on JS backend');
-
-  (int start, int end)? readNullableStringSpan() {
-    if (isNextNull()) {
-      readNull();
-      return null;
-    }
-    return readStringSpan();
   }
 
   @pragma('dart2js:prefer-inline')
@@ -1197,7 +1003,6 @@ mixin _JsSequentialDecoderMixin {
   JsonCodableDecoder _createChildJsDecoder(JSAny? value, Object? seg) {
     final child = JsonCodableDecoder._(
       value,
-      null,
       userInfo: _rootDecoder.userInfo,
       origin: _rootDecoder._rootOrigin,
       parent: _rootDecoder,
@@ -1339,9 +1144,6 @@ final class _JsonCodableMappedKeyedDecoder
     if (!moveNextKey()) _throwNoMoreKeys();
     return _activeKey!;
   }
-
-  @override
-  String? peekKey() => moveNextKey() ? _activeKey : null;
 
   @override
   @pragma('dart2js:prefer-inline')
@@ -1542,7 +1344,6 @@ final class _JsonCodableMappedDecoder implements MappedDecoder {
     final v = _requireProp(key);
     final child = JsonCodableDecoder._(
       v,
-      null,
       userInfo: _rootDecoder.userInfo,
       origin: _rootDecoder._rootOrigin,
       parent: _rootDecoder,
@@ -1616,12 +1417,7 @@ final class _JsonCodableJsMapDecoder implements MapDecoder {
     final path = List<Object>.unmodifiable(
       _rootDecoder._buildJsPath(_currentKey),
     );
-    final enriched = CodableException(
-      e.message,
-      path: path,
-      actualValue: e.actualValue,
-      underlyingError: e.underlyingError,
-    );
+    final enriched = e.copyWithPath(path);
     _rootDecoder._recordJsError(enriched);
     return enriched;
   }
@@ -1690,7 +1486,6 @@ final class _JsonCodableJsMapValueDecoder
   JsonCodableDecoder _entryContainerDecoder() {
     final child = JsonCodableDecoder._(
       _val,
-      null,
       userInfo: _rootDecoder.userInfo,
       origin: _rootDecoder._rootOrigin,
       parent: _rootDecoder,
@@ -1705,9 +1500,6 @@ final class _JsonCodableJsMapValueDecoder
 
   @override
   Map<Object, Object?> get userInfo => _rootDecoder.userInfo;
-
-  @override
-  Uint8List? get payload => null;
 
   @override
   @pragma('dart2js:prefer-inline')
@@ -1742,20 +1534,6 @@ final class _JsonCodableJsMapValueDecoder
     _entryContainerDecoder(),
     _requireJsArrayValue(_val, 'unkeyed', _rootDecoder, _entryKey),
   );
-
-  @override
-  Float64List? decodeUniformDoubleList(List<List<String>> propertyAliases) {
-    final target = _val;
-    if (target != null && target.isA<JSArray>()) {
-      return _extractUniformFloat64Array(
-        target,
-        propertyAliases,
-        _rootDecoder,
-        _entryKey,
-      );
-    }
-    return null;
-  }
 
   @override
   @pragma('dart2js:prefer-inline')
@@ -1967,7 +1745,11 @@ void _setJsProperty(JSObject obj, String key, JSAny? value) {
 @pragma('wasm:prefer-inline')
 JSNumber _finiteDoubleToJs(double value) {
   if (!value.isFinite) {
-    throw UnsupportedError('NaN and Infinity are not supported in JSON');
+    throw CodableException(
+      'NaN and Infinity are not supported in JSON',
+      kind: CodableErrorKind.invalidValue,
+      actualValue: value,
+    );
   }
   return value.toJS;
 }
@@ -1985,7 +1767,7 @@ final class JsonCodableEncoder implements Encoder {
   @override
   final Map<Object, Object?> userInfo;
 
-  JsonCodableEncoder({this.userInfo = const {}})
+  JsonCodableEncoder._({this.userInfo = const {}})
     : _parentRoot = null,
       _onRoot = null;
 
@@ -2032,28 +1814,28 @@ final class JsonCodableEncoder implements Encoder {
         userInfo: userInfo,
       );
     }
-    final encoder = JsonCodableEncoder(userInfo: userInfo);
+    final encoder = JsonCodableEncoder._(userInfo: userInfo);
     encodable.encode(value, encoder);
     encoder._validateComplete();
     return _jsonStringify(encoder._root).toDart;
   }
 
   /// Encodes [value] to a newly allocated UTF-8 byte buffer using [encodable].
-  static Uint8List toBytes<T>(
+  static Uint8List encodeBytes<T>(
     T value,
     Encodable<T> encodable, {
     Map<Object, Object?> userInfo = const {},
     int? capacityHint,
   }) {
     if (_isWasm && userInfo[#forceJsDom] != true) {
-      return streaming_driver.JsonCodableEncoder.toBytes(
+      return streaming_driver.JsonCodableEncoder.encodeBytes(
         value,
         encodable,
         userInfo: userInfo,
         capacityHint: capacityHint,
       );
     }
-    final encoder = JsonCodableEncoder(userInfo: userInfo);
+    final encoder = JsonCodableEncoder._(userInfo: userInfo);
     encodable.encode(value, encoder);
     encoder._validateComplete();
     final jsString = _jsonStringify(encoder._root);
@@ -2061,7 +1843,7 @@ final class JsonCodableEncoder implements Encoder {
     return jsBytes.toDart;
   }
 
-  /// Encodes [value] directly into [sink] using a chunked [JsonTokenWriter].
+  /// Encodes [value] directly as UTF-8 JSON bytes into [sink] using [encodable].
   static void toSink<T>(
     BytesBuilder sink,
     T value,
@@ -2076,8 +1858,8 @@ final class JsonCodableEncoder implements Encoder {
     );
   }
 
-  /// Starts a chunked conversion that streams encoded UTF-8 byte chunks
-  /// directly to [sink] via [JsonTokenWriter.toSink].
+  /// Starts a chunked conversion that streams encoded UTF-8 JSON byte chunks
+  /// directly to [sink].
   static ChunkedConversionSink<T> startChunkedConversion<T>(
     Sink<List<int>> sink,
     Encodable<T> encodable, {
@@ -2091,7 +1873,7 @@ final class JsonCodableEncoder implements Encoder {
   }
 
   @override
-  KeyedEncoder keyed({KeyOptions? options, int? length}) {
+  KeyedEncoder keyed({int? length}) {
     final obj = JSObject();
     _setRoot(obj);
     return _JsonCodableJsKeyedEncoder(this, obj);
@@ -2368,7 +2150,7 @@ final class _JsonCodableJsMapValueEncoder
   @override
   @pragma('dart2js:prefer-inline')
   @pragma('wasm:prefer-inline')
-  KeyedEncoder keyed({KeyOptions? options, int? length}) {
+  KeyedEncoder keyed({int? length}) {
     final obj = JSObject();
     _writeValue(obj);
     return _JsonCodableJsKeyedEncoder(_rootEncoder, obj);

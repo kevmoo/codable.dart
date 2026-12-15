@@ -22,193 +22,270 @@ void main() {
 
 void _registerWasmAndCrossPlatformEncoderTests() {
   group('JsonCodableEncoder numeric fidelity & non-finite rejection', () {
-    test('preserves 64-bit int precision on VM and dart2wasm', () {
-      if (identical(1.0, 1)) return;
-      const twoPow32 = 0x100000000;
-      final twoPow53Plus1 = 0x200000 * twoPow32 + 1;
-      final maxInt64 = 0x7fffffff * twoPow32 + 0xffffffff;
-      final minInt64 = -maxInt64 - 1;
-      final values = <int>[twoPow53Plus1, -twoPow53Plus1, maxInt64, minInt64];
-
-      final intListCodec = Codable<List<int>>.fromFunctions(
-        decode: (d) {
-          final k = d.keyed();
-          check(k.moveNextKey()).isTrue;
-          check(k.nextKey()).equals('nums');
-          return k.decodeIntList();
-        },
-        encode: (list, e) => e.keyed(length: 1).encodeIntList('nums', list),
-      );
-
-      final text = JsonCodableEncoder.encode(values, intListCodec);
-      check(text).contains('9007199254740993');
-      check(text).contains('-9007199254740993');
-      check(text).contains('9223372036854775807');
-      check(text).contains('-9223372036854775808');
-
-      final fromStr = intListCodec.decode(JsonCodableDecoder.fromString(text));
-      check(fromStr).deepEquals(values);
-
-      final bytes = JsonCodableEncoder.toBytes(values, intListCodec);
-      final fromBytes = intListCodec.decode(
-        JsonCodableDecoder.fromBytes(bytes),
-      );
-      check(fromBytes).deepEquals(values);
-    });
-
-    test('preserves -0.0 and integral doubles on streaming/Wasm/VM', () {
-      final doubles = <double>[-0.0, 0.0, 1.0, -42.0, 3.25];
-      final doubleListCodec = Codable<List<double>>.fromFunctions(
-        decode: (d) => [
-          for (final u = d.unkeyed(); u.moveNext();) u.readDouble(),
-        ],
-        encode: (list, e) {
-          final u = e.unkeyed(length: list.length);
-          for (final item in list) {
-            u.encodeDouble(item);
-          }
-        },
-      );
-
-      final streamText = streaming.JsonCodableEncoder.encode(
-        doubles,
-        doubleListCodec,
-      );
-      check(streamText).equals('[-0.0,0.0,1.0,-42.0,3.25]');
-      final streamBytes = streaming.JsonCodableEncoder.toBytes(
-        doubles,
-        doubleListCodec,
-      );
-      check(utf8.decode(streamBytes)).equals('[-0.0,0.0,1.0,-42.0,3.25]');
-
-      final text = JsonCodableEncoder.encode(doubles, doubleListCodec);
-      final bytes = JsonCodableEncoder.toBytes(doubles, doubleListCodec);
-      if (!identical(1.0, 1)) {
-        check(text).equals('[-0.0,0.0,1.0,-42.0,3.25]');
-        check(utf8.decode(bytes)).equals('[-0.0,0.0,1.0,-42.0,3.25]');
-        final parsed = doubleListCodec.decode(
-          JsonCodableDecoder.fromBytes(bytes),
-        );
-        check(parsed[0].isNegative).isTrue;
-        check(parsed[1].isNegative).isFalse;
-        check(parsed[2]).equals(1.0);
-        check(parsed[3]).equals(-42.0);
-        check(parsed[4]).equals(3.25);
-      } else {
-        final parsed = doubleListCodec.decode(
-          JsonCodableDecoder.fromBytes(bytes),
-        );
-        check(parsed[2]).equals(1.0);
-        check(parsed[3]).equals(-42.0);
-        check(parsed[4]).equals(3.25);
-      }
-    });
-
-    test('rejects NaN and infinities across all encoder containers', () {
-      for (final bad in <double>[
-        double.nan,
-        double.infinity,
-        double.negativeInfinity,
-      ]) {
-        for (final userInfo in const <Map<Object, Object?>>[
-          {},
-          {#forceJsDom: true},
-        ]) {
-          check(
-            () => JsonCodableEncoder.encode<double>(
-              bad,
-              Encodable.fromFunction((v, e) => e.singleValue().encodeDouble(v)),
-              userInfo: userInfo,
-            ),
-          ).throws<UnsupportedError>();
-
-          check(
-            () => JsonCodableEncoder.toBytes<double>(
-              bad,
-              Encodable.fromFunction(
-                (v, e) => e.singleValue().encodeNullableDouble(v),
-              ),
-              userInfo: userInfo,
-            ),
-          ).throws<UnsupportedError>();
-
-          check(
-            () => JsonCodableEncoder.encode<double>(
-              bad,
-              Encodable.fromFunction(
-                (v, e) => e.keyed(length: 1).encodeDouble('x', v),
-              ),
-              userInfo: userInfo,
-            ),
-          ).throws<UnsupportedError>();
-
-          check(
-            () => JsonCodableEncoder.encode<double>(
-              bad,
-              Encodable.fromFunction(
-                (v, e) => e.keyed(length: 1).encodeNullableDouble('x', v),
-              ),
-              userInfo: userInfo,
-            ),
-          ).throws<UnsupportedError>();
-
-          check(
-            () => JsonCodableEncoder.encode<double>(
-              bad,
-              Encodable.fromFunction(
-                (v, e) => e.keyed(length: 1).encodeDoubleList('x', [1.0, v]),
-              ),
-              userInfo: userInfo,
-            ),
-          ).throws<UnsupportedError>();
-
-          check(
-            () => JsonCodableEncoder.encode<double>(
-              bad,
-              Encodable.fromFunction(
-                (v, e) => e.unkeyed(length: 1).encodeDouble(v),
-              ),
-              userInfo: userInfo,
-            ),
-          ).throws<UnsupportedError>();
-
-          check(
-            () => JsonCodableEncoder.encode<double>(
-              bad,
-              Encodable.fromFunction(
-                (v, e) => e.unkeyed(length: 1).encodeNullableDouble(v),
-              ),
-              userInfo: userInfo,
-            ),
-          ).throws<UnsupportedError>();
-
-          check(
-            () => JsonCodableEncoder.encode<double>(
-              bad,
-              Encodable.fromFunction((v, e) {
-                final m = e.map(length: 1);
-                m.keyEncoder().singleValue().encodeString('k');
-                m.valueEncoder().singleValue().encodeDouble(v);
-              }),
-              userInfo: userInfo,
-            ),
-          ).throws<UnsupportedError>();
-
-          check(
-            () => JsonCodableEncoder.encode<double>(
-              bad,
-              Encodable.fromFunction((v, e) {
-                final m = e.map(length: 1);
-                m.keyEncoder().singleValue().encodeString('k');
-                m.valueEncoder().singleValue().encodeNullableDouble(v);
-              }),
-              userInfo: userInfo,
-            ),
-          ).throws<UnsupportedError>();
-        }
-      }
-    });
+    test('preserves 64-bit int precision on VM and dart2wasm', _testInt64);
+    test(
+      'enforces 53-bit safe integer range on JS DOM decoder',
+      _testJsSafeIntRange,
+    );
+    test(
+      'preserves -0.0 and integral doubles on streaming/Wasm/VM',
+      _testNegZeroAndDoubles,
+    );
+    test(
+      'rejects NaN and infinities across all encoder containers',
+      _testNonFiniteDoubles,
+    );
   });
+}
+
+void _testInt64() {
+  if (identical(1.0, 1)) return;
+  const twoPow32 = 0x100000000;
+  final twoPow53Plus1 = 0x200000 * twoPow32 + 1;
+  final maxInt64 = 0x7fffffff * twoPow32 + 0xffffffff;
+  final minInt64 = -maxInt64 - 1;
+  final values = <int>[twoPow53Plus1, -twoPow53Plus1, maxInt64, minInt64];
+
+  final intListCodec = Codable<List<int>>.fromFunctions(
+    decode: (d) {
+      final k = d.keyed();
+      check(k.moveNextKey()).isTrue;
+      check(k.nextKey()).equals('nums');
+      return k.decodeIntList();
+    },
+    encode: (list, e) => e.keyed(length: 1).encodeIntList('nums', list),
+  );
+
+  final text = JsonCodableEncoder.encode(values, intListCodec);
+  check(text).contains('9007199254740993');
+  check(text).contains('-9007199254740993');
+  check(text).contains('9223372036854775807');
+  check(text).contains('-9223372036854775808');
+
+  final fromStr = intListCodec.decode(JsonCodableDecoder.fromString(text));
+  check(fromStr).deepEquals(values);
+
+  final bytes = JsonCodableEncoder.encodeBytes(values, intListCodec);
+  final fromBytes = intListCodec.decode(JsonCodableDecoder.fromBytes(bytes));
+  check(fromBytes).deepEquals(values);
+}
+
+void _testJsSafeIntRange() {
+  const isJsDomDefault = identical(1.0, 1);
+  const isWasm = bool.fromEnvironment('dart.tool.dart2wasm');
+  if (!isJsDomDefault && !isWasm) return;
+  final userInfo = isWasm
+      ? const <Object, Object?>{#forceJsDom: true}
+      : const <Object, Object?>{};
+
+  // Exact safe boundaries succeed.
+  check(
+    JsonCodableDecoder.decode<int>(
+      '9007199254740991',
+      Decodable.fromFunction((d) => d.singleValue().readInt()),
+      userInfo: userInfo,
+    ),
+  ).equals(9007199254740991);
+  check(
+    JsonCodableDecoder.decode<int>(
+      '-9007199254740991',
+      Decodable.fromFunction((d) => d.singleValue().readInt()),
+      userInfo: userInfo,
+    ),
+  ).equals(-9007199254740991);
+
+  // Unsafe JS integers and huge exponents are rejected by readInt and
+  // decodeIntList instead of silently losing precision.
+  for (final unsafe in const <String>[
+    '9007199254740992',
+    '-9007199254740992',
+    '1e30',
+    '-1e30',
+  ]) {
+    check(
+      () => JsonCodableDecoder.decode<int>(
+        unsafe,
+        Decodable.fromFunction((d) => d.singleValue().readInt()),
+        userInfo: userInfo,
+      ),
+    ).throws<CodableException>().which(
+      .it()..has('kind', (e) => e.kind).equals(CodableErrorKind.typeMismatch),
+    );
+
+    check(
+      () => JsonCodableDecoder.decode<List<int>>(
+        '[$unsafe]',
+        Decodable.fromFunction((d) => d.unkeyed().decodeIntList()),
+        userInfo: userInfo,
+      ),
+    ).throws<CodableException>().which(
+      .it()..has('kind', (e) => e.kind).equals(CodableErrorKind.typeMismatch),
+    );
+  }
+}
+
+void _testNegZeroAndDoubles() {
+  final doubles = <double>[-0.0, 0.0, 1.0, -42.0, 3.25];
+  final doubleListCodec = Codable<List<double>>.fromFunctions(
+    decode: (d) => [for (final u = d.unkeyed(); u.moveNext();) u.readDouble()],
+    encode: (list, e) {
+      final u = e.unkeyed(length: list.length);
+      for (final item in list) {
+        u.encodeDouble(item);
+      }
+    },
+  );
+
+  final streamText = streaming.JsonCodableEncoder.encode(
+    doubles,
+    doubleListCodec,
+  );
+  check(streamText).equals('[-0.0,0.0,1.0,-42.0,3.25]');
+  final streamBytes = streaming.JsonCodableEncoder.encodeBytes(
+    doubles,
+    doubleListCodec,
+  );
+  check(utf8.decode(streamBytes)).equals('[-0.0,0.0,1.0,-42.0,3.25]');
+
+  final text = JsonCodableEncoder.encode(doubles, doubleListCodec);
+  final bytes = JsonCodableEncoder.encodeBytes(doubles, doubleListCodec);
+  final parsed = doubleListCodec.decode(JsonCodableDecoder.fromBytes(bytes));
+  if (!identical(1.0, 1)) {
+    check(text).equals('[-0.0,0.0,1.0,-42.0,3.25]');
+    check(utf8.decode(bytes)).equals('[-0.0,0.0,1.0,-42.0,3.25]');
+    check(parsed[0].isNegative).isTrue;
+    check(parsed[1].isNegative).isFalse;
+  }
+  check(parsed[2]).equals(1.0);
+  check(parsed[3]).equals(-42.0);
+  check(parsed[4]).equals(3.25);
+}
+
+void _expectNonFiniteError(void Function() fn, double bad) {
+  check(fn).throws<CodableException>().which(
+    .it()
+      ..has('kind', (e) => e.kind).equals(CodableErrorKind.invalidValue)
+      ..has('actualValue matches', (e) {
+        final actual = e.actualValue;
+        return bad.isNaN ? (actual is double && actual.isNaN) : actual == bad;
+      }).isTrue,
+  );
+}
+
+void _expectNonFiniteAcrossContainers(
+  double bad,
+  Map<Object, Object?> userInfo,
+) {
+  _expectNonFiniteError(
+    () => JsonCodableEncoder.encode<double>(
+      bad,
+      Encodable.fromFunction((v, e) => e.singleValue().encodeDouble(v)),
+      userInfo: userInfo,
+    ),
+    bad,
+  );
+  _expectNonFiniteError(
+    () => JsonCodableEncoder.encodeBytes<double>(
+      bad,
+      Encodable.fromFunction((v, e) => e.singleValue().encodeNullableDouble(v)),
+      userInfo: userInfo,
+    ),
+    bad,
+  );
+  _expectNonFiniteError(
+    () => JsonCodableEncoder.encode<double>(
+      bad,
+      Encodable.fromFunction((v, e) => e.keyed(length: 1).encodeDouble('x', v)),
+      userInfo: userInfo,
+    ),
+    bad,
+  );
+  _expectNonFiniteError(
+    () => JsonCodableEncoder.encode<double>(
+      bad,
+      Encodable.fromFunction(
+        (v, e) => e.keyed(length: 1).encodeNullableDouble('x', v),
+      ),
+      userInfo: userInfo,
+    ),
+    bad,
+  );
+  _expectNonFiniteError(
+    () => JsonCodableEncoder.encode<double>(
+      bad,
+      Encodable.fromFunction(
+        (v, e) => e.keyed(length: 1).encodeDoubleList('x', [1.0, v]),
+      ),
+      userInfo: userInfo,
+    ),
+    bad,
+  );
+  _expectNonFiniteError(
+    () => JsonCodableEncoder.encode<double>(
+      bad,
+      Encodable.fromFunction((v, e) => e.unkeyed(length: 1).encodeDouble(v)),
+      userInfo: userInfo,
+    ),
+    bad,
+  );
+  _expectNonFiniteError(
+    () => JsonCodableEncoder.encode<double>(
+      bad,
+      Encodable.fromFunction(
+        (v, e) => e.unkeyed(length: 1).encodeNullableDouble(v),
+      ),
+      userInfo: userInfo,
+    ),
+    bad,
+  );
+  _expectNonFiniteError(
+    () => JsonCodableEncoder.encode<double>(
+      bad,
+      Encodable.fromFunction((v, e) {
+        final m = e.map(length: 1);
+        m.keyEncoder().singleValue().encodeString('k');
+        m.valueEncoder().singleValue().encodeDouble(v);
+      }),
+      userInfo: userInfo,
+    ),
+    bad,
+  );
+  _expectNonFiniteError(
+    () => JsonCodableEncoder.encode<double>(
+      bad,
+      Encodable.fromFunction((v, e) {
+        final m = e.map(length: 1);
+        m.keyEncoder().singleValue().encodeString('k');
+        m.valueEncoder().singleValue().encodeNullableDouble(v);
+      }),
+      userInfo: userInfo,
+    ),
+    bad,
+  );
+  _expectNonFiniteError(() {
+    final sink = BytesBuilder(copy: false);
+    JsonCodableEncoder.toSink<double>(
+      sink,
+      bad,
+      Encodable.fromFunction((v, e) => e.singleValue().encodeDouble(v)),
+      userInfo: userInfo,
+    );
+  }, bad);
+}
+
+void _testNonFiniteDoubles() {
+  for (final bad in <double>[
+    double.nan,
+    double.infinity,
+    double.negativeInfinity,
+  ]) {
+    for (final userInfo in const <Map<Object, Object?>>[
+      {},
+      {#forceJsDom: true},
+    ]) {
+      _expectNonFiniteAcrossContainers(bad, userInfo);
+    }
+  }
 }
 
 void _registerObjectHasOwnTests() {
@@ -237,23 +314,12 @@ void _registerObjectHasOwnTests() {
           check(mapped.readNullableString(key)).isNull;
         }
 
-        final opts = KeyOptions.of(protoKeys);
+        final opts = KeyOptions(protoKeys);
         final keyed = JsonCodableDecoder.fromBytes(
           emptyBytes,
           userInfo: userInfo,
         ).keyed(options: opts);
         check(keyed.moveNextKey()).isFalse;
-
-        final uniformDec = JsonCodableDecoder.fromBytes(
-          Uint8List.fromList(utf8.encode('[{"valueOf": 1.5, "alt": 2.5}]')),
-          userInfo: userInfo,
-        );
-        check(
-          uniformDec.decodeUniformDoubleList(const [
-            ['constructor', 'valueOf'],
-            ['toString', 'alt'],
-          ]),
-        ).isNotNull().deepEquals([1.5, 2.5]);
       }
     });
 
@@ -261,7 +327,7 @@ void _registerObjectHasOwnTests() {
       const explicitJson =
           '{"constructor":10,"toString":"s","valueOf":true,"hasOwnProperty":4}';
       final bytes = Uint8List.fromList(utf8.encode(explicitJson));
-      final opts = KeyOptions.of(protoKeys);
+      final opts = KeyOptions(protoKeys);
 
       for (final userInfo in const <Map<Object, Object?>>[
         {},
@@ -310,7 +376,7 @@ void _registerProtoAndMapEncoderValidationTests() {
           );
           check(keyedJson).equals('{"__proto__":42}');
 
-          final keyedBytes = JsonCodableEncoder.toBytes<void>(
+          final keyedBytes = JsonCodableEncoder.encodeBytes<void>(
             null,
             Encodable.fromFunction((_, e) {
               final k = e.keyed(length: 3);
@@ -424,7 +490,7 @@ void _registerProtoAndMapEncoderValidationTests() {
           ).throws<CodableException>();
 
           check(
-            () => JsonCodableEncoder.toBytes<void>(
+            () => JsonCodableEncoder.encodeBytes<void>(
               null,
               Encodable.fromFunction((_, e) => bad(e)),
               userInfo: userInfo,
@@ -437,48 +503,7 @@ void _registerProtoAndMapEncoderValidationTests() {
 }
 
 void _registerNullableSpanAndUtf8FatalTests() {
-  group('readNullableStringSpan on null, fatal UTF-8, and FormatException', () {
-    test('readNullableStringSpan consumes null without UnsupportedError', () {
-      final objBytes = Uint8List.fromList(
-        utf8.encode('{"nullable": null, "after": 99}'),
-      );
-      final arrBytes = Uint8List.fromList(utf8.encode('[null, 42]'));
-      final nullBytes = Uint8List.fromList(utf8.encode('null'));
-
-      for (final userInfo in const <Map<Object, Object?>>[
-        {},
-        {#forceJsDom: true},
-      ]) {
-        final keyed = JsonCodableDecoder.fromBytes(
-          objBytes,
-          userInfo: userInfo,
-        ).keyed();
-        check(keyed.moveNextKey()).isTrue;
-        check(keyed.nextKey()).equals('nullable');
-        check(keyed.readNullableStringSpan()).isNull;
-        check(keyed.moveNextKey()).isTrue;
-        check(keyed.nextKey()).equals('after');
-        check(keyed.readInt()).equals(99);
-        check(keyed.moveNextKey()).isFalse;
-
-        final unkeyed = JsonCodableDecoder.fromBytes(
-          arrBytes,
-          userInfo: userInfo,
-        ).unkeyed();
-        check(unkeyed.moveNext()).isTrue;
-        check(unkeyed.readNullableStringSpan()).isNull;
-        check(unkeyed.moveNext()).isTrue;
-        check(unkeyed.readInt()).equals(42);
-        check(unkeyed.moveNext()).isFalse;
-
-        final single = JsonCodableDecoder.fromBytes(
-          nullBytes,
-          userInfo: userInfo,
-        ).singleValue();
-        check(single.readNullableStringSpan()).isNull;
-      }
-    });
-
+  group('Fatal UTF-8 and malformed JSON FormatException', () {
     test('rejects invalid UTF-8 and malformed JSON with FormatException', () {
       final invalidUtf8Vectors = <Uint8List>[
         Uint8List.fromList(const [0xff]),
@@ -554,7 +579,7 @@ void _registerNullableSpanAndUtf8FatalTests() {
 }
 
 void _registerPayloadAndMappedHandoffTests() {
-  group('Decoder.payload & mapped() -> unkeyed()/singleValue() handoff', () {
+  group('mapped() -> unkeyed()/singleValue() handoff', () {
     test(
       'mapped() followed by unkeyed() or singleValue() throws CodableException',
       () {
@@ -570,7 +595,6 @@ void _registerPayloadAndMappedHandoffTests() {
         ]) {
           final decForUnkeyed = makeDecoder();
           check(decForUnkeyed.mapped().readInt('id')).equals(7);
-          check(decForUnkeyed.payload).isNull;
           check(decForUnkeyed.unkeyed)
               .throws<CodableException>()
               .has('actualValue', (e) => e.actualValue)
@@ -651,7 +675,6 @@ void _registerPayloadAndMappedHandoffTests() {
         check(m1.moveNextEntry()).isTrue;
         final v1 = m1.valueDecoder();
         check(v1.mapped().readInt('id')).equals(7);
-        check(v1.payload).isNull;
         check(v1.peekKind()).equals(ValueKind.map);
         check(v1.singleValue().isNull()).isFalse;
         check(() => v1.singleValue().readInt())

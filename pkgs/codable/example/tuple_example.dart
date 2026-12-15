@@ -9,11 +9,9 @@ import 'package:codable/codable_json.dart';
 
 part 'tuple_example.g.dart';
 
-/// Demonstrates fixed-size array tuple unboxing via [@CodableTuple]
-/// and unboxed Float64List bulk buffer scanning.
-@Codable()
+/// Demonstrates unboxed [Float64List] decoding and encoding.
+@codable
 class CoordinatePair {
-  @CodableTuple(2)
   final Float64List? location;
 
   const CoordinatePair({this.location});
@@ -28,7 +26,7 @@ void main() {
 
   print('Location: ${pair.location?[0]}, ${pair.location?[1]}');
 
-  final outBytes = JsonCodableEncoder.toBytes(
+  final outBytes = JsonCodableEncoder.encodeBytes(
     pair,
     const CoordinatePairCodable(),
   );

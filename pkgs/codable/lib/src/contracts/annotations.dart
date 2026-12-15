@@ -3,23 +3,17 @@ library;
 
 import 'package:meta/meta_meta.dart';
 
-import 'codable.dart';
-import 'decoder.dart';
-import 'encoder.dart';
-
-/// Backing metadata class for the [@Codable] annotation.
+/// Metadata annotation designating a class for `codable_builder` code
+/// generation.
 @Target({TargetKind.classType})
-final class CodableAnnotation implements Codable<Never> {
+final class GenerateCodable {
   /// Whether to generate an `encode` implementation on `<Model>Codable`.
   final bool createEncoder;
 
   /// Whether to generate a `decode` implementation on `<Model>Codable`.
   final bool createDecoder;
 
-  /// Whether to use golden mask bitmask validation for required fields.
-  final bool useGoldenMask;
-
-  /// Field naming convention for JSON wire formats.
+  /// Field naming convention for wire keys.
   final FieldRename fieldRename;
 
   /// Wire property name used as the subtype discriminator when annotating a
@@ -31,34 +25,23 @@ final class CodableAnnotation implements Codable<Never> {
   /// polymorphic base class's [discriminatorKey].
   final String? discriminatorValue;
 
-  /// Explicit list of concrete `@Codable()` subtype [Type]s for a polymorphic
-  /// non-`sealed` `abstract` base class.
+  /// Explicit list of concrete `@GenerateCodable()` subtype [Type]s for a
+  /// polymorphic non-`sealed` `abstract` base class.
   final List<Type>? subtypes;
 
-  /// Creates a [CodableAnnotation] instance.
-  const CodableAnnotation({
+  /// Creates a [GenerateCodable] annotation instance.
+  const GenerateCodable({
     this.createEncoder = true,
     this.createDecoder = true,
-    this.useGoldenMask = true,
     this.fieldRename = FieldRename.none,
     this.discriminatorKey,
     this.discriminatorValue,
     this.subtypes,
   });
-
-  @override
-  Never decode(Decoder decoder) => throw UnsupportedError(
-    '@Codable() annotation instance cannot be used as a runtime Decodable.',
-  );
-
-  @override
-  void encode(Never value, Encoder encoder) => throw UnsupportedError(
-    '@Codable() annotation instance cannot be used as a runtime Encodable.',
-  );
 }
 
-/// Global const instance for `@Codable()`.
-const codable = Codable<Never>();
+/// Global const instance for `@GenerateCodable()`.
+const codable = GenerateCodable();
 
 /// Custom configuration for an individual class field or constructor parameter.
 @Target({TargetKind.field, TargetKind.parameter, TargetKind.getter})
@@ -72,15 +55,15 @@ final class CodableKey {
   /// Whether to ignore this field during serialization and deserialization.
   final bool ignore;
 
-  /// Custom [Codable] codec instance or type for bidirectional value
+  /// Custom `Codable` codec instance or type for bidirectional value
   /// conversion.
   final Object? codable;
 
-  /// Custom [Decodable] or [Codable] class instance or type for custom value
+  /// Custom `Decodable` or `Codable` class instance or type for custom value
   /// conversion.
   final Object? customDecoder;
 
-  /// Custom [Encodable] or [Codable] class instance or type for custom value
+  /// Custom `Encodable` or `Codable` class instance or type for custom value
   /// serialization.
   final Object? customEncoder;
 
@@ -99,16 +82,5 @@ final class CodableKey {
   });
 }
 
-/// Hints that a numeric list is a fixed-size coordinate tuple for pre-sized
-/// typed data allocation.
-@Target({TargetKind.field, TargetKind.parameter})
-final class CodableTuple {
-  /// The expected fixed length of the tuple.
-  final int length;
-
-  /// Creates a [CodableTuple] annotation instance.
-  const CodableTuple(this.length);
-}
-
-/// Field naming conventions for JSON wire formats.
+/// Field naming conventions for wire keys.
 enum FieldRename { none, snake, kebab, pascal, screamingSnake }

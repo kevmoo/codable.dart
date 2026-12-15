@@ -27,7 +27,7 @@ extension type const _$CoordinateSchema(int _value) {
   static const int _$aliasKey$LongitudeLon = 3;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CoordinateSchema._$name$Latitude,
     _$CoordinateSchema._$alias$LatitudeLat,
     _$CoordinateSchema._$name$Longitude,
@@ -59,6 +59,7 @@ extension type const _$CoordinateSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for Coordinate: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -82,14 +83,20 @@ final class CoordinateCodable implements KeyedCodable<Coordinate> {
         case _$CoordinateSchema._$key$Latitude:
         case _$CoordinateSchema._$aliasKey$LatitudeLat:
           if ((_$seen0 & _$CoordinateSchema._$bit$Latitude) != 0) {
-            throw const CodableException('Duplicate field "latitude"');
+            throw const CodableException(
+              'Duplicate field "latitude"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Latitude = _$keyed.readDouble();
           _$seen0 |= _$CoordinateSchema._$bit$Latitude;
         case _$CoordinateSchema._$key$Longitude:
         case _$CoordinateSchema._$aliasKey$LongitudeLon:
           if ((_$seen0 & _$CoordinateSchema._$bit$Longitude) != 0) {
-            throw const CodableException('Duplicate field "longitude"');
+            throw const CodableException(
+              'Duplicate field "longitude"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Longitude = _$keyed.readDouble();
           _$seen0 |= _$CoordinateSchema._$bit$Longitude;
@@ -102,31 +109,6 @@ final class CoordinateCodable implements KeyedCodable<Coordinate> {
     _$CoordinateSchema._$validate(_$seen0);
 
     return Coordinate(latitude: _$v$Latitude!, longitude: _$v$Longitude!);
-  }
-
-  List<Coordinate> decodeList(Decoder _$decoder) {
-    final _$flatDoubles = _$decoder.decodeUniformDoubleList(const [
-      ['latitude', 'lat'],
-      ['longitude', 'lon'],
-    ]);
-    if (_$flatDoubles != null) {
-      final _$count = _$flatDoubles.length ~/ 2;
-      return List<Coordinate>.generate(
-        _$count,
-        (_$i) => Coordinate(
-          latitude: _$flatDoubles[_$i * 2 + 0],
-          longitude: _$flatDoubles[_$i * 2 + 1],
-        ),
-        growable: true,
-      );
-    }
-
-    final _$unkeyed = _$decoder.unkeyed();
-    final _$list = <Coordinate>[];
-    while (_$unkeyed.moveNext()) {
-      _$list.add(decode(_$unkeyed.nestedDecoder()));
-    }
-    return _$list;
   }
 
   @override

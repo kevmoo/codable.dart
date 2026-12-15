@@ -148,6 +148,7 @@ abstract class SuperCodable<T> implements KeyedCodable<T> {
     throw CodableException(
       'No registered subtype for ${value.runtimeType} on discriminator '
       '"$discriminatorKey"',
+      kind: CodableErrorKind.unknownSubtype,
       actualValue: value,
     );
   }

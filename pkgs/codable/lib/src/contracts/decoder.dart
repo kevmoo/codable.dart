@@ -32,12 +32,11 @@ enum ValueKind {
 ///
 /// **Ephemeral Cursor Lifetime**: A [Decoder] and any container opened from it
 /// ([KeyedDecoder], [MapDecoder], [UnkeyedDecoder], [SingleValueDecoder])
-/// represent an
-/// ephemeral, single-pass cursor over the underlying input stream. Decoders and
-/// containers must be consumed synchronously within [Decodable.decode] and must
-/// **never** be retained or accessed after `decode()` returns. Streaming chunked
-/// decoders may recycle or pool the backing byte buffer once `decode()`
-/// completes unless [payload] is accessed during decoding.
+/// represent an ephemeral, single-pass cursor over the underlying input stream.
+/// Decoders and containers must be consumed synchronously within
+/// [Decodable.decode] and must **never** be retained or accessed after
+/// `decode()` returns. Streaming chunked decoders may recycle or pool the
+/// backing byte buffer once `decode()` completes.
 abstract interface class Decoder {
   /// Whether the underlying format is human-readable (such as JSON or YAML)
   /// rather than a compact binary wire format (such as CBOR).
@@ -47,18 +46,27 @@ abstract interface class Decoder {
   /// flags.
   Map<Object, Object?> get userInfo;
 
-  /// Exposes the underlying payload byte buffer for zero-allocation span
-  /// operations, or `null` if the decoder does not operate over a contiguous
-  /// byte buffer (such as an in-memory object-tree or JS object decoder).
-  Uint8List? get payload;
-
   /// Peeks at the [ValueKind] of the upcoming value without consuming it.
+  ///
+  /// Union codecs and custom [Decodable] implementations should branch on
+  /// [peekKind] to probe value shapes rather than speculatively catching
+  /// exceptions across container reads.
   ValueKind peekKind();
 
   /// Opens a streaming sequential keyed container for reading object fields.
+  ///
+  /// [options] is a pure optimization hint enabling drivers to pre-compile key
+  /// tables; drivers must **not** filter out keys absent from [options] and
+  /// must continue surfacing unrecognized keys (returning `-1` from
+  /// [KeyedDecoder.selectKeyIndex]).
   KeyedDecoder keyed({KeyOptions? options});
 
   /// Opens a random-access mapped container for keyed lookups.
+  ///
+  /// Calling [mapped] must leave this [Decoder]'s cursor rewindable so
+  /// polymorphic `SuperDecodable` and `SuperCodable` codecs can inspect a
+  /// discriminator via [mapped] and subsequently decode the full object with
+  /// [keyed].
   MappedDecoder mapped();
 
   /// Opens a sequential map container for reading arbitrary key-value entries.
@@ -69,11 +77,6 @@ abstract interface class Decoder {
 
   /// Opens a single-value container for reading standalone scalars.
   SingleValueDecoder singleValue();
-
-  /// Decodes a flat [Float64List] from a uniform array of numeric objects
-  /// using [propertyAliases] for each field, or `null` if the underlying
-  /// driver does not support vectorized/interop extraction.
-  Float64List? decodeUniformDoubleList(List<List<String>> propertyAliases);
 }
 
 /// Sequential streaming decoder for arbitrary key-value map containers.
@@ -99,24 +102,45 @@ abstract interface class MapDecoder {
 ///
 /// Instances are ephemeral single-pass cursors scoped to the current object and
 /// must not be retained after [Decodable.decode] returns.
+///
+/// **State Machine**:
+/// 1. Call [moveNextKey] to advance to the next entry. When it returns `true`,
+///    the cursor is positioned at that entry's key.
+/// 2. Read the current key with either [selectKeyIndex] or [nextKey] (neither
+///    advances to a subsequent entry; invoke at most once per entry).
+/// 3. Consume the current entry's value with exactly one value reader (or
+///    [skipValue]) before calling [moveNextKey] again.
+/// 4. **Early Exit**: If a consumer stops reading a nested [KeyedDecoder]
+///    before [moveNextKey] returns `false`, it must drain all remaining fields
+///    (for example `while (keyed.moveNextKey()) { keyed.skipValue(); }`) before
+///    the parent container resumes reading.
 abstract interface class KeyedDecoder {
-  /// Advances to the next key-value pair in the object, consuming any comma
-  /// delimiter.
+  /// Advances once to the next key-value pair in the object, consuming any
+  /// entry delimiter, and positions the cursor at the entry's key.
+  ///
+  /// Returns `false` when the end of the object is reached.
   bool moveNextKey();
 
-  /// Reads the next field key as a [String].
+  /// Reads the current field key as a [String] without advancing to the next
+  /// entry.
+  ///
+  /// Must be called after [moveNextKey] returns `true` and before consuming
+  /// the entry's value.
   String nextKey();
-
-  /// Peeks at the upcoming field key without consuming it, or `null` if at the
-  /// end of the object or if the driver does not support lookahead.
-  String? peekKey();
 
   /// Peeks at the [ValueKind] of the current field's value without consuming
   /// it.
+  ///
+  /// Use [peekKind] to branch on union or polymorphic field values rather than
+  /// speculatively catching exceptions.
   ValueKind peekKind();
 
-  /// Selects the index of the next key from pre-compiled [options], or `-1` if
-  /// unknown.
+  /// Selects the index of the current field key from pre-compiled [options]
+  /// without advancing to the next entry, or `-1` if the key is not in
+  /// [options].
+  ///
+  /// Must be called after [moveNextKey] returns `true` and before consuming
+  /// the entry's value.
   int selectKeyIndex(KeyOptions options);
 
   /// Selects the index of the next string value from pre-compiled [options].
@@ -154,20 +178,6 @@ abstract interface class KeyedDecoder {
 
   /// Reads a nullable String value.
   String? readNullableString();
-
-  /// Reads a non-nullable String value as a raw UTF-8 byte span `(start, end)`
-  /// into [Decoder.payload].
-  ///
-  /// Throws [UnsupportedError] on object-tree decoders where
-  /// `Decoder.payload == null`.
-  (int start, int end) readStringSpan();
-
-  /// Reads a nullable String value as a raw UTF-8 byte span `(start, end)` into
-  /// [Decoder.payload], or `null` if the value is null.
-  ///
-  /// Throws [UnsupportedError] on object-tree decoders where
-  /// `Decoder.payload == null`.
-  (int start, int end)? readNullableStringSpan();
 
   /// Reads a non-nullable boolean value.
   bool readBool();
@@ -308,6 +318,9 @@ abstract interface class UnkeyedDecoder {
 
   /// Peeks at the [ValueKind] of the next element in the sequence without
   /// consuming it.
+  ///
+  /// Use [peekKind] to probe union element shapes rather than speculatively
+  /// catching exceptions.
   ValueKind peekKind();
 
   /// Whether the next element in the sequence is null.
@@ -342,20 +355,6 @@ abstract interface class UnkeyedDecoder {
 
   /// Reads a nullable String element.
   String? readNullableString();
-
-  /// Reads a non-nullable String element as a raw UTF-8 byte span
-  /// `(start, end)` into [Decoder.payload].
-  ///
-  /// Throws [UnsupportedError] on object-tree decoders where
-  /// `Decoder.payload == null`.
-  (int start, int end) readStringSpan();
-
-  /// Reads a nullable String element as a raw UTF-8 byte span `(start, end)`
-  /// into [Decoder.payload], or `null` if the element is null.
-  ///
-  /// Throws [UnsupportedError] on object-tree decoders where
-  /// `Decoder.payload == null`.
-  (int start, int end)? readNullableStringSpan();
 
   /// Reads a non-nullable boolean element.
   bool readBool();
@@ -412,6 +411,9 @@ abstract interface class UnkeyedDecoder {
 /// [Decodable.decode] returns.
 abstract interface class SingleValueDecoder {
   /// Peeks at the [ValueKind] of the scalar value without consuming it.
+  ///
+  /// Use [peekKind] to probe union scalar shapes rather than speculatively
+  /// catching exceptions.
   ValueKind peekKind();
 
   /// Whether the scalar value is null.
@@ -443,20 +445,6 @@ abstract interface class SingleValueDecoder {
 
   /// Reads a nullable String value.
   String? readNullableString();
-
-  /// Reads a non-nullable String value as a raw UTF-8 byte span `(start, end)`
-  /// into [Decoder.payload].
-  ///
-  /// Throws [UnsupportedError] on object-tree decoders where
-  /// `Decoder.payload == null`.
-  (int start, int end) readStringSpan();
-
-  /// Reads a nullable String value as a raw UTF-8 byte span `(start, end)` into
-  /// [Decoder.payload], or `null` if the value is null.
-  ///
-  /// Throws [UnsupportedError] on object-tree decoders where
-  /// `Decoder.payload == null`.
-  (int start, int end)? readNullableStringSpan();
 
   /// Reads a non-nullable boolean value.
   bool readBool();

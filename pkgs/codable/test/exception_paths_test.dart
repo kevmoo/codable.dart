@@ -14,9 +14,9 @@ import 'package:test/test.dart';
 
 import 'domain_models_test.dart' as domain;
 
-final _fleetKeys = KeyOptions.of(const ['name', 'lead', 'vehicles', 'coords']);
-final _enumBoxKeys = KeyOptions.of(const ['role', 'roles', 'quotas']);
-final _roleValues = KeyOptions.of(const ['admin', 'member', 'viewer']);
+final _fleetKeys = KeyOptions(const ['name', 'lead', 'vehicles', 'coords']);
+final _enumBoxKeys = KeyOptions(const ['role', 'roles', 'quotas']);
+final _roleValues = KeyOptions(const ['admin', 'member', 'viewer']);
 
 final class _Fleet {
   final String name;
@@ -314,7 +314,7 @@ void _registerScalarAndListMismatchTests() {
     });
 
     test('recovers unknown property name on cold rescan in KeyedDecoder', () {
-      final knownOpts = KeyOptions.of(const ['known']);
+      final knownOpts = KeyOptions(const ['known']);
       final unknownReader = Decodable.fromFunction((Decoder d) {
         final k = d.keyed();
         while (k.moveNextKey()) {
@@ -350,9 +350,10 @@ void _registerMissingDuplicateTupleAndEnumTests() {
       );
 
       final nestedUsers = Decodable.fromFunction((Decoder d) {
-        final k = d.keyed(options: KeyOptions.of(const ['users']));
+        final usersOpts = KeyOptions(const ['users']);
+        final k = d.keyed(options: usersOpts);
         while (k.moveNextKey()) {
-          if (k.selectKeyIndex(KeyOptions.of(const ['users'])) == 0) {
+          if (k.selectKeyIndex(usersOpts) == 0) {
             return k.decodeList(const domain.UserProfileCodable());
           }
           k.skipValue();
@@ -541,8 +542,8 @@ void _registerPolymorphicSuperDecodableTests() {
 }
 
 void _registerUniformDoubleListAndMalformedJsonTests() {
-  group('JSON uniform double list & FormatException boundary', () {
-    test('decodeUniformDoubleList attributes element and property paths', () {
+  group('JSON list path attribution & FormatException boundary', () {
+    test('CoordinateCodable.list attributes element and property paths', () {
       final coordsDec = const domain.CoordinateCodable().list;
 
       _expectPath(

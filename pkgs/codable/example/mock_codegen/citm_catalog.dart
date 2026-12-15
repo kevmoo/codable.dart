@@ -6,7 +6,7 @@ import 'package:codable/codable.dart';
 
 part 'citm_catalog.g.dart';
 
-@Codable()
+@codable
 class CitmCatalog {
   final Map<String, String> areaNames;
   final Map<String, String> audienceSubCategoryNames;
@@ -35,7 +35,7 @@ class CitmCatalog {
   });
 }
 
-@Codable()
+@codable
 class CitmEvent {
   final String? description;
   final int id;
@@ -58,7 +58,7 @@ class CitmEvent {
   });
 }
 
-@Codable()
+@codable
 class CitmPerformance {
   final int eventId;
   final int id;
@@ -81,7 +81,7 @@ class CitmPerformance {
   });
 }
 
-@Codable()
+@codable
 class CitmPrice {
   final int amount;
   final int audienceSubCategoryId;
@@ -94,7 +94,7 @@ class CitmPrice {
   });
 }
 
-@Codable()
+@codable
 class CitmSeatCategory {
   final List<CitmArea> areas;
   final int seatCategoryId;
@@ -102,7 +102,7 @@ class CitmSeatCategory {
   const CitmSeatCategory({this.areas = const [], required this.seatCategoryId});
 }
 
-@Codable()
+@codable
 class CitmArea {
   final int areaId;
   final List<int> blockIds;

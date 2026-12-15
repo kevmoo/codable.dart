@@ -25,7 +25,7 @@ final class DateTimeIsoDecoder implements Codable<DateTime> {
 
 /// Standard model demonstrating const generative constructors, custom wire
 /// keys, key aliasing, and nested object collections.
-@Codable()
+@codable
 class Person {
   final String firstName;
   final String? middleName;
@@ -53,7 +53,7 @@ class Person {
   });
 }
 
-@Codable()
+@codable
 class Order {
   final int? count;
   final int? itemNumber;
@@ -72,7 +72,7 @@ class Order {
   });
 }
 
-@Codable()
+@codable
 class Item {
   final int? count;
   final int? itemNumber;
@@ -109,6 +109,9 @@ void main() {
     'orders: ${person.orders.length}',
   );
 
-  final outBytes = JsonCodableEncoder.toBytes(person, const PersonCodable());
+  final outBytes = JsonCodableEncoder.encodeBytes(
+    person,
+    const PersonCodable(),
+  );
   print('Encoded JSON: ${utf8.decode(outBytes)}');
 }

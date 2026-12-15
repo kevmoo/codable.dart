@@ -18,34 +18,22 @@ import 'dart_object_decoder.dart';
 import 'scratch_byte_accumulator.dart';
 import 'streaming_cursors.dart';
 
-/// Concrete high-performance driver connecting `package:codable` contracts
-/// directly to `JsonTokenReader` and `JsonTokenWriter`.
+/// High-performance JSON [Decoder] for `package:codable`.
+///
+/// **JavaScript (`dart2js`) Integer Semantics**: On JS targets, `JSON.parse`
+/// parses numbers as IEEE-754 doubles. Integers outside the 53-bit safe range
+/// (`-(2^53 - 1)` to `2^53 - 1`, i.e. `-9007199254740991` to
+/// `9007199254740991`) throw [CodableException] in `readInt()`, and
+/// integer-valued floats such as `1.0` decode as `int` on JS. Native VM and
+/// `dart2wasm` targets stream UTF-8 directly with full 64-bit integer
+/// precision.
 final class JsonCodableDecoder implements Decoder {
   final JsonTokenReader _reader;
-  final Uint8List? _bytes;
   final StreamingPathTracker? _pathTracker;
-  bool _payloadEscaped = false;
+  final StreamingDepthState _depthState;
 
   @override
   final Map<Object, Object?> userInfo;
-
-  /// Exposes the underlying pull-based token reader for direct, devirtualized
-  /// decoding.
-  JsonTokenReader get reader {
-    _payloadEscaped = true;
-    return _reader;
-  }
-
-  @override
-  Uint8List? get payload {
-    if (hasStreamingBufferedObject(this)) return null;
-    _payloadEscaped = true;
-    return _bytes ?? _reader.bytes;
-  }
-
-  JsonCodableDecoder.fromReader(this._reader, {this.userInfo = const {}})
-    : _bytes = null,
-      _pathTracker = null;
 
   factory JsonCodableDecoder.fromBytes(
     Uint8List bytes, {
@@ -53,7 +41,6 @@ final class JsonCodableDecoder implements Decoder {
   }) {
     return JsonCodableDecoder._(
       JsonTokenReader.fromBytes(bytes),
-      bytes,
       userInfo: userInfo,
     );
   }
@@ -74,7 +61,6 @@ final class JsonCodableDecoder implements Decoder {
     final tracker = StreamingPathTracker.acquire(bytes);
     final decoder = JsonCodableDecoder._(
       JsonTokenReader.fromBytes(bytes),
-      bytes,
       userInfo: userInfo,
       pathTracker: tracker,
     );
@@ -116,7 +102,6 @@ final class JsonCodableDecoder implements Decoder {
       final tracker = StreamingPathTracker.acquire(bytes);
       final decoder = JsonCodableDecoder._(
         JsonTokenReader.fromBytes(bytes),
-        bytes,
         userInfo: userInfo,
         pathTracker: tracker,
       );
@@ -126,16 +111,16 @@ final class JsonCodableDecoder implements Decoder {
         tracker,
         decodable,
       );
-      return (value, canPool: !decoder._payloadEscaped);
+      return (value, canPool: true);
     });
   }
 
   JsonCodableDecoder._(
-    this._reader,
-    this._bytes, {
+    this._reader, {
     this.userInfo = const {},
-    this._pathTracker,
-  });
+    StreamingPathTracker? pathTracker,
+  }) : _pathTracker = pathTracker,
+       _depthState = pathTracker ?? StreamingDepthState();
 
   @override
   bool get isHumanReadable => true;
@@ -163,6 +148,7 @@ final class JsonCodableDecoder implements Decoder {
     return StreamingKeyedDecoder(
       _reader,
       this,
+      _depthState,
       options: options,
       tracker: _pathTracker,
     );
@@ -199,7 +185,7 @@ final class JsonCodableDecoder implements Decoder {
         errorState: state,
       );
     }
-    return StreamingMapDecoder(_reader, this, _pathTracker);
+    return StreamingMapDecoder(_reader, this, _depthState, _pathTracker);
   }
 
   @override
@@ -216,7 +202,7 @@ final class JsonCodableDecoder implements Decoder {
         errorState: state,
       ).unkeyed();
     }
-    return StreamingUnkeyedDecoder(_reader, this, _pathTracker);
+    return StreamingUnkeyedDecoder(_reader, this, _depthState, _pathTracker);
   }
 
   @override
@@ -236,233 +222,6 @@ final class JsonCodableDecoder implements Decoder {
     }
     return StreamingSingleValueDecoder(_reader, this, _pathTracker);
   }
-
-  @override
-  Float64List? decodeUniformDoubleList(List<List<String>> propertyAliases) =>
-      decodeUniformDoubleListFromReader(_reader, propertyAliases, _pathTracker);
-}
-
-final _uniformKeyOptionsCache =
-    Expando<({JsonKeyOptions options, Int32List fieldMap})>();
-
-({JsonKeyOptions options, Int32List fieldMap})? _compileUniformAliases(
-  List<List<String>> propertyAliases,
-) {
-  final kCount = propertyAliases.length;
-  if (kCount == 0 || kCount > 30) return null;
-  final cached = _uniformKeyOptionsCache[propertyAliases];
-  if (cached != null) return cached;
-  final flatKeys = <String>[];
-  final mapList = <int>[];
-  for (var fieldIdx = 0; fieldIdx < kCount; fieldIdx++) {
-    for (final alias in propertyAliases[fieldIdx]) {
-      flatKeys.add(alias);
-      mapList.add(fieldIdx);
-    }
-  }
-  final built = (
-    options: JsonKeyOptions.of(flatKeys),
-    fieldMap: Int32List.fromList(mapList),
-  );
-  try {
-    _uniformKeyOptionsCache[propertyAliases] = built;
-  } on Object {
-    // Ignore if propertyAliases cannot be attached to Expando.
-  }
-  return built;
-}
-
-String _aliasAtFlatIndex(List<List<String>> propertyAliases, int flatIndex) {
-  var rem = flatIndex;
-  for (final group in propertyAliases) {
-    if (rem < group.length) return group[rem];
-    rem -= group.length;
-  }
-  return propertyAliases.first.first;
-}
-
-@pragma('vm:never-inline')
-@pragma('wasm:never-inline')
-Never _throwUniformDuplicateField(
-  StreamingPathTracker? tracker,
-  List<List<String>> propertyAliases,
-  int fieldIdx,
-  int keyIdx,
-  int outLen,
-  int kCount,
-) {
-  final base = tracker != null ? tracker.buildLeafPath() : const <Object>[];
-  final canonicalName = propertyAliases[fieldIdx].first;
-  final wireKey = _aliasAtFlatIndex(propertyAliases, keyIdx);
-  throwStreamingError(
-    tracker,
-    'Duplicate field "$canonicalName"',
-    explicitPath: <Object>[...base, outLen ~/ kCount, wireKey],
-  );
-}
-
-@pragma('vm:never-inline')
-@pragma('wasm:never-inline')
-Never _throwUniformMissingFields(
-  StreamingPathTracker? tracker,
-  List<List<String>> propertyAliases,
-  int seenMask,
-  int kCount,
-  int outLen,
-) {
-  final missing = <String>[];
-  for (var k = 0; k < kCount; k++) {
-    if ((seenMask & (1 << k)) == 0) {
-      missing.add(propertyAliases[k].first);
-    }
-  }
-  final base = tracker != null ? tracker.buildLeafPath() : const <Object>[];
-  throwStreamingError(
-    tracker,
-    'Missing required fields: ${missing.join(", ")}',
-    explicitPath: <Object>[...base, outLen ~/ kCount],
-  );
-}
-
-void _rescanUniformElement(
-  JsonTokenReader rescan,
-  JsonTokenReader liveReader,
-  StreamingPathTracker? tracker,
-  JsonKeyOptions options,
-  List<List<String>> propertyAliases,
-  int elemIndex,
-  FormatException error,
-) {
-  if (rescan.peek() != JsonTokenType.beginObject) {
-    rethrowStreamingMismatch(
-      liveReader,
-      tracker,
-      error,
-      'object',
-      sameTokenMalformed: JsonTokenType.beginObject,
-      extraSegment: elemIndex,
-    );
-  }
-  rescan.beginObject();
-  while (rescan.moveNext()) {
-    final kIdx = rescan.selectName(options);
-    if (kIdx < 0) {
-      rescan.skipValue();
-      continue;
-    }
-    try {
-      rescan.readDouble();
-    } on FormatException {
-      _rethrowUniformFieldMismatch(
-        liveReader,
-        tracker,
-        error,
-        elemIndex,
-        _aliasAtFlatIndex(propertyAliases, kIdx),
-        rescan.peek(),
-      );
-    }
-  }
-  rescan.endObject();
-}
-
-@pragma('vm:never-inline')
-@pragma('wasm:never-inline')
-Never _rethrowUniformFieldMismatch(
-  JsonTokenReader reader,
-  StreamingPathTracker? tracker,
-  FormatException error,
-  int elemIndex,
-  String wireKey,
-  JsonTokenType tokenAtField,
-) {
-  if (tokenAtField == JsonTokenType.number) throw error;
-  final base = tracker != null ? tracker.buildLeafPath() : const <Object>[];
-  try {
-    rethrowStreamingMismatch(
-      reader,
-      tracker,
-      error,
-      'double',
-      sameTokenMalformed: JsonTokenType.number,
-      extraSegment: elemIndex,
-      extraObjectKey: wireKey,
-    );
-  } on CodableException catch (e) {
-    throwStreamingError(
-      tracker,
-      e.message,
-      explicitPath: <Object>[...base, elemIndex, wireKey],
-      actualValue: e.actualValue,
-      underlyingError: e.underlyingError,
-    );
-  }
-}
-
-@pragma('vm:never-inline')
-@pragma('wasm:never-inline')
-Never _rethrowUniformFormatException(
-  JsonTokenReader reader,
-  StreamingPathTracker? tracker,
-  JsonKeyOptions options,
-  List<List<String>> propertyAliases,
-  FormatException error,
-) {
-  if (tracker == null || !tracker.startsAtZero) {
-    rethrowStreamingMismatch(reader, tracker, error, 'uniform double list');
-  }
-  final rescan = JsonTokenReader.fromBytes(reader.bytes);
-  tracker.replayToActivePosition(rescan);
-  if (rescan.peek() != JsonTokenType.beginArray) {
-    rethrowStreamingMismatch(
-      reader,
-      tracker,
-      error,
-      'List',
-      sameTokenMalformed: JsonTokenType.beginArray,
-    );
-  }
-  rescan.beginArray();
-  var elemIndex = 0;
-  while (rescan.moveNext()) {
-    _rescanUniformElement(
-      rescan,
-      reader,
-      tracker,
-      options,
-      propertyAliases,
-      elemIndex,
-      error,
-    );
-    elemIndex++;
-  }
-  rescan.endArray();
-  throw error;
-}
-
-@pragma('vm:prefer-inline')
-@pragma('wasm:prefer-inline')
-Float64List _ensureUniformCapacity(Float64List out, int outLen, int kCount) {
-  if (outLen + kCount <= out.length) return out;
-  return _growUniformBuffer(out, outLen);
-}
-
-@pragma('vm:never-inline')
-@pragma('wasm:never-inline')
-Float64List _growUniformBuffer(Float64List out, int outLen) {
-  final next = Float64List(out.length * 2);
-  next.setRange(0, outLen, out);
-  return next;
-}
-
-@pragma('vm:prefer-inline')
-@pragma('wasm:prefer-inline')
-Float64List _trimUniformBuffer(Float64List out, int outLen) {
-  if (outLen == out.length) return out;
-  if (out.length - outLen <= 512 || outLen >= (out.length >> 2)) {
-    return Float64List.sublistView(out, 0, outLen);
-  }
-  return out.sublist(0, outLen);
 }
 
 /// Executes [decodable] against a streaming [decoder]/[reader] pair with
@@ -504,116 +263,30 @@ T _decodeAndEnrich<T>(
     if (identical(enriched, e)) rethrow;
     throw enriched;
   } on FormatException catch (e) {
-    final uniformAliases = tracker.uniformAliases;
-    final uniformOptions = tracker.uniformOptions;
-    if (uniformAliases != null &&
-        uniformOptions != null &&
-        identical(tracker.uniformError, e)) {
-      tracker.clearPendingReadErrors();
-      _rethrowUniformFormatException(
-        reader,
-        tracker,
-        uniformOptions,
-        uniformAliases,
-        e,
-      );
-    }
     rethrowStreamingFormatException(reader, tracker, e);
   }
 }
 
-/// Decodes a uniform array of numeric objects directly from [reader] into a
-/// flat [Float64List] without per-element [KeyedDecoder] allocations.
-Float64List? decodeUniformDoubleListFromReader(
-  JsonTokenReader reader,
-  List<List<String>> propertyAliases, [
-  StreamingPathTracker? tracker,
-]) {
-  final compiled = _compileUniformAliases(propertyAliases);
-  if (compiled == null) return null;
-  try {
-    return _readUniformDoubleRows(
-      reader,
-      compiled.options,
-      compiled.fieldMap,
-      propertyAliases,
-      tracker,
-    );
-  } on FormatException catch (e) {
-    tracker?.recordUniformError(compiled.options, propertyAliases, e);
-    rethrow;
-  }
-}
+@pragma('vm:never-inline')
+@pragma('wasm:never-inline')
+Never _throwNonFiniteDouble(double value) => throw CodableException(
+  'NaN and Infinity are not supported in JSON',
+  kind: CodableErrorKind.invalidValue,
+  actualValue: value,
+);
 
-Float64List _readUniformDoubleRows(
-  JsonTokenReader reader,
-  JsonKeyOptions options,
-  Int32List fieldMap,
-  List<List<String>> propertyAliases,
-  StreamingPathTracker? tracker,
-) {
-  final kCount = propertyAliases.length;
-  final expectedMask = (1 << kCount) - 1;
-
-  reader.beginArray();
-  final estimatedRows = (reader.bytes.length ~/ (10 * kCount + 8)).clamp(
-    256,
-    16384,
-  );
-  var out = Float64List(estimatedRows * kCount);
-  var outLen = 0;
-  final row = Float64List(kCount);
-
-  while (reader.moveNext()) {
-    reader.beginObject();
-    var seenMask = 0;
-    while (reader.moveNext()) {
-      final keyIdx = reader.selectName(options);
-      if (keyIdx < 0) {
-        reader.skipValue();
-        continue;
-      }
-      final fieldIdx = fieldMap[keyIdx];
-      final bit = 1 << fieldIdx;
-      if ((seenMask & bit) != 0) {
-        _throwUniformDuplicateField(
-          tracker,
-          propertyAliases,
-          fieldIdx,
-          keyIdx,
-          outLen,
-          kCount,
-        );
-      }
-      row[fieldIdx] = reader.readDouble();
-      seenMask |= bit;
-    }
-    if (seenMask != expectedMask) {
-      _throwUniformMissingFields(
-        tracker,
-        propertyAliases,
-        seenMask,
-        kCount,
-        outLen,
-      );
-    }
-    reader.endObject();
-
-    out = _ensureUniformCapacity(out, outLen, kCount);
-    for (var k = 0; k < kCount; k++) {
-      out[outLen++] = row[k];
-    }
-  }
-  reader.endArray();
-  return _trimUniformBuffer(out, outLen);
+@pragma('vm:prefer-inline')
+@pragma('wasm:prefer-inline')
+void _writeFiniteDouble(JsonTokenWriter writer, double value) {
+  if (!value.isFinite) _throwNonFiniteDouble(value);
+  writer.writeDouble(value);
 }
 
 abstract interface class _StreamingClosable {
   void _close();
 }
 
-/// Concrete high-performance streaming JSON encoder connecting
-/// `package:codable` contracts directly to `JsonTokenWriter`.
+/// High-performance streaming JSON [Encoder] for `package:codable`.
 final class JsonCodableEncoder implements Encoder {
   final JsonTokenWriter _writer;
 
@@ -624,20 +297,20 @@ final class JsonCodableEncoder implements Encoder {
   _JsonCodableSingleValueEncoder? _singleValue;
   bool _wroteRoot = false;
 
-  JsonCodableEncoder(this._writer, {this.userInfo = const {}});
+  JsonCodableEncoder._(this._writer, {this.userInfo = const {}});
 
   @override
   bool get isHumanReadable => true;
 
   /// Encodes [value] to a newly allocated UTF-8 byte buffer using [encodable].
-  static Uint8List toBytes<T>(
+  static Uint8List encodeBytes<T>(
     T value,
     Encodable<T> encodable, {
     Map<Object, Object?> userInfo = const {},
     int? capacityHint,
   }) {
     final writer = AdaptiveJsonTokenWriter(capacityHint ?? 1024);
-    final encoder = JsonCodableEncoder(writer, userInfo: userInfo);
+    final encoder = JsonCodableEncoder._(writer, userInfo: userInfo);
     encodable.encode(value, encoder);
     encoder._finish();
     return writer.takeBytes();
@@ -649,11 +322,11 @@ final class JsonCodableEncoder implements Encoder {
     Encodable<T> encodable, {
     Map<Object, Object?> userInfo = const {},
   }) {
-    final bytes = toBytes(value, encodable, userInfo: userInfo);
+    final bytes = encodeBytes(value, encodable, userInfo: userInfo);
     return utf8.decode(bytes);
   }
 
-  /// Encodes [value] directly into [sink] using a chunked [JsonTokenWriter].
+  /// Encodes [value] directly as UTF-8 JSON bytes into [sink] using [encodable].
   static void toSink<T>(
     BytesBuilder sink,
     T value,
@@ -661,14 +334,14 @@ final class JsonCodableEncoder implements Encoder {
     Map<Object, Object?> userInfo = const {},
   }) {
     final writer = AdaptiveJsonTokenWriter.toSink(sink);
-    final encoder = JsonCodableEncoder(writer, userInfo: userInfo);
+    final encoder = JsonCodableEncoder._(writer, userInfo: userInfo);
     encodable.encode(value, encoder);
     encoder._finish();
     writer.flush();
   }
 
-  /// Starts a chunked conversion that streams encoded UTF-8 byte chunks
-  /// directly to [sink] via [JsonTokenWriter.toSink].
+  /// Starts a chunked conversion that streams encoded UTF-8 JSON byte chunks
+  /// directly to [sink].
   static ChunkedConversionSink<T> startChunkedConversion<T>(
     Sink<List<int>> sink,
     Encodable<T> encodable, {
@@ -693,7 +366,7 @@ final class JsonCodableEncoder implements Encoder {
   @override
   @pragma('vm:prefer-inline')
   @pragma('wasm:prefer-inline')
-  KeyedEncoder keyed({KeyOptions? options, int? length}) {
+  KeyedEncoder keyed({int? length}) {
     _wroteRoot = true;
     final enc = _JsonCodableKeyedEncoder(this, _writer);
     _active = enc;
@@ -783,7 +456,7 @@ final class _JsonCodableKeyedEncoder
   @pragma('wasm:prefer-inline')
   void encodeDouble(String key, double value) {
     _beforeField(key);
-    _writer.writeDouble(value);
+    _writeFiniteDouble(_writer, value);
   }
 
   @override
@@ -845,7 +518,10 @@ final class _JsonCodableKeyedEncoder
   @override
   Encoder nestedEncoder(String key) {
     _beforeField(key);
-    final child = JsonCodableEncoder(_writer, userInfo: _rootEncoder.userInfo);
+    final child = JsonCodableEncoder._(
+      _writer,
+      userInfo: _rootEncoder.userInfo,
+    );
     _pendingNested = child;
     return child;
   }
@@ -853,7 +529,10 @@ final class _JsonCodableKeyedEncoder
   @override
   void encodeValue<T>(String key, T value, Encodable<T> encodable) {
     _beforeField(key);
-    final child = JsonCodableEncoder(_writer, userInfo: _rootEncoder.userInfo);
+    final child = JsonCodableEncoder._(
+      _writer,
+      userInfo: _rootEncoder.userInfo,
+    );
     encodable.encode(value, child);
     child._finish();
   }
@@ -870,7 +549,7 @@ final class _JsonCodableKeyedEncoder
     _beforeField(key);
     _writer.beginArray();
     for (final e in elements) {
-      final child = JsonCodableEncoder(
+      final child = JsonCodableEncoder._(
         _writer,
         userInfo: _rootEncoder.userInfo,
       );
@@ -895,7 +574,7 @@ final class _JsonCodableKeyedEncoder
     _beforeField(key);
     _writer.beginArray();
     for (final v in values) {
-      _writer.writeDouble(v);
+      _writeFiniteDouble(_writer, v);
     }
     _writer.endArray();
   }
@@ -1060,7 +739,7 @@ final class _JsonMapValueEncoder implements Encoder, SingleValueEncoder {
   @override
   @pragma('vm:prefer-inline')
   @pragma('wasm:prefer-inline')
-  KeyedEncoder keyed({KeyOptions? options, int? length}) {
+  KeyedEncoder keyed({int? length}) {
     _markValueWritten();
     final enc = _JsonCodableKeyedEncoder(_rootEncoder, _writer);
     _active = enc;
@@ -1111,7 +790,7 @@ final class _JsonMapValueEncoder implements Encoder, SingleValueEncoder {
   @pragma('wasm:prefer-inline')
   void encodeDouble(double value) {
     _markValueWritten();
-    _writer.writeDouble(value);
+    _writeFiniteDouble(_writer, value);
   }
 
   @override
@@ -1120,7 +799,7 @@ final class _JsonMapValueEncoder implements Encoder, SingleValueEncoder {
     if (value == null) {
       _writer.writeNull();
     } else {
-      _writer.writeDouble(value);
+      _writeFiniteDouble(_writer, value);
     }
   }
 
@@ -1184,7 +863,10 @@ final class _JsonMapValueEncoder implements Encoder, SingleValueEncoder {
 
   @override
   void encode<T>(T value, Encodable<T> encodable) {
-    final child = JsonCodableEncoder(_writer, userInfo: _rootEncoder.userInfo);
+    final child = JsonCodableEncoder._(
+      _writer,
+      userInfo: _rootEncoder.userInfo,
+    );
     encodable.encode(value, child);
     child._finish();
     if (!child._wroteRoot) _JsonCodableMapEncoder._throwMissingValue();
@@ -1252,7 +934,7 @@ final class _JsonCodableUnkeyedEncoder
   @override
   void encodeDouble(double value) {
     _beforeElement();
-    _writer.writeDouble(value);
+    _writeFiniteDouble(_writer, value);
   }
 
   @override
@@ -1261,7 +943,7 @@ final class _JsonCodableUnkeyedEncoder
     if (value == null) {
       _writer.writeNull();
     } else {
-      _writer.writeDouble(value);
+      _writeFiniteDouble(_writer, value);
     }
   }
 
@@ -1322,7 +1004,10 @@ final class _JsonCodableUnkeyedEncoder
   @override
   Encoder nestedEncoder() {
     _beforeElement();
-    final child = JsonCodableEncoder(_writer, userInfo: _rootEncoder.userInfo);
+    final child = JsonCodableEncoder._(
+      _writer,
+      userInfo: _rootEncoder.userInfo,
+    );
     _pendingNested = child;
     return child;
   }
@@ -1330,7 +1015,10 @@ final class _JsonCodableUnkeyedEncoder
   @override
   void encodeElement<T>(T value, Encodable<T> encodable) {
     _beforeElement();
-    final child = JsonCodableEncoder(_writer, userInfo: _rootEncoder.userInfo);
+    final child = JsonCodableEncoder._(
+      _writer,
+      userInfo: _rootEncoder.userInfo,
+    );
     encodable.encode(value, child);
     child._finish();
   }
@@ -1381,7 +1069,7 @@ final class _JsonCodableSingleValueEncoder implements SingleValueEncoder {
   @pragma('wasm:prefer-inline')
   void encodeDouble(double value) {
     _rootEncoder._wroteRoot = true;
-    _writer.writeDouble(value);
+    _writeFiniteDouble(_writer, value);
   }
 
   @override
@@ -1390,7 +1078,7 @@ final class _JsonCodableSingleValueEncoder implements SingleValueEncoder {
     if (value == null) {
       _writer.writeNull();
     } else {
-      _writer.writeDouble(value);
+      _writeFiniteDouble(_writer, value);
     }
   }
 
@@ -1454,7 +1142,10 @@ final class _JsonCodableSingleValueEncoder implements SingleValueEncoder {
 
   @override
   void encode<T>(T value, Encodable<T> encodable) {
-    final child = JsonCodableEncoder(_writer, userInfo: _rootEncoder.userInfo);
+    final child = JsonCodableEncoder._(
+      _writer,
+      userInfo: _rootEncoder.userInfo,
+    );
     encodable.encode(value, child);
     child._finish();
     if (child._wroteRoot) _rootEncoder._wroteRoot = true;
@@ -1528,7 +1219,7 @@ final class _JsonCodableChunkedEncoderSink<T>
       throw StateError('Cannot add to a closed sink');
     }
     final writer = AdaptiveJsonTokenWriter.toSink(_ByteSinkAdapter(_byteSink));
-    final encoder = JsonCodableEncoder(writer, userInfo: _userInfo);
+    final encoder = JsonCodableEncoder._(writer, userInfo: _userInfo);
     _encodable.encode(value, encoder);
     encoder._finish();
     writer.flush();
