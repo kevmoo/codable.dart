@@ -30,7 +30,10 @@ void main() {
 
       test('serializes to JSON writer', () {
         const point = Point(1.25, 3.75);
-        final bytes = JsonCodableEncoder.toBytes(point, const PointCodable());
+        final bytes = JsonCodableEncoder.encodeBytes(
+          point,
+          const PointCodable(),
+        );
         final jsonStr = utf8.decode(bytes);
 
         check(jsonStr).equals('{"x":1.25,"y":3.75}');
@@ -55,8 +58,14 @@ void main() {
 
         check(() => const PointCodable().decode(decoder))
             .throws<CodableException>()
-            .has('message', (e) => e.message)
-            .contains('Missing required fields for Point: y');
+            .which(
+              .it()
+                ..has('kind', (e) => e.kind).equals(CodableErrorKind.missingKey)
+                ..has(
+                  'message',
+                  (e) => e.message,
+                ).contains('Missing required fields for Point: y'),
+            );
       });
 
       test(
@@ -65,10 +74,16 @@ void main() {
           final bytes = Uint8List.fromList(utf8.encode('{}'));
           final decoder = JsonCodableDecoder.fromBytes(bytes);
 
-          check(() => const PointCodable().decode(decoder))
-              .throws<CodableException>()
-              .has('message', (e) => e.message)
-              .contains('Missing required fields for Point: x, y');
+          check(
+            () => const PointCodable().decode(decoder),
+          ).throws<CodableException>().which(
+            .it()
+              ..has('kind', (e) => e.kind).equals(CodableErrorKind.missingKey)
+              ..has(
+                'message',
+                (e) => e.message,
+              ).contains('Missing required fields for Point: x, y'),
+          );
         },
       );
 
@@ -78,10 +93,13 @@ void main() {
         );
         final decoder = JsonCodableDecoder.fromBytes(bytes);
 
-        check(() => const PointCodable().decode(decoder))
-            .throws<CodableException>()
-            .has('message', (e) => e.message)
-            .contains('Duplicate field "x"');
+        check(
+          () => const PointCodable().decode(decoder),
+        ).throws<CodableException>().which(
+          .it()
+            ..has('kind', (e) => e.kind).equals(CodableErrorKind.duplicateKey)
+            ..has('message', (e) => e.message).contains('Duplicate field "x"'),
+        );
       });
 
       test('deserializes list of points via PointCodable().decodeList', () {
@@ -99,7 +117,7 @@ void main() {
       });
     });
 
-    group('UserAccount (Enums, Aliases, Tuples, Renaming, Ignored Fields)', () {
+    group('UserAccount (Enums, Aliases, Float64List, Renaming, Ignored Fields)', () {
       test('deserializes primary wire format', () {
         final bytes = Uint8List.fromList(
           utf8.encode(
@@ -141,7 +159,7 @@ void main() {
         check(user2.role).equals(UserRole.guest);
       });
 
-      test('decodes fixed coordinate tuple @CodableTuple(2)', () {
+      test('decodes Float64List coordinate field', () {
         final bytes = Uint8List.fromList(
           utf8.encode(
             '{"id": "usr_4", "email_address": "d@e.com", "role": "admin", "location": [37.7749, -122.4194]}',
@@ -177,13 +195,17 @@ void main() {
           ),
         );
         check(
-              () => const UserAccountCodable().decode(
-                JsonCodableDecoder.fromBytes(bytes),
-              ),
-            )
-            .throws<CodableException>()
-            .has('message', (e) => e.message)
-            .contains('Unknown UserRole value');
+          () => const UserAccountCodable().decode(
+            JsonCodableDecoder.fromBytes(bytes),
+          ),
+        ).throws<CodableException>().which(
+          .it()
+            ..has('kind', (e) => e.kind).equals(CodableErrorKind.invalidValue)
+            ..has(
+              'message',
+              (e) => e.message,
+            ).contains('Unknown UserRole value'),
+        );
       });
 
       test('roundtrips complete UserAccount with tags and location', () {
@@ -198,7 +220,7 @@ void main() {
           location: loc,
         );
 
-        final bytes = JsonCodableEncoder.toBytes(
+        final bytes = JsonCodableEncoder.encodeBytes(
           user,
           const UserAccountCodable(),
         );
@@ -241,7 +263,7 @@ void main() {
 
       test('roundtrips UserProfileCustom through encoder and decoder', () {
         const profile = UserProfileCustom(id: 'u3', zip: '10001');
-        final bytes = JsonCodableEncoder.toBytes(
+        final bytes = JsonCodableEncoder.encodeBytes(
           profile,
           const UserProfileCustomCodable(),
         );
@@ -263,7 +285,7 @@ void main() {
           scores: {'latency': 10, 'errors': null, 'qps': 50000},
         );
 
-        final bytes = JsonCodableEncoder.toBytes(team, const TeamCodable());
+        final bytes = JsonCodableEncoder.encodeBytes(team, const TeamCodable());
         final roundtripped = const TeamCodable().decode(
           JsonCodableDecoder.fromBytes(bytes),
         );
@@ -300,7 +322,7 @@ void main() {
           headcountByDept: {'engineering': 50000, 'sales': 20000},
         );
 
-        final bytes = JsonCodableEncoder.toBytes(
+        final bytes = JsonCodableEncoder.encodeBytes(
           enterprise,
           const EnterpriseCodable(),
         );
@@ -433,7 +455,7 @@ void main() {
           nestedFloats: nestedFloats,
         );
 
-        final bytes = JsonCodableEncoder.toBytes(
+        final bytes = JsonCodableEncoder.encodeBytes(
           model,
           const PrimitiveCollectionsModelCodable(),
         );
@@ -468,7 +490,7 @@ void main() {
           nullableMetrics: const {'ok': 1, 'skip': null, 'latency': 12.75},
         );
 
-        final bytes = JsonCodableEncoder.toBytes(
+        final bytes = JsonCodableEncoder.encodeBytes(
           model,
           const NumericMeasurementCodable(),
         );
@@ -509,7 +531,7 @@ void main() {
         check(decoded.upperCode).equals('abc');
         check(decoded.createdAt).equals(DateTime.utc(2026, 8, 17, 12));
 
-        final outBytes = JsonCodableEncoder.toBytes(
+        final outBytes = JsonCodableEncoder.encodeBytes(
           decoded,
           const CodableKeyVariantsModelCodable(),
         );
@@ -545,7 +567,7 @@ void main() {
           },
         );
 
-        final encodedBytes = JsonCodableEncoder.toBytes(
+        final encodedBytes = JsonCodableEncoder.encodeBytes(
           model,
           const BinaryPayloadModelCodable(),
         );
@@ -589,7 +611,7 @@ void main() {
           },
         );
 
-        final encodedBytes = JsonCodableEncoder.toBytes(
+        final encodedBytes = JsonCodableEncoder.encodeBytes(
           model,
           const TypedKeyMapModelCodable(),
         );
@@ -626,7 +648,7 @@ void main() {
       test('passes exact compile-time and pre-counted length hints to Encoder.keyed', () {
         int? captureKeyedLength<T>(T value, Encodable<T> codec) {
           int? captured;
-          JsonCodableEncoder.toBytes<T>(
+          JsonCodableEncoder.encodeBytes<T>(
             value,
             Encodable<T>.fromFunction((val, inner) {
               codec.encode(
@@ -748,7 +770,7 @@ void main() {
           const AllNullableModelCodable(),
         );
 
-        // Nested models, Lists, Sets, Maps, Tuples, Bytes, and Numeric collections
+        // Nested models, Lists, Sets, Maps, Bytes, and Numeric collections
         verifyStrictEncode(
           const Enterprise(
             name: 'Acme',
@@ -865,7 +887,7 @@ void main() {
         check(() => _StrictKnownLengthSpyEncoder().map()).throws<StateError>();
       });
 
-      test('StringKeyedNestedMapModel roundtrips enum, nullable @Codable, and nested String maps via keyed() only', () {
+      test('StringKeyedNestedMapModel roundtrips enum, nullable @GenerateCodable, and nested String maps via keyed() only', () {
         const model = StringKeyedNestedMapModel(
           rolesByUser: {'alice': UserRole.admin, 'bob': UserRole.member},
           officesByCode: {
@@ -880,7 +902,7 @@ void main() {
 
         final encodeEvents = <String>[];
         final encodedBytes =
-            JsonCodableEncoder.toBytes<StringKeyedNestedMapModel>(
+            JsonCodableEncoder.encodeBytes<StringKeyedNestedMapModel>(
               model,
               Encodable.fromFunction((val, inner) {
                 const StringKeyedNestedMapModelCodable().encode(
@@ -946,7 +968,7 @@ void main() {
         );
 
         final encodeEvents = <String>[];
-        final encodedBytes = JsonCodableEncoder.toBytes<TypedKeyMapModel>(
+        final encodedBytes = JsonCodableEncoder.encodeBytes<TypedKeyMapModel>(
           model,
           Encodable.fromFunction((val, inner) {
             const TypedKeyMapModelCodable().encode(
@@ -977,7 +999,7 @@ void main() {
           labelsByPoint: {Point(1.0, 2.0): 'origin'},
         );
         check(
-          () => JsonCodableEncoder.toBytes<CompositeKeyMapModel>(
+          () => JsonCodableEncoder.encodeBytes<CompositeKeyMapModel>(
             composite,
             Encodable.fromFunction((val, inner) {
               const CompositeKeyMapModelCodable().encode(
@@ -990,7 +1012,7 @@ void main() {
         check(compositeEvents).deepEquals(['keyed:1', 'map:1', 'keyed:2']);
       });
 
-      test('roundtrips NestedModelGrid (2D/3D @Codable lists) and EmptyRecord in JSON', () {
+      test('roundtrips NestedModelGrid (2D/3D @GenerateCodable lists) and EmptyRecord in JSON', () {
         const grid = NestedModelGrid(
           rows: [
             [Point(1, 2), Point(3, 4)],
@@ -1196,60 +1218,6 @@ void main() {
         }
       });
 
-      test('TupleVariantsModel roundtrips and enforces @CodableTuple(N) length with actualValue', () {
-        final valid = TupleVariantsModel(
-          intPair: const [10, 20],
-          doubleTriple: const [1.5, 2.5, 3.5],
-          float64Pair: Float64List.fromList([4.0, 5.0]),
-          float32Pair: Float32List.fromList([6.5, 7.5]),
-          int32Triple: Int32List.fromList([-1, 0, 1]),
-          optionalIntPair: const [8, 9],
-          optionalUint16Pair: Uint16List.fromList([100, 200]),
-        );
-
-        final encoded = JsonCodableEncoder.encode(
-          valid,
-          const TupleVariantsModelCodable(),
-        );
-        final decodedKeyed = const TupleVariantsModelCodable().decode(
-          JsonCodableDecoder.fromString(encoded),
-        );
-        final decodedMapped = JsonCodableDecoder.fromString('{"t": $encoded}')
-            .mapped()
-            .decodeKey('t', const TupleVariantsModelCodable());
-        for (final d in [decodedKeyed, decodedMapped]) {
-          check(d.intPair).deepEquals([10, 20]);
-          check(d.doubleTriple).deepEquals([1.5, 2.5, 3.5]);
-          check(d.float64Pair).deepEquals([4.0, 5.0]);
-          check(d.float32Pair).deepEquals([6.5, 7.5]);
-          check(d.int32Triple).deepEquals([-1, 0, 1]);
-          check(d.optionalIntPair).isNotNull().deepEquals([8, 9]);
-          check(d.optionalUint16Pair).isNotNull().deepEquals([100, 200]);
-        }
-
-        const wrongLengthJson =
-            '{"intPair": [1, 2, 3], "doubleTriple": [1.0, 2.0, 3.0], '
-            '"float64Pair": [1.0, 2.0], "float32Pair": [1.0, 2.0], '
-            '"int32Triple": [1, 2, 3]}';
-        check(
-              () => const TupleVariantsModelCodable().decode(
-                JsonCodableDecoder.fromString(wrongLengthJson),
-              ),
-            )
-            .throws<CodableException>()
-            .has('actualValue', (e) => e.actualValue)
-            .equals(3);
-        check(
-              () =>
-                  JsonCodableDecoder.fromString('{"t": $wrongLengthJson}')
-                      .mapped()
-                      .decodeKey('t', const TupleVariantsModelCodable()),
-            )
-            .throws<CodableException>()
-            .has('actualValue', (e) => e.actualValue)
-            .equals(3);
-      });
-
       test('EnumCollectionsAndAliasesModel throws CodableException with actualValue and resolves colliding aliases', () {
         const valid = EnumCollectionsAndAliasesModel(
           roles: [UserRole.admin, UserRole.member],
@@ -1318,24 +1286,23 @@ void main() {
           ),
         ]) {
           check(
-                () => const EnumCollectionsAndAliasesModelCodable().decode(
-                  JsonCodableDecoder.fromString(payload),
-                ),
-              )
-              .throws<CodableException>()
-              .has('actualValue', (e) => e.actualValue)
-              .equals(badValue);
+            () => const EnumCollectionsAndAliasesModelCodable().decode(
+              JsonCodableDecoder.fromString(payload),
+            ),
+          ).throws<CodableException>().which(
+            .it()
+              ..has('kind', (e) => e.kind).equals(CodableErrorKind.invalidValue)
+              ..has('actualValue', (e) => e.actualValue).equals(badValue),
+          );
           check(
-                () => JsonCodableDecoder.fromString('{"m": $payload}')
-                    .mapped()
-                    .decodeKey(
-                      'm',
-                      const EnumCollectionsAndAliasesModelCodable(),
-                    ),
-              )
-              .throws<CodableException>()
-              .has('actualValue', (e) => e.actualValue)
-              .equals(badValue);
+            () => JsonCodableDecoder.fromString('{"m": $payload}')
+                .mapped()
+                .decodeKey('m', const EnumCollectionsAndAliasesModelCodable()),
+          ).throws<CodableException>().which(
+            .it()
+              ..has('kind', (e) => e.kind).equals(CodableErrorKind.invalidValue)
+              ..has('actualValue', (e) => e.actualValue).equals(badValue),
+          );
         }
       });
     });
@@ -1345,7 +1312,7 @@ void main() {
 }
 
 void _registerGenericAndPolymorphicRoundtripTests() {
-  group('Generic @Codable() & Polymorphic Sealed Hierarchies', () {
+  group('Generic @GenerateCodable & Polymorphic Sealed Hierarchies', () {
     test('roundtrips Envelope<T>, nullable T, recursive TreeNode<T>, and KeyedBucket<K, V>', () {
       const addrCodec = EnvelopeCodable<Address>(AddressCodable());
       const env = Envelope<Address>(
@@ -1528,18 +1495,22 @@ void _registerGenericAndPolymorphicRoundtripTests() {
           .equals('late');
 
       check(
-        () => const ShapeEventCodable().decode(
-          JsonCodableDecoder.fromString('{"radius": 1.0}'),
-        ),
-      ).throws<CodableException>();
-      check(
             () => const ShapeEventCodable().decode(
-              JsonCodableDecoder.fromString('{"type": "triangle"}'),
+              JsonCodableDecoder.fromString('{"radius": 1.0}'),
             ),
           )
           .throws<CodableException>()
-          .has('actualValue', (e) => e.actualValue)
-          .equals('triangle');
+          .has('kind', (e) => e.kind)
+          .equals(CodableErrorKind.missingKey);
+      check(
+        () => const ShapeEventCodable().decode(
+          JsonCodableDecoder.fromString('{"type": "triangle"}'),
+        ),
+      ).throws<CodableException>().which(
+        .it()
+          ..has('kind', (e) => e.kind).equals(CodableErrorKind.unknownSubtype)
+          ..has('actualValue', (e) => e.actualValue).equals('triangle'),
+      );
 
       const session = CheckoutSession(
         primary: CreditCardPayment(last4: '4242', expMonth: 12),
@@ -1604,14 +1575,18 @@ void _registerGenericAndPolymorphicRoundtripTests() {
       ).isA<EchoAction>().has('text', (e) => e.text).equals('hello');
 
       check(
-            () => JsonCodableEncoder.encode<PluginAction>(
-              const UnregisteredSecretAction(),
-              const PluginActionCodable(),
-            ),
-          )
-          .throws<CodableException>()
-          .has('actualValue', (e) => e.actualValue)
-          .isA<UnregisteredSecretAction>();
+        () => JsonCodableEncoder.encode<PluginAction>(
+          const UnregisteredSecretAction(),
+          const PluginActionCodable(),
+        ),
+      ).throws<CodableException>().which(
+        .it()
+          ..has('kind', (e) => e.kind).equals(CodableErrorKind.unknownSubtype)
+          ..has(
+            'actualValue',
+            (e) => e.actualValue,
+          ).isA<UnregisteredSecretAction>(),
+      );
 
       // Concrete subclass (LuxurySedanVehicle extends SedanVehicle) must match
       // before its concrete superclass even when declared after it in source.
@@ -1650,14 +1625,18 @@ void _registerGenericAndPolymorphicRoundtripTests() {
         ),
       ).isA<ClassSealedBranch>().has('label', (b) => b.label).equals('main');
       check(
-            () => JsonCodableEncoder.encode<SealedWithEnumBranch>(
-              EnumSealedBranch.alpha,
-              const SealedWithEnumBranchCodable(),
-            ),
-          )
-          .throws<CodableException>()
-          .has('actualValue', (e) => e.actualValue)
-          .equals(EnumSealedBranch.alpha);
+        () => JsonCodableEncoder.encode<SealedWithEnumBranch>(
+          EnumSealedBranch.alpha,
+          const SealedWithEnumBranchCodable(),
+        ),
+      ).throws<CodableException>().which(
+        .it()
+          ..has('kind', (e) => e.kind).equals(CodableErrorKind.unknownSubtype)
+          ..has(
+            'actualValue',
+            (e) => e.actualValue,
+          ).equals(EnumSealedBranch.alpha),
+      );
     });
   });
 }
@@ -1675,9 +1654,9 @@ final class _KeyedLengthSpyEncoder implements Encoder {
   Map<Object, Object?> get userInfo => _inner.userInfo;
 
   @override
-  KeyedEncoder keyed({KeyOptions? options, int? length}) {
+  KeyedEncoder keyed({int? length}) {
     _onKeyed(length);
-    return _inner.keyed(options: options, length: length);
+    return _inner.keyed(length: length);
   }
 
   @override
@@ -1703,12 +1682,9 @@ final class _RoutingSpyEncoder implements Encoder {
   Map<Object, Object?> get userInfo => _inner.userInfo;
 
   @override
-  KeyedEncoder keyed({KeyOptions? options, int? length}) {
+  KeyedEncoder keyed({int? length}) {
     _events.add('keyed:$length');
-    return _RoutingSpyKeyedEncoder(
-      _inner.keyed(options: options, length: length),
-      _events,
-    );
+    return _RoutingSpyKeyedEncoder(_inner.keyed(length: length), _events);
   }
 
   @override
@@ -1780,9 +1756,6 @@ final class _RoutingSpyDecoder implements Decoder {
   Map<Object, Object?> get userInfo => _inner.userInfo;
 
   @override
-  Uint8List? get payload => _inner.payload;
-
-  @override
   ValueKind peekKind() => _inner.peekKind();
 
   @override
@@ -1805,10 +1778,6 @@ final class _RoutingSpyDecoder implements Decoder {
 
   @override
   SingleValueDecoder singleValue() => _inner.singleValue();
-
-  @override
-  Float64List? decodeUniformDoubleList(List<List<String>> propertyAliases) =>
-      _inner.decodeUniformDoubleList(propertyAliases);
 }
 
 final class _RoutingSpyMapDecoder implements MapDecoder {
@@ -1910,7 +1879,7 @@ final class _StrictKnownLengthSpyEncoder implements Encoder {
   }
 
   @override
-  KeyedEncoder keyed({KeyOptions? options, int? length}) {
+  KeyedEncoder keyed({int? length}) {
     final audit = _ContainerAudit(
       'keyed',
       _requireKnownLength('keyed', length),

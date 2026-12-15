@@ -9,24 +9,24 @@ part 'alt_collision_types.g.dart';
 /// Enum intentionally sharing the simple name `Status` with `test_models.dart`.
 enum Status { pending, done }
 
-/// User-defined `@Codable()` class intentionally named `Map` (not `dart:core`).
-@Codable()
+/// User-defined `@codable` class intentionally named `Map` (not `dart:core`).
+@codable
 final class Map {
   final String title;
 
   const Map({required this.title});
 }
 
-/// User-defined `@Codable()` class intentionally named `Set` (not `dart:core`).
-@Codable()
+/// User-defined `@codable` class intentionally named `Set` (not `dart:core`).
+@codable
 final class Set {
   final int count;
 
   const Set({required this.count});
 }
 
-/// User-defined `@Codable()` class intentionally named `List` (not `dart:core`).
-@Codable()
+/// User-defined `@codable` class intentionally named `List` (not `dart:core`).
+@codable
 final class List {
   final String label;
 

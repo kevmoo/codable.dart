@@ -8,14 +8,14 @@ import 'package:codable/codable.dart';
 
 import 'prefixed_models.dart' show PrefixedPolymorphicHost;
 
-@Codable()
+@codable
 class PrefixedNested {
   final String label;
 
   const PrefixedNested(this.label);
 }
 
-@Codable()
+@GenerateCodable()
 class PrefixedBox<T> {
   final T value;
 
@@ -49,7 +49,7 @@ class PrefixedBound {
   const PrefixedBound();
 }
 
-@Codable()
+@codable
 class PrefixedSub extends PrefixedPolymorphicHost {
   final int code;
 
@@ -58,14 +58,14 @@ class PrefixedSub extends PrefixedPolymorphicHost {
 
 typedef UnimportedStringAlias = String;
 
-@Codable()
+@codable
 class UnimportedNested {
   final String label;
 
   const UnimportedNested(this.label);
 }
 
-@Codable()
+@codable
 class _PrivateNested {
   final String label;
 

@@ -27,7 +27,7 @@ import 'prefixed_types.dart' as alt show PrefixedBound;
 
 typedef IdentityAlias<T> = T;
 
-@Codable()
+@codable
 class PrefixedHost {
   final p.PrefixedNested nested;
   final p.PrefixedNested? optionalNested;
@@ -70,36 +70,36 @@ class PrefixedHost {
   });
 }
 
-@Codable()
+@codable
 class BoundedPrefixedBox<T extends p.PrefixedBound> {
   final T item;
 
   const BoundedPrefixedBox(this.item);
 }
 
-@Codable()
+@codable
 class ShadowedPrefixBox<p extends alt.PrefixedBound> {
   final p item;
 
   const ShadowedPrefixBox(this.item);
 }
 
-@Codable(discriminatorKey: 'kind', subtypes: [p.PrefixedSub])
+@GenerateCodable(discriminatorKey: 'kind', subtypes: [p.PrefixedSub])
 abstract class PrefixedPolymorphicHost {
   const PrefixedPolymorphicHost();
 }
 
-@Codable()
+@codable
 class ExpandedUnimportedAliasHost extends p.UnimportedAliasBase {
   const ExpandedUnimportedAliasHost(super.label);
 }
 
-@Codable()
+@codable
 class UnresolvableNestedHost extends p.UnimportedNestedBase {
   const UnresolvableNestedHost(super.nested);
 }
 
-@Codable()
+@codable
 class UnresolvablePrivateNestedHost extends p.PrivateNestedBase {
   const UnresolvablePrivateNestedHost(super.nested);
 }

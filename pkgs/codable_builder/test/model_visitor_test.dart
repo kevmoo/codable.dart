@@ -54,7 +54,7 @@ void main() {
     if (element == null) throw StateError('Class $className not found');
     final annotation = codableTypeChecker.firstAnnotationOf(element);
     if (annotation == null) {
-      throw StateError('No @Codable annotation on $className');
+      throw StateError('No @GenerateCodable annotation on $className');
     }
     return const ModelVisitor().visitClass(element, ConstantReader(annotation));
   }
@@ -65,7 +65,6 @@ void main() {
       check(model.className).equals('Point');
       check(model.createEncoder).isTrue;
       check(model.createDecoder).isTrue;
-      check(model.useGoldenMask).isTrue;
       check(model.fieldRename).equals(FieldRename.none);
 
       check(model.fields.length).equals(2);
@@ -91,7 +90,7 @@ void main() {
       check(model.allOptionsKeys).deepEquals(['x', 'y']);
     });
 
-    test('extracts named parameters, aliases, enums, tuples, and defaults for UserAccount', () {
+    test('extracts named parameters, aliases, enums, Float64List, and defaults for UserAccount', () {
       final model = visit('UserAccount');
       check(model.className).equals('UserAccount');
       check(model.fieldRename).equals(FieldRename.snake);
@@ -122,8 +121,7 @@ void main() {
       check(tags.reqBitIndex).isNull;
 
       final location = fieldsByName['location']!;
-      check(location.category).equals(TypeCategory.tuple);
-      check(location.tupleLength).equals(2);
+      check(location.category).equals(TypeCategory.list);
       check(location.isNullable).isTrue;
 
       final internalId = fieldsByName['internalId']!;
@@ -222,9 +220,8 @@ void main() {
           .equals('const EpochMsDateTimeEncoder()');
     });
 
-    test('extracts primitiveNum and num collections on NumericMeasurement without uniform double list', () {
+    test('extracts primitiveNum and num collections on NumericMeasurement', () {
       final model = visit('NumericMeasurement');
-      check(model.isUniformDoubleModel).isFalse;
       final score = model.fields.firstWhere((f) => f.name == 'score');
       check(score.category).equals(TypeCategory.primitiveNum);
     });
@@ -316,35 +313,6 @@ void main() {
           .throws<InvalidGenerationSourceError>()
           .has('message', (e) => e.message)
           .contains('private constant');
-    });
-
-    test('validates @CodableTuple(N) positive length and numeric list target types', () {
-      for (final className in [
-        'InvalidZeroLengthTuple',
-        'InvalidNegativeLengthTuple',
-        'InvalidNonNumericTuple',
-        'InvalidScalarTuple',
-        'InvalidUint8ListTuple',
-      ]) {
-        check(() => visit(className)).throws<InvalidGenerationSourceError>();
-      }
-
-      check(() => visit('InvalidUint8ListTuple'))
-          .throws<InvalidGenerationSourceError>()
-          .has('message', (e) => e.message)
-          .contains('Uint8List');
-
-      final binaryModel = visit('BinaryPayloadModel');
-      final uint8Type = binaryModel.fields
-          .firstWhere((f) => f.name == 'payload')
-          .type;
-      check(const TypeClassifier().classify(uint8Type, tupleLength: 4).category)
-          .equals(TypeCategory.list);
-
-      final valid = visit('TupleVariantsModel');
-      for (final field in valid.fields) {
-        check(field.category).equals(TypeCategory.tuple);
-      }
     });
 
     test('validates alias uniqueness and disambiguates colliding PascalCase suffixes', () {
@@ -453,7 +421,10 @@ void main() {
           'InvalidSealedDiscriminatorFieldCollision',
           'collides with discriminatorKey',
         ),
-        ('InvalidConcreteWithDiscriminator', 'without @Codable(subtypes: ...)'),
+        (
+          'InvalidConcreteWithDiscriminator',
+          'without @GenerateCodable(subtypes: ...)',
+        ),
         (
           'InvalidUnsealedAbstractWithoutDiscriminator',
           'cannot be instantiated directly',
@@ -529,8 +500,8 @@ void _registerCodecRevivalTests(ModelDescriptor Function(String) visit) {
 }
 
 void _registerConstructorAndGuardTests(ModelDescriptor Function(String) visit) {
-  test('handles named constructors, missing encode getters, zero-arg mutable '
-      'classes, and uniform-double guards', () {
+  test('handles named constructors, missing encode getters, and zero-arg '
+      'mutable classes', () {
     final named = visit('NamedCtorModel');
     check(named.constructorName).equals('create');
     check(named.constructorInvocationTarget).equals('NamedCtorModel.create');
@@ -566,7 +537,7 @@ void _registerConstructorAndGuardTests(ModelDescriptor Function(String) visit) {
             ..contains('name, age'),
         );
 
-    // User-defined @Codable classes named Map/Set/List classify as nestedCodable.
+    // User-defined @codable classes named Map/Set/List classify as nestedCodable.
     final shadowed = visit('ShadowedCollectionNamesModel');
     final shadowedByName = {for (final f in shadowed.fields) f.name: f};
     check(shadowedByName['customMap']!.category)
@@ -575,14 +546,5 @@ void _registerConstructorAndGuardTests(ModelDescriptor Function(String) visit) {
         .equals(TypeCategory.nestedCodable);
     check(shadowedByName['customList']!.category)
         .equals(TypeCategory.nestedCodable);
-
-    // Uniform-double guards reject defaulted or ignored positional/required/defaulted-named fields.
-    check(visit('Point').isUniformDoubleModel).isTrue;
-    check(visit('NamedCtorPoint').isUniformDoubleModel).isTrue;
-    check(visit('DoubleWithDefaultModel').isUniformDoubleModel).isFalse;
-    check(visit('DoubleWithIgnoredRequiredNamed').isUniformDoubleModel).isFalse;
-    check(visit('DoubleWithIgnoredPositional').isUniformDoubleModel).isFalse;
-    check(visit('DoubleWithIgnoredOptionalNamedDefault').isUniformDoubleModel)
-        .isFalse;
   });
 }

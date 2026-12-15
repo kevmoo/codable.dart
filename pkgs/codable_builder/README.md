@@ -2,7 +2,8 @@ Source generator (`build_runner`) for
 [`package:codable`](https://pub.dev/packages/codable).
 
 Generates single-pass streaming `*Codable` companion classes and pre-compiled
-`KeyOptions` schemas for classes annotated with `@Codable()`.
+`KeyOptions` schemas for classes annotated with `@codable` or
+`@GenerateCodable(...)`.
 
 ## Setup
 
@@ -20,16 +21,16 @@ dev_dependencies:
 
 ## Usage
 
-Annotate your domain class with `@Codable()` and include a
-`part '<file>.g.dart';` directive. Your domain class stays completely free of
-serialization boilerplate:
+Annotate your domain class with `@codable` (or `@GenerateCodable(...)` for
+options) and include a `part '<file>.g.dart';` directive. Your domain class
+stays completely free of serialization boilerplate:
 
 ```dart
 import 'package:codable/codable_json.dart';
 
 part 'person.g.dart';
 
-@Codable(fieldRename: FieldRename.snake)
+@GenerateCodable(fieldRename: FieldRename.snake)
 class Person {
   final String firstName;
   final String lastName;
@@ -66,17 +67,18 @@ final person = JsonCodableDecoder.decodeBytes(
   utf8Bytes,
   const PersonCodable(),
 );
-final outBytes = JsonCodableEncoder.toBytes(person, const PersonCodable());
+final outBytes = JsonCodableEncoder.encodeBytes(person, const PersonCodable());
 ```
 
 ## Generated Output
 
-For each `@Codable()` class `Model`, `codable_builder` emits:
+For each `@codable` / `@GenerateCodable` class `Model`, `codable_builder` emits:
 
 - `_$ModelSchema` (`extension type const _$ModelSchema(int _value)`) — Unified
   schema descriptor containing wire name constants, key index constants, a
-  pre-compiled `KeyOptions` lookup table, enum option tables, and a 62-bit
-  Golden Mask (`validate()`) for single-instruction required-field verification.
+  pre-compiled `KeyOptions` lookup table, enum option tables, and 30-bit
+  Smi-safe chunked Golden Masks (`_$validate(...)`) for fast required-field
+  verification across VM, Wasm, and JS.
 - `final class ModelCodable` (`const ModelCodable()`, or
   `const ModelCodable(this._$t)` for generic `Model<T>`) — Stateless companion
   class implementing `KeyedCodable<Model>` (or `Decodable<Model>` /
@@ -84,9 +86,8 @@ For each `@Codable()` class `Model`, `codable_builder` emits:
   `createDecoder: false`):
   - `Model decode(Decoder decoder)` — Universal streaming `Decoder` method (or
     `MappedDecoder` discriminator dispatch for `sealed` / polymorphic bases).
-  - `List<Model> decodeList(Decoder decoder)` — Specialized SIMD/flat-buffer
-    array decoder for uniform `double` models (all other models inherit
-    `decodeList` via `DecodableListExtension`).
+    List decoding (`decodeList` / `.list`) is inherited via
+    `DecodableListExtension`.
   - `int encodedFieldCount(Model instance)` &
     `void encodeFields(Model instance, KeyedEncoder keyed)` — Field-splicing
     hooks used by polymorphic envelopes (`SuperCodable` and generated `sealed`
@@ -96,22 +97,21 @@ For each `@Codable()` class `Model`, `codable_builder` emits:
 
 ## Generic & Polymorphic Models
 
-- **Generic `@Codable()` classes**: `class BaseResponse<T>` generates
+- **Generic `@codable` classes**: `class BaseResponse<T>` generates
   `BaseResponseCodable<T>(this._$t)` accepting an inner `Codable<T>` (or
   `Decodable<T>` / `Encodable<T>` when `createEncoder: false` /
   `createDecoder: false`), supporting `.list` and `.nullable` composition.
 - **Polymorphic `sealed` & `abstract` hierarchies**: Annotating a `sealed` base
-  class with `@Codable(discriminatorKey: 'type')` (or listing explicit concrete
-  classes in `@Codable(subtypes: [...])`) generates exhaustive single-pass
-  discriminator decoding and `1 + subCount` container encoding.
+  class with `@GenerateCodable(discriminatorKey: 'type')` (or listing explicit
+  concrete classes in `@GenerateCodable(subtypes: [...])`) generates exhaustive
+  single-pass discriminator decoding and `1 + subCount` container encoding.
 
 ## Annotations Reference
 
-| Annotation              | Target                     | Options                                                                                                                                                                                                              |
-| :---------------------- | :------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@Codable()`            | Class                      | `createDecoder` (`true`), `createEncoder` (`true`), `useGoldenMask` (`true`), `fieldRename` (`FieldRename.none`, `snake`, `kebab`, `pascal`, `screamingSnake`), `discriminatorKey`, `discriminatorValue`, `subtypes` |
-| `@CodableKey()`         | Field / Parameter / Getter | `name`, `aliases`, `ignore` (`false`), `codable` / `customDecoder` / `customEncoder` (`Codable<T>` / `Decodable<T>` / `Encodable<T>` instance or type), `defaultValue`                                               |
-| `@CodableTuple(length)` | Field / Parameter          | Fixed-length numeric tuple hint for `Float64List` / `List<double>` / `List<int>`                                                                                                                                     |
+| Annotation                      | Target                     | Options                                                                                                                                                                                    |
+| :------------------------------ | :------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@codable` / `@GenerateCodable` | Class                      | `createDecoder` (`true`), `createEncoder` (`true`), `fieldRename` (`FieldRename.none`, `snake`, `kebab`, `pascal`, `screamingSnake`), `discriminatorKey`, `discriminatorValue`, `subtypes` |
+| `@CodableKey()`                 | Field / Parameter / Getter | `name`, `aliases`, `ignore` (`false`), `codable` / `customDecoder` / `customEncoder` (`Codable<T>` / `Decodable<T>` / `Encodable<T>` instance or type), `defaultValue`                     |
 
 See the [`package:codable` documentation](https://pub.dev/packages/codable) for
 full details on `JsonCodableDecoder`, `JsonCodableEncoder`, and implementing

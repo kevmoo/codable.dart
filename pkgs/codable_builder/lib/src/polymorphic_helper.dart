@@ -15,7 +15,8 @@ import 'type_helper.dart';
 import 'utils.dart';
 
 /// Discovers, validates, and builds [ModelDescriptor] metadata for polymorphic
-/// `@Codable()` base classes (`sealed` hierarchies and explicit `subtypes`).
+/// `@GenerateCodable` base classes (`sealed` hierarchies and explicit
+/// `subtypes`).
 final class PolymorphicModelVisitor {
   const PolymorphicModelVisitor();
 
@@ -34,7 +35,6 @@ final class PolymorphicModelVisitor {
     required ConstantReader annotation,
     required bool createEncoder,
     required bool createDecoder,
-    required bool useGoldenMask,
     required FieldRename fieldRename,
     required List<TypeParameterDescriptor> typeParameters,
     required List<({String name, String wireName, List<String> aliases})>
@@ -44,7 +44,8 @@ final class PolymorphicModelVisitor {
     final discKey = annotation.peek('discriminatorKey')?.stringValue ?? 'type';
     if (discKey.isEmpty) {
       throw InvalidGenerationSourceError(
-        '@Codable(discriminatorKey: ...) on "${element.name}" cannot be empty.',
+        '@GenerateCodable(discriminatorKey: ...) on "${element.name}" cannot '
+        'be empty.',
         element: element,
       );
     }
@@ -55,9 +56,10 @@ final class PolymorphicModelVisitor {
     );
     if (rawSubtypes.isEmpty) {
       throw InvalidGenerationSourceError(
-        'Polymorphic @Codable class "${element.name}" has no concrete '
-        '@Codable() subtypes. Declare concrete subtypes in the same library '
-        'or list them in @Codable(subtypes: [...]).',
+        'Polymorphic @GenerateCodable class "${element.name}" has no concrete '
+        '@codable / @GenerateCodable subtypes. Declare concrete subtypes in '
+        'the same library or list them in '
+        '@GenerateCodable(subtypes: [...]).',
         element: element,
       );
     }
@@ -80,7 +82,6 @@ final class PolymorphicModelVisitor {
       className: element.name ?? '',
       createEncoder: createEncoder,
       createDecoder: createDecoder,
-      useGoldenMask: useGoldenMask,
       fieldRename: fieldRename,
       fields: const [],
       requiredFields: const [],
@@ -105,15 +106,15 @@ final class PolymorphicModelVisitor {
       final subEl = type?.element;
       if (subEl is! ClassElement || subEl.isAbstract || subEl.isSealed) {
         throw InvalidGenerationSourceError(
-          'Entry "$type" in @Codable(subtypes: ...) on "${baseElement.name}" '
-          'must be a concrete class.',
+          'Entry "$type" in @GenerateCodable(subtypes: ...) on '
+          '"${baseElement.name}" must be a concrete class.',
           element: baseElement,
         );
       }
       if (subEl.baseElement == baseElement.baseElement) {
         throw InvalidGenerationSourceError(
           'Class "${baseElement.name}" cannot list itself in '
-          '@Codable(subtypes: ...).',
+          '@GenerateCodable(subtypes: ...).',
           element: baseElement,
         );
       }
@@ -129,8 +130,10 @@ final class PolymorphicModelVisitor {
     if (!baseElement.isSealed && !baseElement.isAbstract) {
       throw InvalidGenerationSourceError(
         'Concrete class "${baseElement.name}" specifies '
-        'discriminatorKey "$discriminatorKey" without @Codable(subtypes: ...). '
-        'Mark "${baseElement.name}" sealed/abstract or remove discriminatorKey.',
+        'discriminatorKey "$discriminatorKey" without '
+        '@GenerateCodable(subtypes: ...). '
+        'Mark "${baseElement.name}" sealed/abstract or remove '
+        'discriminatorKey.',
         element: baseElement,
       );
     }
@@ -275,16 +278,17 @@ final class PolymorphicModelVisitor {
   }) {
     if (sub.thisType.asInstanceOf(baseElement) == null) {
       throw InvalidGenerationSourceError(
-        'Class "${sub.name}" in @Codable(subtypes: ...) does not extend or '
-        'implement "${baseElement.name}".',
+        'Class "${sub.name}" in @GenerateCodable(subtypes: ...) does not '
+        'extend or implement "${baseElement.name}".',
         element: baseElement,
       );
     }
     final annotation = codableTypeChecker.firstAnnotationOf(sub);
     if (annotation == null) {
       throw InvalidGenerationSourceError(
-        'Concrete subtype "${sub.name}" of polymorphic @Codable class '
-        '"${baseElement.name}" must also be annotated with @Codable().',
+        'Concrete subtype "${sub.name}" of polymorphic @GenerateCodable class '
+        '"${baseElement.name}" must also be annotated with @codable or '
+        '@GenerateCodable().',
         element: sub,
       );
     }
@@ -346,7 +350,7 @@ final class PolymorphicModelVisitor {
       if (sub.typeParameters.isNotEmpty) {
         throw InvalidGenerationSourceError(
           'Generic subtype "${sub.name}" cannot participate in non-generic '
-          'polymorphic @Codable base "${baseElement.name}".',
+          'polymorphic @GenerateCodable base "${baseElement.name}".',
           element: sub,
         );
       }
@@ -362,7 +366,7 @@ final class PolymorphicModelVisitor {
           arg.nullabilitySuffix != NullabilitySuffix.none) {
         throw InvalidGenerationSourceError(
           'Subtype "${sub.name}" must forward type parameters directly or '
-          'pass Never when extending generic @Codable base '
+          'pass Never when extending generic @GenerateCodable base '
           '"${baseElement.name}" (got "${asBase.getDisplayString()}").',
           element: sub,
         );
@@ -387,7 +391,7 @@ final class PolymorphicModelVisitor {
       if (mapped == null) {
         throw InvalidGenerationSourceError(
           'Type parameter "${sp.name}" on subtype "${sub.name}" is not bound '
-          'by polymorphic @Codable base "${baseElement.name}".',
+          'by polymorphic @GenerateCodable base "${baseElement.name}".',
           element: sub,
         );
       }
@@ -412,7 +416,7 @@ final class PolymorphicModelVisitor {
         throw InvalidGenerationSourceError(
           'Type parameter "${sp.name}" on subtype "${sub.name}" tightens '
           'bound to "${bound.getDisplayString()}", which is not satisfied by '
-          'polymorphic @Codable base "${baseElement.name}".',
+          'polymorphic @GenerateCodable base "${baseElement.name}".',
           element: sub,
         );
       }
@@ -644,6 +648,7 @@ final class PolymorphicGeneratorHelper {
     final discBody = discEscaped.substring(1, discEscaped.length - 1);
     return "throw CodableException('No registered subtype for "
         '\${_\$instance.runtimeType} on discriminator "$discBody"\', '
+        'kind: CodableErrorKind.unknownSubtype, '
         'actualValue: _\$instance)';
   }
 }

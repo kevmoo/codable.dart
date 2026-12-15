@@ -56,7 +56,7 @@ void main() {
     if (element == null) throw StateError('Class $className not found');
     final annotation = codableTypeChecker.firstAnnotationOf(element);
     if (annotation == null) {
-      throw StateError('No @Codable annotation on $className');
+      throw StateError('No @GenerateCodable annotation on $className');
     }
     final model = const ModelVisitor().visitClass(
       element,
@@ -79,7 +79,7 @@ void main() {
         check(output).contains('static const int _\$key\$X = 0;');
         check(output).contains('static const int _\$key\$Y = 1;');
         check(output).contains(
-          'static final KeyOptions _\$keyOptions = KeyOptions.of(const [',
+          'static final KeyOptions _\$keyOptions = KeyOptions(const [',
         );
         check(output).contains('_\$name\$X,');
         check(output).contains('_\$name\$Y,');
@@ -93,6 +93,10 @@ void main() {
 
         check(output).contains('static void _\$validate(int _\$seen0)');
         check(output).contains('_\$throwMissingFields(int _\$seen0)');
+        check(output).contains('kind: CodableErrorKind.missingKey');
+        check(output).contains('kind: CodableErrorKind.duplicateKey');
+        check(output).not(.it()..contains('decodeUniformDoubleList'));
+        check(output).not(.it()..contains('decodeList('));
 
         // Verify companion class and universal decoder
         check(
@@ -142,7 +146,7 @@ void main() {
       },
     );
 
-    test('generates schema and handlers for enums, aliases, tuples, and field renaming', () {
+    test('generates schema and handlers for enums, aliases, Float64List, and field renaming', () {
       final output = runGeneratorFor('UserAccount');
 
       // FieldRename.snake
@@ -162,16 +166,17 @@ void main() {
       check(output).contains('_\$alias\$EmailAddressContactEmail,');
       // Zero-allocation enum options (deduplicated by EnumElement)
       check(output).contains(
-        'static final KeyOptions _\$enum\$UserRole = KeyOptions.of(const [',
+        'static final KeyOptions _\$enum\$UserRole = KeyOptions(const [',
       );
       check(output).contains("'admin',");
       check(output).contains("'member',");
       check(output).contains("'guest',");
-      // Keyed selectStringIndex for enums
+      // Keyed selectStringIndex for enums with structured error kind
       check(output).contains(
         'final _\$enumIndex = _\$keyed.selectStringIndex(_\$UserAccountSchema._\$enum\$UserRole);',
       );
-      // Tuple decode & encode
+      check(output).contains('kind: CodableErrorKind.invalidValue');
+      // Float64List decode & encode
       check(output).contains('_\$v\$Location = _\$keyed.decodeFloat64List();');
       check(output).contains('final _\$v\$Location = _\$instance.location;');
       check(output).contains(
@@ -193,33 +198,38 @@ void main() {
           .throws<InvalidGenerationSourceError>();
     });
 
-    test('supports nested @Codable domain classes and collection generics', () {
-      final output = runGeneratorFor('Enterprise');
+    test(
+      'supports nested @GenerateCodable domain classes and collection generics',
+      () {
+        final output = runGeneratorFor('Enterprise');
 
-      // Nested decoder call
-      check(output).contains(
-        '_\$v\$Headquarter = const AddressCodable().decode(_\$keyed.nestedDecoder());',
-      );
-      // List of nested codable
-      check(output).contains(
-        '_\$v\$Branches = const AddressCodable().decodeList(_\$keyed.nestedDecoder());',
-      );
-      // Set of string
-      check(output)
-          .contains('_\$v\$Categories = _\$keyed.decodeStringList().toSet();');
-      // Map<String, int> via 1-hop KeyedDecoder + zero-closure KeyedEncoder
-      check(output).contains('final _\$k = _\$keyed.nestedDecoder().keyed();');
-      check(output).contains('_\$m[_\$key] = _\$k.readInt();');
-      check(output).contains(
-        'final _\$k = _\$keyed.nestedEncoder(_\$EnterpriseSchema._\$name\$HeadcountByDept).keyed(length: _\$instance.headcountByDept.length);',
-      );
-      check(output).contains('_\$k.encodeInt(_\$entry.key, _\$entry.value);');
-      check(output).not(.it()..contains('.map('));
-      // Nested encoder call
-      check(output).contains(
-        '_\$keyed.encodeValue(_\$EnterpriseSchema._\$name\$Headquarter, _\$instance.headquarter, const AddressCodable());',
-      );
-    });
+        // Nested decoder call
+        check(output).contains(
+          '_\$v\$Headquarter = const AddressCodable().decode(_\$keyed.nestedDecoder());',
+        );
+        // List of nested codable
+        check(output).contains(
+          '_\$v\$Branches = const AddressCodable().decodeList(_\$keyed.nestedDecoder());',
+        );
+        // Set of string
+        check(
+          output,
+        ).contains('_\$v\$Categories = _\$keyed.decodeStringList().toSet();');
+        // Map<String, int> via 1-hop KeyedDecoder + zero-closure KeyedEncoder
+        check(output)
+            .contains('final _\$k = _\$keyed.nestedDecoder().keyed();');
+        check(output).contains('_\$m[_\$key] = _\$k.readInt();');
+        check(output).contains(
+          'final _\$k = _\$keyed.nestedEncoder(_\$EnterpriseSchema._\$name\$HeadcountByDept).keyed(length: _\$instance.headcountByDept.length);',
+        );
+        check(output).contains('_\$k.encodeInt(_\$entry.key, _\$entry.value);');
+        check(output).not(.it()..contains('.map('));
+        // Nested encoder call
+        check(output).contains(
+          '_\$keyed.encodeValue(_\$EnterpriseSchema._\$name\$Headquarter, _\$instance.headquarter, const AddressCodable());',
+        );
+      },
+    );
 
     test('generates code for custom decoders via UserProfileCustom', () {
       final output = runGeneratorFor('UserProfileCustom');
@@ -240,6 +250,7 @@ void main() {
         check(output).not(.it()..contains('.byName('));
         check(output)
             .contains('_\$TeamSchema._\$enum\$UserRole.indexOf(_\$raw)');
+        check(output).contains('kind: CodableErrorKind.invalidValue');
         check(output).contains('actualValue: _\$raw');
         check(output)
             .contains('_\$v\$NullableTags = _\$keyed.decodeList<String?>');
@@ -302,7 +313,7 @@ void main() {
       },
     );
 
-    test('omits dead bitmask scaffolding on 0-required models and enforces required checks when useGoldenMask is false', () {
+    test('omits dead bitmask scaffolding on 0-required models', () {
       final emptyOut = runGeneratorFor('EmptyRecord');
       check(emptyOut).not(.it()..contains('operator |'));
       check(emptyOut).not(.it()..contains('_\$seen'));
@@ -312,17 +323,6 @@ void main() {
       check(allNullOut).not(.it()..contains('operator |'));
       check(allNullOut).not(.it()..contains('_\$seen'));
       check(allNullOut).not(.it()..contains('_\$validate'));
-
-      final noMaskOut = runGeneratorFor('NoGoldenMaskModel');
-      check(noMaskOut).not(.it()..contains('operator |'));
-      check(noMaskOut).not(.it()..contains('_\$golden'));
-      check(noMaskOut).contains('var _\$seen\$Id = false;');
-      check(noMaskOut).contains('if (_\$seen\$Id) {');
-      check(noMaskOut).contains('_\$seen\$Id = true;');
-      check(noMaskOut).contains('if (!_\$seen\$Id) {');
-      check(noMaskOut).contains(
-        'throw CodableException.missingKey(_\$NoGoldenMaskModelSchema._\$name\$Id);',
-      );
     });
 
     test('omits isNextNull() for non-nullable fields and retains it for nullable fields', () {
@@ -452,7 +452,7 @@ void main() {
 
       // Map<UserRole, int> uses MapDecoder / MapEncoder with schema KeyOptions
       check(output).contains(
-        'static final KeyOptions _\$enum\$UserRole = KeyOptions.of(const [',
+        'static final KeyOptions _\$enum\$UserRole = KeyOptions(const [',
       );
       check(output).contains(
         'final _\$m = _\$keyed.nestedEncoder(_\$TypedKeyMapModelSchema._\$name\$RoleCounts).map(length: _\$instance.roleCounts.length);',
@@ -473,7 +473,7 @@ void main() {
           .contains('_\$k.encodeIntList(_\$entry.key, _\$entry.value);');
     });
 
-    test('emits 1-hop KeyedDecoder / KeyedEncoder for enum, nullable @Codable, and nested String maps', () {
+    test('emits 1-hop KeyedDecoder / KeyedEncoder for enum, nullable @GenerateCodable, and nested String maps', () {
       final output = runGeneratorFor('StringKeyedNestedMapModel');
 
       check(output).not(.it()..contains('.map('));
@@ -484,6 +484,7 @@ void main() {
       check(output).contains(
         '_\$StringKeyedNestedMapModelSchema._\$enum\$UserRole.indexOf(',
       );
+      check(output).contains('kind: CodableErrorKind.invalidValue');
       check(output).contains('actualValue:');
       check(output)
           .contains('_\$k.encodeString(_\$entry.key, _\$entry.value.name);');
@@ -505,7 +506,7 @@ void main() {
       );
     });
 
-    test('supports @Codable composite map keys and length: 0 on empty models', () {
+    test('supports @GenerateCodable composite map keys and length: 0 on empty models', () {
       final compositeOutput = runGeneratorFor('CompositeKeyMapModel');
       check(compositeOutput)
           .contains('Map<Point, String> _\$v\$LabelsByPoint = const {};');
@@ -572,7 +573,7 @@ void main() {
           .contains('final _\$keyed = _\$encoder.keyed(length: _\$count);');
     });
 
-    test('emits UnkeyedDecoder.decodeList and decodeNullableList for 2D/3D @Codable lists', () {
+    test('emits UnkeyedDecoder.decodeList and decodeNullableList for 2D/3D @GenerateCodable lists', () {
       final output = runGeneratorFor('NestedModelGrid');
 
       check(output)
@@ -583,64 +584,45 @@ void main() {
           .contains('_\$l.add(_\$u.decodeList((const PointCodable()).list));');
     });
 
-    test(
-      'synthesizes all 11 dart:typed_data list codecs and tuple length checks',
-      () {
-        final portable = runGeneratorFor('PortableTypedDataModel');
-        check(portable).not(.it()..contains('as dynamic'));
-        check(portable).not(.it()..contains('.toString()'));
-        check(portable).contains('_\$v\$Uint8 = _\$keyed.readBytes();');
-        check(portable).contains(
-          '_\$v\$Uint8Clamped = Uint8ClampedList.fromList(_\$keyed.decodeIntList());',
-        );
-        check(portable).contains(
-          '_\$v\$Uint16 = Uint16List.fromList(_\$keyed.decodeIntList());',
-        );
-        check(portable).contains(
-          '_\$v\$Uint32 = Uint32List.fromList(_\$keyed.decodeIntList());',
-        );
-        check(
-          portable,
-        ).contains('_\$v\$Int8 = Int8List.fromList(_\$keyed.decodeIntList());');
-        check(portable).contains(
-          '_\$v\$Int16 = Int16List.fromList(_\$keyed.decodeIntList());',
-        );
-        check(portable).contains(
-          '_\$v\$Int32 = Int32List.fromList(_\$keyed.decodeIntList());',
-        );
-        check(portable).contains(
-          '_\$v\$Float32 = Float32List.fromList(_\$keyed.decodeDoubleList());',
-        );
-        check(portable)
-            .contains('_\$v\$Float64 = _\$keyed.decodeFloat64List();');
-        check(portable).contains('_\$keyed.encodeIntList(');
-        check(portable).contains('_\$keyed.encodeDoubleList(');
+    test('synthesizes all 11 dart:typed_data list codecs', () {
+      final portable = runGeneratorFor('PortableTypedDataModel');
+      check(portable).not(.it()..contains('as dynamic'));
+      check(portable).not(.it()..contains('.toString()'));
+      check(portable).contains('_\$v\$Uint8 = _\$keyed.readBytes();');
+      check(portable).contains(
+        '_\$v\$Uint8Clamped = Uint8ClampedList.fromList(_\$keyed.decodeIntList());',
+      );
+      check(portable).contains(
+        '_\$v\$Uint16 = Uint16List.fromList(_\$keyed.decodeIntList());',
+      );
+      check(portable).contains(
+        '_\$v\$Uint32 = Uint32List.fromList(_\$keyed.decodeIntList());',
+      );
+      check(
+        portable,
+      ).contains('_\$v\$Int8 = Int8List.fromList(_\$keyed.decodeIntList());');
+      check(
+        portable,
+      ).contains('_\$v\$Int16 = Int16List.fromList(_\$keyed.decodeIntList());');
+      check(
+        portable,
+      ).contains('_\$v\$Int32 = Int32List.fromList(_\$keyed.decodeIntList());');
+      check(portable).contains(
+        '_\$v\$Float32 = Float32List.fromList(_\$keyed.decodeDoubleList());',
+      );
+      check(portable).contains('_\$v\$Float64 = _\$keyed.decodeFloat64List();');
+      check(portable).contains('_\$keyed.encodeIntList(');
+      check(portable).contains('_\$keyed.encodeDoubleList(');
 
-        final vm64 = runGeneratorFor('Vm64BitTypedDataModel');
-        check(vm64).not(.it()..contains('as dynamic'));
-        check(vm64).contains(
-          '_\$v\$Int64 = Int64List.fromList(_\$keyed.decodeIntList());',
-        );
-        check(vm64).contains(
-          '_\$v\$Uint64 = Uint64List.fromList(_\$keyed.decodeIntList());',
-        );
-        check(vm64).contains('if (_\$v\$TupleInt64.length != 2)');
-        check(vm64).contains('actualValue: _\$v\$TupleInt64.length');
-
-        final tuples = runGeneratorFor('TupleVariantsModel');
-        check(tuples).contains('_\$v\$IntPair = _\$keyed.decodeIntList();');
-        check(tuples).contains('if (_\$v\$IntPair.length != 2)');
-        check(tuples)
-            .contains('_\$v\$DoubleTriple = _\$keyed.decodeDoubleList();');
-        check(tuples).contains('if (_\$v\$DoubleTriple.length != 3)');
-        check(tuples).contains(
-          '_\$v\$Int32Triple = Int32List.fromList(_\$keyed.decodeIntList());',
-        );
-        check(tuples).contains(
-          '_\$keyed.encodeIntList(_\$TupleVariantsModelSchema._\$name\$IntPair, _\$instance.intPair);',
-        );
-      },
-    );
+      final vm64 = runGeneratorFor('Vm64BitTypedDataModel');
+      check(vm64).not(.it()..contains('as dynamic'));
+      check(
+        vm64,
+      ).contains('_\$v\$Int64 = Int64List.fromList(_\$keyed.decodeIntList());');
+      check(vm64).contains(
+        '_\$v\$Uint64 = Uint64List.fromList(_\$keyed.decodeIntList());',
+      );
+    });
 
     test('synthesizes @CodableKey(defaultValue:), disambiguated aliases, and StateError guards', () {
       final defaults = runGeneratorFor('DefaultValuesModel');
@@ -687,7 +669,6 @@ void main() {
         className: 'SyntheticUnknown',
         createEncoder: true,
         createDecoder: true,
-        useGoldenMask: true,
         fieldRename: const ModelVisitor()
             .visitClass(
               pointEl,
@@ -752,7 +733,7 @@ void main() {
           'EncodeOnlyEnumEnvelopeModel',
         );
         check(encodeOnlyEnumOut).contains(
-          'static final KeyOptions _\$enum\$UserRole = KeyOptions.of(const [',
+          'static final KeyOptions _\$enum\$UserRole = KeyOptions(const [',
         );
         check(encodeOnlyEnumOut).not(.it()..contains('_\$keyOptions'));
 
@@ -760,15 +741,15 @@ void main() {
           'CustomDecodedEnumEnvelopeModel',
         );
         check(customDecEnumOut).contains(
-          'static final KeyOptions _\$enum\$UserRole = KeyOptions.of(const [',
+          'static final KeyOptions _\$enum\$UserRole = KeyOptions(const [',
         );
 
         final dualEnumOut = runGeneratorFor('DualEnumCollisionModel');
         check(dualEnumOut).contains(
-          'static final KeyOptions _\$enum\$Status = KeyOptions.of(const [',
+          'static final KeyOptions _\$enum\$Status = KeyOptions(const [',
         );
         check(dualEnumOut).contains(
-          'static final KeyOptions _\$enum\$Status\$2 = KeyOptions.of(const [',
+          'static final KeyOptions _\$enum\$Status\$2 = KeyOptions(const [',
         );
 
         final paymentOut = runGeneratorFor('PaymentMethod');
@@ -781,6 +762,7 @@ void main() {
         final pluginOut = runGeneratorFor('PluginAction');
         check(pluginOut).contains('default:');
         check(pluginOut).contains('No registered subtype for');
+        check(pluginOut).contains('kind: CodableErrorKind.unknownSubtype');
 
         final outcomeOut = runGeneratorFor('ApiOutcome');
         check(outcomeOut).contains(

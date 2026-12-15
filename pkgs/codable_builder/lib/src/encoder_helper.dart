@@ -234,11 +234,6 @@ final class EncoderGeneratorHelper {
             categoryOverride: field.nativeCategory,
           );
         }
-      case TypeCategory.tuple:
-        final tupleMethod = isIntegerTupleTargetType(field.type)
-            ? 'encodeIntList'
-            : 'encodeDoubleList';
-        buffer.writeln('${indent}_\$keyed.$tupleMethod($keyExpr, $access);');
       case TypeCategory.list:
         _writeListEncode(buffer, field, keyExpr, access, indent: indent);
       case TypeCategory.set:

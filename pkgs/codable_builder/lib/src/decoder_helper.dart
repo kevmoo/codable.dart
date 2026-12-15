@@ -28,8 +28,8 @@ typedef _DecoderSlot = ({
   String tag,
 });
 
-/// Emits the unified `_$ModelSchema` extension type and companion
-/// `decode` / `decodeList` methods.
+/// Emits the unified `_$ModelSchema` extension type and companion `decode`
+/// method.
 final class DecoderGeneratorHelper {
   final ModelDescriptor model;
   late final CodecExpressionHelper _codecHelper = CodecExpressionHelper(
@@ -91,16 +91,11 @@ final class DecoderGeneratorHelper {
     return buffer.toString();
   }
 
-  /// Generates the `decode` and (for uniform double models) `decodeList`
-  /// methods for the companion `*Codable` class.
+  /// Generates the `decode` method for the companion `*Codable` class.
   String generateMethods() {
     if (!model.createDecoder) return '';
     final raw = StringBuffer();
     _writeDecoder(raw);
-    if (model.isUniformDoubleModel) {
-      raw.writeln();
-      _writeListDecoder(raw);
-    }
     return indentLines(raw.toString(), '  ');
   }
 
@@ -125,7 +120,7 @@ final class DecoderGeneratorHelper {
     if (model.createDecoder) {
       _writeSchemaIndexConstants(buffer, nonIgnoredFields);
       _writeSchemaKeyOptionsTable(buffer, schemaName, nonIgnoredFields);
-      if (model.requiredFields.isNotEmpty && model.useGoldenMask) {
+      if (model.requiredFields.isNotEmpty) {
         _writeSchemaBitmaskValidation(buffer);
       }
     }
@@ -202,11 +197,11 @@ final class DecoderGeneratorHelper {
     buffer.writeln('  // KeyOptions Table');
     if (model.allOptionsKeys.isEmpty) {
       buffer.writeln(
-        '  static final KeyOptions _\$keyOptions = KeyOptions.of(const []);',
+        '  static final KeyOptions _\$keyOptions = KeyOptions(const []);',
       );
     } else {
       buffer.writeln(
-        '  static final KeyOptions _\$keyOptions = KeyOptions.of(const [',
+        '  static final KeyOptions _\$keyOptions = KeyOptions(const [',
       );
       for (final field in nonIgnoredFields) {
         final suffix = field.schemaSuffix;
@@ -228,7 +223,7 @@ final class DecoderGeneratorHelper {
       ..writeln()
       ..writeln('  // Enum Options for $label')
       ..writeln(
-        '  static final KeyOptions $optionFieldName = KeyOptions.of(const [',
+        '  static final KeyOptions $optionFieldName = KeyOptions(const [',
       );
     for (final constant in constants) {
       out.writeln('    ${escapeDartString(constant)},');
@@ -290,7 +285,8 @@ final class DecoderGeneratorHelper {
     }
     buffer.writeln(
       "    throw CodableException('Missing required fields for "
-      "${model.className}: \${_\$missing.join(\", \")}');",
+      "${model.className}: \${_\$missing.join(\", \")}', "
+      'kind: CodableErrorKind.missingKey);',
     );
     buffer.writeln('  }');
   }
@@ -346,15 +342,10 @@ final class DecoderGeneratorHelper {
 
   void _writeKeyedSelectLoop(StringBuffer buffer, String schemaName) {
     final hasRequired = model.requiredFields.isNotEmpty;
-    final useGolden = hasRequired && model.useGoldenMask;
-    final chunkCount = useGolden ? _maskChunkCount : 0;
+    final chunkCount = hasRequired ? _maskChunkCount : 0;
 
     if (hasRequired) {
-      _writeSeenVarDeclarations(
-        buffer,
-        useGolden: useGolden,
-        chunkCount: chunkCount,
-      );
+      _writeSeenVarDeclarations(buffer, chunkCount: chunkCount);
       buffer.writeln();
     }
 
@@ -375,59 +366,29 @@ final class DecoderGeneratorHelper {
     buffer.writeln();
 
     if (hasRequired) {
-      _writeRequiredFieldValidation(
-        buffer,
-        schemaName,
-        useGolden: useGolden,
-        chunkCount: chunkCount,
-      );
+      _writeRequiredFieldValidation(buffer, schemaName, chunkCount: chunkCount);
       buffer.writeln();
     }
   }
 
   void _writeSeenVarDeclarations(
     StringBuffer buffer, {
-    required bool useGolden,
     required int chunkCount,
   }) {
-    if (useGolden) {
-      for (var c = 0; c < chunkCount; c++) {
-        buffer.writeln('  var _\$seen$c = 0;');
-      }
-    } else {
-      for (final reqField in model.requiredFields) {
-        buffer.writeln('  var _\$seen\$${reqField.schemaSuffix} = false;');
-      }
+    for (var c = 0; c < chunkCount; c++) {
+      buffer.writeln('  var _\$seen$c = 0;');
     }
   }
 
   void _writeRequiredFieldValidation(
     StringBuffer buffer,
     String schemaName, {
-    required bool useGolden,
     required int chunkCount,
   }) {
-    if (useGolden) {
-      _writeUnboundedTypeParamMaskMarks(buffer, schemaName);
-      final args = [for (var c = 0; c < chunkCount; c++) '_\$seen$c']
-          .join(', ');
-      buffer.writeln('  // Inlined fast-path check');
-      buffer.writeln('  $schemaName._\$validate($args);');
-      return;
-    }
-    for (final reqField in model.requiredFields) {
-      final suffix = reqField.schemaSuffix;
-      if (reqField.isUnboundedTypeParameter) {
-        final typeStr = renderTypeSource(reqField.type, _library);
-        buffer.writeln('  if (!_\$seen\$$suffix && null is! $typeStr) {');
-      } else {
-        buffer.writeln('  if (!_\$seen\$$suffix) {');
-      }
-      buffer.writeln(
-        '    throw CodableException.missingKey($schemaName._\$name\$$suffix);',
-      );
-      buffer.writeln('  }');
-    }
+    _writeUnboundedTypeParamMaskMarks(buffer, schemaName);
+    final args = [for (var c = 0; c < chunkCount; c++) '_\$seen$c'].join(', ');
+    buffer.writeln('  // Inlined fast-path check');
+    buffer.writeln('  $schemaName._\$validate($args);');
   }
 
   void _writeUnboundedTypeParamMaskMarks(
@@ -497,15 +458,14 @@ final class DecoderGeneratorHelper {
   ) {
     final suffix = field.schemaSuffix;
     final dupMsg = escapeDartString('Duplicate field "${field.wireName}"');
-    if (model.useGoldenMask) {
-      final chunk = field.reqBitIndex! ~/ _bitsPerMaskChunk;
-      buffer.writeln(
-        '        if ((_\$seen$chunk & $schemaName._\$bit\$$suffix) != 0) {',
-      );
-    } else {
-      buffer.writeln('        if (_\$seen\$$suffix) {');
-    }
-    buffer.writeln('          throw const CodableException($dupMsg);');
+    final chunk = field.reqBitIndex! ~/ _bitsPerMaskChunk;
+    buffer.writeln(
+      '        if ((_\$seen$chunk & $schemaName._\$bit\$$suffix) != 0) {',
+    );
+    buffer.writeln(
+      '          throw const CodableException('
+      '$dupMsg, kind: CodableErrorKind.duplicateKey);',
+    );
     buffer.writeln('        }');
   }
 
@@ -515,12 +475,8 @@ final class DecoderGeneratorHelper {
     String schemaName,
   ) {
     final suffix = field.schemaSuffix;
-    if (model.useGoldenMask) {
-      final chunk = field.reqBitIndex! ~/ _bitsPerMaskChunk;
-      buffer.writeln('        _\$seen$chunk |= $schemaName._\$bit\$$suffix;');
-    } else {
-      buffer.writeln('        _\$seen\$$suffix = true;');
-    }
+    final chunk = field.reqBitIndex! ~/ _bitsPerMaskChunk;
+    buffer.writeln('        _\$seen$chunk |= $schemaName._\$bit\$$suffix;');
   }
 
   void _writeKeyedFieldRead(
@@ -557,8 +513,6 @@ final class DecoderGeneratorHelper {
             categoryOverride: field.nativeCategory,
           );
         }
-      case TypeCategory.tuple:
-        _writeKeyedTupleRead(buffer, field, indent: indent);
       case TypeCategory.list:
         _writeKeyedListRead(buffer, field, indent: indent);
       case TypeCategory.set:
@@ -593,42 +547,6 @@ final class DecoderGeneratorHelper {
     }
   }
 
-  void _writeKeyedTupleRead(
-    StringBuffer buffer,
-    FieldDescriptor field, {
-    required String indent,
-  }) {
-    final localVar = _fieldLocalVar(field);
-    final decodeExpr = _tupleDecodeExpr(field.type);
-    final expectedLen = field.tupleLength!;
-    final prefix = escapeDartString(
-      'Expected tuple of length $expectedLen for "${field.wireName}", got ',
-    );
-    final prefixBody = prefix.substring(1, prefix.length - 1);
-    buffer.writeln('$indent$localVar = $decodeExpr;');
-    buffer.writeln('${indent}if ($localVar.length != $expectedLen) {');
-    buffer.writeln(
-      "$indent  throw CodableException('$prefixBody\${$localVar.length}', "
-      'actualValue: $localVar.length);',
-    );
-    buffer.writeln('$indent}');
-  }
-
-  String _tupleDecodeExpr(DartType type) {
-    final tdKind = classifyTypedDataKind(type);
-    if (tdKind == TypedDataKind.float64) return '_\$keyed.decodeFloat64List()';
-    if (tdKind == TypedDataKind.float32) {
-      final target = renderStaticTargetSource(type, _library);
-      return '$target.fromList(_\$keyed.decodeDoubleList())';
-    }
-    if (tdKind != null) {
-      final target = renderStaticTargetSource(type, _library);
-      return '$target.fromList(_\$keyed.decodeIntList())';
-    }
-    if (isIntegerTupleTargetType(type)) return '_\$keyed.decodeIntList()';
-    return '_\$keyed.decodeDoubleList()';
-  }
-
   void _writeKeyedEnumFieldRead(
     StringBuffer buffer,
     FieldDescriptor field, {
@@ -648,7 +566,8 @@ final class DecoderGeneratorHelper {
     buffer.writeln('$indent  $localVar = $typeStr.values[_\$enumIndex];');
     buffer.writeln('$indent} else {');
     buffer.writeln(
-      "$indent  throw const CodableException('Unknown $typeStr value');",
+      "$indent  throw const CodableException('Unknown $typeStr value', "
+      'kind: CodableErrorKind.invalidValue);',
     );
     buffer.writeln('$indent}');
   }
@@ -913,6 +832,7 @@ final class DecoderGeneratorHelper {
           'final _\$idx = $optRef.indexOf(_\$raw); '
           'if (_\$idx < 0) { '
           "throw CodableException('Unknown $enumCode value: \"\${_\$raw}\"', "
+          'kind: CodableErrorKind.invalidValue, '
           'actualValue: _\$raw); '
           '} '
           'return $enumCode.values[_\$idx]; })';
@@ -922,6 +842,7 @@ final class DecoderGeneratorHelper {
         'final _\$idx = $optRef.indexOf(_\$raw); '
         'if (_\$idx < 0) { '
         "throw CodableException('Unknown $enumCode value: \"\${_\$raw}\"', "
+        'kind: CodableErrorKind.invalidValue, '
         'actualValue: _\$raw); '
         '} '
         'return $enumCode.values[_\$idx]; })';
@@ -1336,7 +1257,7 @@ final class DecoderGeneratorHelper {
     return '${indent}final $rawVar = $kVar.readString();\n'
         '${indent}final $idxVar = $optRef.indexOf($rawVar);\n'
         '${indent}if ($idxVar < 0) {\n'
-        "$indent  throw CodableException('Unknown $enumCode value: \"\${$rawVar}\"', actualValue: $rawVar);\n"
+        "$indent  throw CodableException('Unknown $enumCode value: \"\${$rawVar}\"', kind: CodableErrorKind.invalidValue, actualValue: $rawVar);\n"
         '$indent}\n'
         '$indent${slot.target} = $enumCode.values[$idxVar];\n';
   }
@@ -1511,7 +1432,7 @@ final class DecoderGeneratorHelper {
           '${slot.decoderExpr}.singleValue().readString();\n'
           '${indent}final $idxVar = $optRef.indexOf($rawVar);\n'
           '${indent}if ($idxVar < 0) {\n'
-          "$indent  throw CodableException('Unknown $enumCode value: \"\${$rawVar}\"', actualValue: $rawVar);\n"
+          "$indent  throw CodableException('Unknown $enumCode value: \"\${$rawVar}\"', kind: CodableErrorKind.invalidValue, actualValue: $rawVar);\n"
           '$indent}\n'
           '$indent$assignLhs = $enumCode.values[$idxVar];\n';
     }
@@ -1530,7 +1451,7 @@ final class DecoderGeneratorHelper {
       ..writeln('$indent  final $idxVar = $optRef.indexOf($rawVar);')
       ..writeln('$indent  if ($idxVar < 0) {')
       ..writeln(
-        "$indent    throw CodableException('Unknown $enumCode value: \"\${$rawVar}\"', actualValue: $rawVar);",
+        "$indent    throw CodableException('Unknown $enumCode value: \"\${$rawVar}\"', kind: CodableErrorKind.invalidValue, actualValue: $rawVar);",
       )
       ..writeln('$indent  }')
       ..writeln('$indent  ${slot.target} = $enumCode.values[$idxVar];')
@@ -1713,50 +1634,6 @@ final class DecoderGeneratorHelper {
       }
     }
     buffer.writeln('  );');
-    buffer.writeln('}');
-  }
-
-  void _writeListDecoder(StringBuffer buffer) {
-    final nonIgnoredFields = model.fields.where((f) => !f.ignore).toList();
-    final instantiated = model.instantiatedClassName;
-    final ctorTarget = model.constructorInvocationTarget;
-    final kCount = nonIgnoredFields.length;
-
-    buffer.writeln('List<$instantiated> decodeList(Decoder _\$decoder) {');
-    buffer.writeln(
-      '  final _\$flatDoubles = _\$decoder.decodeUniformDoubleList(const [',
-    );
-    for (final field in nonIgnoredFields) {
-      final allAliases = [field.wireName, ...field.aliases];
-      final formatted = allAliases.map(escapeDartString).join(', ');
-      buffer.writeln('    [$formatted],');
-    }
-    buffer.writeln('  ]);');
-    buffer.writeln('  if (_\$flatDoubles != null) {');
-    buffer.writeln('    final _\$count = _\$flatDoubles.length ~/ $kCount;');
-    buffer.writeln('    return List<$instantiated>.generate(');
-    buffer.writeln('      _\$count,');
-    buffer.writeln('      (_\$i) => $ctorTarget(');
-    for (var k = 0; k < kCount; k++) {
-      final field = nonIgnoredFields[k];
-      final access = '_\$flatDoubles[_\$i * $kCount + $k]';
-      if (field.isPositional) {
-        buffer.writeln('        $access,');
-      } else {
-        buffer.writeln('        ${field.name}: $access,');
-      }
-    }
-    buffer.writeln('      ),');
-    buffer.writeln('      growable: true,');
-    buffer.writeln('    );');
-    buffer.writeln('  }');
-    buffer.writeln();
-    buffer.writeln('  final _\$unkeyed = _\$decoder.unkeyed();');
-    buffer.writeln('  final _\$list = <$instantiated>[];');
-    buffer.writeln('  while (_\$unkeyed.moveNext()) {');
-    buffer.writeln('    _\$list.add(decode(_\$unkeyed.nestedDecoder()));');
-    buffer.writeln('  }');
-    buffer.writeln('  return _\$list;');
     buffer.writeln('}');
   }
 }

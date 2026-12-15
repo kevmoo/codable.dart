@@ -10,7 +10,7 @@ import 'alt_collision_types.dart' as alt;
 
 part 'test_models.g.dart';
 
-@Codable()
+@codable
 final class Point {
   final double x;
   final double y;
@@ -20,7 +20,7 @@ final class Point {
 
 enum UserRole { admin, member, guest }
 
-@Codable(fieldRename: FieldRename.snake)
+@GenerateCodable(fieldRename: FieldRename.snake)
 final class UserAccount {
   final String id;
   final String emailAddress;
@@ -34,26 +34,26 @@ final class UserAccount {
     @CodableKey(aliases: ['email', 'contact_email']) required this.emailAddress,
     required this.role,
     this.tags = const [],
-    @CodableTuple(2) this.location,
+    this.location,
     @CodableKey(ignore: true) this.internalId = '',
   });
 }
 
-@Codable()
+@codable
 final class InvalidIgnoredField {
   final String secret;
 
   const InvalidIgnoredField({@CodableKey(ignore: true) required this.secret});
 }
 
-@Codable()
+@GenerateCodable()
 final class Address {
   final String city;
   final String street;
   const Address({required this.city, required this.street});
 }
 
-@Codable()
+@GenerateCodable()
 final class Enterprise {
   final String name;
   final Address headquarter;
@@ -148,7 +148,7 @@ final class NotACodec {
   const NotACodec();
 }
 
-@Codable()
+@codable
 final class UserProfileCustom {
   final String id;
   @CodableKey(customDecoder: ZipCodeDecoder())
@@ -157,7 +157,7 @@ final class UserProfileCustom {
   const UserProfileCustom({required this.id, required this.zip});
 }
 
-@Codable()
+@codable
 final class CodableKeyVariantsModel {
   @CodableKey(codable: ZipCodeDecoder())
   final String zip;
@@ -179,7 +179,7 @@ final class CodableKeyVariantsModel {
   });
 }
 
-@Codable()
+@codable
 final class NumericMeasurement {
   final num score;
   final num? optionalScore;
@@ -200,7 +200,7 @@ final class NumericMeasurement {
   });
 }
 
-@Codable()
+@codable
 final class InvalidCodableMissingEncoder {
   @CodableKey(codable: ZipDecodeOnly())
   final String zip;
@@ -208,7 +208,7 @@ final class InvalidCodableMissingEncoder {
   const InvalidCodableMissingEncoder({required this.zip});
 }
 
-@Codable()
+@codable
 final class InvalidCustomDecoderNotDecodable {
   @CodableKey(customDecoder: NotACodec())
   final String zip;
@@ -216,7 +216,7 @@ final class InvalidCustomDecoderNotDecodable {
   const InvalidCustomDecoderNotDecodable({required this.zip});
 }
 
-@Codable()
+@codable
 final class InvalidCustomEncoderNotEncodable {
   @CodableKey(customEncoder: NotACodec())
   final String zip;
@@ -224,7 +224,7 @@ final class InvalidCustomEncoderNotEncodable {
   const InvalidCustomEncoderNotEncodable({required this.zip});
 }
 
-@Codable()
+@codable
 final class InvalidDecodeOnlyNonNativeType {
   @CodableKey(customDecoder: EpochMsDateTimeDecoder())
   final DateTime createdAt;
@@ -232,7 +232,7 @@ final class InvalidDecodeOnlyNonNativeType {
   const InvalidDecodeOnlyNonNativeType({required this.createdAt});
 }
 
-@Codable()
+@codable
 final class Team {
   final String name;
   final List<UserRole> roles;
@@ -247,7 +247,7 @@ final class Team {
   });
 }
 
-@Codable()
+@codable
 final class PrimitiveCollectionsModel {
   final List<int> ints;
   final List<double> doubles;
@@ -268,7 +268,7 @@ final class PrimitiveCollectionsModel {
   });
 }
 
-@Codable()
+@codable
 final class BinaryPayloadModel {
   final Uint8List payload;
   final Uint8List? signature;
@@ -285,7 +285,7 @@ final class BinaryPayloadModel {
   });
 }
 
-@Codable()
+@codable
 final class TypedKeyMapModel {
   final Map<int, String> statusMessages;
   final Map<UserRole, int> roleCounts;
@@ -300,14 +300,14 @@ final class TypedKeyMapModel {
   });
 }
 
-@Codable()
+@codable
 final class CompositeKeyMapModel {
   final Map<Point, String> labelsByPoint;
 
   const CompositeKeyMapModel({this.labelsByPoint = const {}});
 }
 
-@Codable()
+@codable
 final class StringKeyedNestedMapModel {
   final Map<String, UserRole> rolesByUser;
   final Map<String, Address?> officesByCode;
@@ -320,7 +320,7 @@ final class StringKeyedNestedMapModel {
   });
 }
 
-@Codable()
+@codable
 final class NullableGetterTelemetry {
   final String id;
   final String? _rawTag;
@@ -354,7 +354,7 @@ final class NullableGetterTelemetry {
   }
 }
 
-@Codable()
+@codable
 final class AllNullableModel {
   final int? a;
   final String? b;
@@ -373,12 +373,12 @@ final class AllNullableModel {
   });
 }
 
-@Codable()
+@codable
 final class EmptyRecord {
   const EmptyRecord();
 }
 
-@Codable()
+@codable
 final class HugeModel63 {
   final int f00;
   final int f01;
@@ -511,7 +511,7 @@ final class HugeModel63 {
   });
 }
 
-@Codable()
+@codable
 final class NestedModelGrid {
   final List<List<Point>> rows;
   final List<List<Point>?> nullableRows;
@@ -526,7 +526,7 @@ final class NestedModelGrid {
   });
 }
 
-@Codable()
+@codable
 final class NestedCollectionMatrix {
   final List<List<Float64List>> tensor3d;
   final List<Set<Point>> pointSets;
@@ -543,7 +543,7 @@ final class NestedCollectionMatrix {
   });
 }
 
-@Codable()
+@codable
 final class DefaultValuesModel {
   final String label;
   final String escapedNote;
@@ -598,7 +598,7 @@ final class DefaultValuesModel {
   });
 }
 
-@Codable()
+@codable
 final class PortableTypedDataModel {
   final Uint8List uint8;
   final Uint8ClampedList uint8Clamped;
@@ -635,7 +635,7 @@ final class PortableTypedDataModel {
   });
 }
 
-@Codable()
+@codable
 final class Vm64BitTypedDataModel {
   final Int64List int64;
   final Uint64List uint64;
@@ -643,8 +643,6 @@ final class Vm64BitTypedDataModel {
   final Uint64List? nullableUint64;
   final List<Uint64List> nestedUint64s;
   final Map<String, Uint64List> namedUint64s;
-  final Int64List? tupleInt64;
-  final Uint64List? tupleUint64;
 
   const Vm64BitTypedDataModel({
     required this.int64,
@@ -653,33 +651,10 @@ final class Vm64BitTypedDataModel {
     this.nullableUint64,
     this.nestedUint64s = const [],
     this.namedUint64s = const {},
-    @CodableTuple(2) this.tupleInt64,
-    @CodableTuple(2) this.tupleUint64,
   });
 }
 
-@Codable()
-final class TupleVariantsModel {
-  final List<int> intPair;
-  final List<double> doubleTriple;
-  final Float64List float64Pair;
-  final Float32List float32Pair;
-  final Int32List int32Triple;
-  final List<int>? optionalIntPair;
-  final Uint16List? optionalUint16Pair;
-
-  const TupleVariantsModel({
-    @CodableTuple(2) required this.intPair,
-    @CodableTuple(3) required this.doubleTriple,
-    @CodableTuple(2) required this.float64Pair,
-    @CodableTuple(2) required this.float32Pair,
-    @CodableTuple(3) required this.int32Triple,
-    @CodableTuple(2) this.optionalIntPair,
-    @CodableTuple(2) this.optionalUint16Pair,
-  });
-}
-
-@Codable()
+@codable
 final class EnumCollectionsAndAliasesModel {
   final List<UserRole> roles;
   final List<UserRole?> nullableRoles;
@@ -704,84 +679,84 @@ final class EnumCollectionsAndAliasesModel {
   });
 }
 
-@Codable()
+@codable
 final class InvalidUnknownDateTimeField {
   final DateTime at;
 
   const InvalidUnknownDateTimeField({required this.at});
 }
 
-@Codable()
+@codable
 final class InvalidUnknownUriField {
   final Uri link;
 
   const InvalidUnknownUriField({required this.link});
 }
 
-@Codable()
+@codable
 final class InvalidUnknownDynamicField {
   final dynamic anything;
 
   const InvalidUnknownDynamicField({this.anything});
 }
 
-@Codable()
+@codable
 final class InvalidUnknownObjectField {
   final Object? payload;
 
   const InvalidUnknownObjectField({this.payload});
 }
 
-@Codable()
+@codable
 final class InvalidUnknownRecordField {
   final (int, String) pair;
 
   const InvalidUnknownRecordField({required this.pair});
 }
 
-@Codable()
+@codable
 final class InvalidNestedListDateTime {
   final List<DateTime> timestamps;
 
   const InvalidNestedListDateTime({this.timestamps = const []});
 }
 
-@Codable()
+@codable
 final class InvalidNestedSetUri {
   final Set<Uri> urls;
 
   const InvalidNestedSetUri({this.urls = const {}});
 }
 
-@Codable()
+@codable
 final class InvalidNestedMapValueBigInt {
   final Map<String, BigInt> balances;
 
   const InvalidNestedMapValueBigInt({this.balances = const {}});
 }
 
-@Codable()
+@codable
 final class InvalidMapKeyDateTime {
   final Map<DateTime, int> byDate;
 
   const InvalidMapKeyDateTime({this.byDate = const {}});
 }
 
-@Codable()
+@codable
 final class InvalidMapKeyList {
   final Map<List<int>, String> byCoords;
 
   const InvalidMapKeyList({this.byCoords = const {}});
 }
 
-@Codable()
+@codable
 final class InvalidMapKeyNullable {
   final Map<String?, int> byNullableKey;
 
   const InvalidMapKeyNullable({this.byNullableKey = const {}});
 }
 
-@Codable()
+@codable
 final class InvalidNullDefaultOnNonNullable {
   final String name;
 
@@ -790,35 +765,7 @@ final class InvalidNullDefaultOnNonNullable {
   });
 }
 
-@Codable()
-final class InvalidZeroLengthTuple {
-  final List<double> coords;
-
-  const InvalidZeroLengthTuple({@CodableTuple(0) required this.coords});
-}
-
-@Codable()
-final class InvalidNegativeLengthTuple {
-  final Float64List coords;
-
-  const InvalidNegativeLengthTuple({@CodableTuple(-3) required this.coords});
-}
-
-@Codable()
-final class InvalidNonNumericTuple {
-  final List<String> names;
-
-  const InvalidNonNumericTuple({@CodableTuple(2) required this.names});
-}
-
-@Codable()
-final class InvalidScalarTuple {
-  final String code;
-
-  const InvalidScalarTuple({@CodableTuple(2) required this.code});
-}
-
-@Codable()
+@codable
 final class InvalidDuplicateAliasInField {
   final String name;
 
@@ -827,7 +774,7 @@ final class InvalidDuplicateAliasInField {
   });
 }
 
-@Codable()
+@codable
 final class InvalidAliasEqualsWireName {
   final String id;
 
@@ -836,7 +783,7 @@ final class InvalidAliasEqualsWireName {
   });
 }
 
-@Codable()
+@codable
 final class InvalidCrossFieldAliasCollision {
   final String alpha;
   final String beta;
@@ -847,7 +794,7 @@ final class InvalidCrossFieldAliasCollision {
   });
 }
 
-@Codable()
+@codable
 final class InvalidCrossFieldAliasToAliasCollision {
   final String alpha;
   final String beta;
@@ -856,13 +803,6 @@ final class InvalidCrossFieldAliasToAliasCollision {
     @CodableKey(aliases: ['shared']) required this.alpha,
     @CodableKey(aliases: ['shared']) required this.beta,
   });
-}
-
-@Codable()
-final class InvalidUint8ListTuple {
-  final Uint8List magic;
-
-  const InvalidUint8ListTuple({@CodableTuple(4) required this.magic});
 }
 
 final class BoxedSecret {
@@ -897,7 +837,7 @@ final class BoxedSecretListCodec implements Codable<List<BoxedSecret>> {
       const BoxedSecretCodec().encodeList(value, encoder);
 }
 
-@Codable()
+@codable
 final class InvalidPrivateRevivableDefault {
   final BoxedSecret secret;
 
@@ -907,7 +847,7 @@ final class InvalidPrivateRevivableDefault {
   });
 }
 
-@Codable()
+@codable
 final class InvalidNestedPrivateRevivableDefault {
   final List<BoxedSecret> secrets;
 
@@ -921,10 +861,10 @@ final class InvalidNestedPrivateRevivableDefault {
 }
 
 // =============================================================================
-// Generic @Codable() & Polymorphic Sealed Hierarchy Fixtures
+// Generic @GenerateCodable & Polymorphic Sealed Hierarchy Fixtures
 // =============================================================================
 
-@Codable()
+@codable
 final class Envelope<T> {
   final int status;
   final T data;
@@ -941,7 +881,7 @@ final class Envelope<T> {
   });
 }
 
-@Codable()
+@codable
 final class Pair<A, B extends num> {
   final A first;
   final B second;
@@ -949,7 +889,7 @@ final class Pair<A, B extends num> {
   const Pair(this.first, this.second);
 }
 
-@Codable()
+@codable
 final class KeyedBucket<K extends Object, V> {
   final Map<K, V> entries;
   final Set<K> activeKeys;
@@ -957,7 +897,7 @@ final class KeyedBucket<K extends Object, V> {
   const KeyedBucket({required this.entries, this.activeKeys = const {}});
 }
 
-@Codable()
+@codable
 final class TreeNode<T> {
   final T value;
   final List<TreeNode<T>> children;
@@ -965,7 +905,7 @@ final class TreeNode<T> {
   const TreeNode(this.value, {this.children = const []});
 }
 
-@Codable(createEncoder: false)
+@GenerateCodable(createEncoder: false)
 final class DecodeOnlyBox<T> {
   final T item;
   final Envelope<T> wrapped;
@@ -973,7 +913,7 @@ final class DecodeOnlyBox<T> {
   const DecodeOnlyBox({required this.item, required this.wrapped});
 }
 
-@Codable(createDecoder: false)
+@GenerateCodable(createDecoder: false)
 final class EncodeOnlyBox<T> {
   final T item;
   final Envelope<T> wrapped;
@@ -981,7 +921,7 @@ final class EncodeOnlyBox<T> {
   const EncodeOnlyBox({required this.item, required this.wrapped});
 }
 
-@Codable()
+@codable
 final class GenericDashboard {
   final Envelope<Address> mainLocation;
   final Envelope<Address?> fallbackLocation;
@@ -1000,7 +940,7 @@ final class GenericDashboard {
   });
 }
 
-@Codable()
+@codable
 final class OuterGenericWrapper<U> {
   final Envelope<U> primary;
   final List<TreeNode<U>> forest;
@@ -1013,12 +953,12 @@ final class OuterGenericWrapper<U> {
   });
 }
 
-@Codable()
+@codable
 sealed class ShapeEvent {
   const ShapeEvent();
 }
 
-@Codable()
+@codable
 final class CircleEvent extends ShapeEvent {
   final double radius;
   final String? label;
@@ -1026,7 +966,7 @@ final class CircleEvent extends ShapeEvent {
   const CircleEvent({required this.radius, this.label});
 }
 
-@Codable(discriminatorValue: 'rect_box')
+@GenerateCodable(discriminatorValue: 'rect_box')
 final class RectEvent extends ShapeEvent {
   final int width;
   final int height;
@@ -1034,7 +974,7 @@ final class RectEvent extends ShapeEvent {
   const RectEvent({required this.width, required this.height});
 }
 
-@Codable(discriminatorKey: 'kind', fieldRename: FieldRename.snake)
+@GenerateCodable(discriminatorKey: 'kind', fieldRename: FieldRename.snake)
 sealed class PaymentMethod {
   const PaymentMethod();
 }
@@ -1045,28 +985,28 @@ sealed class CardPayment extends PaymentMethod {
   const CardPayment({required this.last4});
 }
 
-@Codable()
+@codable
 final class CreditCardPayment extends CardPayment {
   final int expMonth;
 
   const CreditCardPayment({required super.last4, required this.expMonth});
 }
 
-@Codable()
+@codable
 final class DebitCardPayment extends CardPayment {
   final bool pinVerified;
 
   const DebitCardPayment({required super.last4, required this.pinVerified});
 }
 
-@Codable()
+@codable
 final class WireTransferPayment extends PaymentMethod {
   final String routingCode;
 
   const WireTransferPayment({required this.routingCode});
 }
 
-@Codable()
+@codable
 final class CheckoutSession {
   final PaymentMethod primary;
   final PaymentMethod? backup;
@@ -1081,12 +1021,12 @@ final class CheckoutSession {
   });
 }
 
-@Codable(discriminatorKey: 'status')
+@GenerateCodable(discriminatorKey: 'status')
 sealed class ApiOutcome<T> {
   const ApiOutcome();
 }
 
-@Codable(discriminatorValue: 'ok')
+@GenerateCodable(discriminatorValue: 'ok')
 final class ApiSuccess<T> extends ApiOutcome<T> {
   final T payload;
   final String? requestId;
@@ -1094,7 +1034,7 @@ final class ApiSuccess<T> extends ApiOutcome<T> {
   const ApiSuccess(this.payload, {this.requestId});
 }
 
-@Codable(discriminatorValue: 'error')
+@GenerateCodable(discriminatorValue: 'error')
 final class ApiFailure extends ApiOutcome<Never> {
   final int code;
   final String reason;
@@ -1102,7 +1042,7 @@ final class ApiFailure extends ApiOutcome<Never> {
   const ApiFailure({required this.code, required this.reason});
 }
 
-@Codable()
+@codable
 final class OutcomeBundle {
   final ApiOutcome<Address> locationOutcome;
   final ApiOutcome<int> countOutcome;
@@ -1113,19 +1053,19 @@ final class OutcomeBundle {
   });
 }
 
-@Codable(discriminatorKey: 'action', subtypes: [PingAction, EchoAction])
+@GenerateCodable(discriminatorKey: 'action', subtypes: [PingAction, EchoAction])
 abstract class PluginAction {
   const PluginAction();
 }
 
-@Codable(discriminatorValue: 'ping')
+@GenerateCodable(discriminatorValue: 'ping')
 final class PingAction extends PluginAction {
   final int seq;
 
   const PingAction(this.seq);
 }
 
-@Codable(discriminatorValue: 'echo')
+@GenerateCodable(discriminatorValue: 'echo')
 final class EchoAction extends PluginAction {
   final String text;
 
@@ -1136,23 +1076,23 @@ final class UnregisteredSecretAction extends PluginAction {
   const UnregisteredSecretAction();
 }
 
-// Negative validation fixtures for generic & polymorphic @Codable
+// Negative validation fixtures for generic & polymorphic @GenerateCodable
 
-@Codable()
+@codable
 final class InvalidGenericNestedUnsupportedType {
   final Envelope<DateTime> bad;
 
   const InvalidGenericNestedUnsupportedType({required this.bad});
 }
 
-@Codable()
+@codable
 final class InvalidUnboundedGenericMapKey<K> {
   final Map<K, int> bad;
 
   const InvalidUnboundedGenericMapKey({this.bad = const {}});
 }
 
-@Codable()
+@codable
 sealed class InvalidSealedMissingSubtypeAnnotation {
   const InvalidSealedMissingSubtypeAnnotation();
 }
@@ -1164,65 +1104,65 @@ final class UnannotatedSealedLeaf
   const UnannotatedSealedLeaf(this.x);
 }
 
-@Codable()
+@codable
 sealed class InvalidSealedDuplicateDiscriminator {
   const InvalidSealedDuplicateDiscriminator();
 }
 
-@Codable(discriminatorValue: 'dup')
+@GenerateCodable(discriminatorValue: 'dup')
 final class DupSubA extends InvalidSealedDuplicateDiscriminator {
   const DupSubA();
 }
 
-@Codable(discriminatorValue: 'dup')
+@GenerateCodable(discriminatorValue: 'dup')
 final class DupSubB extends InvalidSealedDuplicateDiscriminator {
   const DupSubB();
 }
 
-@Codable(discriminatorKey: 'type')
+@GenerateCodable(discriminatorKey: 'type')
 sealed class InvalidSealedDiscriminatorFieldCollision {
   const InvalidSealedDiscriminatorFieldCollision();
 }
 
-@Codable()
+@codable
 final class CollidingFieldSub extends InvalidSealedDiscriminatorFieldCollision {
   final String type;
 
   const CollidingFieldSub({this.type = 'colliding'});
 }
 
-@Codable(discriminatorKey: 'type')
+@GenerateCodable(discriminatorKey: 'type')
 final class InvalidConcreteWithDiscriminator {
   final int id;
 
   const InvalidConcreteWithDiscriminator(this.id);
 }
 
-@Codable()
+@codable
 abstract class InvalidUnsealedAbstractWithoutDiscriminator {
   final int id;
 
   const InvalidUnsealedAbstractWithoutDiscriminator(this.id);
 }
 
-@Codable()
+@codable
 sealed class InvalidGenericSealedConcreteArg<T> {
   const InvalidGenericSealedConcreteArg();
 }
 
-@Codable()
+@codable
 final class ConcreteIntOnlySub extends InvalidGenericSealedConcreteArg<int> {
   final int value;
 
   const ConcreteIntOnlySub(this.value);
 }
 
-@Codable()
+@codable
 sealed class InvalidGenericSealedExtraParam<T> {
   const InvalidGenericSealedExtraParam();
 }
 
-@Codable()
+@codable
 final class ExtraTypeParamSub<T, U> extends InvalidGenericSealedExtraParam<T> {
   final T first;
   final U extra;
@@ -1230,31 +1170,31 @@ final class ExtraTypeParamSub<T, U> extends InvalidGenericSealedExtraParam<T> {
   const ExtraTypeParamSub(this.first, this.extra);
 }
 
-@Codable(discriminatorKey: 'tier')
+@GenerateCodable(discriminatorKey: 'tier')
 sealed class TieredVehicle {
   const TieredVehicle();
 }
 
-@Codable()
+@codable
 class SedanVehicle extends TieredVehicle {
   final int seats;
 
   const SedanVehicle({required this.seats});
 }
 
-@Codable(discriminatorValue: 'luxury_sedan')
+@GenerateCodable(discriminatorValue: 'luxury_sedan')
 final class LuxurySedanVehicle extends SedanVehicle {
   final bool massageSeats;
 
   const LuxurySedanVehicle({required super.seats, required this.massageSeats});
 }
 
-@Codable(discriminatorKey: 'branch')
+@GenerateCodable(discriminatorKey: 'branch')
 sealed class SealedWithEnumBranch {
   const SealedWithEnumBranch();
 }
 
-@Codable()
+@codable
 final class ClassSealedBranch implements SealedWithEnumBranch {
   final String label;
 
@@ -1263,26 +1203,26 @@ final class ClassSealedBranch implements SealedWithEnumBranch {
 
 enum EnumSealedBranch implements SealedWithEnumBranch { alpha }
 
-@Codable(createDecoder: false)
+@GenerateCodable(createDecoder: false)
 final class EncodeOnlyLeaf {
   final int code;
 
   const EncodeOnlyLeaf(this.code);
 }
 
-@Codable()
+@codable
 final class InvalidNestedEncodeOnlyInBidirectional {
   final EncodeOnlyLeaf leaf;
 
   const InvalidNestedEncodeOnlyInBidirectional(this.leaf);
 }
 
-@Codable()
+@codable
 sealed class InvalidTightenedSubtypeBound<T> {
   const InvalidTightenedSubtypeBound();
 }
 
-@Codable()
+@codable
 final class TightenedNumericSub<T extends num>
     extends InvalidTightenedSubtypeBound<T> {
   final T number;
@@ -1295,7 +1235,7 @@ final class TightenedNumericSub<T extends num>
 // =============================================================================
 
 /// Fix 1: 35 required fields (2x 30-bit Smi-safe chunks, spans JS 32-bit edge).
-@Codable()
+@codable
 final class WideModel35 {
   final int f00;
   final int f01;
@@ -1372,24 +1312,6 @@ final class WideModel35 {
   });
 }
 
-/// Fix 1: `useGoldenMask: false` must validate required & duplicate fields.
-@Codable(useGoldenMask: false)
-final class NoGoldenMaskModel {
-  final String id;
-  final String name;
-  final String? tag;
-
-  const NoGoldenMaskModel({required this.id, required this.name, this.tag});
-}
-
-@Codable(useGoldenMask: false)
-final class NoGoldenMaskGeneric<T> {
-  final int id;
-  final T data;
-
-  const NoGoldenMaskGeneric({required this.id, required this.data});
-}
-
 /// Fix 2: Parameterized custom codec revival (positional + named args + const).
 final class ClampedIntCodec implements Codable<int> {
   final int min;
@@ -1441,7 +1363,7 @@ final class NullableStringDecoder implements Decodable<String?> {
   String? decode(Decoder decoder) => decoder.singleValue().readNullableString();
 }
 
-@Codable()
+@codable
 final class ParameterizedCodecModel {
   @CodableKey(codable: ClampedIntCodec(1, 100, offset: 5))
   final int score;
@@ -1452,7 +1374,7 @@ final class ParameterizedCodecModel {
   const ParameterizedCodecModel({required this.score, required this.level});
 }
 
-@Codable()
+@codable
 final class InvalidPrivateCodecModel {
   @CodableKey(codable: _PrivateCodec())
   final int value;
@@ -1460,7 +1382,7 @@ final class InvalidPrivateCodecModel {
   const InvalidPrivateCodecModel({required this.value});
 }
 
-@Codable()
+@codable
 final class InvalidPrivateCtorCodecModel {
   @CodableKey(codable: PrivateCtorCodec._())
   final int value;
@@ -1468,7 +1390,7 @@ final class InvalidPrivateCtorCodecModel {
   const InvalidPrivateCtorCodecModel({required this.value});
 }
 
-@Codable()
+@codable
 final class InvalidIncompatibleCodableType {
   @CodableKey(codable: ClampedIntCodec(0, 10))
   final String wrongType;
@@ -1476,7 +1398,7 @@ final class InvalidIncompatibleCodableType {
   const InvalidIncompatibleCodableType({required this.wrongType});
 }
 
-@Codable()
+@codable
 final class InvalidIncompatibleDecoderType {
   @CodableKey(customDecoder: EpochMsDateTimeDecoder())
   final String wrongType;
@@ -1484,7 +1406,7 @@ final class InvalidIncompatibleDecoderType {
   const InvalidIncompatibleDecoderType({required this.wrongType});
 }
 
-@Codable()
+@codable
 final class InvalidIncompatibleEncoderType {
   @CodableKey(customEncoder: EpochMsDateTimeEncoder())
   final String wrongType;
@@ -1492,7 +1414,7 @@ final class InvalidIncompatibleEncoderType {
   const InvalidIncompatibleEncoderType({required this.wrongType});
 }
 
-@Codable()
+@codable
 final class InvalidNullableDecoderForNonNullField {
   @CodableKey(customDecoder: NullableStringDecoder())
   final String nonNull;
@@ -1503,7 +1425,7 @@ final class InvalidNullableDecoderForNonNullField {
 /// Fix 3: Colliding local & schema identifiers + same-named enums across libs.
 enum Status { open, closed }
 
-@Codable()
+@codable
 final class CollidingIdentifiersModel {
   final int seen;
   final String keyed;
@@ -1546,7 +1468,7 @@ final class CollidingIdentifiersModel {
   });
 }
 
-@Codable()
+@codable
 final class DualEnumCollisionModel {
   final Status localStatus;
   final alt.Status altStatus;
@@ -1563,7 +1485,7 @@ final class DualEnumCollisionModel {
   });
 }
 
-@Codable()
+@codable
 final class GenericShadowingBox<K extends Object, V> {
   final Map<String, V> byName;
   final Map<K, V> byKey;
@@ -1572,7 +1494,7 @@ final class GenericShadowingBox<K extends Object, V> {
 }
 
 /// Fix 4: Named constructors, missing getter validation, zero-arg mutable guard.
-@Codable()
+@codable
 final class NamedCtorModel {
   final int id;
   final String label;
@@ -1580,7 +1502,7 @@ final class NamedCtorModel {
   const NamedCtorModel.create({required this.id, required this.label});
 }
 
-@Codable()
+@codable
 final class NamedCtorPoint {
   final double x;
   final double y;
@@ -1588,14 +1510,14 @@ final class NamedCtorPoint {
   const NamedCtorPoint.xy(this.x, this.y);
 }
 
-@Codable()
+@codable
 final class NamedCtorGeneric<T> {
   final T value;
 
   const NamedCtorGeneric.wrap(this.value);
 }
 
-@Codable()
+@codable
 final class EmptyWithComputedGetter {
   const EmptyWithComputedGetter();
 
@@ -1608,7 +1530,7 @@ final class EmptyWithComputedGetter {
   bool operator ==(Object other) => other is EmptyWithComputedGetter;
 }
 
-@Codable()
+@codable
 final class EmptyWithIgnoredField {
   @CodableKey(ignore: true)
   final String cache = 'ok';
@@ -1616,21 +1538,21 @@ final class EmptyWithIgnoredField {
   EmptyWithIgnoredField();
 }
 
-@Codable(createEncoder: false)
+@GenerateCodable(createEncoder: false)
 final class DecodeOnlyComputedModel {
   final int scaled;
 
   const DecodeOnlyComputedModel(int rawValue) : scaled = rawValue * 2;
 }
 
-@Codable()
+@codable
 final class InvalidMissingGetterModel {
   final int scaled;
 
   const InvalidMissingGetterModel(int rawValue) : scaled = rawValue * 2;
 }
 
-@Codable()
+@codable
 final class InvalidMutableZeroArgModel {
   String name = '';
   int age = 0;
@@ -1639,7 +1561,7 @@ final class InvalidMutableZeroArgModel {
 }
 
 /// Fix 5: Enum `KeyOptions` emitted for encode-only & custom-decoded envelopes.
-@Codable(createDecoder: false)
+@GenerateCodable(createDecoder: false)
 final class EncodeOnlyEnumEnvelopeModel {
   final Envelope<UserRole> wrapped;
 
@@ -1660,7 +1582,7 @@ final class EnvelopeRoleDecoder implements Decodable<Envelope<UserRole>> {
   }
 }
 
-@Codable()
+@codable
 final class CustomDecodedEnumEnvelopeModel {
   @CodableKey(customDecoder: EnvelopeRoleDecoder())
   final Envelope<UserRole> wrapped;
@@ -1669,7 +1591,7 @@ final class CustomDecodedEnumEnvelopeModel {
 }
 
 /// Fix 6: Polymorphic self-inclusion guard & user classes named Map/Set/List.
-@Codable(
+@GenerateCodable(
   discriminatorKey: 'kind',
   subtypes: [InvalidSelfPolymorphicBase, SelfPolySub],
 )
@@ -1677,14 +1599,14 @@ class InvalidSelfPolymorphicBase {
   const InvalidSelfPolymorphicBase();
 }
 
-@Codable()
+@codable
 final class SelfPolySub extends InvalidSelfPolymorphicBase {
   final String name;
 
   const SelfPolySub({required this.name});
 }
 
-@Codable()
+@codable
 final class ShadowedCollectionNamesModel {
   final alt.Map customMap;
   final alt.Set customSet;
@@ -1698,59 +1620,6 @@ final class ShadowedCollectionNamesModel {
     required this.customList,
     required this.customMapList,
     required this.mapOfCustomSet,
-  });
-}
-
-/// Fix 7: `isUniformDoubleModel` safety guards (defaults & ignored params).
-@Codable()
-final class DoubleWithDefaultModel {
-  final double x;
-  final double y;
-  final double z;
-
-  const DoubleWithDefaultModel({
-    required this.x,
-    required this.y,
-    this.z = 0.0,
-  });
-}
-
-@Codable()
-final class DoubleWithIgnoredRequiredNamed {
-  final double x;
-  final double y;
-  final int hidden;
-
-  const DoubleWithIgnoredRequiredNamed({
-    required this.x,
-    required this.y,
-    @CodableKey(ignore: true, defaultValue: 7) required this.hidden,
-  });
-}
-
-@Codable()
-final class DoubleWithIgnoredPositional {
-  final double x;
-  final double y;
-  final int tag;
-
-  const DoubleWithIgnoredPositional(
-    this.x,
-    this.y, [
-    @CodableKey(ignore: true) this.tag = 9,
-  ]);
-}
-
-@Codable()
-final class DoubleWithIgnoredOptionalNamedDefault {
-  final double x;
-  final double y;
-  final int? hidden;
-
-  const DoubleWithIgnoredOptionalNamedDefault({
-    required this.x,
-    required this.y,
-    @CodableKey(ignore: true, defaultValue: 7) this.hidden,
   });
 }
 
@@ -1769,7 +1638,7 @@ const kLocalFromFunctionsCodec = Codable<int>.fromFunctions(
   encode: _encodeLocalMinusOne,
 );
 
-@Codable()
+@codable
 final class FromFunctionsCodecModel {
   @CodableKey(codable: kLocalFromFunctionsCodec)
   final int localVal;
@@ -1790,7 +1659,7 @@ class BaseEntity {
   const BaseEntity();
 }
 
-@Codable()
+@codable
 final class ZeroArgSubclassWithMixin extends BaseEntity
     with AuditTimestampMixin {
   final List<String> _cache = [];
@@ -1800,7 +1669,7 @@ final class ZeroArgSubclassWithMixin extends BaseEntity
   int get cacheLength => _cache.length;
 }
 
-@Codable()
+@codable
 final class EmptyGeneric<T> {
   const EmptyGeneric();
 }
@@ -1823,7 +1692,7 @@ final class TransformIntCodec implements Codable<int> {
   }
 }
 
-@Codable()
+@codable
 final class TearOffAndStaticConstCodecModel {
   @CodableKey(codable: TransformIntCodec(alt.doubleInt, range: alt.AltRange(0)))
   final int doubled;
@@ -1837,7 +1706,7 @@ final class TearOffAndStaticConstCodecModel {
   });
 }
 
-@Codable()
+@codable
 final class ValidTypeLiteralCodecModel {
   @CodableKey(codable: ZipCodeDecoder)
   final String zip;
@@ -1845,7 +1714,7 @@ final class ValidTypeLiteralCodecModel {
   const ValidTypeLiteralCodecModel({required this.zip});
 }
 
-@Codable()
+@codable
 final class InvalidTypeLiteralParameterizedCodec {
   @CodableKey(codable: ClampedIntCodec)
   final int value;
@@ -1857,7 +1726,7 @@ abstract class AbstractIntCodec implements Codable<int> {
   const AbstractIntCodec();
 }
 
-@Codable()
+@codable
 final class InvalidTypeLiteralAbstractCodec {
   @CodableKey(codable: AbstractIntCodec)
   final int value;
@@ -1877,7 +1746,7 @@ final class NonConstIntCodec implements Codable<int> {
   }
 }
 
-@Codable()
+@codable
 final class InvalidTypeLiteralNonConstCodec {
   @CodableKey(codable: NonConstIntCodec)
   final int value;
@@ -1885,7 +1754,7 @@ final class InvalidTypeLiteralNonConstCodec {
   const InvalidTypeLiteralNonConstCodec({required this.value});
 }
 
-@Codable()
+@codable
 final class InvalidIncompatibleGetterTypeModel {
   int? get x => null;
 

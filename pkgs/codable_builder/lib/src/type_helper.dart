@@ -10,7 +10,7 @@ import 'package:source_helper/source_helper.dart';
 
 import 'field_descriptor.dart';
 
-/// Reads `(createDecoder, createEncoder)` flags from `@Codable(...)` on
+/// Reads `(createDecoder, createEncoder)` flags from `@GenerateCodable(...)` on
 /// [element], defaulting both to `true`.
 (bool createDecoder, bool createEncoder) readCodableFlags(
   ClassElement element,
@@ -85,9 +85,9 @@ String renderCompanionClassSource(
 ) =>
     '${elementToSource(targetClass, library: library, onUnresolvable: (element) => throwUnresolvableElement(element, library))}Codable';
 
-/// TypeChecker for [@Codable].
+/// TypeChecker for [@GenerateCodable] (including [@codable]).
 const codableTypeChecker = TypeChecker.fromUrl(
-  'package:codable/src/contracts/codable.dart#Codable',
+  'package:codable/src/contracts/annotations.dart#GenerateCodable',
 );
 
 /// TypeChecker for `Decodable`.
@@ -103,11 +103,6 @@ const encodableTypeChecker = TypeChecker.fromUrl(
 /// TypeChecker for [@CodableKey].
 const codableKeyTypeChecker = TypeChecker.fromUrl(
   'package:codable/src/contracts/annotations.dart#CodableKey',
-);
-
-/// TypeChecker for [@CodableTuple].
-const codableTupleTypeChecker = TypeChecker.fromUrl(
-  'package:codable/src/contracts/annotations.dart#CodableTuple',
 );
 
 /// Categories of `dart:typed_data` list types supported by `codable_builder`.
@@ -150,33 +145,6 @@ TypedDataKind? classifyTypedDataKind(DartType? type) {
   };
 }
 
-/// Whether [type] is a valid numeric list target for `@CodableTuple(N)`.
-bool isNumericTupleTargetType(DartType type) {
-  final tdKind = classifyTypedDataKind(type);
-  if (tdKind != null) return tdKind != TypedDataKind.uint8Bytes;
-  if (!type.isDartCoreList) return false;
-  final elem = type is InterfaceType && type.typeArguments.length == 1
-      ? type.typeArguments.first
-      : null;
-  return elem != null &&
-      !elem.isNullableType &&
-      (elem.isDartCoreInt || elem.isDartCoreDouble);
-}
-
-/// Whether [type] is an integer list or integer `TypedData` target for
-/// `@CodableTuple(N)`.
-bool isIntegerTupleTargetType(DartType type) {
-  final tdKind = classifyTypedDataKind(type);
-  if (tdKind != null) {
-    return tdKind == TypedDataKind.intList;
-  }
-  if (!type.isDartCoreList) return false;
-  final elem = type is InterfaceType && type.typeArguments.length == 1
-      ? type.typeArguments.first
-      : null;
-  return elem != null && !elem.isNullableType && elem.isDartCoreInt;
-}
-
 /// Result record for [TypeClassifier.classify].
 typedef TypeClassification = ({
   TypeCategory category,
@@ -194,11 +162,10 @@ final class TypeClassifier {
   /// Classifies [type] and returns all nested metadata.
   TypeClassification classify(
     DartType type, {
-    int? tupleLength,
     String? customDecoderCode,
     String? customEncoderCode,
   }) {
-    final native = _classifyNative(type, tupleLength: tupleLength);
+    final native = _classifyNative(type);
     if (customDecoderCode != null || customEncoderCode != null) {
       return (
         category: TypeCategory.custom,
@@ -212,7 +179,7 @@ final class TypeClassifier {
     return native;
   }
 
-  TypeClassification _classifyNative(DartType type, {int? tupleLength}) {
+  TypeClassification _classifyNative(DartType type) {
     if (type is TypeParameterType) {
       return _emptyClassification(TypeCategory.typeParameter);
     }
@@ -227,11 +194,9 @@ final class TypeClassifier {
 
     final element = type.element;
     final collection = _classifyCollection(type);
-    if (collection != null) {
-      return _applyTupleToCollection(collection, type, tupleLength);
-    }
+    if (collection != null) return collection;
 
-    final typedData = _classifyTypedData(type, tupleLength);
+    final typedData = _classifyTypedData(type);
     if (typedData != null) return typedData;
 
     if (element != null && isCodableElement(element)) {
@@ -239,26 +204,6 @@ final class TypeClassifier {
     }
 
     return _emptyClassification(TypeCategory.unknown);
-  }
-
-  static TypeClassification _applyTupleToCollection(
-    TypeClassification collection,
-    DartType type,
-    int? tupleLength,
-  ) {
-    if (tupleLength == null ||
-        tupleLength <= 0 ||
-        !isNumericTupleTargetType(type)) {
-      return collection;
-    }
-    return (
-      category: TypeCategory.tuple,
-      nativeCategory: TypeCategory.tuple,
-      elementType: collection.elementType,
-      mapKeyType: null,
-      mapValueType: null,
-      enumConstants: null,
-    );
   }
 
   static TypeClassification _emptyClassification(TypeCategory category) => (
@@ -352,10 +297,7 @@ final class TypeClassifier {
     return null;
   }
 
-  static TypeClassification? _classifyTypedData(
-    DartType type,
-    int? tupleLength,
-  ) {
+  static TypeClassification? _classifyTypedData(DartType type) {
     final tdKind = classifyTypedDataKind(type);
     if (tdKind == null) return null;
     final elemType = type is InterfaceType
@@ -364,15 +306,9 @@ final class TypeClassifier {
               .map((s) => s.typeArguments.first)
               .firstOrNull
         : null;
-    final category =
-        (tupleLength != null &&
-            tupleLength > 0 &&
-            tdKind != TypedDataKind.uint8Bytes)
-        ? TypeCategory.tuple
-        : TypeCategory.list;
     return (
-      category: category,
-      nativeCategory: category,
+      category: TypeCategory.list,
+      nativeCategory: TypeCategory.list,
       elementType: elemType,
       mapKeyType: null,
       mapValueType: null,
@@ -380,7 +316,7 @@ final class TypeClassifier {
     );
   }
 
-  /// Whether [element] has a `@Codable` annotation.
+  /// Whether [element] has a `@GenerateCodable` (or `@codable`) annotation.
   bool isCodableElement(Element element) {
     return codableTypeChecker.hasAnnotationOf(element);
   }

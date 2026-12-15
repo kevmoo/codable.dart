@@ -17,7 +17,6 @@ enum TypeCategory {
   primitiveString,
   primitiveBool,
   enumType,
-  tuple,
   list,
   set,
   map,
@@ -80,9 +79,6 @@ final class FieldDescriptor {
   /// Revived custom encoder expression (e.g. `const ZipCodeDecoder()`).
   final String? customEncoderCode;
 
-  /// Fixed length if annotated with `@CodableTuple(length)`.
-  final int? tupleLength;
-
   /// Element type for collections (`List<T>`, `Set<T>`).
   final DartType? elementType;
 
@@ -98,10 +94,10 @@ final class FieldDescriptor {
   /// Bitmask bit index for required-field golden mask validation.
   final int? reqBitIndex;
 
-  /// Index in the static `JsonKeyOptions.options` table.
+  /// Index in the static `KeyOptions` table.
   final int keyIndex;
 
-  /// Indices of aliases in the static `JsonKeyOptions.options` table.
+  /// Indices of aliases in the static `KeyOptions` table.
   final List<int> aliasIndices;
 
   /// Disambiguated PascalCase identifier suffix for `_$Schema` field constants.
@@ -128,7 +124,6 @@ final class FieldDescriptor {
     required this.ignore,
     this.customDecoderCode,
     this.customEncoderCode,
-    this.tupleLength,
     this.elementType,
     this.mapKeyType,
     this.mapValueType,
@@ -167,8 +162,8 @@ final class FieldDescriptor {
       reqBitIndex != null;
 }
 
-/// Metadata descriptor for a class type parameter on a generic `@Codable()`
-/// model.
+/// Metadata descriptor for a class type parameter on a generic
+/// `@GenerateCodable` model.
 final class TypeParameterDescriptor {
   /// The analyzer [TypeParameterElement].
   final TypeParameterElement element;
@@ -187,8 +182,8 @@ final class TypeParameterDescriptor {
   });
 }
 
-/// Metadata descriptor for a concrete subtype of a polymorphic `@Codable()`
-/// base class.
+/// Metadata descriptor for a concrete subtype of a polymorphic
+/// `@GenerateCodable` base class.
 final class PolymorphicSubtypeDescriptor {
   /// The concrete subtype's [ClassElement].
   final ClassElement element;
@@ -229,7 +224,7 @@ final class PolymorphicSubtypeDescriptor {
       _renderedTypeCode ?? '$className$typeArgsCode';
 }
 
-/// Metadata descriptor for a `@Codable()` annotated class.
+/// Metadata descriptor for a `@GenerateCodable` annotated class.
 final class ModelDescriptor {
   /// The analyzer [ClassElement].
   final ClassElement element;
@@ -243,9 +238,6 @@ final class ModelDescriptor {
   /// Whether to generate decoder method.
   final bool createDecoder;
 
-  /// Whether to generate golden mask validation.
-  final bool useGoldenMask;
-
   /// Field renaming convention.
   final FieldRename fieldRename;
 
@@ -255,7 +247,7 @@ final class ModelDescriptor {
   /// Descriptors for required fields participating in golden mask.
   final List<FieldDescriptor> requiredFields;
 
-  /// All registered keys in the pre-compiled `JsonKeyOptions` table.
+  /// All registered keys in the pre-compiled `KeyOptions` table.
   final List<String> allOptionsKeys;
 
   /// Whether the selected primary constructor is `const`.
@@ -265,7 +257,7 @@ final class ModelDescriptor {
   /// named identifier such as `'create'` for `MyClass.create`).
   final String constructorName;
 
-  /// Declared type parameters on a generic `@Codable()` model.
+  /// Declared type parameters on a generic `@GenerateCodable` model.
   final List<TypeParameterDescriptor> typeParameters;
 
   /// Wire property name used as subtype discriminator when this model is a
@@ -304,7 +296,6 @@ final class ModelDescriptor {
     required this.className,
     required this.createEncoder,
     required this.createDecoder,
-    required this.useGoldenMask,
     required this.fieldRename,
     required this.fields,
     required this.requiredFields,
@@ -396,28 +387,5 @@ final class ModelDescriptor {
     final ref = '_\$${className}Schema.$fieldName';
     _closedCodecRefByKey[key] = ref;
     return ref;
-  }
-
-  /// Whether all non-ignored fields in this model are homogeneous, required,
-  /// non-nullable double primitives eligible for the flat
-  /// `decodeUniformDoubleList` fast path.
-  bool get isUniformDoubleModel {
-    if (isPolymorphic) return false;
-    final activeFields = fields.where((f) => !f.ignore).toList();
-    if (activeFields.isEmpty || activeFields.length > 30) return false;
-    if (fields.any(
-      (f) => f.ignore && (f.isPositional || f.isRequired || f.hasDefaultValue),
-    )) {
-      return false;
-    }
-    return activeFields.every(
-      (f) =>
-          f.category == TypeCategory.primitiveDouble &&
-          !f.isNullable &&
-          !f.hasDefaultValue &&
-          f.customDecoderCode == null &&
-          f.customEncoderCode == null &&
-          f.tupleLength == null,
-    );
   }
 }

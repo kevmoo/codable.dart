@@ -76,7 +76,8 @@ typedef InlineValueEncodeBuilder = String Function(
 });
 
 /// Synthesizes `Codable`, `Decodable`, and `Encodable` expressions for nested
-/// `@Codable` classes, generic type parameters, and composite type arguments.
+/// `@GenerateCodable` classes, generic type parameters, and composite type
+/// arguments.
 final class CodecExpressionHelper {
   final ModelDescriptor model;
   final InlineValueDecodeBuilder? decodeBuilder;

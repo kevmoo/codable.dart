@@ -89,7 +89,7 @@ String _buildIndexedJson(int count, {Set<int> omit = const {}, int? dupIndex}) {
 
 void main() {
   group('Codegen Soundness & Edge Cases (VM + dart2js + dart2wasm)', () {
-    _registerBitmaskAndNoGoldenMaskTests();
+    _registerChunkedBitmaskTests();
 
     group('Fix 2: Parameterized custom codec revival', () {
       test('preserves positional, named, and prefixed const codec arguments', () {
@@ -110,7 +110,7 @@ void main() {
         check(clampedLow.level).equals(0);
 
         final encoded = utf8.decode(
-          JsonCodableEncoder.toBytes(
+          JsonCodableEncoder.encodeBytes(
             const ParameterizedCodecModel(score: 25, level: 40),
             const ParameterizedCodecModelCodable(),
           ),
@@ -143,7 +143,7 @@ void main() {
           enumIndex: UserRole.admin,
           count: 42,
         );
-        final bytes = JsonCodableEncoder.toBytes(
+        final bytes = JsonCodableEncoder.encodeBytes(
           model,
           const CollidingIdentifiersModelCodable(),
         );
@@ -175,7 +175,7 @@ void main() {
             altList: [alt.Status.pending, alt.Status.done],
             altMap: {'task': alt.Status.pending},
           );
-          final bytes = JsonCodableEncoder.toBytes(
+          final bytes = JsonCodableEncoder.encodeBytes(
             model,
             const DualEnumCollisionModelCodable(),
           );
@@ -192,14 +192,17 @@ void main() {
 
           // Passing `alt.Status.pending` into `localStatus` must be rejected!
           check(
-            () => JsonCodableDecoder.decodeBytes(
-              _utf8(
-                '{"localStatus":"pending","altStatus":"done",'
-                '"localList":[],"altList":[],"altMap":{}}',
-              ),
-              const DualEnumCollisionModelCodable(),
-            ),
-          ).throws<CodableException>();
+                () => JsonCodableDecoder.decodeBytes(
+                  _utf8(
+                    '{"localStatus":"pending","altStatus":"done",'
+                    '"localList":[],"altList":[],"altMap":{}}',
+                  ),
+                  const DualEnumCollisionModelCodable(),
+                ),
+              )
+              .throws<CodableException>()
+              .has('kind', (e) => e.kind)
+              .equals(CodableErrorKind.invalidValue);
         },
       );
 
@@ -222,7 +225,7 @@ void main() {
             byName: {'a': 'alpha'},
             byKey: {1: 'one', 2: 'two'},
           );
-          final bytes = JsonCodableEncoder.toBytes(box, codec);
+          final bytes = JsonCodableEncoder.encodeBytes(box, codec);
           final decoded = JsonCodableDecoder.decodeBytes(bytes, codec);
           check(decoded.byName).deepEquals({'a': 'alpha'});
           check(decoded.byKey).deepEquals({1: 'one', 2: 'two'});
@@ -233,7 +236,7 @@ void main() {
     group('Fix 4: Named constructors & zero-arg empty/decode-only models', () {
       test('NamedCtorModel, NamedCtorPoint (incl. decodeList), and NamedCtorGeneric roundtrip', () {
         const named = NamedCtorModel.create(id: 9, label: 'alpha');
-        final namedBytes = JsonCodableEncoder.toBytes(
+        final namedBytes = JsonCodableEncoder.encodeBytes(
           named,
           const NamedCtorModelCodable(),
         );
@@ -259,7 +262,7 @@ void main() {
             encode: (v, e) => e.singleValue().encodeInt(v),
           ),
         );
-        final genBytes = JsonCodableEncoder.toBytes(
+        final genBytes = JsonCodableEncoder.encodeBytes(
           const NamedCtorGeneric<int>.wrap(77),
           genCodec,
         );
@@ -294,7 +297,7 @@ void main() {
             wrapped: Envelope<UserRole>(status: 200, data: UserRole.member),
           );
           final json = utf8.decode(
-            JsonCodableEncoder.toBytes(
+            JsonCodableEncoder.encodeBytes(
               model,
               const EncodeOnlyEnumEnvelopeModelCodable(),
             ),
@@ -309,7 +312,7 @@ void main() {
             const model = CustomDecodedEnumEnvelopeModel(
               wrapped: Envelope<UserRole>(status: 201, data: UserRole.guest),
             );
-            final bytes = JsonCodableEncoder.toBytes(
+            final bytes = JsonCodableEncoder.encodeBytes(
               model,
               const CustomDecodedEnumEnvelopeModelCodable(),
             );
@@ -324,7 +327,7 @@ void main() {
       },
     );
 
-    group('Fix 6: User @Codable classes named Map, Set, and List', () {
+    group('Fix 6: User @codable classes named Map, Set, and List', () {
       test('ShadowedCollectionNamesModel roundtrips cleanly', () {
         const model = ShadowedCollectionNamesModel(
           customMap: alt.Map(title: 'Atlas'),
@@ -336,7 +339,7 @@ void main() {
           ],
           mapOfCustomSet: {'s1': alt.Set(count: 9)},
         );
-        final bytes = JsonCodableEncoder.toBytes(
+        final bytes = JsonCodableEncoder.encodeBytes(
           model,
           const ShadowedCollectionNamesModelCodable(),
         );
@@ -353,48 +356,12 @@ void main() {
       });
     });
 
-    group('Fix 7: isUniformDoubleModel safety guards', () {
-      test('models with defaulted or ignored double-adjacent params roundtrip via decodeList', () {
-        final defaulted = const DoubleWithDefaultModelCodable().decodeList(
-          JsonCodableDecoder.fromBytes(
-            _utf8('[{"x":1.0,"y":2.0},{"x":3.0,"y":4.0,"z":5.0}]'),
-          ),
-        );
-        check(defaulted.length).equals(2);
-        check(defaulted[0].z).equals(0.0);
-        check(defaulted[1].z).equals(5.0);
-
-        final ignoredReq = const DoubleWithIgnoredRequiredNamedCodable()
-            .decodeList(
-              JsonCodableDecoder.fromBytes(_utf8('[{"x":1.0,"y":2.0}]')),
-            );
-        check(ignoredReq.single.x).equals(1.0);
-        check(ignoredReq.single.hidden).equals(7);
-
-        final ignoredPos = const DoubleWithIgnoredPositionalCodable()
-            .decodeList(
-              JsonCodableDecoder.fromBytes(_utf8('[{"x":6.0,"y":8.0}]')),
-            );
-        check(ignoredPos.single.x).equals(6.0);
-        check(ignoredPos.single.y).equals(8.0);
-        check(ignoredPos.single.tag).equals(9);
-
-        final ignoredOptDefault =
-            const DoubleWithIgnoredOptionalNamedDefaultCodable().decodeList(
-              JsonCodableDecoder.fromBytes(_utf8('[{"x":2.0,"y":3.0}]')),
-            );
-        check(ignoredOptDefault.single.x).equals(2.0);
-        check(ignoredOptDefault.single.y).equals(3.0);
-        check(ignoredOptDefault.single.hidden).equals(7);
-      });
-    });
-
     _registerConstantRevivalAndZeroArgTests();
   });
 }
 
-void _registerBitmaskAndNoGoldenMaskTests() {
-  group('30-bit Smi-safe chunked masks & useGoldenMask: false', () {
+void _registerChunkedBitmaskTests() {
+  group('30-bit Smi-safe chunked masks', () {
     test(
       'WideModel35 roundtrips and validates bits across chunk 0 & 1',
       _verifyWideModel35,
@@ -403,11 +370,6 @@ void _registerBitmaskAndNoGoldenMaskTests() {
     test(
       'HugeModel63 roundtrips and validates bits across 3 chunks',
       _verifyHugeModel63,
-    );
-
-    test(
-      'useGoldenMask: false throws CodableException on missing/duplicate',
-      _verifyNoGoldenMask,
     );
   });
 }
@@ -425,7 +387,7 @@ void _verifyWideModel35() {
   check(decoded.f34).equals(34);
 
   final reencoded = utf8.decode(
-    JsonCodableEncoder.toBytes(decoded, const WideModel35Codable()),
+    JsonCodableEncoder.encodeBytes(decoded, const WideModel35Codable()),
   );
   check(reencoded).equals(json);
 
@@ -437,30 +399,36 @@ void _verifyWideModel35() {
         _utf8(_buildIndexedJson(35, omit: {missing})),
         const WideModel35Codable(),
       ),
-    ).throws<CodableException>().has('message', (e) => e.message).contains(key);
+    ).throws<CodableException>().which(
+      .it()
+        ..has('kind', (e) => e.kind).equals(CodableErrorKind.missingKey)
+        ..has('message', (e) => e.message).contains(key),
+    );
   }
 
   // Duplicate field in chunk 0 and chunk 1 (beyond JS 32-bit sign boundary)
   for (final dup in [0, 29, 30, 31, 34]) {
     final key = 'f${dup.toString().padLeft(2, '0')}';
     check(
-          () => const WideModel35Codable().decode(
-            _PairListDecoder(_buildIndexedEntries(35, dupIndex: dup)),
-          ),
-        )
-        .throws<CodableException>()
-        .has('message', (e) => e.message)
-        .contains('Duplicate field "$key"');
+      () => const WideModel35Codable().decode(
+        _PairListDecoder(_buildIndexedEntries(35, dupIndex: dup)),
+      ),
+    ).throws<CodableException>().which(
+      .it()
+        ..has('kind', (e) => e.kind).equals(CodableErrorKind.duplicateKey)
+        ..has('message', (e) => e.message).contains('Duplicate field "$key"'),
+    );
     if (!_isJs) {
       check(
-            () => JsonCodableDecoder.decodeBytes(
-              _utf8(_buildIndexedJson(35, dupIndex: dup)),
-              const WideModel35Codable(),
-            ),
-          )
-          .throws<CodableException>()
-          .has('message', (e) => e.message)
-          .contains('Duplicate field "$key"');
+        () => JsonCodableDecoder.decodeBytes(
+          _utf8(_buildIndexedJson(35, dupIndex: dup)),
+          const WideModel35Codable(),
+        ),
+      ).throws<CodableException>().which(
+        .it()
+          ..has('kind', (e) => e.kind).equals(CodableErrorKind.duplicateKey)
+          ..has('message', (e) => e.message).contains('Duplicate field "$key"'),
+      );
     }
   }
 }
@@ -479,7 +447,7 @@ void _verifyHugeModel63() {
   check(decoded.f62).equals(62);
 
   final reencoded = utf8.decode(
-    JsonCodableEncoder.toBytes(decoded, const HugeModel63Codable()),
+    JsonCodableEncoder.encodeBytes(decoded, const HugeModel63Codable()),
   );
   check(reencoded).equals(json);
 
@@ -521,76 +489,6 @@ void _verifyHugeModel63() {
   }
 }
 
-void _verifyNoGoldenMask() {
-  const model = NoGoldenMaskModel(id: 'u1', name: 'Ada', tag: 'vip');
-  final bytes = JsonCodableEncoder.toBytes(
-    model,
-    const NoGoldenMaskModelCodable(),
-  );
-  final decoded = JsonCodableDecoder.decodeBytes(
-    bytes,
-    const NoGoldenMaskModelCodable(),
-  );
-  check(decoded.id).equals('u1');
-  check(decoded.name).equals('Ada');
-  check(decoded.tag).equals('vip');
-
-  check(
-        () => JsonCodableDecoder.decodeBytes(
-          _utf8('{"id":"u1"}'),
-          const NoGoldenMaskModelCodable(),
-        ),
-      )
-      .throws<CodableException>()
-      .has('message', (e) => e.message)
-      .contains('name');
-
-  check(
-        () => const NoGoldenMaskModelCodable().decode(
-          _PairListDecoder([('id', 'u1'), ('id', 'u2'), ('name', 'Ada')]),
-        ),
-      )
-      .throws<CodableException>()
-      .has('message', (e) => e.message)
-      .contains('Duplicate field "id"');
-  if (!_isJs) {
-    check(
-          () => JsonCodableDecoder.decodeBytes(
-            _utf8('{"id":"u1","id":"u2","name":"Ada"}'),
-            const NoGoldenMaskModelCodable(),
-          ),
-        )
-        .throws<CodableException>()
-        .has('message', (e) => e.message)
-        .contains('Duplicate field "id"');
-  }
-
-  // Unbounded generic T with useGoldenMask: false
-  final nullableCodec = NoGoldenMaskGenericCodable<String?>(
-    Codable<String?>.fromFunctions(
-      decode: (d) => d.singleValue().readNullableString(),
-      encode: (v, e) => e.singleValue().encodeNullableString(v),
-    ),
-  );
-  final omittedNullable = JsonCodableDecoder.decodeBytes(
-    _utf8('{"id":7}'),
-    nullableCodec,
-  );
-  check(omittedNullable.id).equals(7);
-  check(omittedNullable.data).isNull;
-
-  final nonNullCodec = NoGoldenMaskGenericCodable<String>(
-    Codable<String>.fromFunctions(
-      decode: (d) => d.singleValue().readString(),
-      encode: (v, e) => e.singleValue().encodeString(v),
-    ),
-  );
-  check(() => JsonCodableDecoder.decodeBytes(_utf8('{"id":7}'), nonNullCodec))
-      .throws<CodableException>()
-      .has('message', (e) => e.message)
-      .contains('data');
-}
-
 void _registerConstantRevivalAndZeroArgTests() {
   group('Constant revival, tear-offs, and zero-arg subclasses/generics', () {
     test('top-level const Codable.fromFunctions codecs roundtrip', () {
@@ -602,7 +500,7 @@ void _registerConstantRevivalAndZeroArgTests() {
       check(decoded.altVal).equals(30);
 
       final json = utf8.decode(
-        JsonCodableEncoder.toBytes(
+        JsonCodableEncoder.encodeBytes(
           decoded,
           const FromFunctionsCodecModelCodable(),
         ),
@@ -653,8 +551,9 @@ void _registerConstantRevivalAndZeroArgTests() {
         emptyGenCodec,
       );
       check(emptyGen).isA<EmptyGeneric<String>>();
-      check(utf8.decode(JsonCodableEncoder.toBytes(emptyGen, emptyGenCodec)))
-          .equals('{}');
+      check(
+        utf8.decode(JsonCodableEncoder.encodeBytes(emptyGen, emptyGenCodec)),
+      ).equals('{}');
     });
   });
 }

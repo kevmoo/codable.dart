@@ -15,8 +15,9 @@ import 'field_descriptor.dart';
 import 'model_visitor.dart';
 import 'polymorphic_helper.dart';
 
-/// Generator for classes annotated with [@Codable].
-class CodableGenerator extends GeneratorForAnnotation<Codable> {
+/// Generator for classes annotated with [@GenerateCodable] (including
+/// [@codable]).
+class CodableGenerator extends GeneratorForAnnotation<GenerateCodable> {
   final ModelVisitor _visitor;
 
   const CodableGenerator() : _visitor = const ModelVisitor();
@@ -36,7 +37,7 @@ class CodableGenerator extends GeneratorForAnnotation<Codable> {
   ) {
     if (element is! ClassElement) {
       throw InvalidGenerationSourceError(
-        '@Codable can only be applied to classes.',
+        '@GenerateCodable can only be applied to classes.',
         element: element,
       );
     }

@@ -17,7 +17,7 @@ extension type const _$PointSchema(int _value) {
   static const int _$key$Y = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$PointSchema._$name$X,
     _$PointSchema._$name$Y,
   ]);
@@ -47,6 +47,7 @@ extension type const _$PointSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for Point: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -69,13 +70,19 @@ final class PointCodable implements KeyedCodable<Point> {
       switch (_$keyed.selectKeyIndex(_$PointSchema._$keyOptions)) {
         case _$PointSchema._$key$X:
           if ((_$seen0 & _$PointSchema._$bit$X) != 0) {
-            throw const CodableException('Duplicate field "x"');
+            throw const CodableException(
+              'Duplicate field "x"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$X = _$keyed.readDouble();
           _$seen0 |= _$PointSchema._$bit$X;
         case _$PointSchema._$key$Y:
           if ((_$seen0 & _$PointSchema._$bit$Y) != 0) {
-            throw const CodableException('Duplicate field "y"');
+            throw const CodableException(
+              'Duplicate field "y"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Y = _$keyed.readDouble();
           _$seen0 |= _$PointSchema._$bit$Y;
@@ -88,28 +95,6 @@ final class PointCodable implements KeyedCodable<Point> {
     _$PointSchema._$validate(_$seen0);
 
     return Point(_$v$X!, _$v$Y!);
-  }
-
-  List<Point> decodeList(Decoder _$decoder) {
-    final _$flatDoubles = _$decoder.decodeUniformDoubleList(const [
-      ['x'],
-      ['y'],
-    ]);
-    if (_$flatDoubles != null) {
-      final _$count = _$flatDoubles.length ~/ 2;
-      return List<Point>.generate(
-        _$count,
-        (_$i) => Point(_$flatDoubles[_$i * 2 + 0], _$flatDoubles[_$i * 2 + 1]),
-        growable: true,
-      );
-    }
-
-    final _$unkeyed = _$decoder.unkeyed();
-    final _$list = <Point>[];
-    while (_$unkeyed.moveNext()) {
-      _$list.add(decode(_$unkeyed.nestedDecoder()));
-    }
-    return _$list;
   }
 
   @override
@@ -150,7 +135,7 @@ extension type const _$UserAccountSchema(int _value) {
   static const int _$key$Location = 6;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$UserAccountSchema._$name$Id,
     _$UserAccountSchema._$name$EmailAddress,
     _$UserAccountSchema._$alias$EmailAddressEmail,
@@ -189,11 +174,12 @@ extension type const _$UserAccountSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for UserAccount: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 
   // Enum Options for UserRole
-  static final KeyOptions _$enum$UserRole = KeyOptions.of(const [
+  static final KeyOptions _$enum$UserRole = KeyOptions(const [
     'admin',
     'member',
     'guest',
@@ -222,7 +208,10 @@ final class UserAccountCodable implements KeyedCodable<UserAccount> {
       switch (_$keyed.selectKeyIndex(_$UserAccountSchema._$keyOptions)) {
         case _$UserAccountSchema._$key$Id:
           if ((_$seen0 & _$UserAccountSchema._$bit$Id) != 0) {
-            throw const CodableException('Duplicate field "id"');
+            throw const CodableException(
+              'Duplicate field "id"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Id = _$keyed.readString();
           _$seen0 |= _$UserAccountSchema._$bit$Id;
@@ -230,13 +219,19 @@ final class UserAccountCodable implements KeyedCodable<UserAccount> {
         case _$UserAccountSchema._$aliasKey$EmailAddressEmail:
         case _$UserAccountSchema._$aliasKey$EmailAddressContactEmail:
           if ((_$seen0 & _$UserAccountSchema._$bit$EmailAddress) != 0) {
-            throw const CodableException('Duplicate field "email_address"');
+            throw const CodableException(
+              'Duplicate field "email_address"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$EmailAddress = _$keyed.readString();
           _$seen0 |= _$UserAccountSchema._$bit$EmailAddress;
         case _$UserAccountSchema._$key$Role:
           if ((_$seen0 & _$UserAccountSchema._$bit$Role) != 0) {
-            throw const CodableException('Duplicate field "role"');
+            throw const CodableException(
+              'Duplicate field "role"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           final _$enumIndex = _$keyed.selectStringIndex(
             _$UserAccountSchema._$enum$UserRole,
@@ -244,7 +239,10 @@ final class UserAccountCodable implements KeyedCodable<UserAccount> {
           if (_$enumIndex >= 0 && _$enumIndex < UserRole.values.length) {
             _$v$Role = UserRole.values[_$enumIndex];
           } else {
-            throw const CodableException('Unknown UserRole value');
+            throw const CodableException(
+              'Unknown UserRole value',
+              kind: CodableErrorKind.invalidValue,
+            );
           }
           _$seen0 |= _$UserAccountSchema._$bit$Role;
         case _$UserAccountSchema._$key$Tags:
@@ -255,12 +253,6 @@ final class UserAccountCodable implements KeyedCodable<UserAccount> {
             _$v$Location = null;
           } else {
             _$v$Location = _$keyed.decodeFloat64List();
-            if (_$v$Location.length != 2) {
-              throw CodableException(
-                'Expected tuple of length 2 for "location", got ${_$v$Location.length}',
-                actualValue: _$v$Location.length,
-              );
-            }
           }
         default:
           _$keyed.skipValue();
@@ -340,7 +332,7 @@ extension type const _$AddressSchema(int _value) {
   static const int _$key$Street = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$AddressSchema._$name$City,
     _$AddressSchema._$name$Street,
   ]);
@@ -370,6 +362,7 @@ extension type const _$AddressSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for Address: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -392,13 +385,19 @@ final class AddressCodable implements KeyedCodable<Address> {
       switch (_$keyed.selectKeyIndex(_$AddressSchema._$keyOptions)) {
         case _$AddressSchema._$key$City:
           if ((_$seen0 & _$AddressSchema._$bit$City) != 0) {
-            throw const CodableException('Duplicate field "city"');
+            throw const CodableException(
+              'Duplicate field "city"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$City = _$keyed.readString();
           _$seen0 |= _$AddressSchema._$bit$City;
         case _$AddressSchema._$key$Street:
           if ((_$seen0 & _$AddressSchema._$bit$Street) != 0) {
-            throw const CodableException('Duplicate field "street"');
+            throw const CodableException(
+              'Duplicate field "street"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Street = _$keyed.readString();
           _$seen0 |= _$AddressSchema._$bit$Street;
@@ -447,7 +446,7 @@ extension type const _$EnterpriseSchema(int _value) {
   static const int _$key$HeadcountByDept = 4;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$EnterpriseSchema._$name$Name,
     _$EnterpriseSchema._$name$Headquarter,
     _$EnterpriseSchema._$name$Branches,
@@ -480,6 +479,7 @@ extension type const _$EnterpriseSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for Enterprise: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -505,13 +505,19 @@ final class EnterpriseCodable implements KeyedCodable<Enterprise> {
       switch (_$keyed.selectKeyIndex(_$EnterpriseSchema._$keyOptions)) {
         case _$EnterpriseSchema._$key$Name:
           if ((_$seen0 & _$EnterpriseSchema._$bit$Name) != 0) {
-            throw const CodableException('Duplicate field "name"');
+            throw const CodableException(
+              'Duplicate field "name"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Name = _$keyed.readString();
           _$seen0 |= _$EnterpriseSchema._$bit$Name;
         case _$EnterpriseSchema._$key$Headquarter:
           if ((_$seen0 & _$EnterpriseSchema._$bit$Headquarter) != 0) {
-            throw const CodableException('Duplicate field "headquarter"');
+            throw const CodableException(
+              'Duplicate field "headquarter"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Headquarter = const AddressCodable().decode(
             _$keyed.nestedDecoder(),
@@ -599,7 +605,7 @@ extension type const _$UserProfileCustomSchema(int _value) {
   static const int _$key$Zip = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$UserProfileCustomSchema._$name$Id,
     _$UserProfileCustomSchema._$name$Zip,
   ]);
@@ -629,6 +635,7 @@ extension type const _$UserProfileCustomSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for UserProfileCustom: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -654,13 +661,19 @@ final class UserProfileCustomCodable
       switch (_$keyed.selectKeyIndex(_$UserProfileCustomSchema._$keyOptions)) {
         case _$UserProfileCustomSchema._$key$Id:
           if ((_$seen0 & _$UserProfileCustomSchema._$bit$Id) != 0) {
-            throw const CodableException('Duplicate field "id"');
+            throw const CodableException(
+              'Duplicate field "id"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Id = _$keyed.readString();
           _$seen0 |= _$UserProfileCustomSchema._$bit$Id;
         case _$UserProfileCustomSchema._$key$Zip:
           if ((_$seen0 & _$UserProfileCustomSchema._$bit$Zip) != 0) {
-            throw const CodableException('Duplicate field "zip"');
+            throw const CodableException(
+              'Duplicate field "zip"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Zip = _$keyed.decodeValue(const ZipCodeDecoder());
           _$seen0 |= _$UserProfileCustomSchema._$bit$Zip;
@@ -711,7 +724,7 @@ extension type const _$CodableKeyVariantsModelSchema(int _value) {
   static const int _$key$CreatedAt = 3;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CodableKeyVariantsModelSchema._$name$Zip,
     _$CodableKeyVariantsModelSchema._$name$DecodeOnlyZip,
     _$CodableKeyVariantsModelSchema._$name$UpperCode,
@@ -752,6 +765,7 @@ extension type const _$CodableKeyVariantsModelSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for CodableKeyVariantsModel: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -781,28 +795,40 @@ final class CodableKeyVariantsModelCodable
       )) {
         case _$CodableKeyVariantsModelSchema._$key$Zip:
           if ((_$seen0 & _$CodableKeyVariantsModelSchema._$bit$Zip) != 0) {
-            throw const CodableException('Duplicate field "zip"');
+            throw const CodableException(
+              'Duplicate field "zip"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Zip = _$keyed.decodeValue(const ZipCodeDecoder());
           _$seen0 |= _$CodableKeyVariantsModelSchema._$bit$Zip;
         case _$CodableKeyVariantsModelSchema._$key$DecodeOnlyZip:
           if ((_$seen0 & _$CodableKeyVariantsModelSchema._$bit$DecodeOnlyZip) !=
               0) {
-            throw const CodableException('Duplicate field "decodeOnlyZip"');
+            throw const CodableException(
+              'Duplicate field "decodeOnlyZip"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$DecodeOnlyZip = _$keyed.decodeValue(const ZipDecodeOnly());
           _$seen0 |= _$CodableKeyVariantsModelSchema._$bit$DecodeOnlyZip;
         case _$CodableKeyVariantsModelSchema._$key$UpperCode:
           if ((_$seen0 & _$CodableKeyVariantsModelSchema._$bit$UpperCode) !=
               0) {
-            throw const CodableException('Duplicate field "upperCode"');
+            throw const CodableException(
+              'Duplicate field "upperCode"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$UpperCode = _$keyed.readString();
           _$seen0 |= _$CodableKeyVariantsModelSchema._$bit$UpperCode;
         case _$CodableKeyVariantsModelSchema._$key$CreatedAt:
           if ((_$seen0 & _$CodableKeyVariantsModelSchema._$bit$CreatedAt) !=
               0) {
-            throw const CodableException('Duplicate field "createdAt"');
+            throw const CodableException(
+              'Duplicate field "createdAt"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$CreatedAt = _$keyed.decodeValue(const EpochMsDateTimeDecoder());
           _$seen0 |= _$CodableKeyVariantsModelSchema._$bit$CreatedAt;
@@ -877,7 +903,7 @@ extension type const _$NumericMeasurementSchema(int _value) {
   static const int _$key$NullableMetrics = 6;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$NumericMeasurementSchema._$name$Score,
     _$NumericMeasurementSchema._$name$OptionalScore,
     _$NumericMeasurementSchema._$name$Samples,
@@ -908,6 +934,7 @@ extension type const _$NumericMeasurementSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for NumericMeasurement: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -938,7 +965,10 @@ final class NumericMeasurementCodable
       switch (_$keyed.selectKeyIndex(_$NumericMeasurementSchema._$keyOptions)) {
         case _$NumericMeasurementSchema._$key$Score:
           if ((_$seen0 & _$NumericMeasurementSchema._$bit$Score) != 0) {
-            throw const CodableException('Duplicate field "score"');
+            throw const CodableException(
+              'Duplicate field "score"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Score = _$keyed.readNum();
           _$seen0 |= _$NumericMeasurementSchema._$bit$Score;
@@ -1220,7 +1250,7 @@ extension type const _$TeamSchema(int _value) {
   static const int _$key$Scores = 3;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$TeamSchema._$name$Name,
     _$TeamSchema._$name$Roles,
     _$TeamSchema._$name$NullableTags,
@@ -1248,11 +1278,12 @@ extension type const _$TeamSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for Team: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 
   // Enum Options for UserRole
-  static final KeyOptions _$enum$UserRole = KeyOptions.of(const [
+  static final KeyOptions _$enum$UserRole = KeyOptions(const [
     'admin',
     'member',
     'guest',
@@ -1279,7 +1310,10 @@ final class TeamCodable implements KeyedCodable<Team> {
       switch (_$keyed.selectKeyIndex(_$TeamSchema._$keyOptions)) {
         case _$TeamSchema._$key$Name:
           if ((_$seen0 & _$TeamSchema._$bit$Name) != 0) {
-            throw const CodableException('Duplicate field "name"');
+            throw const CodableException(
+              'Duplicate field "name"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Name = _$keyed.readString();
           _$seen0 |= _$TeamSchema._$bit$Name;
@@ -1291,6 +1325,7 @@ final class TeamCodable implements KeyedCodable<Team> {
               if (_$idx < 0) {
                 throw CodableException(
                   'Unknown UserRole value: "${_$raw}"',
+                  kind: CodableErrorKind.invalidValue,
                   actualValue: _$raw,
                 );
               }
@@ -1394,7 +1429,7 @@ extension type const _$PrimitiveCollectionsModelSchema(int _value) {
   static const int _$key$NestedFloats = 6;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$PrimitiveCollectionsModelSchema._$name$Ints,
     _$PrimitiveCollectionsModelSchema._$name$Doubles,
     _$PrimitiveCollectionsModelSchema._$name$Strings,
@@ -1425,6 +1460,7 @@ extension type const _$PrimitiveCollectionsModelSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for PrimitiveCollectionsModel: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -1466,7 +1502,10 @@ final class PrimitiveCollectionsModelCodable
         case _$PrimitiveCollectionsModelSchema._$key$Float64s:
           if ((_$seen0 & _$PrimitiveCollectionsModelSchema._$bit$Float64s) !=
               0) {
-            throw const CodableException('Duplicate field "float64s"');
+            throw const CodableException(
+              'Duplicate field "float64s"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Float64s = _$keyed.decodeFloat64List();
           _$seen0 |= _$PrimitiveCollectionsModelSchema._$bit$Float64s;
@@ -1586,7 +1625,7 @@ extension type const _$BinaryPayloadModelSchema(int _value) {
   static const int _$key$NamedBlobs = 4;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$BinaryPayloadModelSchema._$name$Payload,
     _$BinaryPayloadModelSchema._$name$Signature,
     _$BinaryPayloadModelSchema._$name$Chunks,
@@ -1615,6 +1654,7 @@ extension type const _$BinaryPayloadModelSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for BinaryPayloadModel: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -1643,7 +1683,10 @@ final class BinaryPayloadModelCodable
       switch (_$keyed.selectKeyIndex(_$BinaryPayloadModelSchema._$keyOptions)) {
         case _$BinaryPayloadModelSchema._$key$Payload:
           if ((_$seen0 & _$BinaryPayloadModelSchema._$bit$Payload) != 0) {
-            throw const CodableException('Duplicate field "payload"');
+            throw const CodableException(
+              'Duplicate field "payload"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Payload = _$keyed.readBytes();
           _$seen0 |= _$BinaryPayloadModelSchema._$bit$Payload;
@@ -1798,7 +1841,7 @@ extension type const _$TypedKeyMapModelSchema(int _value) {
   static const int _$key$Buckets = 3;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$TypedKeyMapModelSchema._$name$StatusMessages,
     _$TypedKeyMapModelSchema._$name$RoleCounts,
     _$TypedKeyMapModelSchema._$name$FlagWeights,
@@ -1806,7 +1849,7 @@ extension type const _$TypedKeyMapModelSchema(int _value) {
   ]);
 
   // Enum Options for UserRole
-  static final KeyOptions _$enum$UserRole = KeyOptions.of(const [
+  static final KeyOptions _$enum$UserRole = KeyOptions(const [
     'admin',
     'member',
     'guest',
@@ -1855,6 +1898,7 @@ final class TypedKeyMapModelCodable implements KeyedCodable<TypedKeyMapModel> {
               if (_$enumIdx1Key < 0) {
                 throw CodableException(
                   'Unknown UserRole value: "${_$rawEnum1Key}"',
+                  kind: CodableErrorKind.invalidValue,
                   actualValue: _$rawEnum1Key,
                 );
               }
@@ -1955,7 +1999,7 @@ extension type const _$CompositeKeyMapModelSchema(int _value) {
   static const int _$key$LabelsByPoint = 0;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CompositeKeyMapModelSchema._$name$LabelsByPoint,
   ]);
 }
@@ -2035,14 +2079,14 @@ extension type const _$StringKeyedNestedMapModelSchema(int _value) {
   static const int _$key$NestedCounts = 2;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$StringKeyedNestedMapModelSchema._$name$RolesByUser,
     _$StringKeyedNestedMapModelSchema._$name$OfficesByCode,
     _$StringKeyedNestedMapModelSchema._$name$NestedCounts,
   ]);
 
   // Enum Options for UserRole
-  static final KeyOptions _$enum$UserRole = KeyOptions.of(const [
+  static final KeyOptions _$enum$UserRole = KeyOptions(const [
     'admin',
     'member',
     'guest',
@@ -2082,6 +2126,7 @@ final class StringKeyedNestedMapModelCodable
               if (_$enumIdx1 < 0) {
                 throw CodableException(
                   'Unknown UserRole value: "${_$rawEnum1}"',
+                  kind: CodableErrorKind.invalidValue,
                   actualValue: _$rawEnum1,
                 );
               }
@@ -2202,7 +2247,7 @@ extension type const _$NullableGetterTelemetrySchema(int _value) {
   static const int _$key$Location = 3;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$NullableGetterTelemetrySchema._$name$Id,
     _$NullableGetterTelemetrySchema._$name$Tag,
     _$NullableGetterTelemetrySchema._$name$Score,
@@ -2230,6 +2275,7 @@ extension type const _$NullableGetterTelemetrySchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for NullableGetterTelemetry: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -2260,7 +2306,10 @@ final class NullableGetterTelemetryCodable
       )) {
         case _$NullableGetterTelemetrySchema._$key$Id:
           if ((_$seen0 & _$NullableGetterTelemetrySchema._$bit$Id) != 0) {
-            throw const CodableException('Duplicate field "id"');
+            throw const CodableException(
+              'Duplicate field "id"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Id = _$keyed.readString();
           _$seen0 |= _$NullableGetterTelemetrySchema._$bit$Id;
@@ -2394,7 +2443,7 @@ extension type const _$AllNullableModelSchema(int _value) {
   static const int _$key$Codes = 5;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$AllNullableModelSchema._$name$A,
     _$AllNullableModelSchema._$name$B,
     _$AllNullableModelSchema._$name$Items,
@@ -2404,7 +2453,7 @@ extension type const _$AllNullableModelSchema(int _value) {
   ]);
 
   // Enum Options for UserRole
-  static final KeyOptions _$enum$UserRole = KeyOptions.of(const [
+  static final KeyOptions _$enum$UserRole = KeyOptions(const [
     'admin',
     'member',
     'guest',
@@ -2466,6 +2515,7 @@ final class AllNullableModelCodable implements KeyedCodable<AllNullableModel> {
                     if (_$idx < 0) {
                       throw CodableException(
                         'Unknown UserRole value: "${_$raw}"',
+                        kind: CodableErrorKind.invalidValue,
                         actualValue: _$raw,
                       );
                     }
@@ -2646,7 +2696,7 @@ final class AllNullableModelCodable implements KeyedCodable<AllNullableModel> {
 // =============================================================================
 extension type const _$EmptyRecordSchema(int _value) {
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const []);
+  static final KeyOptions _$keyOptions = KeyOptions(const []);
 }
 
 // =============================================================================
@@ -2816,7 +2866,7 @@ extension type const _$HugeModel63Schema(int _value) {
   static const int _$key$F62 = 62;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$HugeModel63Schema._$name$F00,
     _$HugeModel63Schema._$name$F01,
     _$HugeModel63Schema._$name$F02,
@@ -3215,6 +3265,7 @@ extension type const _$HugeModel63Schema(int _value) {
     }
     throw CodableException(
       'Missing required fields for HugeModel63: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -3300,379 +3351,568 @@ final class HugeModel63Codable implements KeyedCodable<HugeModel63> {
       switch (_$keyed.selectKeyIndex(_$HugeModel63Schema._$keyOptions)) {
         case _$HugeModel63Schema._$key$F00:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F00) != 0) {
-            throw const CodableException('Duplicate field "f00"');
+            throw const CodableException(
+              'Duplicate field "f00"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F00 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F00;
         case _$HugeModel63Schema._$key$F01:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F01) != 0) {
-            throw const CodableException('Duplicate field "f01"');
+            throw const CodableException(
+              'Duplicate field "f01"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F01 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F01;
         case _$HugeModel63Schema._$key$F02:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F02) != 0) {
-            throw const CodableException('Duplicate field "f02"');
+            throw const CodableException(
+              'Duplicate field "f02"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F02 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F02;
         case _$HugeModel63Schema._$key$F03:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F03) != 0) {
-            throw const CodableException('Duplicate field "f03"');
+            throw const CodableException(
+              'Duplicate field "f03"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F03 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F03;
         case _$HugeModel63Schema._$key$F04:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F04) != 0) {
-            throw const CodableException('Duplicate field "f04"');
+            throw const CodableException(
+              'Duplicate field "f04"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F04 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F04;
         case _$HugeModel63Schema._$key$F05:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F05) != 0) {
-            throw const CodableException('Duplicate field "f05"');
+            throw const CodableException(
+              'Duplicate field "f05"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F05 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F05;
         case _$HugeModel63Schema._$key$F06:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F06) != 0) {
-            throw const CodableException('Duplicate field "f06"');
+            throw const CodableException(
+              'Duplicate field "f06"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F06 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F06;
         case _$HugeModel63Schema._$key$F07:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F07) != 0) {
-            throw const CodableException('Duplicate field "f07"');
+            throw const CodableException(
+              'Duplicate field "f07"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F07 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F07;
         case _$HugeModel63Schema._$key$F08:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F08) != 0) {
-            throw const CodableException('Duplicate field "f08"');
+            throw const CodableException(
+              'Duplicate field "f08"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F08 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F08;
         case _$HugeModel63Schema._$key$F09:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F09) != 0) {
-            throw const CodableException('Duplicate field "f09"');
+            throw const CodableException(
+              'Duplicate field "f09"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F09 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F09;
         case _$HugeModel63Schema._$key$F10:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F10) != 0) {
-            throw const CodableException('Duplicate field "f10"');
+            throw const CodableException(
+              'Duplicate field "f10"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F10 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F10;
         case _$HugeModel63Schema._$key$F11:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F11) != 0) {
-            throw const CodableException('Duplicate field "f11"');
+            throw const CodableException(
+              'Duplicate field "f11"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F11 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F11;
         case _$HugeModel63Schema._$key$F12:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F12) != 0) {
-            throw const CodableException('Duplicate field "f12"');
+            throw const CodableException(
+              'Duplicate field "f12"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F12 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F12;
         case _$HugeModel63Schema._$key$F13:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F13) != 0) {
-            throw const CodableException('Duplicate field "f13"');
+            throw const CodableException(
+              'Duplicate field "f13"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F13 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F13;
         case _$HugeModel63Schema._$key$F14:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F14) != 0) {
-            throw const CodableException('Duplicate field "f14"');
+            throw const CodableException(
+              'Duplicate field "f14"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F14 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F14;
         case _$HugeModel63Schema._$key$F15:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F15) != 0) {
-            throw const CodableException('Duplicate field "f15"');
+            throw const CodableException(
+              'Duplicate field "f15"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F15 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F15;
         case _$HugeModel63Schema._$key$F16:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F16) != 0) {
-            throw const CodableException('Duplicate field "f16"');
+            throw const CodableException(
+              'Duplicate field "f16"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F16 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F16;
         case _$HugeModel63Schema._$key$F17:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F17) != 0) {
-            throw const CodableException('Duplicate field "f17"');
+            throw const CodableException(
+              'Duplicate field "f17"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F17 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F17;
         case _$HugeModel63Schema._$key$F18:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F18) != 0) {
-            throw const CodableException('Duplicate field "f18"');
+            throw const CodableException(
+              'Duplicate field "f18"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F18 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F18;
         case _$HugeModel63Schema._$key$F19:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F19) != 0) {
-            throw const CodableException('Duplicate field "f19"');
+            throw const CodableException(
+              'Duplicate field "f19"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F19 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F19;
         case _$HugeModel63Schema._$key$F20:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F20) != 0) {
-            throw const CodableException('Duplicate field "f20"');
+            throw const CodableException(
+              'Duplicate field "f20"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F20 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F20;
         case _$HugeModel63Schema._$key$F21:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F21) != 0) {
-            throw const CodableException('Duplicate field "f21"');
+            throw const CodableException(
+              'Duplicate field "f21"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F21 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F21;
         case _$HugeModel63Schema._$key$F22:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F22) != 0) {
-            throw const CodableException('Duplicate field "f22"');
+            throw const CodableException(
+              'Duplicate field "f22"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F22 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F22;
         case _$HugeModel63Schema._$key$F23:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F23) != 0) {
-            throw const CodableException('Duplicate field "f23"');
+            throw const CodableException(
+              'Duplicate field "f23"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F23 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F23;
         case _$HugeModel63Schema._$key$F24:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F24) != 0) {
-            throw const CodableException('Duplicate field "f24"');
+            throw const CodableException(
+              'Duplicate field "f24"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F24 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F24;
         case _$HugeModel63Schema._$key$F25:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F25) != 0) {
-            throw const CodableException('Duplicate field "f25"');
+            throw const CodableException(
+              'Duplicate field "f25"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F25 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F25;
         case _$HugeModel63Schema._$key$F26:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F26) != 0) {
-            throw const CodableException('Duplicate field "f26"');
+            throw const CodableException(
+              'Duplicate field "f26"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F26 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F26;
         case _$HugeModel63Schema._$key$F27:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F27) != 0) {
-            throw const CodableException('Duplicate field "f27"');
+            throw const CodableException(
+              'Duplicate field "f27"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F27 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F27;
         case _$HugeModel63Schema._$key$F28:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F28) != 0) {
-            throw const CodableException('Duplicate field "f28"');
+            throw const CodableException(
+              'Duplicate field "f28"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F28 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F28;
         case _$HugeModel63Schema._$key$F29:
           if ((_$seen0 & _$HugeModel63Schema._$bit$F29) != 0) {
-            throw const CodableException('Duplicate field "f29"');
+            throw const CodableException(
+              'Duplicate field "f29"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F29 = _$keyed.readInt();
           _$seen0 |= _$HugeModel63Schema._$bit$F29;
         case _$HugeModel63Schema._$key$F30:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F30) != 0) {
-            throw const CodableException('Duplicate field "f30"');
+            throw const CodableException(
+              'Duplicate field "f30"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F30 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F30;
         case _$HugeModel63Schema._$key$F31:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F31) != 0) {
-            throw const CodableException('Duplicate field "f31"');
+            throw const CodableException(
+              'Duplicate field "f31"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F31 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F31;
         case _$HugeModel63Schema._$key$F32:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F32) != 0) {
-            throw const CodableException('Duplicate field "f32"');
+            throw const CodableException(
+              'Duplicate field "f32"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F32 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F32;
         case _$HugeModel63Schema._$key$F33:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F33) != 0) {
-            throw const CodableException('Duplicate field "f33"');
+            throw const CodableException(
+              'Duplicate field "f33"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F33 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F33;
         case _$HugeModel63Schema._$key$F34:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F34) != 0) {
-            throw const CodableException('Duplicate field "f34"');
+            throw const CodableException(
+              'Duplicate field "f34"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F34 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F34;
         case _$HugeModel63Schema._$key$F35:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F35) != 0) {
-            throw const CodableException('Duplicate field "f35"');
+            throw const CodableException(
+              'Duplicate field "f35"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F35 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F35;
         case _$HugeModel63Schema._$key$F36:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F36) != 0) {
-            throw const CodableException('Duplicate field "f36"');
+            throw const CodableException(
+              'Duplicate field "f36"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F36 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F36;
         case _$HugeModel63Schema._$key$F37:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F37) != 0) {
-            throw const CodableException('Duplicate field "f37"');
+            throw const CodableException(
+              'Duplicate field "f37"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F37 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F37;
         case _$HugeModel63Schema._$key$F38:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F38) != 0) {
-            throw const CodableException('Duplicate field "f38"');
+            throw const CodableException(
+              'Duplicate field "f38"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F38 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F38;
         case _$HugeModel63Schema._$key$F39:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F39) != 0) {
-            throw const CodableException('Duplicate field "f39"');
+            throw const CodableException(
+              'Duplicate field "f39"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F39 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F39;
         case _$HugeModel63Schema._$key$F40:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F40) != 0) {
-            throw const CodableException('Duplicate field "f40"');
+            throw const CodableException(
+              'Duplicate field "f40"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F40 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F40;
         case _$HugeModel63Schema._$key$F41:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F41) != 0) {
-            throw const CodableException('Duplicate field "f41"');
+            throw const CodableException(
+              'Duplicate field "f41"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F41 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F41;
         case _$HugeModel63Schema._$key$F42:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F42) != 0) {
-            throw const CodableException('Duplicate field "f42"');
+            throw const CodableException(
+              'Duplicate field "f42"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F42 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F42;
         case _$HugeModel63Schema._$key$F43:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F43) != 0) {
-            throw const CodableException('Duplicate field "f43"');
+            throw const CodableException(
+              'Duplicate field "f43"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F43 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F43;
         case _$HugeModel63Schema._$key$F44:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F44) != 0) {
-            throw const CodableException('Duplicate field "f44"');
+            throw const CodableException(
+              'Duplicate field "f44"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F44 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F44;
         case _$HugeModel63Schema._$key$F45:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F45) != 0) {
-            throw const CodableException('Duplicate field "f45"');
+            throw const CodableException(
+              'Duplicate field "f45"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F45 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F45;
         case _$HugeModel63Schema._$key$F46:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F46) != 0) {
-            throw const CodableException('Duplicate field "f46"');
+            throw const CodableException(
+              'Duplicate field "f46"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F46 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F46;
         case _$HugeModel63Schema._$key$F47:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F47) != 0) {
-            throw const CodableException('Duplicate field "f47"');
+            throw const CodableException(
+              'Duplicate field "f47"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F47 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F47;
         case _$HugeModel63Schema._$key$F48:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F48) != 0) {
-            throw const CodableException('Duplicate field "f48"');
+            throw const CodableException(
+              'Duplicate field "f48"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F48 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F48;
         case _$HugeModel63Schema._$key$F49:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F49) != 0) {
-            throw const CodableException('Duplicate field "f49"');
+            throw const CodableException(
+              'Duplicate field "f49"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F49 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F49;
         case _$HugeModel63Schema._$key$F50:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F50) != 0) {
-            throw const CodableException('Duplicate field "f50"');
+            throw const CodableException(
+              'Duplicate field "f50"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F50 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F50;
         case _$HugeModel63Schema._$key$F51:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F51) != 0) {
-            throw const CodableException('Duplicate field "f51"');
+            throw const CodableException(
+              'Duplicate field "f51"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F51 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F51;
         case _$HugeModel63Schema._$key$F52:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F52) != 0) {
-            throw const CodableException('Duplicate field "f52"');
+            throw const CodableException(
+              'Duplicate field "f52"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F52 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F52;
         case _$HugeModel63Schema._$key$F53:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F53) != 0) {
-            throw const CodableException('Duplicate field "f53"');
+            throw const CodableException(
+              'Duplicate field "f53"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F53 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F53;
         case _$HugeModel63Schema._$key$F54:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F54) != 0) {
-            throw const CodableException('Duplicate field "f54"');
+            throw const CodableException(
+              'Duplicate field "f54"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F54 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F54;
         case _$HugeModel63Schema._$key$F55:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F55) != 0) {
-            throw const CodableException('Duplicate field "f55"');
+            throw const CodableException(
+              'Duplicate field "f55"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F55 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F55;
         case _$HugeModel63Schema._$key$F56:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F56) != 0) {
-            throw const CodableException('Duplicate field "f56"');
+            throw const CodableException(
+              'Duplicate field "f56"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F56 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F56;
         case _$HugeModel63Schema._$key$F57:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F57) != 0) {
-            throw const CodableException('Duplicate field "f57"');
+            throw const CodableException(
+              'Duplicate field "f57"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F57 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F57;
         case _$HugeModel63Schema._$key$F58:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F58) != 0) {
-            throw const CodableException('Duplicate field "f58"');
+            throw const CodableException(
+              'Duplicate field "f58"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F58 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F58;
         case _$HugeModel63Schema._$key$F59:
           if ((_$seen1 & _$HugeModel63Schema._$bit$F59) != 0) {
-            throw const CodableException('Duplicate field "f59"');
+            throw const CodableException(
+              'Duplicate field "f59"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F59 = _$keyed.readInt();
           _$seen1 |= _$HugeModel63Schema._$bit$F59;
         case _$HugeModel63Schema._$key$F60:
           if ((_$seen2 & _$HugeModel63Schema._$bit$F60) != 0) {
-            throw const CodableException('Duplicate field "f60"');
+            throw const CodableException(
+              'Duplicate field "f60"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F60 = _$keyed.readInt();
           _$seen2 |= _$HugeModel63Schema._$bit$F60;
         case _$HugeModel63Schema._$key$F61:
           if ((_$seen2 & _$HugeModel63Schema._$bit$F61) != 0) {
-            throw const CodableException('Duplicate field "f61"');
+            throw const CodableException(
+              'Duplicate field "f61"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F61 = _$keyed.readInt();
           _$seen2 |= _$HugeModel63Schema._$bit$F61;
         case _$HugeModel63Schema._$key$F62:
           if ((_$seen2 & _$HugeModel63Schema._$bit$F62) != 0) {
-            throw const CodableException('Duplicate field "f62"');
+            throw const CodableException(
+              'Duplicate field "f62"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F62 = _$keyed.readInt();
           _$seen2 |= _$HugeModel63Schema._$bit$F62;
@@ -3844,7 +4084,7 @@ extension type const _$NestedModelGridSchema(int _value) {
   static const int _$key$Cube = 3;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$NestedModelGridSchema._$name$Rows,
     _$NestedModelGridSchema._$name$NullableRows,
     _$NestedModelGridSchema._$name$SparseRows,
@@ -4023,7 +4263,7 @@ extension type const _$NestedCollectionMatrixSchema(int _value) {
   static const int _$key$RoleSets = 4;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$NestedCollectionMatrixSchema._$name$Tensor3d,
     _$NestedCollectionMatrixSchema._$name$PointSets,
     _$NestedCollectionMatrixSchema._$name$IntRowsSet,
@@ -4032,7 +4272,7 @@ extension type const _$NestedCollectionMatrixSchema(int _value) {
   ]);
 
   // Enum Options for UserRole
-  static final KeyOptions _$enum$UserRole = KeyOptions.of(const [
+  static final KeyOptions _$enum$UserRole = KeyOptions(const [
     'admin',
     'member',
     'guest',
@@ -4160,6 +4400,7 @@ final class NestedCollectionMatrixCodable
                   if (_$enumIdx2 < 0) {
                     throw CodableException(
                       'Unknown UserRole value: "${_$rawEnum2}"',
+                      kind: CodableErrorKind.invalidValue,
                       actualValue: _$rawEnum2,
                     );
                   }
@@ -4316,7 +4557,7 @@ extension type const _$DefaultValuesModelSchema(int _value) {
   static const int _$key$NestedStringIntMaps = 18;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$DefaultValuesModelSchema._$name$Label,
     _$DefaultValuesModelSchema._$name$EscapedNote,
     _$DefaultValuesModelSchema._$name$RetryCount,
@@ -4339,7 +4580,7 @@ extension type const _$DefaultValuesModelSchema(int _value) {
   ]);
 
   // Enum Options for UserRole
-  static final KeyOptions _$enum$UserRole = KeyOptions.of(const [
+  static final KeyOptions _$enum$UserRole = KeyOptions(const [
     'admin',
     'member',
     'guest',
@@ -4400,7 +4641,10 @@ final class DefaultValuesModelCodable
           if (_$enumIndex >= 0 && _$enumIndex < UserRole.values.length) {
             _$v$Role = UserRole.values[_$enumIndex];
           } else {
-            throw const CodableException('Unknown UserRole value');
+            throw const CodableException(
+              'Unknown UserRole value',
+              kind: CodableErrorKind.invalidValue,
+            );
           }
         case _$DefaultValuesModelSchema._$key$Tags:
           _$v$Tags = _$keyed.decodeStringList();
@@ -4790,7 +5034,7 @@ extension type const _$PortableTypedDataModelSchema(int _value) {
   static const int _$key$IntKeyedInt8s = 14;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$PortableTypedDataModelSchema._$name$Uint8,
     _$PortableTypedDataModelSchema._$name$Uint8Clamped,
     _$PortableTypedDataModelSchema._$name$Uint16,
@@ -4870,6 +5114,7 @@ extension type const _$PortableTypedDataModelSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for PortableTypedDataModel: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -4910,56 +5155,83 @@ final class PortableTypedDataModelCodable
       )) {
         case _$PortableTypedDataModelSchema._$key$Uint8:
           if ((_$seen0 & _$PortableTypedDataModelSchema._$bit$Uint8) != 0) {
-            throw const CodableException('Duplicate field "uint8"');
+            throw const CodableException(
+              'Duplicate field "uint8"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Uint8 = _$keyed.readBytes();
           _$seen0 |= _$PortableTypedDataModelSchema._$bit$Uint8;
         case _$PortableTypedDataModelSchema._$key$Uint8Clamped:
           if ((_$seen0 & _$PortableTypedDataModelSchema._$bit$Uint8Clamped) !=
               0) {
-            throw const CodableException('Duplicate field "uint8Clamped"');
+            throw const CodableException(
+              'Duplicate field "uint8Clamped"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Uint8Clamped = Uint8ClampedList.fromList(_$keyed.decodeIntList());
           _$seen0 |= _$PortableTypedDataModelSchema._$bit$Uint8Clamped;
         case _$PortableTypedDataModelSchema._$key$Uint16:
           if ((_$seen0 & _$PortableTypedDataModelSchema._$bit$Uint16) != 0) {
-            throw const CodableException('Duplicate field "uint16"');
+            throw const CodableException(
+              'Duplicate field "uint16"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Uint16 = Uint16List.fromList(_$keyed.decodeIntList());
           _$seen0 |= _$PortableTypedDataModelSchema._$bit$Uint16;
         case _$PortableTypedDataModelSchema._$key$Uint32:
           if ((_$seen0 & _$PortableTypedDataModelSchema._$bit$Uint32) != 0) {
-            throw const CodableException('Duplicate field "uint32"');
+            throw const CodableException(
+              'Duplicate field "uint32"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Uint32 = Uint32List.fromList(_$keyed.decodeIntList());
           _$seen0 |= _$PortableTypedDataModelSchema._$bit$Uint32;
         case _$PortableTypedDataModelSchema._$key$Int8:
           if ((_$seen0 & _$PortableTypedDataModelSchema._$bit$Int8) != 0) {
-            throw const CodableException('Duplicate field "int8"');
+            throw const CodableException(
+              'Duplicate field "int8"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Int8 = Int8List.fromList(_$keyed.decodeIntList());
           _$seen0 |= _$PortableTypedDataModelSchema._$bit$Int8;
         case _$PortableTypedDataModelSchema._$key$Int16:
           if ((_$seen0 & _$PortableTypedDataModelSchema._$bit$Int16) != 0) {
-            throw const CodableException('Duplicate field "int16"');
+            throw const CodableException(
+              'Duplicate field "int16"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Int16 = Int16List.fromList(_$keyed.decodeIntList());
           _$seen0 |= _$PortableTypedDataModelSchema._$bit$Int16;
         case _$PortableTypedDataModelSchema._$key$Int32:
           if ((_$seen0 & _$PortableTypedDataModelSchema._$bit$Int32) != 0) {
-            throw const CodableException('Duplicate field "int32"');
+            throw const CodableException(
+              'Duplicate field "int32"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Int32 = Int32List.fromList(_$keyed.decodeIntList());
           _$seen0 |= _$PortableTypedDataModelSchema._$bit$Int32;
         case _$PortableTypedDataModelSchema._$key$Float32:
           if ((_$seen0 & _$PortableTypedDataModelSchema._$bit$Float32) != 0) {
-            throw const CodableException('Duplicate field "float32"');
+            throw const CodableException(
+              'Duplicate field "float32"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Float32 = Float32List.fromList(_$keyed.decodeDoubleList());
           _$seen0 |= _$PortableTypedDataModelSchema._$bit$Float32;
         case _$PortableTypedDataModelSchema._$key$Float64:
           if ((_$seen0 & _$PortableTypedDataModelSchema._$bit$Float64) != 0) {
-            throw const CodableException('Duplicate field "float64"');
+            throw const CodableException(
+              'Duplicate field "float64"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Float64 = _$keyed.decodeFloat64List();
           _$seen0 |= _$PortableTypedDataModelSchema._$bit$Float64;
@@ -5303,8 +5575,6 @@ extension type const _$Vm64BitTypedDataModelSchema(int _value) {
   static const String _$name$NullableUint64 = 'nullableUint64';
   static const String _$name$NestedUint64s = 'nestedUint64s';
   static const String _$name$NamedUint64s = 'namedUint64s';
-  static const String _$name$TupleInt64 = 'tupleInt64';
-  static const String _$name$TupleUint64 = 'tupleUint64';
 
   // Key Indices for selectKeyIndex()
   static const int _$key$Int64 = 0;
@@ -5313,19 +5583,15 @@ extension type const _$Vm64BitTypedDataModelSchema(int _value) {
   static const int _$key$NullableUint64 = 3;
   static const int _$key$NestedUint64s = 4;
   static const int _$key$NamedUint64s = 5;
-  static const int _$key$TupleInt64 = 6;
-  static const int _$key$TupleUint64 = 7;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$Vm64BitTypedDataModelSchema._$name$Int64,
     _$Vm64BitTypedDataModelSchema._$name$Uint64,
     _$Vm64BitTypedDataModelSchema._$name$NullableInt64,
     _$Vm64BitTypedDataModelSchema._$name$NullableUint64,
     _$Vm64BitTypedDataModelSchema._$name$NestedUint64s,
     _$Vm64BitTypedDataModelSchema._$name$NamedUint64s,
-    _$Vm64BitTypedDataModelSchema._$name$TupleInt64,
-    _$Vm64BitTypedDataModelSchema._$name$TupleUint64,
   ]);
 
   // Bitmask Flags strictly for Required Fields
@@ -5353,6 +5619,7 @@ extension type const _$Vm64BitTypedDataModelSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for Vm64BitTypedDataModel: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -5376,8 +5643,6 @@ final class Vm64BitTypedDataModelCodable
     Uint64List? _$v$NullableUint64;
     List<Uint64List> _$v$NestedUint64s = const [];
     Map<String, Uint64List> _$v$NamedUint64s = const {};
-    Int64List? _$v$TupleInt64;
-    Uint64List? _$v$TupleUint64;
     var _$seen0 = 0;
 
     while (_$keyed.moveNextKey()) {
@@ -5386,13 +5651,19 @@ final class Vm64BitTypedDataModelCodable
       )) {
         case _$Vm64BitTypedDataModelSchema._$key$Int64:
           if ((_$seen0 & _$Vm64BitTypedDataModelSchema._$bit$Int64) != 0) {
-            throw const CodableException('Duplicate field "int64"');
+            throw const CodableException(
+              'Duplicate field "int64"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Int64 = Int64List.fromList(_$keyed.decodeIntList());
           _$seen0 |= _$Vm64BitTypedDataModelSchema._$bit$Int64;
         case _$Vm64BitTypedDataModelSchema._$key$Uint64:
           if ((_$seen0 & _$Vm64BitTypedDataModelSchema._$bit$Uint64) != 0) {
-            throw const CodableException('Duplicate field "uint64"');
+            throw const CodableException(
+              'Duplicate field "uint64"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Uint64 = Uint64List.fromList(_$keyed.decodeIntList());
           _$seen0 |= _$Vm64BitTypedDataModelSchema._$bit$Uint64;
@@ -5429,32 +5700,6 @@ final class Vm64BitTypedDataModelCodable
             }
             _$v$NamedUint64s = _$m;
           }
-        case _$Vm64BitTypedDataModelSchema._$key$TupleInt64:
-          if (_$keyed.isNextNull()) {
-            _$keyed.readNull();
-            _$v$TupleInt64 = null;
-          } else {
-            _$v$TupleInt64 = Int64List.fromList(_$keyed.decodeIntList());
-            if (_$v$TupleInt64.length != 2) {
-              throw CodableException(
-                'Expected tuple of length 2 for "tupleInt64", got ${_$v$TupleInt64.length}',
-                actualValue: _$v$TupleInt64.length,
-              );
-            }
-          }
-        case _$Vm64BitTypedDataModelSchema._$key$TupleUint64:
-          if (_$keyed.isNextNull()) {
-            _$keyed.readNull();
-            _$v$TupleUint64 = null;
-          } else {
-            _$v$TupleUint64 = Uint64List.fromList(_$keyed.decodeIntList());
-            if (_$v$TupleUint64.length != 2) {
-              throw CodableException(
-                'Expected tuple of length 2 for "tupleUint64", got ${_$v$TupleUint64.length}',
-                actualValue: _$v$TupleUint64.length,
-              );
-            }
-          }
         default:
           _$keyed.skipValue();
       }
@@ -5470,8 +5715,6 @@ final class Vm64BitTypedDataModelCodable
       nullableUint64: _$v$NullableUint64,
       nestedUint64s: _$v$NestedUint64s,
       namedUint64s: _$v$NamedUint64s,
-      tupleInt64: _$v$TupleInt64,
-      tupleUint64: _$v$TupleUint64,
     );
   }
 
@@ -5480,8 +5723,6 @@ final class Vm64BitTypedDataModelCodable
     var _$count = 4;
     if (_$instance.nullableInt64 != null) _$count++;
     if (_$instance.nullableUint64 != null) _$count++;
-    if (_$instance.tupleInt64 != null) _$count++;
-    if (_$instance.tupleUint64 != null) _$count++;
     return _$count;
   }
 
@@ -5529,20 +5770,6 @@ final class Vm64BitTypedDataModelCodable
         _$k.encodeIntList(_$entry.key, _$entry.value);
       }
     }
-    final _$v$TupleInt64 = _$instance.tupleInt64;
-    if (_$v$TupleInt64 != null) {
-      _$keyed.encodeIntList(
-        _$Vm64BitTypedDataModelSchema._$name$TupleInt64,
-        _$v$TupleInt64,
-      );
-    }
-    final _$v$TupleUint64 = _$instance.tupleUint64;
-    if (_$v$TupleUint64 != null) {
-      _$keyed.encodeIntList(
-        _$Vm64BitTypedDataModelSchema._$name$TupleUint64,
-        _$v$TupleUint64,
-      );
-    }
   }
 
   @override
@@ -5552,10 +5779,6 @@ final class Vm64BitTypedDataModelCodable
     if (_$v$NullableInt64 != null) _$count++;
     final _$v$NullableUint64 = _$instance.nullableUint64;
     if (_$v$NullableUint64 != null) _$count++;
-    final _$v$TupleInt64 = _$instance.tupleInt64;
-    if (_$v$TupleInt64 != null) _$count++;
-    final _$v$TupleUint64 = _$instance.tupleUint64;
-    if (_$v$TupleUint64 != null) _$count++;
     final _$keyed = _$encoder.keyed(length: _$count);
     _$keyed.encodeIntList(
       _$Vm64BitTypedDataModelSchema._$name$Int64,
@@ -5597,317 +5820,6 @@ final class Vm64BitTypedDataModelCodable
         _$k.encodeIntList(_$entry.key, _$entry.value);
       }
     }
-    if (_$v$TupleInt64 != null) {
-      _$keyed.encodeIntList(
-        _$Vm64BitTypedDataModelSchema._$name$TupleInt64,
-        _$v$TupleInt64,
-      );
-    }
-    if (_$v$TupleUint64 != null) {
-      _$keyed.encodeIntList(
-        _$Vm64BitTypedDataModelSchema._$name$TupleUint64,
-        _$v$TupleUint64,
-      );
-    }
-  }
-}
-
-// =============================================================================
-// 1. Unified Schema Descriptor for TupleVariantsModel
-// =============================================================================
-extension type const _$TupleVariantsModelSchema(int _value) {
-  // String Name Constants
-  static const String _$name$IntPair = 'intPair';
-  static const String _$name$DoubleTriple = 'doubleTriple';
-  static const String _$name$Float64Pair = 'float64Pair';
-  static const String _$name$Float32Pair = 'float32Pair';
-  static const String _$name$Int32Triple = 'int32Triple';
-  static const String _$name$OptionalIntPair = 'optionalIntPair';
-  static const String _$name$OptionalUint16Pair = 'optionalUint16Pair';
-
-  // Key Indices for selectKeyIndex()
-  static const int _$key$IntPair = 0;
-  static const int _$key$DoubleTriple = 1;
-  static const int _$key$Float64Pair = 2;
-  static const int _$key$Float32Pair = 3;
-  static const int _$key$Int32Triple = 4;
-  static const int _$key$OptionalIntPair = 5;
-  static const int _$key$OptionalUint16Pair = 6;
-
-  // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
-    _$TupleVariantsModelSchema._$name$IntPair,
-    _$TupleVariantsModelSchema._$name$DoubleTriple,
-    _$TupleVariantsModelSchema._$name$Float64Pair,
-    _$TupleVariantsModelSchema._$name$Float32Pair,
-    _$TupleVariantsModelSchema._$name$Int32Triple,
-    _$TupleVariantsModelSchema._$name$OptionalIntPair,
-    _$TupleVariantsModelSchema._$name$OptionalUint16Pair,
-  ]);
-
-  // Bitmask Flags strictly for Required Fields
-  static const int _$bit$IntPair = 1 << 0;
-  static const int _$bit$DoubleTriple = 1 << 1;
-  static const int _$bit$Float64Pair = 1 << 2;
-  static const int _$bit$Float32Pair = 1 << 3;
-  static const int _$bit$Int32Triple = 1 << 4;
-
-  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
-  static const int _$golden0 =
-      _$bit$IntPair |
-      _$bit$DoubleTriple |
-      _$bit$Float64Pair |
-      _$bit$Float32Pair |
-      _$bit$Int32Triple;
-
-  @pragma('vm:prefer-inline')
-  static void _$validate(int _$seen0) {
-    if ((_$seen0 & _$golden0) != _$golden0) {
-      _$throwMissingFields(_$seen0);
-    }
-  }
-
-  /// Out-of-line cold diagnostic reporting
-  static Never _$throwMissingFields(int _$seen0) {
-    final _$missing = <String>[];
-    if ((_$seen0 & _$bit$IntPair) == 0) {
-      _$missing.add(_$name$IntPair);
-    }
-    if ((_$seen0 & _$bit$DoubleTriple) == 0) {
-      _$missing.add(_$name$DoubleTriple);
-    }
-    if ((_$seen0 & _$bit$Float64Pair) == 0) {
-      _$missing.add(_$name$Float64Pair);
-    }
-    if ((_$seen0 & _$bit$Float32Pair) == 0) {
-      _$missing.add(_$name$Float32Pair);
-    }
-    if ((_$seen0 & _$bit$Int32Triple) == 0) {
-      _$missing.add(_$name$Int32Triple);
-    }
-    throw CodableException(
-      'Missing required fields for TupleVariantsModel: ${_$missing.join(", ")}',
-    );
-  }
-}
-
-// =============================================================================
-// 2. Companion Codable for TupleVariantsModel
-// =============================================================================
-final class TupleVariantsModelCodable
-    implements KeyedCodable<TupleVariantsModel> {
-  const TupleVariantsModelCodable();
-
-  @override
-  TupleVariantsModel decode(Decoder _$decoder) {
-    final _$keyed = _$decoder.keyed(
-      options: _$TupleVariantsModelSchema._$keyOptions,
-    );
-
-    List<int>? _$v$IntPair;
-    List<double>? _$v$DoubleTriple;
-    Float64List? _$v$Float64Pair;
-    Float32List? _$v$Float32Pair;
-    Int32List? _$v$Int32Triple;
-    List<int>? _$v$OptionalIntPair;
-    Uint16List? _$v$OptionalUint16Pair;
-    var _$seen0 = 0;
-
-    while (_$keyed.moveNextKey()) {
-      switch (_$keyed.selectKeyIndex(_$TupleVariantsModelSchema._$keyOptions)) {
-        case _$TupleVariantsModelSchema._$key$IntPair:
-          if ((_$seen0 & _$TupleVariantsModelSchema._$bit$IntPair) != 0) {
-            throw const CodableException('Duplicate field "intPair"');
-          }
-          _$v$IntPair = _$keyed.decodeIntList();
-          if (_$v$IntPair.length != 2) {
-            throw CodableException(
-              'Expected tuple of length 2 for "intPair", got ${_$v$IntPair.length}',
-              actualValue: _$v$IntPair.length,
-            );
-          }
-          _$seen0 |= _$TupleVariantsModelSchema._$bit$IntPair;
-        case _$TupleVariantsModelSchema._$key$DoubleTriple:
-          if ((_$seen0 & _$TupleVariantsModelSchema._$bit$DoubleTriple) != 0) {
-            throw const CodableException('Duplicate field "doubleTriple"');
-          }
-          _$v$DoubleTriple = _$keyed.decodeDoubleList();
-          if (_$v$DoubleTriple.length != 3) {
-            throw CodableException(
-              'Expected tuple of length 3 for "doubleTriple", got ${_$v$DoubleTriple.length}',
-              actualValue: _$v$DoubleTriple.length,
-            );
-          }
-          _$seen0 |= _$TupleVariantsModelSchema._$bit$DoubleTriple;
-        case _$TupleVariantsModelSchema._$key$Float64Pair:
-          if ((_$seen0 & _$TupleVariantsModelSchema._$bit$Float64Pair) != 0) {
-            throw const CodableException('Duplicate field "float64Pair"');
-          }
-          _$v$Float64Pair = _$keyed.decodeFloat64List();
-          if (_$v$Float64Pair.length != 2) {
-            throw CodableException(
-              'Expected tuple of length 2 for "float64Pair", got ${_$v$Float64Pair.length}',
-              actualValue: _$v$Float64Pair.length,
-            );
-          }
-          _$seen0 |= _$TupleVariantsModelSchema._$bit$Float64Pair;
-        case _$TupleVariantsModelSchema._$key$Float32Pair:
-          if ((_$seen0 & _$TupleVariantsModelSchema._$bit$Float32Pair) != 0) {
-            throw const CodableException('Duplicate field "float32Pair"');
-          }
-          _$v$Float32Pair = Float32List.fromList(_$keyed.decodeDoubleList());
-          if (_$v$Float32Pair.length != 2) {
-            throw CodableException(
-              'Expected tuple of length 2 for "float32Pair", got ${_$v$Float32Pair.length}',
-              actualValue: _$v$Float32Pair.length,
-            );
-          }
-          _$seen0 |= _$TupleVariantsModelSchema._$bit$Float32Pair;
-        case _$TupleVariantsModelSchema._$key$Int32Triple:
-          if ((_$seen0 & _$TupleVariantsModelSchema._$bit$Int32Triple) != 0) {
-            throw const CodableException('Duplicate field "int32Triple"');
-          }
-          _$v$Int32Triple = Int32List.fromList(_$keyed.decodeIntList());
-          if (_$v$Int32Triple.length != 3) {
-            throw CodableException(
-              'Expected tuple of length 3 for "int32Triple", got ${_$v$Int32Triple.length}',
-              actualValue: _$v$Int32Triple.length,
-            );
-          }
-          _$seen0 |= _$TupleVariantsModelSchema._$bit$Int32Triple;
-        case _$TupleVariantsModelSchema._$key$OptionalIntPair:
-          if (_$keyed.isNextNull()) {
-            _$keyed.readNull();
-            _$v$OptionalIntPair = null;
-          } else {
-            _$v$OptionalIntPair = _$keyed.decodeIntList();
-            if (_$v$OptionalIntPair.length != 2) {
-              throw CodableException(
-                'Expected tuple of length 2 for "optionalIntPair", got ${_$v$OptionalIntPair.length}',
-                actualValue: _$v$OptionalIntPair.length,
-              );
-            }
-          }
-        case _$TupleVariantsModelSchema._$key$OptionalUint16Pair:
-          if (_$keyed.isNextNull()) {
-            _$keyed.readNull();
-            _$v$OptionalUint16Pair = null;
-          } else {
-            _$v$OptionalUint16Pair = Uint16List.fromList(
-              _$keyed.decodeIntList(),
-            );
-            if (_$v$OptionalUint16Pair.length != 2) {
-              throw CodableException(
-                'Expected tuple of length 2 for "optionalUint16Pair", got ${_$v$OptionalUint16Pair.length}',
-                actualValue: _$v$OptionalUint16Pair.length,
-              );
-            }
-          }
-        default:
-          _$keyed.skipValue();
-      }
-    }
-
-    // Inlined fast-path check
-    _$TupleVariantsModelSchema._$validate(_$seen0);
-
-    return TupleVariantsModel(
-      intPair: _$v$IntPair!,
-      doubleTriple: _$v$DoubleTriple!,
-      float64Pair: _$v$Float64Pair!,
-      float32Pair: _$v$Float32Pair!,
-      int32Triple: _$v$Int32Triple!,
-      optionalIntPair: _$v$OptionalIntPair,
-      optionalUint16Pair: _$v$OptionalUint16Pair,
-    );
-  }
-
-  @override
-  int encodedFieldCount(TupleVariantsModel _$instance) {
-    var _$count = 5;
-    if (_$instance.optionalIntPair != null) _$count++;
-    if (_$instance.optionalUint16Pair != null) _$count++;
-    return _$count;
-  }
-
-  @override
-  void encodeFields(TupleVariantsModel _$instance, KeyedEncoder _$keyed) {
-    _$keyed.encodeIntList(
-      _$TupleVariantsModelSchema._$name$IntPair,
-      _$instance.intPair,
-    );
-    _$keyed.encodeDoubleList(
-      _$TupleVariantsModelSchema._$name$DoubleTriple,
-      _$instance.doubleTriple,
-    );
-    _$keyed.encodeDoubleList(
-      _$TupleVariantsModelSchema._$name$Float64Pair,
-      _$instance.float64Pair,
-    );
-    _$keyed.encodeDoubleList(
-      _$TupleVariantsModelSchema._$name$Float32Pair,
-      _$instance.float32Pair,
-    );
-    _$keyed.encodeIntList(
-      _$TupleVariantsModelSchema._$name$Int32Triple,
-      _$instance.int32Triple,
-    );
-    final _$v$OptionalIntPair = _$instance.optionalIntPair;
-    if (_$v$OptionalIntPair != null) {
-      _$keyed.encodeIntList(
-        _$TupleVariantsModelSchema._$name$OptionalIntPair,
-        _$v$OptionalIntPair,
-      );
-    }
-    final _$v$OptionalUint16Pair = _$instance.optionalUint16Pair;
-    if (_$v$OptionalUint16Pair != null) {
-      _$keyed.encodeIntList(
-        _$TupleVariantsModelSchema._$name$OptionalUint16Pair,
-        _$v$OptionalUint16Pair,
-      );
-    }
-  }
-
-  @override
-  void encode(TupleVariantsModel _$instance, Encoder _$encoder) {
-    var _$count = 5;
-    final _$v$OptionalIntPair = _$instance.optionalIntPair;
-    if (_$v$OptionalIntPair != null) _$count++;
-    final _$v$OptionalUint16Pair = _$instance.optionalUint16Pair;
-    if (_$v$OptionalUint16Pair != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeIntList(
-      _$TupleVariantsModelSchema._$name$IntPair,
-      _$instance.intPair,
-    );
-    _$keyed.encodeDoubleList(
-      _$TupleVariantsModelSchema._$name$DoubleTriple,
-      _$instance.doubleTriple,
-    );
-    _$keyed.encodeDoubleList(
-      _$TupleVariantsModelSchema._$name$Float64Pair,
-      _$instance.float64Pair,
-    );
-    _$keyed.encodeDoubleList(
-      _$TupleVariantsModelSchema._$name$Float32Pair,
-      _$instance.float32Pair,
-    );
-    _$keyed.encodeIntList(
-      _$TupleVariantsModelSchema._$name$Int32Triple,
-      _$instance.int32Triple,
-    );
-    if (_$v$OptionalIntPair != null) {
-      _$keyed.encodeIntList(
-        _$TupleVariantsModelSchema._$name$OptionalIntPair,
-        _$v$OptionalIntPair,
-      );
-    }
-    if (_$v$OptionalUint16Pair != null) {
-      _$keyed.encodeIntList(
-        _$TupleVariantsModelSchema._$name$OptionalUint16Pair,
-        _$v$OptionalUint16Pair,
-      );
-    }
   }
 }
 
@@ -5943,7 +5855,7 @@ extension type const _$EnumCollectionsAndAliasesModelSchema(int _value) {
   static const int _$aliasKey$SlugFooBar$2 = 10;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$EnumCollectionsAndAliasesModelSchema._$name$Roles,
     _$EnumCollectionsAndAliasesModelSchema._$name$NullableRoles,
     _$EnumCollectionsAndAliasesModelSchema._$name$RoleSet,
@@ -5958,7 +5870,7 @@ extension type const _$EnumCollectionsAndAliasesModelSchema(int _value) {
   ]);
 
   // Enum Options for UserRole
-  static final KeyOptions _$enum$UserRole = KeyOptions.of(const [
+  static final KeyOptions _$enum$UserRole = KeyOptions(const [
     'admin',
     'member',
     'guest',
@@ -6001,6 +5913,7 @@ final class EnumCollectionsAndAliasesModelCodable
               if (_$idx < 0) {
                 throw CodableException(
                   'Unknown UserRole value: "${_$raw}"',
+                  kind: CodableErrorKind.invalidValue,
                   actualValue: _$raw,
                 );
               }
@@ -6018,6 +5931,7 @@ final class EnumCollectionsAndAliasesModelCodable
               if (_$idx < 0) {
                 throw CodableException(
                   'Unknown UserRole value: "${_$raw}"',
+                  kind: CodableErrorKind.invalidValue,
                   actualValue: _$raw,
                 );
               }
@@ -6035,6 +5949,7 @@ final class EnumCollectionsAndAliasesModelCodable
                   if (_$idx < 0) {
                     throw CodableException(
                       'Unknown UserRole value: "${_$raw}"',
+                      kind: CodableErrorKind.invalidValue,
                       actualValue: _$raw,
                     );
                   }
@@ -6055,6 +5970,7 @@ final class EnumCollectionsAndAliasesModelCodable
               if (_$enumIdx1 < 0) {
                 throw CodableException(
                   'Unknown UserRole value: "${_$rawEnum1}"',
+                  kind: CodableErrorKind.invalidValue,
                   actualValue: _$rawEnum1,
                 );
               }
@@ -6078,6 +5994,7 @@ final class EnumCollectionsAndAliasesModelCodable
               if (_$enumIdx1Val < 0) {
                 throw CodableException(
                   'Unknown UserRole value: "${_$rawEnum1Val}"',
+                  kind: CodableErrorKind.invalidValue,
                   actualValue: _$rawEnum1Val,
                 );
               }
@@ -6100,6 +6017,7 @@ final class EnumCollectionsAndAliasesModelCodable
               if (_$enumIdx1Key < 0) {
                 throw CodableException(
                   'Unknown UserRole value: "${_$rawEnum1Key}"',
+                  kind: CodableErrorKind.invalidValue,
                   actualValue: _$rawEnum1Key,
                 );
               }
@@ -6123,6 +6041,7 @@ final class EnumCollectionsAndAliasesModelCodable
               if (_$enumIdx1Key < 0) {
                 throw CodableException(
                   'Unknown UserRole value: "${_$rawEnum1Key}"',
+                  kind: CodableErrorKind.invalidValue,
                   actualValue: _$rawEnum1Key,
                 );
               }
@@ -6137,6 +6056,7 @@ final class EnumCollectionsAndAliasesModelCodable
               if (_$enumIdx1Val < 0) {
                 throw CodableException(
                   'Unknown UserRole value: "${_$rawEnum1Val}"',
+                  kind: CodableErrorKind.invalidValue,
                   actualValue: _$rawEnum1Val,
                 );
               }
@@ -6160,6 +6080,7 @@ final class EnumCollectionsAndAliasesModelCodable
               if (_$enumIdx1Key < 0) {
                 throw CodableException(
                   'Unknown UserRole value: "${_$rawEnum1Key}"',
+                  kind: CodableErrorKind.invalidValue,
                   actualValue: _$rawEnum1Key,
                 );
               }
@@ -6177,6 +6098,7 @@ final class EnumCollectionsAndAliasesModelCodable
                 if (_$enumIdx1Val < 0) {
                   throw CodableException(
                     'Unknown UserRole value: "${_$rawEnum1Val}"',
+                    kind: CodableErrorKind.invalidValue,
                     actualValue: _$rawEnum1Val,
                   );
                 }
@@ -6324,7 +6246,7 @@ extension type const _$EnvelopeSchema(int _value) {
   static const int _$key$Fallback = 4;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$EnvelopeSchema._$name$Status,
     _$EnvelopeSchema._$name$Data,
     _$EnvelopeSchema._$name$History,
@@ -6357,6 +6279,7 @@ extension type const _$EnvelopeSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for Envelope: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -6384,13 +6307,19 @@ final class EnvelopeCodable<T> implements KeyedCodable<Envelope<T>> {
       switch (_$keyed.selectKeyIndex(_$EnvelopeSchema._$keyOptions)) {
         case _$EnvelopeSchema._$key$Status:
           if ((_$seen0 & _$EnvelopeSchema._$bit$Status) != 0) {
-            throw const CodableException('Duplicate field "status"');
+            throw const CodableException(
+              'Duplicate field "status"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Status = _$keyed.readInt();
           _$seen0 |= _$EnvelopeSchema._$bit$Status;
         case _$EnvelopeSchema._$key$Data:
           if ((_$seen0 & _$EnvelopeSchema._$bit$Data) != 0) {
-            throw const CodableException('Duplicate field "data"');
+            throw const CodableException(
+              'Duplicate field "data"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           if (_$keyed.isNextNull() && null is T) {
             _$keyed.readNull();
@@ -6561,7 +6490,7 @@ extension type const _$PairSchema(int _value) {
   static const int _$key$Second = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$PairSchema._$name$First,
     _$PairSchema._$name$Second,
   ]);
@@ -6591,6 +6520,7 @@ extension type const _$PairSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for Pair: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -6616,7 +6546,10 @@ final class PairCodable<A, B extends num> implements KeyedCodable<Pair<A, B>> {
       switch (_$keyed.selectKeyIndex(_$PairSchema._$keyOptions)) {
         case _$PairSchema._$key$First:
           if ((_$seen0 & _$PairSchema._$bit$First) != 0) {
-            throw const CodableException('Duplicate field "first"');
+            throw const CodableException(
+              'Duplicate field "first"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           if (_$keyed.isNextNull() && null is A) {
             _$keyed.readNull();
@@ -6627,7 +6560,10 @@ final class PairCodable<A, B extends num> implements KeyedCodable<Pair<A, B>> {
           _$seen0 |= _$PairSchema._$bit$First;
         case _$PairSchema._$key$Second:
           if ((_$seen0 & _$PairSchema._$bit$Second) != 0) {
-            throw const CodableException('Duplicate field "second"');
+            throw const CodableException(
+              'Duplicate field "second"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Second = _$keyed.decodeValue(this._$b);
           _$seen0 |= _$PairSchema._$bit$Second;
@@ -6695,7 +6631,7 @@ extension type const _$KeyedBucketSchema(int _value) {
   static const int _$key$ActiveKeys = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$KeyedBucketSchema._$name$Entries,
     _$KeyedBucketSchema._$name$ActiveKeys,
   ]);
@@ -6721,6 +6657,7 @@ extension type const _$KeyedBucketSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for KeyedBucket: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -6747,7 +6684,10 @@ final class KeyedBucketCodable<K extends Object, V>
       switch (_$keyed.selectKeyIndex(_$KeyedBucketSchema._$keyOptions)) {
         case _$KeyedBucketSchema._$key$Entries:
           if ((_$seen0 & _$KeyedBucketSchema._$bit$Entries) != 0) {
-            throw const CodableException('Duplicate field "entries"');
+            throw const CodableException(
+              'Duplicate field "entries"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           {
             final _$mDecoder = _$keyed.nestedDecoder().map();
@@ -6827,7 +6767,7 @@ extension type const _$TreeNodeSchema(int _value) {
   static const int _$key$Children = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$TreeNodeSchema._$name$Value,
     _$TreeNodeSchema._$name$Children,
   ]);
@@ -6853,6 +6793,7 @@ extension type const _$TreeNodeSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for TreeNode: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -6877,7 +6818,10 @@ final class TreeNodeCodable<T> implements KeyedCodable<TreeNode<T>> {
       switch (_$keyed.selectKeyIndex(_$TreeNodeSchema._$keyOptions)) {
         case _$TreeNodeSchema._$key$Value:
           if ((_$seen0 & _$TreeNodeSchema._$bit$Value) != 0) {
-            throw const CodableException('Duplicate field "value"');
+            throw const CodableException(
+              'Duplicate field "value"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           if (_$keyed.isNextNull() && null is T) {
             _$keyed.readNull();
@@ -6953,7 +6897,7 @@ extension type const _$DecodeOnlyBoxSchema(int _value) {
   static const int _$key$Wrapped = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$DecodeOnlyBoxSchema._$name$Item,
     _$DecodeOnlyBoxSchema._$name$Wrapped,
   ]);
@@ -6983,6 +6927,7 @@ extension type const _$DecodeOnlyBoxSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for DecodeOnlyBox: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -7009,7 +6954,10 @@ final class DecodeOnlyBoxCodable<T> implements Decodable<DecodeOnlyBox<T>> {
       switch (_$keyed.selectKeyIndex(_$DecodeOnlyBoxSchema._$keyOptions)) {
         case _$DecodeOnlyBoxSchema._$key$Item:
           if ((_$seen0 & _$DecodeOnlyBoxSchema._$bit$Item) != 0) {
-            throw const CodableException('Duplicate field "item"');
+            throw const CodableException(
+              'Duplicate field "item"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           if (_$keyed.isNextNull() && null is T) {
             _$keyed.readNull();
@@ -7020,7 +6968,10 @@ final class DecodeOnlyBoxCodable<T> implements Decodable<DecodeOnlyBox<T>> {
           _$seen0 |= _$DecodeOnlyBoxSchema._$bit$Item;
         case _$DecodeOnlyBoxSchema._$key$Wrapped:
           if ((_$seen0 & _$DecodeOnlyBoxSchema._$bit$Wrapped) != 0) {
-            throw const CodableException('Duplicate field "wrapped"');
+            throw const CodableException(
+              'Duplicate field "wrapped"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Wrapped = EnvelopeCodable<T>(
             Codable<T>.fromFunctions(
@@ -7138,7 +7089,7 @@ extension type const _$GenericDashboardSchema(int _value) {
   static const int _$key$Notifications = 5;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$GenericDashboardSchema._$name$MainLocation,
     _$GenericDashboardSchema._$name$FallbackLocation,
     _$GenericDashboardSchema._$name$Route,
@@ -7189,11 +7140,12 @@ extension type const _$GenericDashboardSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for GenericDashboard: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 
   // Enum Options for UserRole
-  static final KeyOptions _$enum$UserRole = KeyOptions.of(const [
+  static final KeyOptions _$enum$UserRole = KeyOptions(const [
     'admin',
     'member',
     'guest',
@@ -7227,6 +7179,7 @@ extension type const _$GenericDashboardSchema(int _value) {
             if (_$enumIdx0 < 0) {
               throw CodableException(
                 'Unknown UserRole value: "${_$rawEnum0}"',
+                kind: CodableErrorKind.invalidValue,
                 actualValue: _$rawEnum0,
               );
             }
@@ -7284,7 +7237,10 @@ final class GenericDashboardCodable implements KeyedCodable<GenericDashboard> {
       switch (_$keyed.selectKeyIndex(_$GenericDashboardSchema._$keyOptions)) {
         case _$GenericDashboardSchema._$key$MainLocation:
           if ((_$seen0 & _$GenericDashboardSchema._$bit$MainLocation) != 0) {
-            throw const CodableException('Duplicate field "mainLocation"');
+            throw const CodableException(
+              'Duplicate field "mainLocation"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$MainLocation = const EnvelopeCodable<Address>(AddressCodable())
               .decode(_$keyed.nestedDecoder());
@@ -7292,7 +7248,10 @@ final class GenericDashboardCodable implements KeyedCodable<GenericDashboard> {
         case _$GenericDashboardSchema._$key$FallbackLocation:
           if ((_$seen0 & _$GenericDashboardSchema._$bit$FallbackLocation) !=
               0) {
-            throw const CodableException('Duplicate field "fallbackLocation"');
+            throw const CodableException(
+              'Duplicate field "fallbackLocation"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$FallbackLocation = _$GenericDashboardSchema._$codec$0.decode(
             _$keyed.nestedDecoder(),
@@ -7300,7 +7259,10 @@ final class GenericDashboardCodable implements KeyedCodable<GenericDashboard> {
           _$seen0 |= _$GenericDashboardSchema._$bit$FallbackLocation;
         case _$GenericDashboardSchema._$key$Route:
           if ((_$seen0 & _$GenericDashboardSchema._$bit$Route) != 0) {
-            throw const CodableException('Duplicate field "route"');
+            throw const CodableException(
+              'Duplicate field "route"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Route = _$GenericDashboardSchema._$codec$1.decode(
             _$keyed.nestedDecoder(),
@@ -7308,7 +7270,10 @@ final class GenericDashboardCodable implements KeyedCodable<GenericDashboard> {
           _$seen0 |= _$GenericDashboardSchema._$bit$Route;
         case _$GenericDashboardSchema._$key$TotalCount:
           if ((_$seen0 & _$GenericDashboardSchema._$bit$TotalCount) != 0) {
-            throw const CodableException('Duplicate field "totalCount"');
+            throw const CodableException(
+              'Duplicate field "totalCount"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$TotalCount = _$GenericDashboardSchema._$codec$2.decode(
             _$keyed.nestedDecoder(),
@@ -7316,7 +7281,10 @@ final class GenericDashboardCodable implements KeyedCodable<GenericDashboard> {
           _$seen0 |= _$GenericDashboardSchema._$bit$TotalCount;
         case _$GenericDashboardSchema._$key$RoleMetric:
           if ((_$seen0 & _$GenericDashboardSchema._$bit$RoleMetric) != 0) {
-            throw const CodableException('Duplicate field "roleMetric"');
+            throw const CodableException(
+              'Duplicate field "roleMetric"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$RoleMetric = _$GenericDashboardSchema._$codec$3.decode(
             _$keyed.nestedDecoder(),
@@ -7402,7 +7370,7 @@ extension type const _$OuterGenericWrapperSchema(int _value) {
   static const int _$key$TaggedCount = 2;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$OuterGenericWrapperSchema._$name$Primary,
     _$OuterGenericWrapperSchema._$name$Forest,
     _$OuterGenericWrapperSchema._$name$TaggedCount,
@@ -7433,6 +7401,7 @@ extension type const _$OuterGenericWrapperSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for OuterGenericWrapper: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -7463,7 +7432,10 @@ final class OuterGenericWrapperCodable<U>
       )) {
         case _$OuterGenericWrapperSchema._$key$Primary:
           if ((_$seen0 & _$OuterGenericWrapperSchema._$bit$Primary) != 0) {
-            throw const CodableException('Duplicate field "primary"');
+            throw const CodableException(
+              'Duplicate field "primary"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Primary = EnvelopeCodable<U>(this._$u)
               .decode(_$keyed.nestedDecoder());
@@ -7473,7 +7445,10 @@ final class OuterGenericWrapperCodable<U>
               .decodeList(_$keyed.nestedDecoder());
         case _$OuterGenericWrapperSchema._$key$TaggedCount:
           if ((_$seen0 & _$OuterGenericWrapperSchema._$bit$TaggedCount) != 0) {
-            throw const CodableException('Duplicate field "taggedCount"');
+            throw const CodableException(
+              'Duplicate field "taggedCount"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$TaggedCount = PairCodable<U, int>(
             this._$u,
@@ -7644,7 +7619,7 @@ extension type const _$CircleEventSchema(int _value) {
   static const int _$key$Label = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CircleEventSchema._$name$Radius,
     _$CircleEventSchema._$name$Label,
   ]);
@@ -7670,6 +7645,7 @@ extension type const _$CircleEventSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for CircleEvent: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -7692,7 +7668,10 @@ final class CircleEventCodable implements KeyedCodable<CircleEvent> {
       switch (_$keyed.selectKeyIndex(_$CircleEventSchema._$keyOptions)) {
         case _$CircleEventSchema._$key$Radius:
           if ((_$seen0 & _$CircleEventSchema._$bit$Radius) != 0) {
-            throw const CodableException('Duplicate field "radius"');
+            throw const CodableException(
+              'Duplicate field "radius"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Radius = _$keyed.readDouble();
           _$seen0 |= _$CircleEventSchema._$bit$Radius;
@@ -7756,7 +7735,7 @@ extension type const _$RectEventSchema(int _value) {
   static const int _$key$Height = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$RectEventSchema._$name$Width,
     _$RectEventSchema._$name$Height,
   ]);
@@ -7786,6 +7765,7 @@ extension type const _$RectEventSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for RectEvent: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -7808,13 +7788,19 @@ final class RectEventCodable implements KeyedCodable<RectEvent> {
       switch (_$keyed.selectKeyIndex(_$RectEventSchema._$keyOptions)) {
         case _$RectEventSchema._$key$Width:
           if ((_$seen0 & _$RectEventSchema._$bit$Width) != 0) {
-            throw const CodableException('Duplicate field "width"');
+            throw const CodableException(
+              'Duplicate field "width"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Width = _$keyed.readInt();
           _$seen0 |= _$RectEventSchema._$bit$Width;
         case _$RectEventSchema._$key$Height:
           if ((_$seen0 & _$RectEventSchema._$bit$Height) != 0) {
-            throw const CodableException('Duplicate field "height"');
+            throw const CodableException(
+              'Duplicate field "height"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Height = _$keyed.readInt();
           _$seen0 |= _$RectEventSchema._$bit$Height;
@@ -7968,7 +7954,7 @@ extension type const _$CreditCardPaymentSchema(int _value) {
   static const int _$key$ExpMonth = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CreditCardPaymentSchema._$name$Last4,
     _$CreditCardPaymentSchema._$name$ExpMonth,
   ]);
@@ -7998,6 +7984,7 @@ extension type const _$CreditCardPaymentSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for CreditCardPayment: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -8023,13 +8010,19 @@ final class CreditCardPaymentCodable
       switch (_$keyed.selectKeyIndex(_$CreditCardPaymentSchema._$keyOptions)) {
         case _$CreditCardPaymentSchema._$key$Last4:
           if ((_$seen0 & _$CreditCardPaymentSchema._$bit$Last4) != 0) {
-            throw const CodableException('Duplicate field "last4"');
+            throw const CodableException(
+              'Duplicate field "last4"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Last4 = _$keyed.readString();
           _$seen0 |= _$CreditCardPaymentSchema._$bit$Last4;
         case _$CreditCardPaymentSchema._$key$ExpMonth:
           if ((_$seen0 & _$CreditCardPaymentSchema._$bit$ExpMonth) != 0) {
-            throw const CodableException('Duplicate field "expMonth"');
+            throw const CodableException(
+              'Duplicate field "expMonth"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$ExpMonth = _$keyed.readInt();
           _$seen0 |= _$CreditCardPaymentSchema._$bit$ExpMonth;
@@ -8078,7 +8071,7 @@ extension type const _$DebitCardPaymentSchema(int _value) {
   static const int _$key$PinVerified = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$DebitCardPaymentSchema._$name$Last4,
     _$DebitCardPaymentSchema._$name$PinVerified,
   ]);
@@ -8108,6 +8101,7 @@ extension type const _$DebitCardPaymentSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for DebitCardPayment: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -8132,13 +8126,19 @@ final class DebitCardPaymentCodable implements KeyedCodable<DebitCardPayment> {
       switch (_$keyed.selectKeyIndex(_$DebitCardPaymentSchema._$keyOptions)) {
         case _$DebitCardPaymentSchema._$key$Last4:
           if ((_$seen0 & _$DebitCardPaymentSchema._$bit$Last4) != 0) {
-            throw const CodableException('Duplicate field "last4"');
+            throw const CodableException(
+              'Duplicate field "last4"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Last4 = _$keyed.readString();
           _$seen0 |= _$DebitCardPaymentSchema._$bit$Last4;
         case _$DebitCardPaymentSchema._$key$PinVerified:
           if ((_$seen0 & _$DebitCardPaymentSchema._$bit$PinVerified) != 0) {
-            throw const CodableException('Duplicate field "pinVerified"');
+            throw const CodableException(
+              'Duplicate field "pinVerified"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$PinVerified = _$keyed.readBool();
           _$seen0 |= _$DebitCardPaymentSchema._$bit$PinVerified;
@@ -8185,7 +8185,7 @@ extension type const _$WireTransferPaymentSchema(int _value) {
   static const int _$key$RoutingCode = 0;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$WireTransferPaymentSchema._$name$RoutingCode,
   ]);
 
@@ -8210,6 +8210,7 @@ extension type const _$WireTransferPaymentSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for WireTransferPayment: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -8236,7 +8237,10 @@ final class WireTransferPaymentCodable
       )) {
         case _$WireTransferPaymentSchema._$key$RoutingCode:
           if ((_$seen0 & _$WireTransferPaymentSchema._$bit$RoutingCode) != 0) {
-            throw const CodableException('Duplicate field "routingCode"');
+            throw const CodableException(
+              'Duplicate field "routingCode"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$RoutingCode = _$keyed.readString();
           _$seen0 |= _$WireTransferPaymentSchema._$bit$RoutingCode;
@@ -8285,7 +8289,7 @@ extension type const _$CheckoutSessionSchema(int _value) {
   static const int _$key$MethodsByAlias = 3;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CheckoutSessionSchema._$name$Primary,
     _$CheckoutSessionSchema._$name$Backup,
     _$CheckoutSessionSchema._$name$SavedMethods,
@@ -8313,6 +8317,7 @@ extension type const _$CheckoutSessionSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for CheckoutSession: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -8339,7 +8344,10 @@ final class CheckoutSessionCodable implements KeyedCodable<CheckoutSession> {
       switch (_$keyed.selectKeyIndex(_$CheckoutSessionSchema._$keyOptions)) {
         case _$CheckoutSessionSchema._$key$Primary:
           if ((_$seen0 & _$CheckoutSessionSchema._$bit$Primary) != 0) {
-            throw const CodableException('Duplicate field "primary"');
+            throw const CodableException(
+              'Duplicate field "primary"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Primary = const PaymentMethodCodable().decode(
             _$keyed.nestedDecoder(),
@@ -8568,7 +8576,7 @@ extension type const _$ApiSuccessSchema(int _value) {
   static const int _$key$RequestId = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$ApiSuccessSchema._$name$Payload,
     _$ApiSuccessSchema._$name$RequestId,
   ]);
@@ -8594,6 +8602,7 @@ extension type const _$ApiSuccessSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for ApiSuccess: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -8618,7 +8627,10 @@ final class ApiSuccessCodable<T> implements KeyedCodable<ApiSuccess<T>> {
       switch (_$keyed.selectKeyIndex(_$ApiSuccessSchema._$keyOptions)) {
         case _$ApiSuccessSchema._$key$Payload:
           if ((_$seen0 & _$ApiSuccessSchema._$bit$Payload) != 0) {
-            throw const CodableException('Duplicate field "payload"');
+            throw const CodableException(
+              'Duplicate field "payload"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           if (_$keyed.isNextNull() && null is T) {
             _$keyed.readNull();
@@ -8706,7 +8718,7 @@ extension type const _$ApiFailureSchema(int _value) {
   static const int _$key$Reason = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$ApiFailureSchema._$name$Code,
     _$ApiFailureSchema._$name$Reason,
   ]);
@@ -8736,6 +8748,7 @@ extension type const _$ApiFailureSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for ApiFailure: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -8758,13 +8771,19 @@ final class ApiFailureCodable implements KeyedCodable<ApiFailure> {
       switch (_$keyed.selectKeyIndex(_$ApiFailureSchema._$keyOptions)) {
         case _$ApiFailureSchema._$key$Code:
           if ((_$seen0 & _$ApiFailureSchema._$bit$Code) != 0) {
-            throw const CodableException('Duplicate field "code"');
+            throw const CodableException(
+              'Duplicate field "code"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Code = _$keyed.readInt();
           _$seen0 |= _$ApiFailureSchema._$bit$Code;
         case _$ApiFailureSchema._$key$Reason:
           if ((_$seen0 & _$ApiFailureSchema._$bit$Reason) != 0) {
-            throw const CodableException('Duplicate field "reason"');
+            throw const CodableException(
+              'Duplicate field "reason"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Reason = _$keyed.readString();
           _$seen0 |= _$ApiFailureSchema._$bit$Reason;
@@ -8807,7 +8826,7 @@ extension type const _$OutcomeBundleSchema(int _value) {
   static const int _$key$CountOutcome = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$OutcomeBundleSchema._$name$LocationOutcome,
     _$OutcomeBundleSchema._$name$CountOutcome,
   ]);
@@ -8837,6 +8856,7 @@ extension type const _$OutcomeBundleSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for OutcomeBundle: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 
@@ -8874,7 +8894,10 @@ final class OutcomeBundleCodable implements KeyedCodable<OutcomeBundle> {
       switch (_$keyed.selectKeyIndex(_$OutcomeBundleSchema._$keyOptions)) {
         case _$OutcomeBundleSchema._$key$LocationOutcome:
           if ((_$seen0 & _$OutcomeBundleSchema._$bit$LocationOutcome) != 0) {
-            throw const CodableException('Duplicate field "locationOutcome"');
+            throw const CodableException(
+              'Duplicate field "locationOutcome"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$LocationOutcome = const ApiOutcomeCodable<Address>(
             AddressCodable(),
@@ -8882,7 +8905,10 @@ final class OutcomeBundleCodable implements KeyedCodable<OutcomeBundle> {
           _$seen0 |= _$OutcomeBundleSchema._$bit$LocationOutcome;
         case _$OutcomeBundleSchema._$key$CountOutcome:
           if ((_$seen0 & _$OutcomeBundleSchema._$bit$CountOutcome) != 0) {
-            throw const CodableException('Duplicate field "countOutcome"');
+            throw const CodableException(
+              'Duplicate field "countOutcome"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$CountOutcome = _$OutcomeBundleSchema._$codec$0.decode(
             _$keyed.nestedDecoder(),
@@ -8972,6 +8998,7 @@ final class PluginActionCodable implements KeyedCodable<PluginAction> {
       1 + const EchoActionCodable().encodedFieldCount(_$sub),
     _ => throw CodableException(
       'No registered subtype for ${_$instance.runtimeType} on discriminator "action"',
+      kind: CodableErrorKind.unknownSubtype,
       actualValue: _$instance,
     ),
   };
@@ -8994,6 +9021,7 @@ final class PluginActionCodable implements KeyedCodable<PluginAction> {
       default:
         throw CodableException(
           'No registered subtype for ${_$instance.runtimeType} on discriminator "action"',
+          kind: CodableErrorKind.unknownSubtype,
           actualValue: _$instance,
         );
     }
@@ -9023,6 +9051,7 @@ final class PluginActionCodable implements KeyedCodable<PluginAction> {
       default:
         throw CodableException(
           'No registered subtype for ${_$instance.runtimeType} on discriminator "action"',
+          kind: CodableErrorKind.unknownSubtype,
           actualValue: _$instance,
         );
     }
@@ -9040,7 +9069,7 @@ extension type const _$PingActionSchema(int _value) {
   static const int _$key$Seq = 0;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$PingActionSchema._$name$Seq,
   ]);
 
@@ -9065,6 +9094,7 @@ extension type const _$PingActionSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for PingAction: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -9086,7 +9116,10 @@ final class PingActionCodable implements KeyedCodable<PingAction> {
       switch (_$keyed.selectKeyIndex(_$PingActionSchema._$keyOptions)) {
         case _$PingActionSchema._$key$Seq:
           if ((_$seen0 & _$PingActionSchema._$bit$Seq) != 0) {
-            throw const CodableException('Duplicate field "seq"');
+            throw const CodableException(
+              'Duplicate field "seq"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Seq = _$keyed.readInt();
           _$seen0 |= _$PingActionSchema._$bit$Seq;
@@ -9126,7 +9159,7 @@ extension type const _$EchoActionSchema(int _value) {
   static const int _$key$Text = 0;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$EchoActionSchema._$name$Text,
   ]);
 
@@ -9151,6 +9184,7 @@ extension type const _$EchoActionSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for EchoAction: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -9172,7 +9206,10 @@ final class EchoActionCodable implements KeyedCodable<EchoAction> {
       switch (_$keyed.selectKeyIndex(_$EchoActionSchema._$keyOptions)) {
         case _$EchoActionSchema._$key$Text:
           if ((_$seen0 & _$EchoActionSchema._$bit$Text) != 0) {
-            throw const CodableException('Duplicate field "text"');
+            throw const CodableException(
+              'Duplicate field "text"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Text = _$keyed.readString();
           _$seen0 |= _$EchoActionSchema._$bit$Text;
@@ -9206,7 +9243,7 @@ final class EchoActionCodable implements KeyedCodable<EchoAction> {
 // =============================================================================
 extension type const _$DupSubASchema(int _value) {
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const []);
+  static final KeyOptions _$keyOptions = KeyOptions(const []);
 }
 
 // =============================================================================
@@ -9246,7 +9283,7 @@ final class DupSubACodable implements KeyedCodable<DupSubA> {
 // =============================================================================
 extension type const _$DupSubBSchema(int _value) {
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const []);
+  static final KeyOptions _$keyOptions = KeyOptions(const []);
 }
 
 // =============================================================================
@@ -9292,7 +9329,7 @@ extension type const _$CollidingFieldSubSchema(int _value) {
   static const int _$key$Type = 0;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CollidingFieldSubSchema._$name$Type,
   ]);
 }
@@ -9351,7 +9388,7 @@ extension type const _$ConcreteIntOnlySubSchema(int _value) {
   static const int _$key$Value = 0;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$ConcreteIntOnlySubSchema._$name$Value,
   ]);
 
@@ -9376,6 +9413,7 @@ extension type const _$ConcreteIntOnlySubSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for ConcreteIntOnlySub: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -9400,7 +9438,10 @@ final class ConcreteIntOnlySubCodable
       switch (_$keyed.selectKeyIndex(_$ConcreteIntOnlySubSchema._$keyOptions)) {
         case _$ConcreteIntOnlySubSchema._$key$Value:
           if ((_$seen0 & _$ConcreteIntOnlySubSchema._$bit$Value) != 0) {
-            throw const CodableException('Duplicate field "value"');
+            throw const CodableException(
+              'Duplicate field "value"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Value = _$keyed.readInt();
           _$seen0 |= _$ConcreteIntOnlySubSchema._$bit$Value;
@@ -9445,7 +9486,7 @@ extension type const _$ExtraTypeParamSubSchema(int _value) {
   static const int _$key$Extra = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$ExtraTypeParamSubSchema._$name$First,
     _$ExtraTypeParamSubSchema._$name$Extra,
   ]);
@@ -9475,6 +9516,7 @@ extension type const _$ExtraTypeParamSubSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for ExtraTypeParamSub: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -9503,7 +9545,10 @@ final class ExtraTypeParamSubCodable<T, U>
       switch (_$keyed.selectKeyIndex(_$ExtraTypeParamSubSchema._$keyOptions)) {
         case _$ExtraTypeParamSubSchema._$key$First:
           if ((_$seen0 & _$ExtraTypeParamSubSchema._$bit$First) != 0) {
-            throw const CodableException('Duplicate field "first"');
+            throw const CodableException(
+              'Duplicate field "first"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           if (_$keyed.isNextNull() && null is T) {
             _$keyed.readNull();
@@ -9514,7 +9559,10 @@ final class ExtraTypeParamSubCodable<T, U>
           _$seen0 |= _$ExtraTypeParamSubSchema._$bit$First;
         case _$ExtraTypeParamSubSchema._$key$Extra:
           if ((_$seen0 & _$ExtraTypeParamSubSchema._$bit$Extra) != 0) {
-            throw const CodableException('Duplicate field "extra"');
+            throw const CodableException(
+              'Duplicate field "extra"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           if (_$keyed.isNextNull() && null is U) {
             _$keyed.readNull();
@@ -9695,7 +9743,7 @@ extension type const _$SedanVehicleSchema(int _value) {
   static const int _$key$Seats = 0;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$SedanVehicleSchema._$name$Seats,
   ]);
 
@@ -9720,6 +9768,7 @@ extension type const _$SedanVehicleSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for SedanVehicle: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -9741,7 +9790,10 @@ final class SedanVehicleCodable implements KeyedCodable<SedanVehicle> {
       switch (_$keyed.selectKeyIndex(_$SedanVehicleSchema._$keyOptions)) {
         case _$SedanVehicleSchema._$key$Seats:
           if ((_$seen0 & _$SedanVehicleSchema._$bit$Seats) != 0) {
-            throw const CodableException('Duplicate field "seats"');
+            throw const CodableException(
+              'Duplicate field "seats"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Seats = _$keyed.readInt();
           _$seen0 |= _$SedanVehicleSchema._$bit$Seats;
@@ -9783,7 +9835,7 @@ extension type const _$LuxurySedanVehicleSchema(int _value) {
   static const int _$key$MassageSeats = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$LuxurySedanVehicleSchema._$name$Seats,
     _$LuxurySedanVehicleSchema._$name$MassageSeats,
   ]);
@@ -9813,6 +9865,7 @@ extension type const _$LuxurySedanVehicleSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for LuxurySedanVehicle: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -9838,13 +9891,19 @@ final class LuxurySedanVehicleCodable
       switch (_$keyed.selectKeyIndex(_$LuxurySedanVehicleSchema._$keyOptions)) {
         case _$LuxurySedanVehicleSchema._$key$Seats:
           if ((_$seen0 & _$LuxurySedanVehicleSchema._$bit$Seats) != 0) {
-            throw const CodableException('Duplicate field "seats"');
+            throw const CodableException(
+              'Duplicate field "seats"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Seats = _$keyed.readInt();
           _$seen0 |= _$LuxurySedanVehicleSchema._$bit$Seats;
         case _$LuxurySedanVehicleSchema._$key$MassageSeats:
           if ((_$seen0 & _$LuxurySedanVehicleSchema._$bit$MassageSeats) != 0) {
-            throw const CodableException('Duplicate field "massageSeats"');
+            throw const CodableException(
+              'Duplicate field "massageSeats"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$MassageSeats = _$keyed.readBool();
           _$seen0 |= _$LuxurySedanVehicleSchema._$bit$MassageSeats;
@@ -9930,6 +9989,7 @@ final class SealedWithEnumBranchCodable
       1 + const ClassSealedBranchCodable().encodedFieldCount(_$sub),
     _ => throw CodableException(
       'No registered subtype for ${_$instance.runtimeType} on discriminator "branch"',
+      kind: CodableErrorKind.unknownSubtype,
       actualValue: _$instance,
     ),
   };
@@ -9946,6 +10006,7 @@ final class SealedWithEnumBranchCodable
       default:
         throw CodableException(
           'No registered subtype for ${_$instance.runtimeType} on discriminator "branch"',
+          kind: CodableErrorKind.unknownSubtype,
           actualValue: _$instance,
         );
     }
@@ -9966,6 +10027,7 @@ final class SealedWithEnumBranchCodable
       default:
         throw CodableException(
           'No registered subtype for ${_$instance.runtimeType} on discriminator "branch"',
+          kind: CodableErrorKind.unknownSubtype,
           actualValue: _$instance,
         );
     }
@@ -9983,7 +10045,7 @@ extension type const _$ClassSealedBranchSchema(int _value) {
   static const int _$key$Label = 0;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$ClassSealedBranchSchema._$name$Label,
   ]);
 
@@ -10008,6 +10070,7 @@ extension type const _$ClassSealedBranchSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for ClassSealedBranch: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -10032,7 +10095,10 @@ final class ClassSealedBranchCodable
       switch (_$keyed.selectKeyIndex(_$ClassSealedBranchSchema._$keyOptions)) {
         case _$ClassSealedBranchSchema._$key$Label:
           if ((_$seen0 & _$ClassSealedBranchSchema._$bit$Label) != 0) {
-            throw const CodableException('Duplicate field "label"');
+            throw const CodableException(
+              'Duplicate field "label"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Label = _$keyed.readString();
           _$seen0 |= _$ClassSealedBranchSchema._$bit$Label;
@@ -10103,7 +10169,7 @@ extension type const _$TightenedNumericSubSchema(int _value) {
   static const int _$key$Number = 0;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$TightenedNumericSubSchema._$name$Number,
   ]);
 
@@ -10128,6 +10194,7 @@ extension type const _$TightenedNumericSubSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for TightenedNumericSub: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -10156,7 +10223,10 @@ final class TightenedNumericSubCodable<T extends num>
       )) {
         case _$TightenedNumericSubSchema._$key$Number:
           if ((_$seen0 & _$TightenedNumericSubSchema._$bit$Number) != 0) {
-            throw const CodableException('Duplicate field "number"');
+            throw const CodableException(
+              'Duplicate field "number"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Number = _$keyed.decodeValue(this._$t);
           _$seen0 |= _$TightenedNumericSubSchema._$bit$Number;
@@ -10268,7 +10338,7 @@ extension type const _$WideModel35Schema(int _value) {
   static const int _$key$F34 = 34;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$WideModel35Schema._$name$F00,
     _$WideModel35Schema._$name$F01,
     _$WideModel35Schema._$name$F02,
@@ -10496,6 +10566,7 @@ extension type const _$WideModel35Schema(int _value) {
     }
     throw CodableException(
       'Missing required fields for WideModel35: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -10552,211 +10623,316 @@ final class WideModel35Codable implements KeyedCodable<WideModel35> {
       switch (_$keyed.selectKeyIndex(_$WideModel35Schema._$keyOptions)) {
         case _$WideModel35Schema._$key$F00:
           if ((_$seen0 & _$WideModel35Schema._$bit$F00) != 0) {
-            throw const CodableException('Duplicate field "f00"');
+            throw const CodableException(
+              'Duplicate field "f00"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F00 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F00;
         case _$WideModel35Schema._$key$F01:
           if ((_$seen0 & _$WideModel35Schema._$bit$F01) != 0) {
-            throw const CodableException('Duplicate field "f01"');
+            throw const CodableException(
+              'Duplicate field "f01"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F01 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F01;
         case _$WideModel35Schema._$key$F02:
           if ((_$seen0 & _$WideModel35Schema._$bit$F02) != 0) {
-            throw const CodableException('Duplicate field "f02"');
+            throw const CodableException(
+              'Duplicate field "f02"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F02 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F02;
         case _$WideModel35Schema._$key$F03:
           if ((_$seen0 & _$WideModel35Schema._$bit$F03) != 0) {
-            throw const CodableException('Duplicate field "f03"');
+            throw const CodableException(
+              'Duplicate field "f03"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F03 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F03;
         case _$WideModel35Schema._$key$F04:
           if ((_$seen0 & _$WideModel35Schema._$bit$F04) != 0) {
-            throw const CodableException('Duplicate field "f04"');
+            throw const CodableException(
+              'Duplicate field "f04"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F04 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F04;
         case _$WideModel35Schema._$key$F05:
           if ((_$seen0 & _$WideModel35Schema._$bit$F05) != 0) {
-            throw const CodableException('Duplicate field "f05"');
+            throw const CodableException(
+              'Duplicate field "f05"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F05 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F05;
         case _$WideModel35Schema._$key$F06:
           if ((_$seen0 & _$WideModel35Schema._$bit$F06) != 0) {
-            throw const CodableException('Duplicate field "f06"');
+            throw const CodableException(
+              'Duplicate field "f06"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F06 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F06;
         case _$WideModel35Schema._$key$F07:
           if ((_$seen0 & _$WideModel35Schema._$bit$F07) != 0) {
-            throw const CodableException('Duplicate field "f07"');
+            throw const CodableException(
+              'Duplicate field "f07"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F07 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F07;
         case _$WideModel35Schema._$key$F08:
           if ((_$seen0 & _$WideModel35Schema._$bit$F08) != 0) {
-            throw const CodableException('Duplicate field "f08"');
+            throw const CodableException(
+              'Duplicate field "f08"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F08 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F08;
         case _$WideModel35Schema._$key$F09:
           if ((_$seen0 & _$WideModel35Schema._$bit$F09) != 0) {
-            throw const CodableException('Duplicate field "f09"');
+            throw const CodableException(
+              'Duplicate field "f09"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F09 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F09;
         case _$WideModel35Schema._$key$F10:
           if ((_$seen0 & _$WideModel35Schema._$bit$F10) != 0) {
-            throw const CodableException('Duplicate field "f10"');
+            throw const CodableException(
+              'Duplicate field "f10"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F10 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F10;
         case _$WideModel35Schema._$key$F11:
           if ((_$seen0 & _$WideModel35Schema._$bit$F11) != 0) {
-            throw const CodableException('Duplicate field "f11"');
+            throw const CodableException(
+              'Duplicate field "f11"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F11 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F11;
         case _$WideModel35Schema._$key$F12:
           if ((_$seen0 & _$WideModel35Schema._$bit$F12) != 0) {
-            throw const CodableException('Duplicate field "f12"');
+            throw const CodableException(
+              'Duplicate field "f12"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F12 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F12;
         case _$WideModel35Schema._$key$F13:
           if ((_$seen0 & _$WideModel35Schema._$bit$F13) != 0) {
-            throw const CodableException('Duplicate field "f13"');
+            throw const CodableException(
+              'Duplicate field "f13"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F13 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F13;
         case _$WideModel35Schema._$key$F14:
           if ((_$seen0 & _$WideModel35Schema._$bit$F14) != 0) {
-            throw const CodableException('Duplicate field "f14"');
+            throw const CodableException(
+              'Duplicate field "f14"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F14 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F14;
         case _$WideModel35Schema._$key$F15:
           if ((_$seen0 & _$WideModel35Schema._$bit$F15) != 0) {
-            throw const CodableException('Duplicate field "f15"');
+            throw const CodableException(
+              'Duplicate field "f15"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F15 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F15;
         case _$WideModel35Schema._$key$F16:
           if ((_$seen0 & _$WideModel35Schema._$bit$F16) != 0) {
-            throw const CodableException('Duplicate field "f16"');
+            throw const CodableException(
+              'Duplicate field "f16"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F16 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F16;
         case _$WideModel35Schema._$key$F17:
           if ((_$seen0 & _$WideModel35Schema._$bit$F17) != 0) {
-            throw const CodableException('Duplicate field "f17"');
+            throw const CodableException(
+              'Duplicate field "f17"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F17 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F17;
         case _$WideModel35Schema._$key$F18:
           if ((_$seen0 & _$WideModel35Schema._$bit$F18) != 0) {
-            throw const CodableException('Duplicate field "f18"');
+            throw const CodableException(
+              'Duplicate field "f18"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F18 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F18;
         case _$WideModel35Schema._$key$F19:
           if ((_$seen0 & _$WideModel35Schema._$bit$F19) != 0) {
-            throw const CodableException('Duplicate field "f19"');
+            throw const CodableException(
+              'Duplicate field "f19"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F19 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F19;
         case _$WideModel35Schema._$key$F20:
           if ((_$seen0 & _$WideModel35Schema._$bit$F20) != 0) {
-            throw const CodableException('Duplicate field "f20"');
+            throw const CodableException(
+              'Duplicate field "f20"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F20 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F20;
         case _$WideModel35Schema._$key$F21:
           if ((_$seen0 & _$WideModel35Schema._$bit$F21) != 0) {
-            throw const CodableException('Duplicate field "f21"');
+            throw const CodableException(
+              'Duplicate field "f21"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F21 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F21;
         case _$WideModel35Schema._$key$F22:
           if ((_$seen0 & _$WideModel35Schema._$bit$F22) != 0) {
-            throw const CodableException('Duplicate field "f22"');
+            throw const CodableException(
+              'Duplicate field "f22"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F22 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F22;
         case _$WideModel35Schema._$key$F23:
           if ((_$seen0 & _$WideModel35Schema._$bit$F23) != 0) {
-            throw const CodableException('Duplicate field "f23"');
+            throw const CodableException(
+              'Duplicate field "f23"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F23 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F23;
         case _$WideModel35Schema._$key$F24:
           if ((_$seen0 & _$WideModel35Schema._$bit$F24) != 0) {
-            throw const CodableException('Duplicate field "f24"');
+            throw const CodableException(
+              'Duplicate field "f24"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F24 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F24;
         case _$WideModel35Schema._$key$F25:
           if ((_$seen0 & _$WideModel35Schema._$bit$F25) != 0) {
-            throw const CodableException('Duplicate field "f25"');
+            throw const CodableException(
+              'Duplicate field "f25"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F25 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F25;
         case _$WideModel35Schema._$key$F26:
           if ((_$seen0 & _$WideModel35Schema._$bit$F26) != 0) {
-            throw const CodableException('Duplicate field "f26"');
+            throw const CodableException(
+              'Duplicate field "f26"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F26 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F26;
         case _$WideModel35Schema._$key$F27:
           if ((_$seen0 & _$WideModel35Schema._$bit$F27) != 0) {
-            throw const CodableException('Duplicate field "f27"');
+            throw const CodableException(
+              'Duplicate field "f27"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F27 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F27;
         case _$WideModel35Schema._$key$F28:
           if ((_$seen0 & _$WideModel35Schema._$bit$F28) != 0) {
-            throw const CodableException('Duplicate field "f28"');
+            throw const CodableException(
+              'Duplicate field "f28"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F28 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F28;
         case _$WideModel35Schema._$key$F29:
           if ((_$seen0 & _$WideModel35Schema._$bit$F29) != 0) {
-            throw const CodableException('Duplicate field "f29"');
+            throw const CodableException(
+              'Duplicate field "f29"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F29 = _$keyed.readInt();
           _$seen0 |= _$WideModel35Schema._$bit$F29;
         case _$WideModel35Schema._$key$F30:
           if ((_$seen1 & _$WideModel35Schema._$bit$F30) != 0) {
-            throw const CodableException('Duplicate field "f30"');
+            throw const CodableException(
+              'Duplicate field "f30"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F30 = _$keyed.readInt();
           _$seen1 |= _$WideModel35Schema._$bit$F30;
         case _$WideModel35Schema._$key$F31:
           if ((_$seen1 & _$WideModel35Schema._$bit$F31) != 0) {
-            throw const CodableException('Duplicate field "f31"');
+            throw const CodableException(
+              'Duplicate field "f31"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F31 = _$keyed.readInt();
           _$seen1 |= _$WideModel35Schema._$bit$F31;
         case _$WideModel35Schema._$key$F32:
           if ((_$seen1 & _$WideModel35Schema._$bit$F32) != 0) {
-            throw const CodableException('Duplicate field "f32"');
+            throw const CodableException(
+              'Duplicate field "f32"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F32 = _$keyed.readInt();
           _$seen1 |= _$WideModel35Schema._$bit$F32;
         case _$WideModel35Schema._$key$F33:
           if ((_$seen1 & _$WideModel35Schema._$bit$F33) != 0) {
-            throw const CodableException('Duplicate field "f33"');
+            throw const CodableException(
+              'Duplicate field "f33"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F33 = _$keyed.readInt();
           _$seen1 |= _$WideModel35Schema._$bit$F33;
         case _$WideModel35Schema._$key$F34:
           if ((_$seen1 & _$WideModel35Schema._$bit$F34) != 0) {
-            throw const CodableException('Duplicate field "f34"');
+            throw const CodableException(
+              'Duplicate field "f34"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F34 = _$keyed.readInt();
           _$seen1 |= _$WideModel35Schema._$bit$F34;
@@ -10856,234 +11032,6 @@ final class WideModel35Codable implements KeyedCodable<WideModel35> {
 }
 
 // =============================================================================
-// 1. Unified Schema Descriptor for NoGoldenMaskModel
-// =============================================================================
-extension type const _$NoGoldenMaskModelSchema(int _value) {
-  // String Name Constants
-  static const String _$name$Id = 'id';
-  static const String _$name$Name = 'name';
-  static const String _$name$Tag = 'tag';
-
-  // Key Indices for selectKeyIndex()
-  static const int _$key$Id = 0;
-  static const int _$key$Name = 1;
-  static const int _$key$Tag = 2;
-
-  // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
-    _$NoGoldenMaskModelSchema._$name$Id,
-    _$NoGoldenMaskModelSchema._$name$Name,
-    _$NoGoldenMaskModelSchema._$name$Tag,
-  ]);
-}
-
-// =============================================================================
-// 2. Companion Codable for NoGoldenMaskModel
-// =============================================================================
-final class NoGoldenMaskModelCodable
-    implements KeyedCodable<NoGoldenMaskModel> {
-  const NoGoldenMaskModelCodable();
-
-  @override
-  NoGoldenMaskModel decode(Decoder _$decoder) {
-    final _$keyed = _$decoder.keyed(
-      options: _$NoGoldenMaskModelSchema._$keyOptions,
-    );
-
-    String? _$v$Id;
-    String? _$v$Name;
-    String? _$v$Tag;
-    var _$seen$Id = false;
-    var _$seen$Name = false;
-
-    while (_$keyed.moveNextKey()) {
-      switch (_$keyed.selectKeyIndex(_$NoGoldenMaskModelSchema._$keyOptions)) {
-        case _$NoGoldenMaskModelSchema._$key$Id:
-          if (_$seen$Id) {
-            throw const CodableException('Duplicate field "id"');
-          }
-          _$v$Id = _$keyed.readString();
-          _$seen$Id = true;
-        case _$NoGoldenMaskModelSchema._$key$Name:
-          if (_$seen$Name) {
-            throw const CodableException('Duplicate field "name"');
-          }
-          _$v$Name = _$keyed.readString();
-          _$seen$Name = true;
-        case _$NoGoldenMaskModelSchema._$key$Tag:
-          if (_$keyed.isNextNull()) {
-            _$keyed.readNull();
-            _$v$Tag = null;
-          } else {
-            _$v$Tag = _$keyed.readString();
-          }
-        default:
-          _$keyed.skipValue();
-      }
-    }
-
-    if (!_$seen$Id) {
-      throw CodableException.missingKey(_$NoGoldenMaskModelSchema._$name$Id);
-    }
-    if (!_$seen$Name) {
-      throw CodableException.missingKey(_$NoGoldenMaskModelSchema._$name$Name);
-    }
-
-    return NoGoldenMaskModel(id: _$v$Id!, name: _$v$Name!, tag: _$v$Tag);
-  }
-
-  @override
-  int encodedFieldCount(NoGoldenMaskModel _$instance) {
-    var _$count = 2;
-    if (_$instance.tag != null) _$count++;
-    return _$count;
-  }
-
-  @override
-  void encodeFields(NoGoldenMaskModel _$instance, KeyedEncoder _$keyed) {
-    _$keyed.encodeString(_$NoGoldenMaskModelSchema._$name$Id, _$instance.id);
-    _$keyed.encodeString(
-      _$NoGoldenMaskModelSchema._$name$Name,
-      _$instance.name,
-    );
-    final _$v$Tag = _$instance.tag;
-    if (_$v$Tag != null) {
-      _$keyed.encodeString(_$NoGoldenMaskModelSchema._$name$Tag, _$v$Tag);
-    }
-  }
-
-  @override
-  void encode(NoGoldenMaskModel _$instance, Encoder _$encoder) {
-    var _$count = 2;
-    final _$v$Tag = _$instance.tag;
-    if (_$v$Tag != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeString(_$NoGoldenMaskModelSchema._$name$Id, _$instance.id);
-    _$keyed.encodeString(
-      _$NoGoldenMaskModelSchema._$name$Name,
-      _$instance.name,
-    );
-    if (_$v$Tag != null) {
-      _$keyed.encodeString(_$NoGoldenMaskModelSchema._$name$Tag, _$v$Tag);
-    }
-  }
-}
-
-// =============================================================================
-// 1. Unified Schema Descriptor for NoGoldenMaskGeneric
-// =============================================================================
-extension type const _$NoGoldenMaskGenericSchema(int _value) {
-  // String Name Constants
-  static const String _$name$Id = 'id';
-  static const String _$name$Data = 'data';
-
-  // Key Indices for selectKeyIndex()
-  static const int _$key$Id = 0;
-  static const int _$key$Data = 1;
-
-  // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
-    _$NoGoldenMaskGenericSchema._$name$Id,
-    _$NoGoldenMaskGenericSchema._$name$Data,
-  ]);
-}
-
-// =============================================================================
-// 2. Companion Codable for NoGoldenMaskGeneric
-// =============================================================================
-final class NoGoldenMaskGenericCodable<T>
-    implements KeyedCodable<NoGoldenMaskGeneric<T>> {
-  final Codable<T> _$t;
-
-  const NoGoldenMaskGenericCodable(this._$t);
-
-  @override
-  NoGoldenMaskGeneric<T> decode(Decoder _$decoder) {
-    final _$keyed = _$decoder.keyed(
-      options: _$NoGoldenMaskGenericSchema._$keyOptions,
-    );
-
-    int? _$v$Id;
-    T? _$v$Data;
-    var _$seen$Id = false;
-    var _$seen$Data = false;
-
-    while (_$keyed.moveNextKey()) {
-      switch (_$keyed.selectKeyIndex(
-        _$NoGoldenMaskGenericSchema._$keyOptions,
-      )) {
-        case _$NoGoldenMaskGenericSchema._$key$Id:
-          if (_$seen$Id) {
-            throw const CodableException('Duplicate field "id"');
-          }
-          _$v$Id = _$keyed.readInt();
-          _$seen$Id = true;
-        case _$NoGoldenMaskGenericSchema._$key$Data:
-          if (_$seen$Data) {
-            throw const CodableException('Duplicate field "data"');
-          }
-          if (_$keyed.isNextNull() && null is T) {
-            _$keyed.readNull();
-            _$v$Data = null as T;
-          } else {
-            _$v$Data = _$keyed.decodeValue(this._$t);
-          }
-          _$seen$Data = true;
-        default:
-          _$keyed.skipValue();
-      }
-    }
-
-    if (!_$seen$Id) {
-      throw CodableException.missingKey(_$NoGoldenMaskGenericSchema._$name$Id);
-    }
-    if (!_$seen$Data && null is! T) {
-      throw CodableException.missingKey(
-        _$NoGoldenMaskGenericSchema._$name$Data,
-      );
-    }
-
-    return NoGoldenMaskGeneric<T>(id: _$v$Id!, data: _$v$Data as T);
-  }
-
-  @override
-  int encodedFieldCount(NoGoldenMaskGeneric<T> _$instance) {
-    var _$count = 1;
-    if (_$instance.data != null) _$count++;
-    return _$count;
-  }
-
-  @override
-  void encodeFields(NoGoldenMaskGeneric<T> _$instance, KeyedEncoder _$keyed) {
-    _$keyed.encodeInt(_$NoGoldenMaskGenericSchema._$name$Id, _$instance.id);
-    final _$v$Data = _$instance.data;
-    if (_$v$Data != null) {
-      _$keyed.encodeValue(
-        _$NoGoldenMaskGenericSchema._$name$Data,
-        _$v$Data,
-        this._$t,
-      );
-    }
-  }
-
-  @override
-  void encode(NoGoldenMaskGeneric<T> _$instance, Encoder _$encoder) {
-    var _$count = 1;
-    final _$v$Data = _$instance.data;
-    if (_$v$Data != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeInt(_$NoGoldenMaskGenericSchema._$name$Id, _$instance.id);
-    if (_$v$Data != null) {
-      _$keyed.encodeValue(
-        _$NoGoldenMaskGenericSchema._$name$Data,
-        _$v$Data,
-        this._$t,
-      );
-    }
-  }
-}
-
-// =============================================================================
 // 1. Unified Schema Descriptor for ParameterizedCodecModel
 // =============================================================================
 extension type const _$ParameterizedCodecModelSchema(int _value) {
@@ -11096,7 +11044,7 @@ extension type const _$ParameterizedCodecModelSchema(int _value) {
   static const int _$key$Level = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$ParameterizedCodecModelSchema._$name$Score,
     _$ParameterizedCodecModelSchema._$name$Level,
   ]);
@@ -11126,6 +11074,7 @@ extension type const _$ParameterizedCodecModelSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for ParameterizedCodecModel: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -11153,7 +11102,10 @@ final class ParameterizedCodecModelCodable
       )) {
         case _$ParameterizedCodecModelSchema._$key$Score:
           if ((_$seen0 & _$ParameterizedCodecModelSchema._$bit$Score) != 0) {
-            throw const CodableException('Duplicate field "score"');
+            throw const CodableException(
+              'Duplicate field "score"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Score = _$keyed.decodeValue(
             const ClampedIntCodec(1, 100, offset: 5),
@@ -11161,7 +11113,10 @@ final class ParameterizedCodecModelCodable
           _$seen0 |= _$ParameterizedCodecModelSchema._$bit$Score;
         case _$ParameterizedCodecModelSchema._$key$Level:
           if ((_$seen0 & _$ParameterizedCodecModelSchema._$bit$Level) != 0) {
-            throw const CodableException('Duplicate field "level"');
+            throw const CodableException(
+              'Duplicate field "level"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Level = _$keyed.decodeValue(alt.kAltClampedIntCodec);
           _$seen0 |= _$ParameterizedCodecModelSchema._$bit$Level;
@@ -11244,7 +11199,7 @@ extension type const _$CollidingIdentifiersModelSchema(int _value) {
   static const int _$key$Count = 17;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CollidingIdentifiersModelSchema._$name$Seen,
     _$CollidingIdentifiersModelSchema._$name$Keyed,
     _$CollidingIdentifiersModelSchema._$name$Decoder,
@@ -11367,11 +11322,12 @@ extension type const _$CollidingIdentifiersModelSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for CollidingIdentifiersModel: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 
   // Enum Options for UserRole
-  static final KeyOptions _$enum$UserRole = KeyOptions.of(const [
+  static final KeyOptions _$enum$UserRole = KeyOptions(const [
     'admin',
     'member',
     'guest',
@@ -11417,73 +11373,106 @@ final class CollidingIdentifiersModelCodable
       )) {
         case _$CollidingIdentifiersModelSchema._$key$Seen:
           if ((_$seen0 & _$CollidingIdentifiersModelSchema._$bit$Seen) != 0) {
-            throw const CodableException('Duplicate field "seen"');
+            throw const CodableException(
+              'Duplicate field "seen"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Seen = _$keyed.readInt();
           _$seen0 |= _$CollidingIdentifiersModelSchema._$bit$Seen;
         case _$CollidingIdentifiersModelSchema._$key$Keyed:
           if ((_$seen0 & _$CollidingIdentifiersModelSchema._$bit$Keyed) != 0) {
-            throw const CodableException('Duplicate field "keyed"');
+            throw const CodableException(
+              'Duplicate field "keyed"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Keyed = _$keyed.readString();
           _$seen0 |= _$CollidingIdentifiersModelSchema._$bit$Keyed;
         case _$CollidingIdentifiersModelSchema._$key$Decoder:
           if ((_$seen0 & _$CollidingIdentifiersModelSchema._$bit$Decoder) !=
               0) {
-            throw const CodableException('Duplicate field "decoder"');
+            throw const CodableException(
+              'Duplicate field "decoder"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Decoder = _$keyed.readString();
           _$seen0 |= _$CollidingIdentifiersModelSchema._$bit$Decoder;
         case _$CollidingIdentifiersModelSchema._$key$Encoder:
           if ((_$seen0 & _$CollidingIdentifiersModelSchema._$bit$Encoder) !=
               0) {
-            throw const CodableException('Duplicate field "encoder"');
+            throw const CodableException(
+              'Duplicate field "encoder"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Encoder = _$keyed.readString();
           _$seen0 |= _$CollidingIdentifiersModelSchema._$bit$Encoder;
         case _$CollidingIdentifiersModelSchema._$key$Instance:
           if ((_$seen0 & _$CollidingIdentifiersModelSchema._$bit$Instance) !=
               0) {
-            throw const CodableException('Duplicate field "instance"');
+            throw const CodableException(
+              'Duplicate field "instance"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Instance = _$keyed.readString();
           _$seen0 |= _$CollidingIdentifiersModelSchema._$bit$Instance;
         case _$CollidingIdentifiersModelSchema._$key$Options:
           if ((_$seen0 & _$CollidingIdentifiersModelSchema._$bit$Options) !=
               0) {
-            throw const CodableException('Duplicate field "options"');
+            throw const CodableException(
+              'Duplicate field "options"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Options = _$keyed.readString();
           _$seen0 |= _$CollidingIdentifiersModelSchema._$bit$Options;
         case _$CollidingIdentifiersModelSchema._$key$KeyOptions:
           if ((_$seen0 & _$CollidingIdentifiersModelSchema._$bit$KeyOptions) !=
               0) {
-            throw const CodableException('Duplicate field "keyOptions"');
+            throw const CodableException(
+              'Duplicate field "keyOptions"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$KeyOptions = _$keyed.readString();
           _$seen0 |= _$CollidingIdentifiersModelSchema._$bit$KeyOptions;
         case _$CollidingIdentifiersModelSchema._$key$None:
           if ((_$seen0 & _$CollidingIdentifiersModelSchema._$bit$None) != 0) {
-            throw const CodableException('Duplicate field "none"');
+            throw const CodableException(
+              'Duplicate field "none"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$None = _$keyed.readString();
           _$seen0 |= _$CollidingIdentifiersModelSchema._$bit$None;
         case _$CollidingIdentifiersModelSchema._$key$Golden:
           if ((_$seen0 & _$CollidingIdentifiersModelSchema._$bit$Golden) != 0) {
-            throw const CodableException('Duplicate field "golden"');
+            throw const CodableException(
+              'Duplicate field "golden"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Golden = _$keyed.readString();
           _$seen0 |= _$CollidingIdentifiersModelSchema._$bit$Golden;
         case _$CollidingIdentifiersModelSchema._$key$Validate:
           if ((_$seen0 & _$CollidingIdentifiersModelSchema._$bit$Validate) !=
               0) {
-            throw const CodableException('Duplicate field "validate"');
+            throw const CodableException(
+              'Duplicate field "validate"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Validate = _$keyed.readString();
           _$seen0 |= _$CollidingIdentifiersModelSchema._$bit$Validate;
         case _$CollidingIdentifiersModelSchema._$key$M:
           if ((_$seen0 & _$CollidingIdentifiersModelSchema._$bit$M) != 0) {
-            throw const CodableException('Duplicate field "m"');
+            throw const CodableException(
+              'Duplicate field "m"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           {
             final _$k = _$keyed.nestedDecoder().keyed();
@@ -11497,7 +11486,10 @@ final class CollidingIdentifiersModelCodable
           _$seen0 |= _$CollidingIdentifiersModelSchema._$bit$M;
         case _$CollidingIdentifiersModelSchema._$key$K:
           if ((_$seen0 & _$CollidingIdentifiersModelSchema._$bit$K) != 0) {
-            throw const CodableException('Duplicate field "k"');
+            throw const CodableException(
+              'Duplicate field "k"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           {
             final _$k = _$keyed.nestedDecoder().keyed();
@@ -11511,13 +11503,19 @@ final class CollidingIdentifiersModelCodable
           _$seen0 |= _$CollidingIdentifiersModelSchema._$bit$K;
         case _$CollidingIdentifiersModelSchema._$key$Key:
           if ((_$seen0 & _$CollidingIdentifiersModelSchema._$bit$Key) != 0) {
-            throw const CodableException('Duplicate field "key"');
+            throw const CodableException(
+              'Duplicate field "key"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Key = _$keyed.readString();
           _$seen0 |= _$CollidingIdentifiersModelSchema._$bit$Key;
         case _$CollidingIdentifiersModelSchema._$key$L:
           if ((_$seen0 & _$CollidingIdentifiersModelSchema._$bit$L) != 0) {
-            throw const CodableException('Duplicate field "l"');
+            throw const CodableException(
+              'Duplicate field "l"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           {
             final _$u = _$keyed.nestedDecoder().unkeyed();
@@ -11530,20 +11528,29 @@ final class CollidingIdentifiersModelCodable
           _$seen0 |= _$CollidingIdentifiersModelSchema._$bit$L;
         case _$CollidingIdentifiersModelSchema._$key$U:
           if ((_$seen0 & _$CollidingIdentifiersModelSchema._$bit$U) != 0) {
-            throw const CodableException('Duplicate field "u"');
+            throw const CodableException(
+              'Duplicate field "u"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$U = _$keyed.decodeIntList();
           _$seen0 |= _$CollidingIdentifiersModelSchema._$bit$U;
         case _$CollidingIdentifiersModelSchema._$key$S:
           if ((_$seen0 & _$CollidingIdentifiersModelSchema._$bit$S) != 0) {
-            throw const CodableException('Duplicate field "s"');
+            throw const CodableException(
+              'Duplicate field "s"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$S = _$keyed.decodeStringList().toSet();
           _$seen0 |= _$CollidingIdentifiersModelSchema._$bit$S;
         case _$CollidingIdentifiersModelSchema._$key$EnumIndex:
           if ((_$seen0 & _$CollidingIdentifiersModelSchema._$bit$EnumIndex) !=
               0) {
-            throw const CodableException('Duplicate field "enumIndex"');
+            throw const CodableException(
+              'Duplicate field "enumIndex"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           final _$enumIndex = _$keyed.selectStringIndex(
             _$CollidingIdentifiersModelSchema._$enum$UserRole,
@@ -11551,7 +11558,10 @@ final class CollidingIdentifiersModelCodable
           if (_$enumIndex >= 0 && _$enumIndex < UserRole.values.length) {
             _$v$EnumIndex = UserRole.values[_$enumIndex];
           } else {
-            throw const CodableException('Unknown UserRole value');
+            throw const CodableException(
+              'Unknown UserRole value',
+              kind: CodableErrorKind.invalidValue,
+            );
           }
           _$seen0 |= _$CollidingIdentifiersModelSchema._$bit$EnumIndex;
         case _$CollidingIdentifiersModelSchema._$key$Count:
@@ -11814,7 +11824,7 @@ extension type const _$DualEnumCollisionModelSchema(int _value) {
   static const int _$key$AltMap = 4;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$DualEnumCollisionModelSchema._$name$LocalStatus,
     _$DualEnumCollisionModelSchema._$name$AltStatus,
     _$DualEnumCollisionModelSchema._$name$LocalList,
@@ -11864,17 +11874,15 @@ extension type const _$DualEnumCollisionModelSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for DualEnumCollisionModel: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 
   // Enum Options for Status
-  static final KeyOptions _$enum$Status = KeyOptions.of(const [
-    'open',
-    'closed',
-  ]);
+  static final KeyOptions _$enum$Status = KeyOptions(const ['open', 'closed']);
 
   // Enum Options for Status
-  static final KeyOptions _$enum$Status$2 = KeyOptions.of(const [
+  static final KeyOptions _$enum$Status$2 = KeyOptions(const [
     'pending',
     'done',
   ]);
@@ -11907,7 +11915,10 @@ final class DualEnumCollisionModelCodable
         case _$DualEnumCollisionModelSchema._$key$LocalStatus:
           if ((_$seen0 & _$DualEnumCollisionModelSchema._$bit$LocalStatus) !=
               0) {
-            throw const CodableException('Duplicate field "localStatus"');
+            throw const CodableException(
+              'Duplicate field "localStatus"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           final _$enumIndex = _$keyed.selectStringIndex(
             _$DualEnumCollisionModelSchema._$enum$Status,
@@ -11915,12 +11926,18 @@ final class DualEnumCollisionModelCodable
           if (_$enumIndex >= 0 && _$enumIndex < Status.values.length) {
             _$v$LocalStatus = Status.values[_$enumIndex];
           } else {
-            throw const CodableException('Unknown Status value');
+            throw const CodableException(
+              'Unknown Status value',
+              kind: CodableErrorKind.invalidValue,
+            );
           }
           _$seen0 |= _$DualEnumCollisionModelSchema._$bit$LocalStatus;
         case _$DualEnumCollisionModelSchema._$key$AltStatus:
           if ((_$seen0 & _$DualEnumCollisionModelSchema._$bit$AltStatus) != 0) {
-            throw const CodableException('Duplicate field "altStatus"');
+            throw const CodableException(
+              'Duplicate field "altStatus"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           final _$enumIndex = _$keyed.selectStringIndex(
             _$DualEnumCollisionModelSchema._$enum$Status$2,
@@ -11928,12 +11945,18 @@ final class DualEnumCollisionModelCodable
           if (_$enumIndex >= 0 && _$enumIndex < alt.Status.values.length) {
             _$v$AltStatus = alt.Status.values[_$enumIndex];
           } else {
-            throw const CodableException('Unknown alt.Status value');
+            throw const CodableException(
+              'Unknown alt.Status value',
+              kind: CodableErrorKind.invalidValue,
+            );
           }
           _$seen0 |= _$DualEnumCollisionModelSchema._$bit$AltStatus;
         case _$DualEnumCollisionModelSchema._$key$LocalList:
           if ((_$seen0 & _$DualEnumCollisionModelSchema._$bit$LocalList) != 0) {
-            throw const CodableException('Duplicate field "localList"');
+            throw const CodableException(
+              'Duplicate field "localList"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$LocalList = _$keyed.decodeList(
             Decodable.fromFunction((_$d) {
@@ -11943,6 +11966,7 @@ final class DualEnumCollisionModelCodable
               if (_$idx < 0) {
                 throw CodableException(
                   'Unknown Status value: "${_$raw}"',
+                  kind: CodableErrorKind.invalidValue,
                   actualValue: _$raw,
                 );
               }
@@ -11952,7 +11976,10 @@ final class DualEnumCollisionModelCodable
           _$seen0 |= _$DualEnumCollisionModelSchema._$bit$LocalList;
         case _$DualEnumCollisionModelSchema._$key$AltList:
           if ((_$seen0 & _$DualEnumCollisionModelSchema._$bit$AltList) != 0) {
-            throw const CodableException('Duplicate field "altList"');
+            throw const CodableException(
+              'Duplicate field "altList"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$AltList = _$keyed.decodeList(
             Decodable.fromFunction((_$d) {
@@ -11962,6 +11989,7 @@ final class DualEnumCollisionModelCodable
               if (_$idx < 0) {
                 throw CodableException(
                   'Unknown alt.Status value: "${_$raw}"',
+                  kind: CodableErrorKind.invalidValue,
                   actualValue: _$raw,
                 );
               }
@@ -11971,7 +11999,10 @@ final class DualEnumCollisionModelCodable
           _$seen0 |= _$DualEnumCollisionModelSchema._$bit$AltList;
         case _$DualEnumCollisionModelSchema._$key$AltMap:
           if ((_$seen0 & _$DualEnumCollisionModelSchema._$bit$AltMap) != 0) {
-            throw const CodableException('Duplicate field "altMap"');
+            throw const CodableException(
+              'Duplicate field "altMap"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           {
             final _$k = _$keyed.nestedDecoder().keyed();
@@ -11984,6 +12015,7 @@ final class DualEnumCollisionModelCodable
               if (_$enumIdx1 < 0) {
                 throw CodableException(
                   'Unknown alt.Status value: "${_$rawEnum1}"',
+                  kind: CodableErrorKind.invalidValue,
                   actualValue: _$rawEnum1,
                 );
               }
@@ -12065,7 +12097,7 @@ extension type const _$GenericShadowingBoxSchema(int _value) {
   static const int _$key$ByKey = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$GenericShadowingBoxSchema._$name$ByName,
     _$GenericShadowingBoxSchema._$name$ByKey,
   ]);
@@ -12095,6 +12127,7 @@ extension type const _$GenericShadowingBoxSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for GenericShadowingBox: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -12125,7 +12158,10 @@ final class GenericShadowingBoxCodable<K extends Object, V>
       )) {
         case _$GenericShadowingBoxSchema._$key$ByName:
           if ((_$seen0 & _$GenericShadowingBoxSchema._$bit$ByName) != 0) {
-            throw const CodableException('Duplicate field "byName"');
+            throw const CodableException(
+              'Duplicate field "byName"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           {
             final _$k = _$keyed.nestedDecoder().keyed();
@@ -12144,7 +12180,10 @@ final class GenericShadowingBoxCodable<K extends Object, V>
           _$seen0 |= _$GenericShadowingBoxSchema._$bit$ByName;
         case _$GenericShadowingBoxSchema._$key$ByKey:
           if ((_$seen0 & _$GenericShadowingBoxSchema._$bit$ByKey) != 0) {
-            throw const CodableException('Duplicate field "byKey"');
+            throw const CodableException(
+              'Duplicate field "byKey"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           {
             final _$mDecoder = _$keyed.nestedDecoder().map();
@@ -12232,7 +12271,7 @@ extension type const _$NamedCtorModelSchema(int _value) {
   static const int _$key$Label = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$NamedCtorModelSchema._$name$Id,
     _$NamedCtorModelSchema._$name$Label,
   ]);
@@ -12262,6 +12301,7 @@ extension type const _$NamedCtorModelSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for NamedCtorModel: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -12286,13 +12326,19 @@ final class NamedCtorModelCodable implements KeyedCodable<NamedCtorModel> {
       switch (_$keyed.selectKeyIndex(_$NamedCtorModelSchema._$keyOptions)) {
         case _$NamedCtorModelSchema._$key$Id:
           if ((_$seen0 & _$NamedCtorModelSchema._$bit$Id) != 0) {
-            throw const CodableException('Duplicate field "id"');
+            throw const CodableException(
+              'Duplicate field "id"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Id = _$keyed.readInt();
           _$seen0 |= _$NamedCtorModelSchema._$bit$Id;
         case _$NamedCtorModelSchema._$key$Label:
           if ((_$seen0 & _$NamedCtorModelSchema._$bit$Label) != 0) {
-            throw const CodableException('Duplicate field "label"');
+            throw const CodableException(
+              'Duplicate field "label"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Label = _$keyed.readString();
           _$seen0 |= _$NamedCtorModelSchema._$bit$Label;
@@ -12335,7 +12381,7 @@ extension type const _$NamedCtorPointSchema(int _value) {
   static const int _$key$Y = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$NamedCtorPointSchema._$name$X,
     _$NamedCtorPointSchema._$name$Y,
   ]);
@@ -12365,6 +12411,7 @@ extension type const _$NamedCtorPointSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for NamedCtorPoint: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -12389,13 +12436,19 @@ final class NamedCtorPointCodable implements KeyedCodable<NamedCtorPoint> {
       switch (_$keyed.selectKeyIndex(_$NamedCtorPointSchema._$keyOptions)) {
         case _$NamedCtorPointSchema._$key$X:
           if ((_$seen0 & _$NamedCtorPointSchema._$bit$X) != 0) {
-            throw const CodableException('Duplicate field "x"');
+            throw const CodableException(
+              'Duplicate field "x"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$X = _$keyed.readDouble();
           _$seen0 |= _$NamedCtorPointSchema._$bit$X;
         case _$NamedCtorPointSchema._$key$Y:
           if ((_$seen0 & _$NamedCtorPointSchema._$bit$Y) != 0) {
-            throw const CodableException('Duplicate field "y"');
+            throw const CodableException(
+              'Duplicate field "y"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Y = _$keyed.readDouble();
           _$seen0 |= _$NamedCtorPointSchema._$bit$Y;
@@ -12408,31 +12461,6 @@ final class NamedCtorPointCodable implements KeyedCodable<NamedCtorPoint> {
     _$NamedCtorPointSchema._$validate(_$seen0);
 
     return NamedCtorPoint.xy(_$v$X!, _$v$Y!);
-  }
-
-  List<NamedCtorPoint> decodeList(Decoder _$decoder) {
-    final _$flatDoubles = _$decoder.decodeUniformDoubleList(const [
-      ['x'],
-      ['y'],
-    ]);
-    if (_$flatDoubles != null) {
-      final _$count = _$flatDoubles.length ~/ 2;
-      return List<NamedCtorPoint>.generate(
-        _$count,
-        (_$i) => NamedCtorPoint.xy(
-          _$flatDoubles[_$i * 2 + 0],
-          _$flatDoubles[_$i * 2 + 1],
-        ),
-        growable: true,
-      );
-    }
-
-    final _$unkeyed = _$decoder.unkeyed();
-    final _$list = <NamedCtorPoint>[];
-    while (_$unkeyed.moveNext()) {
-      _$list.add(decode(_$unkeyed.nestedDecoder()));
-    }
-    return _$list;
   }
 
   @override
@@ -12461,7 +12489,7 @@ extension type const _$NamedCtorGenericSchema(int _value) {
   static const int _$key$Value = 0;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$NamedCtorGenericSchema._$name$Value,
   ]);
 
@@ -12486,6 +12514,7 @@ extension type const _$NamedCtorGenericSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for NamedCtorGeneric: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -12512,7 +12541,10 @@ final class NamedCtorGenericCodable<T>
       switch (_$keyed.selectKeyIndex(_$NamedCtorGenericSchema._$keyOptions)) {
         case _$NamedCtorGenericSchema._$key$Value:
           if ((_$seen0 & _$NamedCtorGenericSchema._$bit$Value) != 0) {
-            throw const CodableException('Duplicate field "value"');
+            throw const CodableException(
+              'Duplicate field "value"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           if (_$keyed.isNextNull() && null is T) {
             _$keyed.readNull();
@@ -12575,7 +12607,7 @@ final class NamedCtorGenericCodable<T>
 // =============================================================================
 extension type const _$EmptyWithComputedGetterSchema(int _value) {
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const []);
+  static final KeyOptions _$keyOptions = KeyOptions(const []);
 }
 
 // =============================================================================
@@ -12620,7 +12652,7 @@ final class EmptyWithComputedGetterCodable
 // =============================================================================
 extension type const _$EmptyWithIgnoredFieldSchema(int _value) {
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const []);
+  static final KeyOptions _$keyOptions = KeyOptions(const []);
 }
 
 // =============================================================================
@@ -12671,7 +12703,7 @@ extension type const _$DecodeOnlyComputedModelSchema(int _value) {
   static const int _$key$RawValue = 0;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$DecodeOnlyComputedModelSchema._$name$RawValue,
   ]);
 
@@ -12696,6 +12728,7 @@ extension type const _$DecodeOnlyComputedModelSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for DecodeOnlyComputedModel: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -12722,7 +12755,10 @@ final class DecodeOnlyComputedModelCodable
       )) {
         case _$DecodeOnlyComputedModelSchema._$key$RawValue:
           if ((_$seen0 & _$DecodeOnlyComputedModelSchema._$bit$RawValue) != 0) {
-            throw const CodableException('Duplicate field "rawValue"');
+            throw const CodableException(
+              'Duplicate field "rawValue"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$RawValue = _$keyed.readInt();
           _$seen0 |= _$DecodeOnlyComputedModelSchema._$bit$RawValue;
@@ -12746,7 +12782,7 @@ extension type const _$EncodeOnlyEnumEnvelopeModelSchema(int _value) {
   static const String _$name$Wrapped = 'wrapped';
 
   // Enum Options for UserRole
-  static final KeyOptions _$enum$UserRole = KeyOptions.of(const [
+  static final KeyOptions _$enum$UserRole = KeyOptions(const [
     'admin',
     'member',
     'guest',
@@ -12762,6 +12798,7 @@ extension type const _$EncodeOnlyEnumEnvelopeModelSchema(int _value) {
         if (_$enumIdx0 < 0) {
           throw CodableException(
             'Unknown UserRole value: "${_$rawEnum0}"',
+            kind: CodableErrorKind.invalidValue,
             actualValue: _$rawEnum0,
           );
         }
@@ -12814,7 +12851,7 @@ extension type const _$CustomDecodedEnumEnvelopeModelSchema(int _value) {
   static const int _$key$Wrapped = 0;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CustomDecodedEnumEnvelopeModelSchema._$name$Wrapped,
   ]);
 
@@ -12839,11 +12876,12 @@ extension type const _$CustomDecodedEnumEnvelopeModelSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for CustomDecodedEnumEnvelopeModel: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 
   // Enum Options for UserRole
-  static final KeyOptions _$enum$UserRole = KeyOptions.of(const [
+  static final KeyOptions _$enum$UserRole = KeyOptions(const [
     'admin',
     'member',
     'guest',
@@ -12860,6 +12898,7 @@ extension type const _$CustomDecodedEnumEnvelopeModelSchema(int _value) {
         if (_$enumIdx0 < 0) {
           throw CodableException(
             'Unknown UserRole value: "${_$rawEnum0}"',
+            kind: CodableErrorKind.invalidValue,
             actualValue: _$rawEnum0,
           );
         }
@@ -12897,7 +12936,10 @@ final class CustomDecodedEnumEnvelopeModelCodable
           if ((_$seen0 &
                   _$CustomDecodedEnumEnvelopeModelSchema._$bit$Wrapped) !=
               0) {
-            throw const CodableException('Duplicate field "wrapped"');
+            throw const CodableException(
+              'Duplicate field "wrapped"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Wrapped = _$keyed.decodeValue(const EnvelopeRoleDecoder());
           _$seen0 |= _$CustomDecodedEnumEnvelopeModelSchema._$bit$Wrapped;
@@ -12944,7 +12986,7 @@ extension type const _$SelfPolySubSchema(int _value) {
   static const int _$key$Name = 0;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$SelfPolySubSchema._$name$Name,
   ]);
 
@@ -12969,6 +13011,7 @@ extension type const _$SelfPolySubSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for SelfPolySub: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -12990,7 +13033,10 @@ final class SelfPolySubCodable implements KeyedCodable<SelfPolySub> {
       switch (_$keyed.selectKeyIndex(_$SelfPolySubSchema._$keyOptions)) {
         case _$SelfPolySubSchema._$key$Name:
           if ((_$seen0 & _$SelfPolySubSchema._$bit$Name) != 0) {
-            throw const CodableException('Duplicate field "name"');
+            throw const CodableException(
+              'Duplicate field "name"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Name = _$keyed.readString();
           _$seen0 |= _$SelfPolySubSchema._$bit$Name;
@@ -13038,7 +13084,7 @@ extension type const _$ShadowedCollectionNamesModelSchema(int _value) {
   static const int _$key$MapOfCustomSet = 4;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$ShadowedCollectionNamesModelSchema._$name$CustomMap,
     _$ShadowedCollectionNamesModelSchema._$name$CustomSet,
     _$ShadowedCollectionNamesModelSchema._$name$CustomList,
@@ -13088,6 +13134,7 @@ extension type const _$ShadowedCollectionNamesModelSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for ShadowedCollectionNamesModel: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -13120,7 +13167,10 @@ final class ShadowedCollectionNamesModelCodable
           if ((_$seen0 &
                   _$ShadowedCollectionNamesModelSchema._$bit$CustomMap) !=
               0) {
-            throw const CodableException('Duplicate field "customMap"');
+            throw const CodableException(
+              'Duplicate field "customMap"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$CustomMap = const alt.MapCodable().decode(
             _$keyed.nestedDecoder(),
@@ -13130,7 +13180,10 @@ final class ShadowedCollectionNamesModelCodable
           if ((_$seen0 &
                   _$ShadowedCollectionNamesModelSchema._$bit$CustomSet) !=
               0) {
-            throw const CodableException('Duplicate field "customSet"');
+            throw const CodableException(
+              'Duplicate field "customSet"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$CustomSet = const alt.SetCodable().decode(
             _$keyed.nestedDecoder(),
@@ -13140,7 +13193,10 @@ final class ShadowedCollectionNamesModelCodable
           if ((_$seen0 &
                   _$ShadowedCollectionNamesModelSchema._$bit$CustomList) !=
               0) {
-            throw const CodableException('Duplicate field "customList"');
+            throw const CodableException(
+              'Duplicate field "customList"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$CustomList = const alt.ListCodable().decode(
             _$keyed.nestedDecoder(),
@@ -13150,7 +13206,10 @@ final class ShadowedCollectionNamesModelCodable
           if ((_$seen0 &
                   _$ShadowedCollectionNamesModelSchema._$bit$CustomMapList) !=
               0) {
-            throw const CodableException('Duplicate field "customMapList"');
+            throw const CodableException(
+              'Duplicate field "customMapList"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$CustomMapList = const alt.MapCodable().decodeList(
             _$keyed.nestedDecoder(),
@@ -13160,7 +13219,10 @@ final class ShadowedCollectionNamesModelCodable
           if ((_$seen0 &
                   _$ShadowedCollectionNamesModelSchema._$bit$MapOfCustomSet) !=
               0) {
-            throw const CodableException('Duplicate field "mapOfCustomSet"');
+            throw const CodableException(
+              'Duplicate field "mapOfCustomSet"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           {
             final _$k = _$keyed.nestedDecoder().keyed();
@@ -13239,482 +13301,6 @@ final class ShadowedCollectionNamesModelCodable
 }
 
 // =============================================================================
-// 1. Unified Schema Descriptor for DoubleWithDefaultModel
-// =============================================================================
-extension type const _$DoubleWithDefaultModelSchema(int _value) {
-  // String Name Constants
-  static const String _$name$X = 'x';
-  static const String _$name$Y = 'y';
-  static const String _$name$Z = 'z';
-
-  // Key Indices for selectKeyIndex()
-  static const int _$key$X = 0;
-  static const int _$key$Y = 1;
-  static const int _$key$Z = 2;
-
-  // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
-    _$DoubleWithDefaultModelSchema._$name$X,
-    _$DoubleWithDefaultModelSchema._$name$Y,
-    _$DoubleWithDefaultModelSchema._$name$Z,
-  ]);
-
-  // Bitmask Flags strictly for Required Fields
-  static const int _$bit$X = 1 << 0;
-  static const int _$bit$Y = 1 << 1;
-
-  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
-  static const int _$golden0 = _$bit$X | _$bit$Y;
-
-  @pragma('vm:prefer-inline')
-  static void _$validate(int _$seen0) {
-    if ((_$seen0 & _$golden0) != _$golden0) {
-      _$throwMissingFields(_$seen0);
-    }
-  }
-
-  /// Out-of-line cold diagnostic reporting
-  static Never _$throwMissingFields(int _$seen0) {
-    final _$missing = <String>[];
-    if ((_$seen0 & _$bit$X) == 0) {
-      _$missing.add(_$name$X);
-    }
-    if ((_$seen0 & _$bit$Y) == 0) {
-      _$missing.add(_$name$Y);
-    }
-    throw CodableException(
-      'Missing required fields for DoubleWithDefaultModel: ${_$missing.join(", ")}',
-    );
-  }
-}
-
-// =============================================================================
-// 2. Companion Codable for DoubleWithDefaultModel
-// =============================================================================
-final class DoubleWithDefaultModelCodable
-    implements KeyedCodable<DoubleWithDefaultModel> {
-  const DoubleWithDefaultModelCodable();
-
-  @override
-  DoubleWithDefaultModel decode(Decoder _$decoder) {
-    final _$keyed = _$decoder.keyed(
-      options: _$DoubleWithDefaultModelSchema._$keyOptions,
-    );
-
-    double? _$v$X;
-    double? _$v$Y;
-    double _$v$Z = 0.0;
-    var _$seen0 = 0;
-
-    while (_$keyed.moveNextKey()) {
-      switch (_$keyed.selectKeyIndex(
-        _$DoubleWithDefaultModelSchema._$keyOptions,
-      )) {
-        case _$DoubleWithDefaultModelSchema._$key$X:
-          if ((_$seen0 & _$DoubleWithDefaultModelSchema._$bit$X) != 0) {
-            throw const CodableException('Duplicate field "x"');
-          }
-          _$v$X = _$keyed.readDouble();
-          _$seen0 |= _$DoubleWithDefaultModelSchema._$bit$X;
-        case _$DoubleWithDefaultModelSchema._$key$Y:
-          if ((_$seen0 & _$DoubleWithDefaultModelSchema._$bit$Y) != 0) {
-            throw const CodableException('Duplicate field "y"');
-          }
-          _$v$Y = _$keyed.readDouble();
-          _$seen0 |= _$DoubleWithDefaultModelSchema._$bit$Y;
-        case _$DoubleWithDefaultModelSchema._$key$Z:
-          _$v$Z = _$keyed.readDouble();
-        default:
-          _$keyed.skipValue();
-      }
-    }
-
-    // Inlined fast-path check
-    _$DoubleWithDefaultModelSchema._$validate(_$seen0);
-
-    return DoubleWithDefaultModel(x: _$v$X!, y: _$v$Y!, z: _$v$Z);
-  }
-
-  @override
-  int encodedFieldCount(DoubleWithDefaultModel _$instance) => 3;
-
-  @override
-  void encodeFields(DoubleWithDefaultModel _$instance, KeyedEncoder _$keyed) {
-    _$keyed.encodeDouble(_$DoubleWithDefaultModelSchema._$name$X, _$instance.x);
-    _$keyed.encodeDouble(_$DoubleWithDefaultModelSchema._$name$Y, _$instance.y);
-    _$keyed.encodeDouble(_$DoubleWithDefaultModelSchema._$name$Z, _$instance.z);
-  }
-
-  @override
-  void encode(DoubleWithDefaultModel _$instance, Encoder _$encoder) {
-    encodeFields(_$instance, _$encoder.keyed(length: 3));
-  }
-}
-
-// =============================================================================
-// 1. Unified Schema Descriptor for DoubleWithIgnoredRequiredNamed
-// =============================================================================
-extension type const _$DoubleWithIgnoredRequiredNamedSchema(int _value) {
-  // String Name Constants
-  static const String _$name$X = 'x';
-  static const String _$name$Y = 'y';
-
-  // Key Indices for selectKeyIndex()
-  static const int _$key$X = 0;
-  static const int _$key$Y = 1;
-
-  // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
-    _$DoubleWithIgnoredRequiredNamedSchema._$name$X,
-    _$DoubleWithIgnoredRequiredNamedSchema._$name$Y,
-  ]);
-
-  // Bitmask Flags strictly for Required Fields
-  static const int _$bit$X = 1 << 0;
-  static const int _$bit$Y = 1 << 1;
-
-  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
-  static const int _$golden0 = _$bit$X | _$bit$Y;
-
-  @pragma('vm:prefer-inline')
-  static void _$validate(int _$seen0) {
-    if ((_$seen0 & _$golden0) != _$golden0) {
-      _$throwMissingFields(_$seen0);
-    }
-  }
-
-  /// Out-of-line cold diagnostic reporting
-  static Never _$throwMissingFields(int _$seen0) {
-    final _$missing = <String>[];
-    if ((_$seen0 & _$bit$X) == 0) {
-      _$missing.add(_$name$X);
-    }
-    if ((_$seen0 & _$bit$Y) == 0) {
-      _$missing.add(_$name$Y);
-    }
-    throw CodableException(
-      'Missing required fields for DoubleWithIgnoredRequiredNamed: ${_$missing.join(", ")}',
-    );
-  }
-}
-
-// =============================================================================
-// 2. Companion Codable for DoubleWithIgnoredRequiredNamed
-// =============================================================================
-final class DoubleWithIgnoredRequiredNamedCodable
-    implements KeyedCodable<DoubleWithIgnoredRequiredNamed> {
-  const DoubleWithIgnoredRequiredNamedCodable();
-
-  @override
-  DoubleWithIgnoredRequiredNamed decode(Decoder _$decoder) {
-    final _$keyed = _$decoder.keyed(
-      options: _$DoubleWithIgnoredRequiredNamedSchema._$keyOptions,
-    );
-
-    double? _$v$X;
-    double? _$v$Y;
-    int _$v$Hidden = 7;
-    var _$seen0 = 0;
-
-    while (_$keyed.moveNextKey()) {
-      switch (_$keyed.selectKeyIndex(
-        _$DoubleWithIgnoredRequiredNamedSchema._$keyOptions,
-      )) {
-        case _$DoubleWithIgnoredRequiredNamedSchema._$key$X:
-          if ((_$seen0 & _$DoubleWithIgnoredRequiredNamedSchema._$bit$X) != 0) {
-            throw const CodableException('Duplicate field "x"');
-          }
-          _$v$X = _$keyed.readDouble();
-          _$seen0 |= _$DoubleWithIgnoredRequiredNamedSchema._$bit$X;
-        case _$DoubleWithIgnoredRequiredNamedSchema._$key$Y:
-          if ((_$seen0 & _$DoubleWithIgnoredRequiredNamedSchema._$bit$Y) != 0) {
-            throw const CodableException('Duplicate field "y"');
-          }
-          _$v$Y = _$keyed.readDouble();
-          _$seen0 |= _$DoubleWithIgnoredRequiredNamedSchema._$bit$Y;
-        default:
-          _$keyed.skipValue();
-      }
-    }
-
-    // Inlined fast-path check
-    _$DoubleWithIgnoredRequiredNamedSchema._$validate(_$seen0);
-
-    return DoubleWithIgnoredRequiredNamed(
-      x: _$v$X!,
-      y: _$v$Y!,
-      hidden: _$v$Hidden,
-    );
-  }
-
-  @override
-  int encodedFieldCount(DoubleWithIgnoredRequiredNamed _$instance) => 2;
-
-  @override
-  void encodeFields(
-    DoubleWithIgnoredRequiredNamed _$instance,
-    KeyedEncoder _$keyed,
-  ) {
-    _$keyed.encodeDouble(
-      _$DoubleWithIgnoredRequiredNamedSchema._$name$X,
-      _$instance.x,
-    );
-    _$keyed.encodeDouble(
-      _$DoubleWithIgnoredRequiredNamedSchema._$name$Y,
-      _$instance.y,
-    );
-  }
-
-  @override
-  void encode(DoubleWithIgnoredRequiredNamed _$instance, Encoder _$encoder) {
-    encodeFields(_$instance, _$encoder.keyed(length: 2));
-  }
-}
-
-// =============================================================================
-// 1. Unified Schema Descriptor for DoubleWithIgnoredPositional
-// =============================================================================
-extension type const _$DoubleWithIgnoredPositionalSchema(int _value) {
-  // String Name Constants
-  static const String _$name$X = 'x';
-  static const String _$name$Y = 'y';
-
-  // Key Indices for selectKeyIndex()
-  static const int _$key$X = 0;
-  static const int _$key$Y = 1;
-
-  // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
-    _$DoubleWithIgnoredPositionalSchema._$name$X,
-    _$DoubleWithIgnoredPositionalSchema._$name$Y,
-  ]);
-
-  // Bitmask Flags strictly for Required Fields
-  static const int _$bit$X = 1 << 0;
-  static const int _$bit$Y = 1 << 1;
-
-  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
-  static const int _$golden0 = _$bit$X | _$bit$Y;
-
-  @pragma('vm:prefer-inline')
-  static void _$validate(int _$seen0) {
-    if ((_$seen0 & _$golden0) != _$golden0) {
-      _$throwMissingFields(_$seen0);
-    }
-  }
-
-  /// Out-of-line cold diagnostic reporting
-  static Never _$throwMissingFields(int _$seen0) {
-    final _$missing = <String>[];
-    if ((_$seen0 & _$bit$X) == 0) {
-      _$missing.add(_$name$X);
-    }
-    if ((_$seen0 & _$bit$Y) == 0) {
-      _$missing.add(_$name$Y);
-    }
-    throw CodableException(
-      'Missing required fields for DoubleWithIgnoredPositional: ${_$missing.join(", ")}',
-    );
-  }
-}
-
-// =============================================================================
-// 2. Companion Codable for DoubleWithIgnoredPositional
-// =============================================================================
-final class DoubleWithIgnoredPositionalCodable
-    implements KeyedCodable<DoubleWithIgnoredPositional> {
-  const DoubleWithIgnoredPositionalCodable();
-
-  @override
-  DoubleWithIgnoredPositional decode(Decoder _$decoder) {
-    final _$keyed = _$decoder.keyed(
-      options: _$DoubleWithIgnoredPositionalSchema._$keyOptions,
-    );
-
-    double? _$v$X;
-    double? _$v$Y;
-    int _$v$Tag = 9;
-    var _$seen0 = 0;
-
-    while (_$keyed.moveNextKey()) {
-      switch (_$keyed.selectKeyIndex(
-        _$DoubleWithIgnoredPositionalSchema._$keyOptions,
-      )) {
-        case _$DoubleWithIgnoredPositionalSchema._$key$X:
-          if ((_$seen0 & _$DoubleWithIgnoredPositionalSchema._$bit$X) != 0) {
-            throw const CodableException('Duplicate field "x"');
-          }
-          _$v$X = _$keyed.readDouble();
-          _$seen0 |= _$DoubleWithIgnoredPositionalSchema._$bit$X;
-        case _$DoubleWithIgnoredPositionalSchema._$key$Y:
-          if ((_$seen0 & _$DoubleWithIgnoredPositionalSchema._$bit$Y) != 0) {
-            throw const CodableException('Duplicate field "y"');
-          }
-          _$v$Y = _$keyed.readDouble();
-          _$seen0 |= _$DoubleWithIgnoredPositionalSchema._$bit$Y;
-        default:
-          _$keyed.skipValue();
-      }
-    }
-
-    // Inlined fast-path check
-    _$DoubleWithIgnoredPositionalSchema._$validate(_$seen0);
-
-    return DoubleWithIgnoredPositional(_$v$X!, _$v$Y!, _$v$Tag);
-  }
-
-  @override
-  int encodedFieldCount(DoubleWithIgnoredPositional _$instance) => 2;
-
-  @override
-  void encodeFields(
-    DoubleWithIgnoredPositional _$instance,
-    KeyedEncoder _$keyed,
-  ) {
-    _$keyed.encodeDouble(
-      _$DoubleWithIgnoredPositionalSchema._$name$X,
-      _$instance.x,
-    );
-    _$keyed.encodeDouble(
-      _$DoubleWithIgnoredPositionalSchema._$name$Y,
-      _$instance.y,
-    );
-  }
-
-  @override
-  void encode(DoubleWithIgnoredPositional _$instance, Encoder _$encoder) {
-    encodeFields(_$instance, _$encoder.keyed(length: 2));
-  }
-}
-
-// =============================================================================
-// 1. Unified Schema Descriptor for DoubleWithIgnoredOptionalNamedDefault
-// =============================================================================
-extension type const _$DoubleWithIgnoredOptionalNamedDefaultSchema(int _value) {
-  // String Name Constants
-  static const String _$name$X = 'x';
-  static const String _$name$Y = 'y';
-
-  // Key Indices for selectKeyIndex()
-  static const int _$key$X = 0;
-  static const int _$key$Y = 1;
-
-  // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
-    _$DoubleWithIgnoredOptionalNamedDefaultSchema._$name$X,
-    _$DoubleWithIgnoredOptionalNamedDefaultSchema._$name$Y,
-  ]);
-
-  // Bitmask Flags strictly for Required Fields
-  static const int _$bit$X = 1 << 0;
-  static const int _$bit$Y = 1 << 1;
-
-  // 30-bit Smi-safe Golden Bitmasks (VM, Wasm, and JS safe)
-  static const int _$golden0 = _$bit$X | _$bit$Y;
-
-  @pragma('vm:prefer-inline')
-  static void _$validate(int _$seen0) {
-    if ((_$seen0 & _$golden0) != _$golden0) {
-      _$throwMissingFields(_$seen0);
-    }
-  }
-
-  /// Out-of-line cold diagnostic reporting
-  static Never _$throwMissingFields(int _$seen0) {
-    final _$missing = <String>[];
-    if ((_$seen0 & _$bit$X) == 0) {
-      _$missing.add(_$name$X);
-    }
-    if ((_$seen0 & _$bit$Y) == 0) {
-      _$missing.add(_$name$Y);
-    }
-    throw CodableException(
-      'Missing required fields for DoubleWithIgnoredOptionalNamedDefault: ${_$missing.join(", ")}',
-    );
-  }
-}
-
-// =============================================================================
-// 2. Companion Codable for DoubleWithIgnoredOptionalNamedDefault
-// =============================================================================
-final class DoubleWithIgnoredOptionalNamedDefaultCodable
-    implements KeyedCodable<DoubleWithIgnoredOptionalNamedDefault> {
-  const DoubleWithIgnoredOptionalNamedDefaultCodable();
-
-  @override
-  DoubleWithIgnoredOptionalNamedDefault decode(Decoder _$decoder) {
-    final _$keyed = _$decoder.keyed(
-      options: _$DoubleWithIgnoredOptionalNamedDefaultSchema._$keyOptions,
-    );
-
-    double? _$v$X;
-    double? _$v$Y;
-    int? _$v$Hidden = 7;
-    var _$seen0 = 0;
-
-    while (_$keyed.moveNextKey()) {
-      switch (_$keyed.selectKeyIndex(
-        _$DoubleWithIgnoredOptionalNamedDefaultSchema._$keyOptions,
-      )) {
-        case _$DoubleWithIgnoredOptionalNamedDefaultSchema._$key$X:
-          if ((_$seen0 &
-                  _$DoubleWithIgnoredOptionalNamedDefaultSchema._$bit$X) !=
-              0) {
-            throw const CodableException('Duplicate field "x"');
-          }
-          _$v$X = _$keyed.readDouble();
-          _$seen0 |= _$DoubleWithIgnoredOptionalNamedDefaultSchema._$bit$X;
-        case _$DoubleWithIgnoredOptionalNamedDefaultSchema._$key$Y:
-          if ((_$seen0 &
-                  _$DoubleWithIgnoredOptionalNamedDefaultSchema._$bit$Y) !=
-              0) {
-            throw const CodableException('Duplicate field "y"');
-          }
-          _$v$Y = _$keyed.readDouble();
-          _$seen0 |= _$DoubleWithIgnoredOptionalNamedDefaultSchema._$bit$Y;
-        default:
-          _$keyed.skipValue();
-      }
-    }
-
-    // Inlined fast-path check
-    _$DoubleWithIgnoredOptionalNamedDefaultSchema._$validate(_$seen0);
-
-    return DoubleWithIgnoredOptionalNamedDefault(
-      x: _$v$X!,
-      y: _$v$Y!,
-      hidden: _$v$Hidden,
-    );
-  }
-
-  @override
-  int encodedFieldCount(DoubleWithIgnoredOptionalNamedDefault _$instance) => 2;
-
-  @override
-  void encodeFields(
-    DoubleWithIgnoredOptionalNamedDefault _$instance,
-    KeyedEncoder _$keyed,
-  ) {
-    _$keyed.encodeDouble(
-      _$DoubleWithIgnoredOptionalNamedDefaultSchema._$name$X,
-      _$instance.x,
-    );
-    _$keyed.encodeDouble(
-      _$DoubleWithIgnoredOptionalNamedDefaultSchema._$name$Y,
-      _$instance.y,
-    );
-  }
-
-  @override
-  void encode(
-    DoubleWithIgnoredOptionalNamedDefault _$instance,
-    Encoder _$encoder,
-  ) {
-    encodeFields(_$instance, _$encoder.keyed(length: 2));
-  }
-}
-
-// =============================================================================
 // 1. Unified Schema Descriptor for FromFunctionsCodecModel
 // =============================================================================
 extension type const _$FromFunctionsCodecModelSchema(int _value) {
@@ -13727,7 +13313,7 @@ extension type const _$FromFunctionsCodecModelSchema(int _value) {
   static const int _$key$AltVal = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$FromFunctionsCodecModelSchema._$name$LocalVal,
     _$FromFunctionsCodecModelSchema._$name$AltVal,
   ]);
@@ -13757,6 +13343,7 @@ extension type const _$FromFunctionsCodecModelSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for FromFunctionsCodecModel: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -13784,13 +13371,19 @@ final class FromFunctionsCodecModelCodable
       )) {
         case _$FromFunctionsCodecModelSchema._$key$LocalVal:
           if ((_$seen0 & _$FromFunctionsCodecModelSchema._$bit$LocalVal) != 0) {
-            throw const CodableException('Duplicate field "localVal"');
+            throw const CodableException(
+              'Duplicate field "localVal"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$LocalVal = _$keyed.decodeValue(kLocalFromFunctionsCodec);
           _$seen0 |= _$FromFunctionsCodecModelSchema._$bit$LocalVal;
         case _$FromFunctionsCodecModelSchema._$key$AltVal:
           if ((_$seen0 & _$FromFunctionsCodecModelSchema._$bit$AltVal) != 0) {
-            throw const CodableException('Duplicate field "altVal"');
+            throw const CodableException(
+              'Duplicate field "altVal"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$AltVal = _$keyed.decodeValue(alt.kFromFunctionsIntCodec);
           _$seen0 |= _$FromFunctionsCodecModelSchema._$bit$AltVal;
@@ -13836,7 +13429,7 @@ final class FromFunctionsCodecModelCodable
 // =============================================================================
 extension type const _$ZeroArgSubclassWithMixinSchema(int _value) {
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const []);
+  static final KeyOptions _$keyOptions = KeyOptions(const []);
 }
 
 // =============================================================================
@@ -13884,7 +13477,7 @@ final class ZeroArgSubclassWithMixinCodable
 // =============================================================================
 extension type const _$EmptyGenericSchema(int _value) {
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const []);
+  static final KeyOptions _$keyOptions = KeyOptions(const []);
 }
 
 // =============================================================================
@@ -13935,7 +13528,7 @@ extension type const _$TearOffAndStaticConstCodecModelSchema(int _value) {
   static const int _$key$Tripled = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$TearOffAndStaticConstCodecModelSchema._$name$Doubled,
     _$TearOffAndStaticConstCodecModelSchema._$name$Tripled,
   ]);
@@ -13965,6 +13558,7 @@ extension type const _$TearOffAndStaticConstCodecModelSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for TearOffAndStaticConstCodecModel: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -13994,7 +13588,10 @@ final class TearOffAndStaticConstCodecModelCodable
           if ((_$seen0 &
                   _$TearOffAndStaticConstCodecModelSchema._$bit$Doubled) !=
               0) {
-            throw const CodableException('Duplicate field "doubled"');
+            throw const CodableException(
+              'Duplicate field "doubled"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Doubled = _$keyed.decodeValue(
             const TransformIntCodec(alt.doubleInt, range: alt.AltRange.zero),
@@ -14004,7 +13601,10 @@ final class TearOffAndStaticConstCodecModelCodable
           if ((_$seen0 &
                   _$TearOffAndStaticConstCodecModelSchema._$bit$Tripled) !=
               0) {
-            throw const CodableException('Duplicate field "tripled"');
+            throw const CodableException(
+              'Duplicate field "tripled"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Tripled = _$keyed.decodeValue(
             const TransformIntCodec(alt.AltIntOps.triple),
@@ -14061,7 +13661,7 @@ extension type const _$ValidTypeLiteralCodecModelSchema(int _value) {
   static const int _$key$Zip = 0;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$ValidTypeLiteralCodecModelSchema._$name$Zip,
   ]);
 
@@ -14086,6 +13686,7 @@ extension type const _$ValidTypeLiteralCodecModelSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for ValidTypeLiteralCodecModel: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -14112,7 +13713,10 @@ final class ValidTypeLiteralCodecModelCodable
       )) {
         case _$ValidTypeLiteralCodecModelSchema._$key$Zip:
           if ((_$seen0 & _$ValidTypeLiteralCodecModelSchema._$bit$Zip) != 0) {
-            throw const CodableException('Duplicate field "zip"');
+            throw const CodableException(
+              'Duplicate field "zip"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Zip = _$keyed.decodeValue(const ZipCodeDecoder());
           _$seen0 |= _$ValidTypeLiteralCodecModelSchema._$bit$Zip;
