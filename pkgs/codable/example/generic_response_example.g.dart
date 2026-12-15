@@ -156,18 +156,10 @@ final class BaseResponseCodable<T> implements KeyedCodable<BaseResponse<T>> {
 
   @override
   void encode(BaseResponse<T> _$instance, Encoder _$encoder) {
-    var _$count = 2;
-    final _$v$Data = _$instance.data;
-    if (_$v$Data != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeInt(_$BaseResponseSchema._$name$Status, _$instance.status);
-    _$keyed.encodeString(
-      _$BaseResponseSchema._$name$Message,
-      _$instance.message,
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
     );
-    if (_$v$Data != null) {
-      _$keyed.encodeValue(_$BaseResponseSchema._$name$Data, _$v$Data, this._$t);
-    }
   }
 }
 
@@ -298,19 +290,10 @@ final class ArticleCodable implements KeyedCodable<Article> {
 
   @override
   void encode(Article _$instance, Encoder _$encoder) {
-    var _$count = 2;
-    final _$v$Author = _$instance.author;
-    if (_$v$Author != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeInt(_$ArticleSchema._$name$Id, _$instance.id);
-    _$keyed.encodeString(_$ArticleSchema._$name$Title, _$instance.title);
-    if (_$v$Author != null) {
-      _$keyed.encodeValue(
-        _$ArticleSchema._$name$Author,
-        _$v$Author,
-        const UserCodable(),
-      );
-    }
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
+    );
   }
 }
 

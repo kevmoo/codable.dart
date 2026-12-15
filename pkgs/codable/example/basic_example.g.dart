@@ -198,33 +198,9 @@ final class PersonCodable implements KeyedCodable<Person> {
 
   @override
   void encode(Person _$instance, Encoder _$encoder) {
-    var _$count = 4;
-    final _$v$MiddleName = _$instance.middleName;
-    if (_$v$MiddleName != null) _$count++;
-    final _$v$LastOrder = _$instance.lastOrder;
-    if (_$v$LastOrder != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeString(_$PersonSchema._$name$FirstName, _$instance.firstName);
-    _$keyed.encodeString(_$PersonSchema._$name$LastName, _$instance.lastName);
-    _$keyed.encodeValue(
-      _$PersonSchema._$name$DateOfBirth,
-      _$instance.dateOfBirth,
-      const DateTimeIsoDecoder(),
-    );
-    if (_$v$MiddleName != null) {
-      _$keyed.encodeString(_$PersonSchema._$name$MiddleName, _$v$MiddleName);
-    }
-    if (_$v$LastOrder != null) {
-      _$keyed.encodeValue(
-        _$PersonSchema._$name$LastOrder,
-        _$v$LastOrder,
-        const DateTimeIsoDecoder(),
-      );
-    }
-    _$keyed.encodeList(
-      _$PersonSchema._$name$Orders,
-      _$instance.orders,
-      const OrderCodable(),
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
     );
   }
 }
@@ -409,38 +385,10 @@ final class OrderCodable implements KeyedCodable<Order> {
 
   @override
   void encode(Order _$instance, Encoder _$encoder) {
-    var _$count = 1;
-    final _$v$Count = _$instance.count;
-    if (_$v$Count != null) _$count++;
-    final _$v$ItemNumber = _$instance.itemNumber;
-    if (_$v$ItemNumber != null) _$count++;
-    final _$v$IsRushed = _$instance.isRushed;
-    if (_$v$IsRushed != null) _$count++;
-    final _$v$Item = _$instance.item;
-    if (_$v$Item != null) _$count++;
-    final _$v$PrepTimeMs = _$instance.prepTimeMs;
-    if (_$v$PrepTimeMs != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeInt(_$OrderSchema._$name$DateUs, _$instance.dateUs);
-    if (_$v$Count != null) {
-      _$keyed.encodeInt(_$OrderSchema._$name$Count, _$v$Count);
-    }
-    if (_$v$ItemNumber != null) {
-      _$keyed.encodeInt(_$OrderSchema._$name$ItemNumber, _$v$ItemNumber);
-    }
-    if (_$v$IsRushed != null) {
-      _$keyed.encodeBool(_$OrderSchema._$name$IsRushed, _$v$IsRushed);
-    }
-    if (_$v$Item != null) {
-      _$keyed.encodeValue(
-        _$OrderSchema._$name$Item,
-        _$v$Item,
-        const ItemCodable(),
-      );
-    }
-    if (_$v$PrepTimeMs != null) {
-      _$keyed.encodeInt(_$OrderSchema._$name$PrepTimeMs, _$v$PrepTimeMs);
-    }
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
+    );
   }
 }
 
@@ -541,22 +489,9 @@ final class ItemCodable implements KeyedCodable<Item> {
 
   @override
   void encode(Item _$instance, Encoder _$encoder) {
-    var _$count = 0;
-    final _$v$Count = _$instance.count;
-    if (_$v$Count != null) _$count++;
-    final _$v$ItemNumber = _$instance.itemNumber;
-    if (_$v$ItemNumber != null) _$count++;
-    final _$v$IsRushed = _$instance.isRushed;
-    if (_$v$IsRushed != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    if (_$v$Count != null) {
-      _$keyed.encodeInt(_$ItemSchema._$name$Count, _$v$Count);
-    }
-    if (_$v$ItemNumber != null) {
-      _$keyed.encodeInt(_$ItemSchema._$name$ItemNumber, _$v$ItemNumber);
-    }
-    if (_$v$IsRushed != null) {
-      _$keyed.encodeBool(_$ItemSchema._$name$IsRushed, _$v$IsRushed);
-    }
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
+    );
   }
 }

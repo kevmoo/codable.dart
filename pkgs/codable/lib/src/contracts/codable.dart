@@ -3,6 +3,7 @@ library;
 
 import 'decoder.dart';
 import 'encoder.dart';
+import 'std_codables.dart';
 
 /// Base contract for companion objects or codecs that deserialize a domain
 /// value of type [T] from a [Decoder].
@@ -117,14 +118,17 @@ extension EncodableListExtension<T> on Encodable<T> {
         .encodeList(elements, this);
   }
 
+  /// Returns an [Encodable] that encodes a `List<T>`.
+  Encodable<List<T>> get list => _ListEncodable<T>(this);
+
   /// Returns an [Encodable] that encodes an `Iterable<T>`.
-  Encodable<Iterable<T>> get list => _ListEncodable<T>(this);
+  Encodable<Iterable<T>> get iterable => _IterableEncodable<T>(this);
 }
 
 /// Extension methods for [Codable] list adapters.
 extension CodableListExtension<T> on Codable<T> {
   /// Returns a [Codable] that decodes and encodes a `List<T>`.
-  Codable<List<T>> get list => _ListCodable<T>(this);
+  Codable<List<T>> get list => ListCodable<T>(this);
 }
 
 /// Extension methods for adapting a [Decodable] to nullable `T?`.
@@ -142,7 +146,7 @@ extension EncodableNullableExtension<T> on Encodable<T> {
 /// Extension methods for adapting a [Codable] to nullable `T?`.
 extension CodableNullableExtension<T> on Codable<T> {
   /// Returns a [Codable] that decodes and encodes `T?`.
-  Codable<T?> get nullable => _NullableCodable<T>(this);
+  Codable<T?> get nullable => NullableCodable<T>(this);
 }
 
 final class _ListDecodable<T> implements Decodable<List<T>> {
@@ -154,33 +158,29 @@ final class _ListDecodable<T> implements Decodable<List<T>> {
   List<T> decode(Decoder decoder) => _element.decodeList(decoder);
 }
 
-final class _ListEncodable<T> implements Encodable<Iterable<T>> {
+final class _ListEncodable<T> implements Encodable<List<T>> {
   final Encodable<T> _element;
 
   const _ListEncodable(this._element);
-
-  @override
-  void encode(Iterable<T> value, Encoder encoder) =>
-      _element.encodeList(value, encoder);
-}
-
-final class _ListCodable<T> implements Codable<List<T>> {
-  final Codable<T> _element;
-
-  const _ListCodable(this._element);
-
-  @override
-  List<T> decode(Decoder decoder) => _element.decodeList(decoder);
 
   @override
   void encode(List<T> value, Encoder encoder) =>
       _element.encodeList(value, encoder);
 }
 
+final class _IterableEncodable<T> implements Encodable<Iterable<T>> {
+  final Encodable<T> _element;
+
+  const _IterableEncodable(this._element);
+
+  @override
+  void encode(Iterable<T> value, Encoder encoder) =>
+      _element.encodeList(value, encoder);
+}
+
 T? _decodeNullableWith<T>(Decoder decoder, Decodable<T> decodable) {
-  final sv = decoder.singleValue();
-  if (sv.isNull()) {
-    sv.readNull();
+  if (decoder.peekKind() == ValueKind.nullValue) {
+    decoder.singleValue().readNull();
     return null;
   }
   return decodable.decode(decoder);
@@ -207,19 +207,6 @@ final class _NullableEncodable<T> implements Encodable<T?> {
   final Encodable<T> _inner;
 
   const _NullableEncodable(this._inner);
-
-  @override
-  void encode(T? value, Encoder encoder) =>
-      _encodeNullableWith(value, encoder, _inner);
-}
-
-final class _NullableCodable<T> implements Codable<T?> {
-  final Codable<T> _inner;
-
-  const _NullableCodable(this._inner);
-
-  @override
-  T? decode(Decoder decoder) => _decodeNullableWith(decoder, _inner);
 
   @override
   void encode(T? value, Encoder encoder) =>

@@ -76,15 +76,9 @@ final class CoordinatePairCodable implements KeyedCodable<CoordinatePair> {
 
   @override
   void encode(CoordinatePair _$instance, Encoder _$encoder) {
-    var _$count = 0;
-    final _$v$Location = _$instance.location;
-    if (_$v$Location != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    if (_$v$Location != null) {
-      _$keyed.encodeDoubleList(
-        _$CoordinatePairSchema._$name$Location,
-        _$v$Location,
-      );
-    }
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
+    );
   }
 }
