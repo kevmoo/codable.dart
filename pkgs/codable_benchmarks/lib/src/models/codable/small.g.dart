@@ -27,7 +27,7 @@ extension type const _$SmallLocationSchema(int _value) {
   static const int _$key$Country = 3;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$SmallLocationSchema._$name$Latitude,
     _$SmallLocationSchema._$name$Longitude,
     _$SmallLocationSchema._$name$City,
@@ -68,6 +68,7 @@ extension type const _$SmallLocationSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for SmallLocation: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -94,25 +95,37 @@ final class SmallLocationCodable implements KeyedCodable<SmallLocation> {
       switch (_$keyed.selectKeyIndex(_$SmallLocationSchema._$keyOptions)) {
         case _$SmallLocationSchema._$key$Latitude:
           if ((_$seen0 & _$SmallLocationSchema._$bit$Latitude) != 0) {
-            throw const CodableException('Duplicate field "latitude"');
+            throw const CodableException(
+              'Duplicate field "latitude"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Latitude = _$keyed.readDouble();
           _$seen0 |= _$SmallLocationSchema._$bit$Latitude;
         case _$SmallLocationSchema._$key$Longitude:
           if ((_$seen0 & _$SmallLocationSchema._$bit$Longitude) != 0) {
-            throw const CodableException('Duplicate field "longitude"');
+            throw const CodableException(
+              'Duplicate field "longitude"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Longitude = _$keyed.readDouble();
           _$seen0 |= _$SmallLocationSchema._$bit$Longitude;
         case _$SmallLocationSchema._$key$City:
           if ((_$seen0 & _$SmallLocationSchema._$bit$City) != 0) {
-            throw const CodableException('Duplicate field "city"');
+            throw const CodableException(
+              'Duplicate field "city"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$City = _$keyed.readString();
           _$seen0 |= _$SmallLocationSchema._$bit$City;
         case _$SmallLocationSchema._$key$Country:
           if ((_$seen0 & _$SmallLocationSchema._$bit$Country) != 0) {
-            throw const CodableException('Duplicate field "country"');
+            throw const CodableException(
+              'Duplicate field "country"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Country = _$keyed.readString();
           _$seen0 |= _$SmallLocationSchema._$bit$Country;
@@ -173,7 +186,7 @@ extension type const _$SmallMetadataSchema(int _value) {
   static const int _$key$Location = 2;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$SmallMetadataSchema._$name$LoginCount,
     _$SmallMetadataSchema._$name$LastLogin,
     _$SmallMetadataSchema._$name$Location,
@@ -209,6 +222,7 @@ extension type const _$SmallMetadataSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for SmallMetadata: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -234,19 +248,28 @@ final class SmallMetadataCodable implements KeyedCodable<SmallMetadata> {
       switch (_$keyed.selectKeyIndex(_$SmallMetadataSchema._$keyOptions)) {
         case _$SmallMetadataSchema._$key$LoginCount:
           if ((_$seen0 & _$SmallMetadataSchema._$bit$LoginCount) != 0) {
-            throw const CodableException('Duplicate field "loginCount"');
+            throw const CodableException(
+              'Duplicate field "loginCount"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$LoginCount = _$keyed.readInt();
           _$seen0 |= _$SmallMetadataSchema._$bit$LoginCount;
         case _$SmallMetadataSchema._$key$LastLogin:
           if ((_$seen0 & _$SmallMetadataSchema._$bit$LastLogin) != 0) {
-            throw const CodableException('Duplicate field "lastLogin"');
+            throw const CodableException(
+              'Duplicate field "lastLogin"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$LastLogin = _$keyed.readString();
           _$seen0 |= _$SmallMetadataSchema._$bit$LastLogin;
         case _$SmallMetadataSchema._$key$Location:
           if ((_$seen0 & _$SmallMetadataSchema._$bit$Location) != 0) {
-            throw const CodableException('Duplicate field "location"');
+            throw const CodableException(
+              'Duplicate field "location"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Location = const SmallLocationCodable().decode(
             _$keyed.nestedDecoder(),
@@ -322,7 +345,7 @@ extension type const _$SmallDocumentSchema(int _value) {
   static const int _$key$Tags = 9;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$SmallDocumentSchema._$name$Id,
     _$SmallDocumentSchema._$name$Uuid,
     _$SmallDocumentSchema._$name$Name,
@@ -402,6 +425,7 @@ extension type const _$SmallDocumentSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for SmallDocument: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -434,55 +458,82 @@ final class SmallDocumentCodable implements KeyedCodable<SmallDocument> {
       switch (_$keyed.selectKeyIndex(_$SmallDocumentSchema._$keyOptions)) {
         case _$SmallDocumentSchema._$key$Id:
           if ((_$seen0 & _$SmallDocumentSchema._$bit$Id) != 0) {
-            throw const CodableException('Duplicate field "id"');
+            throw const CodableException(
+              'Duplicate field "id"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Id = _$keyed.readInt();
           _$seen0 |= _$SmallDocumentSchema._$bit$Id;
         case _$SmallDocumentSchema._$key$Uuid:
           if ((_$seen0 & _$SmallDocumentSchema._$bit$Uuid) != 0) {
-            throw const CodableException('Duplicate field "uuid"');
+            throw const CodableException(
+              'Duplicate field "uuid"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Uuid = _$keyed.readString();
           _$seen0 |= _$SmallDocumentSchema._$bit$Uuid;
         case _$SmallDocumentSchema._$key$Name:
           if ((_$seen0 & _$SmallDocumentSchema._$bit$Name) != 0) {
-            throw const CodableException('Duplicate field "name"');
+            throw const CodableException(
+              'Duplicate field "name"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Name = _$keyed.readString();
           _$seen0 |= _$SmallDocumentSchema._$bit$Name;
         case _$SmallDocumentSchema._$key$Email:
           if ((_$seen0 & _$SmallDocumentSchema._$bit$Email) != 0) {
-            throw const CodableException('Duplicate field "email"');
+            throw const CodableException(
+              'Duplicate field "email"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Email = _$keyed.readString();
           _$seen0 |= _$SmallDocumentSchema._$bit$Email;
         case _$SmallDocumentSchema._$key$IsActive:
           if ((_$seen0 & _$SmallDocumentSchema._$bit$IsActive) != 0) {
-            throw const CodableException('Duplicate field "isActive"');
+            throw const CodableException(
+              'Duplicate field "isActive"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$IsActive = _$keyed.readBool();
           _$seen0 |= _$SmallDocumentSchema._$bit$IsActive;
         case _$SmallDocumentSchema._$key$Balance:
           if ((_$seen0 & _$SmallDocumentSchema._$bit$Balance) != 0) {
-            throw const CodableException('Duplicate field "balance"');
+            throw const CodableException(
+              'Duplicate field "balance"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Balance = _$keyed.readDouble();
           _$seen0 |= _$SmallDocumentSchema._$bit$Balance;
         case _$SmallDocumentSchema._$key$Age:
           if ((_$seen0 & _$SmallDocumentSchema._$bit$Age) != 0) {
-            throw const CodableException('Duplicate field "age"');
+            throw const CodableException(
+              'Duplicate field "age"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Age = _$keyed.readInt();
           _$seen0 |= _$SmallDocumentSchema._$bit$Age;
         case _$SmallDocumentSchema._$key$Roles:
           if ((_$seen0 & _$SmallDocumentSchema._$bit$Roles) != 0) {
-            throw const CodableException('Duplicate field "roles"');
+            throw const CodableException(
+              'Duplicate field "roles"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Roles = _$keyed.decodeStringList();
           _$seen0 |= _$SmallDocumentSchema._$bit$Roles;
         case _$SmallDocumentSchema._$key$Metadata:
           if ((_$seen0 & _$SmallDocumentSchema._$bit$Metadata) != 0) {
-            throw const CodableException('Duplicate field "metadata"');
+            throw const CodableException(
+              'Duplicate field "metadata"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Metadata = const SmallMetadataCodable().decode(
             _$keyed.nestedDecoder(),
@@ -490,7 +541,10 @@ final class SmallDocumentCodable implements KeyedCodable<SmallDocument> {
           _$seen0 |= _$SmallDocumentSchema._$bit$Metadata;
         case _$SmallDocumentSchema._$key$Tags:
           if ((_$seen0 & _$SmallDocumentSchema._$bit$Tags) != 0) {
-            throw const CodableException('Duplicate field "tags"');
+            throw const CodableException(
+              'Duplicate field "tags"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Tags = _$keyed.decodeStringList();
           _$seen0 |= _$SmallDocumentSchema._$bit$Tags;

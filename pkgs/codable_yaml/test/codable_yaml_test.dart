@@ -18,7 +18,7 @@ part 'codable_yaml_test.g.dart';
 
 enum LogLevel { debug, info, warn, error }
 
-@Codable()
+@codable
 final class GridCoord {
   final int row;
   final int col;
@@ -33,7 +33,7 @@ final class GridCoord {
   int get hashCode => Object.hash(row, col);
 }
 
-@Codable(fieldRename: FieldRename.snake)
+@GenerateCodable(fieldRename: FieldRename.snake)
 final class ServiceSpec {
   final String serviceName;
   final LogLevel logLevel;
@@ -53,7 +53,7 @@ final class ServiceSpec {
     this.maxRetries = 3,
     this.sampleRate,
     this.tlsCertDer,
-    @CodableTuple(2) this.bounds,
+    this.bounds,
     this.tags = const [],
     this.featureQuotas = const {},
     this.httpCodes = const {},
@@ -71,7 +71,7 @@ void main() {
 }
 
 void _registerModelRoundtripTests() {
-  group('@Codable YAML roundtrips', () {
+  group('@codable YAML roundtrips', () {
     test('roundtrips ServiceSpec in both block and flow styles', () {
       final cert = Uint8List.fromList([0x30, 0x82, 0x01, 0x0a]);
       final spec = ServiceSpec(
@@ -149,7 +149,7 @@ http_codes:
 
 void _registerAnchorAndDuplicateTests() {
   group('YAML anchors, aliases, and duplicate-key rejection', () {
-    test('resolves anchors and aliases across nested @Codable models', () {
+    test('resolves anchors and aliases across nested @codable models', () {
       const yamlWithAnchors = '''
 service: gateway
 primary: &shared
@@ -384,7 +384,6 @@ bytes: AQID
           userInfo: const {'env': 'test'},
         );
         check(decoder.isHumanReadable).isTrue;
-        check(decoder.payload).isNull;
         check(decoder.userInfo['env']).equals('test');
         check(decoder.peekKind()).equals(ValueKind.map);
 
@@ -405,7 +404,7 @@ bytes: AQID
       });
 
       test(
-        'enforces MapEncoder key/value ordering and KeyedDecoder peekKey',
+        'enforces MapEncoder key/value ordering and KeyedDecoder navigation',
         () {
           final encoder = YamlCodableEncoder();
           check(encoder.isHumanReadable).isTrue;
@@ -421,7 +420,6 @@ bytes: AQID
           check(keyed.moveNextKey()).isTrue;
           check(keyed.peekKind()).equals(ValueKind.number);
           check(keyed.isNextNull()).isFalse;
-          check(keyed.peekKey()).equals('first');
           check(keyed.nextKey()).equals('first');
           check(keyed.readInt()).equals(1);
           keyed.skipValue();

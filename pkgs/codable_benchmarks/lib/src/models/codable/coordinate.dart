@@ -6,8 +6,8 @@ import 'package:codable/codable.dart';
 
 part 'coordinate.g.dart';
 
-/// Generated Coordinate benchmark model with @Codable and key aliasing.
-@Codable()
+/// Generated Coordinate benchmark model with @codable and key aliasing.
+@codable
 class Coordinate {
   @CodableKey(aliases: ['lat'])
   final double latitude;

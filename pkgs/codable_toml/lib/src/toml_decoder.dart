@@ -10,38 +10,35 @@ import 'package:codable/codable_driver.dart';
 import 'toml_parser.dart';
 import 'toml_types.dart';
 
-List<Object> _resolveTomlErrorPath(_TomlTrace trace, List<Object> errorPath) {
-  if (errorPath.isEmpty) {
-    return List<Object>.unmodifiable(trace.path);
-  }
-  return List<Object>.unmodifiable(<Object>[
-    ...trace.containerPath,
-    ...errorPath,
-  ]);
-}
-
-TomlCodableException _enrichTomlException(
-  TomlCodableException e,
+TomlCodableException _attachTomlLocation(
+  CodableException enriched,
+  CodableException original,
   _TomlTrace trace,
 ) {
-  if (identical(e, trace.attributedError)) return e;
-  final mergedPath = _resolveTomlErrorPath(trace, e.path);
-  if (e.line != null &&
-      e.column != null &&
-      mergedPath.length == e.path.length) {
-    return e;
+  if (enriched is TomlCodableException) {
+    if (enriched.line != null && enriched.column != null) {
+      return enriched;
+    }
+    final (line, column) = computeTomlLineColumn(trace.source, trace.offset);
+    return TomlCodableException(
+      enriched.message,
+      line: enriched.line ?? line,
+      column: enriched.column ?? column,
+      kind: enriched.kind,
+      path: List<Object>.unmodifiable(enriched.path),
+      actualValue: enriched.actualValue,
+      underlyingError: enriched.underlyingError,
+    );
   }
-  final (traceLine, traceCol) = computeTomlLineColumn(
-    trace.source,
-    trace.offset,
-  );
+  final (line, column) = computeTomlLineColumn(trace.source, trace.offset);
   return TomlCodableException(
-    e.message,
-    line: e.line ?? traceLine,
-    column: e.column ?? traceCol,
-    path: mergedPath,
-    actualValue: e.actualValue,
-    underlyingError: e.underlyingError,
+    enriched.message,
+    line: line,
+    column: column,
+    kind: enriched.kind,
+    path: List<Object>.unmodifiable(enriched.path),
+    actualValue: enriched.actualValue,
+    underlyingError: enriched.underlyingError ?? original,
   );
 }
 
@@ -101,6 +98,7 @@ final class _TomlTrace {
     String message, {
     int? atOffset,
     List<Object>? atPath,
+    CodableErrorKind kind = CodableErrorKind.other,
     Object? actualValue,
     Object? underlyingError,
   }) {
@@ -109,6 +107,7 @@ final class _TomlTrace {
       message,
       line: line,
       column: column,
+      kind: kind,
       path: List<Object>.unmodifiable(atPath ?? path),
       actualValue: actualValue,
       underlyingError: underlyingError,
@@ -120,7 +119,10 @@ final class _TomlTrace {
 
 void _checkDecoderDepth(int depth, _TomlTrace trace) {
   if (depth >= maxTomlDepth) {
-    trace.fail('TOML decoder nesting depth exceeds limit of $maxTomlDepth');
+    trace.fail(
+      'TOML decoder nesting depth exceeds limit of $maxTomlDepth',
+      kind: CodableErrorKind.formatError,
+    );
   }
 }
 
@@ -129,6 +131,7 @@ int _readTomlInt(TomlNode node, _TomlTrace trace) {
   trace.fail(
     'Expected int, got TOML ${_describeTomlNode(node)}',
     atOffset: node.offset,
+    kind: CodableErrorKind.typeMismatch,
     actualValue: _tomlNodeActualValue(node),
   );
 }
@@ -139,6 +142,7 @@ double _readTomlDouble(TomlNode node, _TomlTrace trace) {
   trace.fail(
     'Expected double, got TOML ${_describeTomlNode(node)}',
     atOffset: node.offset,
+    kind: CodableErrorKind.typeMismatch,
     actualValue: _tomlNodeActualValue(node),
   );
 }
@@ -149,6 +153,7 @@ num _readTomlNum(TomlNode node, _TomlTrace trace) {
   trace.fail(
     'Expected num, got TOML ${_describeTomlNode(node)}',
     atOffset: node.offset,
+    kind: CodableErrorKind.typeMismatch,
     actualValue: _tomlNodeActualValue(node),
   );
 }
@@ -159,6 +164,7 @@ String _readTomlString(TomlNode node, _TomlTrace trace) {
   trace.fail(
     'Expected String, got TOML ${_describeTomlNode(node)}',
     atOffset: node.offset,
+    kind: CodableErrorKind.typeMismatch,
     actualValue: _tomlNodeActualValue(node),
   );
 }
@@ -168,6 +174,7 @@ bool _readTomlBool(TomlNode node, _TomlTrace trace) {
   trace.fail(
     'Expected bool, got TOML ${_describeTomlNode(node)}',
     atOffset: node.offset,
+    kind: CodableErrorKind.typeMismatch,
     actualValue: _tomlNodeActualValue(node),
   );
 }
@@ -185,6 +192,7 @@ Uint8List _readTomlBytes(
         'Invalid base64 string for bytes: ${e.message}',
         atOffset: node.offset,
         atPath: nodePath,
+        kind: CodableErrorKind.invalidValue,
         actualValue: node.value,
         underlyingError: e,
       );
@@ -200,6 +208,9 @@ Uint8List _readTomlBytes(
           'Expected byte integer in range 0..255, got TOML ${_describeTomlNode(elem)}',
           atOffset: elem.offset,
           atPath: <Object>[...nodePath, i],
+          kind: elem is TomlInt
+              ? CodableErrorKind.invalidValue
+              : CodableErrorKind.typeMismatch,
           actualValue: _tomlNodeActualValue(elem),
         );
       }
@@ -211,6 +222,7 @@ Uint8List _readTomlBytes(
     'Expected base64 string or byte list, got TOML ${_describeTomlNode(node)}',
     atOffset: node.offset,
     atPath: nodePath,
+    kind: CodableErrorKind.typeMismatch,
     actualValue: _tomlNodeActualValue(node),
   );
 }
@@ -221,13 +233,16 @@ String _decodeUtf8Toml(Uint8List utf8Bytes) {
   } on FormatException catch (e) {
     throw TomlCodableException(
       'Invalid UTF-8 in TOML input: ${e.message}',
+      kind: CodableErrorKind.formatError,
       underlyingError: e,
     );
   }
 }
 
 /// Zero-dependency TOML v1.0 [Decoder] (`isHumanReadable => true`).
-final class TomlCodableDecoder implements Decoder, TomlNativeDateTimeSource {
+final class TomlCodableDecoder
+    with BaseDecoderMixin
+    implements Decoder, TomlNativeDateTimeSource {
   final TomlNode _node;
   final List<Object> _path;
   final _TomlTrace _trace;
@@ -297,31 +312,25 @@ final class TomlCodableDecoder implements Decoder, TomlNativeDateTimeSource {
   static T _runDecode<T>(TomlCodableDecoder decoder, Decodable<T> decodable) {
     try {
       return decodable.decode(decoder);
-    } on TomlCodableException catch (e) {
-      final enriched = _enrichTomlException(e, decoder._trace);
-      if (identical(enriched, e)) rethrow;
-      throw enriched;
     } on CodableException catch (e) {
+      final trace = decoder._trace;
+      final enriched = enrichCodableException(
+        e,
+        alreadyAttributed: trace.attributedError,
+        containerPath: () => trace.containerPath,
+        leafPath: () => trace.path,
+      );
+      final located = _attachTomlLocation(enriched, e, trace);
+      if (identical(located, e)) rethrow;
+      throw located;
+    } on FormatException catch (e) {
       decoder._trace.fail(
         e.message,
-        atPath: _resolveTomlErrorPath(decoder._trace, e.path),
-        actualValue: e.actualValue,
-        underlyingError: e.underlyingError ?? e,
+        kind: CodableErrorKind.formatError,
+        underlyingError: e,
       );
-    } on FormatException catch (e) {
-      decoder._trace.fail(e.message, underlyingError: e);
     }
   }
-
-  @override
-  bool get isHumanReadable => true;
-
-  @override
-  Uint8List? get payload => null;
-
-  @override
-  Float64List? decodeUniformDoubleList(List<List<String>> propertyAliases) =>
-      null;
 
   @override
   ValueKind peekKind() {
@@ -343,6 +352,7 @@ final class TomlCodableDecoder implements Decoder, TomlNativeDateTimeSource {
     _trace.fail(
       'Expected TOML table for $containerName(), got ${_describeTomlNode(node)}',
       atOffset: node.offset,
+      kind: CodableErrorKind.typeMismatch,
       actualValue: _tomlNodeActualValue(node),
     );
   }
@@ -376,6 +386,7 @@ final class TomlCodableDecoder implements Decoder, TomlNativeDateTimeSource {
       _trace.fail(
         'Expected TOML array for unkeyed(), got ${_describeTomlNode(node)}',
         atOffset: node.offset,
+        kind: CodableErrorKind.typeMismatch,
         actualValue: _tomlNodeActualValue(node),
       );
     }
@@ -412,6 +423,7 @@ mixin _TomlSequentialValueMixin {
     _trace.fail(
       'TOML v1.0 has no null values; got ${_describeTomlNode(node)}',
       atOffset: node.offset,
+      kind: CodableErrorKind.typeMismatch,
       actualValue: _tomlNodeActualValue(node),
     );
   }
@@ -494,21 +506,11 @@ final class _TomlKeyedDecoder
 
   @override
   String nextKey() {
-    if (!moveNextKey()) {
-      _trace.fail('No more keys in TOML table', atOffset: _table.offset);
+    if (_phase != 1) {
+      _trace.fail('No active key in TOML table', atOffset: _table.offset);
     }
     _phase = 2;
     return _activeEntry!.key;
-  }
-
-  @override
-  String? peekKey() => moveNextKey() ? _activeEntry!.key : null;
-
-  @override
-  int selectKeyIndex(KeyOptions options) {
-    if (!moveNextKey()) return -1;
-    _phase = 2;
-    return options.indexOf(_activeEntry!.key);
   }
 
   @override
@@ -577,6 +579,7 @@ final class _TomlMappedDecoder
       'Missing required key: "$key"',
       atOffset: _table.offset,
       atPath: <Object>[..._parentPath, key],
+      kind: CodableErrorKind.missingKey,
     );
   }
 
@@ -658,6 +661,7 @@ final class _TomlMapDecoder implements MapDecoder {
       e.message,
       line: line,
       column: column,
+      kind: e.kind,
       path: List<Object>.unmodifiable(_trace.path),
       actualValue: e.actualValue,
       underlyingError: e.underlyingError,
@@ -848,6 +852,7 @@ final class TomlDateTimeCodable implements Codable<TomlDateTime> {
           : null;
       throw TomlCodableException(
         'Expected native TOML date-time literal, got ${sv.peekKind()}',
+        kind: CodableErrorKind.typeMismatch,
         actualValue: actual,
       );
     }

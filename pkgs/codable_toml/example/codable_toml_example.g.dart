@@ -23,7 +23,7 @@ extension type const _$DatabaseConfigSchema(int _value) {
   static const int _$key$Port = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$DatabaseConfigSchema._$name$Host,
     _$DatabaseConfigSchema._$name$Port,
   ]);
@@ -49,6 +49,7 @@ extension type const _$DatabaseConfigSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for DatabaseConfig: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -73,7 +74,10 @@ final class DatabaseConfigCodable implements KeyedCodable<DatabaseConfig> {
       switch (_$keyed.selectKeyIndex(_$DatabaseConfigSchema._$keyOptions)) {
         case _$DatabaseConfigSchema._$key$Host:
           if ((_$seen0 & _$DatabaseConfigSchema._$bit$Host) != 0) {
-            throw const CodableException('Duplicate field "host"');
+            throw const CodableException(
+              'Duplicate field "host"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Host = _$keyed.readString();
           _$seen0 |= _$DatabaseConfigSchema._$bit$Host;
@@ -118,7 +122,7 @@ extension type const _$EndpointRuleSchema(int _value) {
   static const int _$key$RateLimit = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$EndpointRuleSchema._$name$Path,
     _$EndpointRuleSchema._$name$RateLimit,
   ]);
@@ -148,6 +152,7 @@ extension type const _$EndpointRuleSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for EndpointRule: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -170,13 +175,19 @@ final class EndpointRuleCodable implements KeyedCodable<EndpointRule> {
       switch (_$keyed.selectKeyIndex(_$EndpointRuleSchema._$keyOptions)) {
         case _$EndpointRuleSchema._$key$Path:
           if ((_$seen0 & _$EndpointRuleSchema._$bit$Path) != 0) {
-            throw const CodableException('Duplicate field "path"');
+            throw const CodableException(
+              'Duplicate field "path"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Path = _$keyed.readString();
           _$seen0 |= _$EndpointRuleSchema._$bit$Path;
         case _$EndpointRuleSchema._$key$RateLimit:
           if ((_$seen0 & _$EndpointRuleSchema._$bit$RateLimit) != 0) {
-            throw const CodableException('Duplicate field "rateLimit"');
+            throw const CodableException(
+              'Duplicate field "rateLimit"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$RateLimit = _$keyed.readInt();
           _$seen0 |= _$EndpointRuleSchema._$bit$RateLimit;
@@ -228,7 +239,7 @@ extension type const _$ServiceManifestSchema(int _value) {
   static const int _$key$StatusLabels = 4;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$ServiceManifestSchema._$name$Database,
     _$ServiceManifestSchema._$name$Endpoints,
     _$ServiceManifestSchema._$name$Service,
@@ -266,6 +277,7 @@ extension type const _$ServiceManifestSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for ServiceManifest: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -293,7 +305,10 @@ final class ServiceManifestCodable implements KeyedCodable<ServiceManifest> {
       switch (_$keyed.selectKeyIndex(_$ServiceManifestSchema._$keyOptions)) {
         case _$ServiceManifestSchema._$key$Database:
           if ((_$seen0 & _$ServiceManifestSchema._$bit$Database) != 0) {
-            throw const CodableException('Duplicate field "database"');
+            throw const CodableException(
+              'Duplicate field "database"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Database = const DatabaseConfigCodable().decode(
             _$keyed.nestedDecoder(),
@@ -305,13 +320,19 @@ final class ServiceManifestCodable implements KeyedCodable<ServiceManifest> {
           );
         case _$ServiceManifestSchema._$key$Service:
           if ((_$seen0 & _$ServiceManifestSchema._$bit$Service) != 0) {
-            throw const CodableException('Duplicate field "service"');
+            throw const CodableException(
+              'Duplicate field "service"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Service = _$keyed.readString();
           _$seen0 |= _$ServiceManifestSchema._$bit$Service;
         case _$ServiceManifestSchema._$key$DeployedAt:
           if ((_$seen0 & _$ServiceManifestSchema._$bit$DeployedAt) != 0) {
-            throw const CodableException('Duplicate field "deployedAt"');
+            throw const CodableException(
+              'Duplicate field "deployedAt"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$DeployedAt = _$keyed.decodeValue(const TomlDateTimeCodec());
           _$seen0 |= _$ServiceManifestSchema._$bit$DeployedAt;

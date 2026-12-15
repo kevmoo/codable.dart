@@ -1,6 +1,6 @@
 Zero-dependency single-pass MessagePack serialization driver for
-`package:codable`, streaming directly between `Uint8List` buffers and
-`@Codable()` companions without intermediate `Map` or AST allocations.
+`package:codable`, streaming directly between `Uint8List` buffers and `@codable`
+companions without intermediate `Map` or AST allocations.
 
 `package:codable_msgpack` depends exclusively on `package:codable` and the Dart
 SDK (`dart:convert` and `dart:typed_data`), compiling cleanly across the Dart
@@ -24,7 +24,7 @@ VM, AOT, `dart2wasm`, and `dart2js`.
   64-bit bitwise shifts, enforcing JavaScript's 53-bit safe integer bounds on
   `dart2js`.
 - **Typed & composite `Map<K, V>` keys (`MapDecoder` / `MapEncoder`)**:
-  Preserves native integer, boolean, enum, tuple, and nested `@Codable()` struct
+  Preserves native integer, boolean, enum, tuple, and nested `@codable` struct
   keys in MessagePack maps without stringifying keys, while `Map<String, V>`
   stays on the zero-closure `KeyedDecoder` / `KeyedEncoder` fast path.
 - **Binary format adaptation (`isHumanReadable == false`)**: Both
@@ -48,7 +48,7 @@ import 'package:codable_msgpack/codable_msgpack.dart';
 
 part 'packet.g.dart';
 
-@Codable()
+@codable
 final class TelemetryPacket {
   final int sequence;
   final Uint8List payload;

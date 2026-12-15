@@ -1,10 +1,10 @@
 `SourceSpan`-preserving YAML serialization driver for `package:codable`,
 combining `checked_yaml`-grade line and column diagnostics with format-agnostic
-`@Codable()` models and YAML emission.
+`@codable` models and YAML emission.
 
 `package:codable_yaml` bridges `package:yaml`'s AST directly into
 `package:codable` `Decoder` and `Encoder` cursors without converting nodes into
-intermediate untyped `Map<String, dynamic>` copies. The same `@Codable()`
+intermediate untyped `Map<String, dynamic>` copies. The same `@codable`
 companions used for JSON or CBOR work unchanged over YAML documents.
 
 ## Decoding with `YamlCodableDecoder`
@@ -54,7 +54,7 @@ import 'package:codable_yaml/codable_yaml.dart';
 
 part 'service_config.g.dart';
 
-@Codable()
+@codable
 final class ServiceConfig {
   final String name;
   final int port;

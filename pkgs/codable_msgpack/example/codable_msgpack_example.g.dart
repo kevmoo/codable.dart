@@ -23,7 +23,7 @@ extension type const _$TelemetryCoordinateSchema(int _value) {
   static const int _$key$Slot = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$TelemetryCoordinateSchema._$name$Rack,
     _$TelemetryCoordinateSchema._$name$Slot,
   ]);
@@ -53,6 +53,7 @@ extension type const _$TelemetryCoordinateSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for TelemetryCoordinate: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -80,13 +81,19 @@ final class TelemetryCoordinateCodable
       )) {
         case _$TelemetryCoordinateSchema._$key$Rack:
           if ((_$seen0 & _$TelemetryCoordinateSchema._$bit$Rack) != 0) {
-            throw const CodableException('Duplicate field "rack"');
+            throw const CodableException(
+              'Duplicate field "rack"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Rack = _$keyed.readInt();
           _$seen0 |= _$TelemetryCoordinateSchema._$bit$Rack;
         case _$TelemetryCoordinateSchema._$key$Slot:
           if ((_$seen0 & _$TelemetryCoordinateSchema._$bit$Slot) != 0) {
-            throw const CodableException('Duplicate field "slot"');
+            throw const CodableException(
+              'Duplicate field "slot"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Slot = _$keyed.readInt();
           _$seen0 |= _$TelemetryCoordinateSchema._$bit$Slot;
@@ -133,7 +140,7 @@ extension type const _$TelemetryBatchSchema(int _value) {
   static const int _$key$CalibrationOffsets = 3;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$TelemetryBatchSchema._$name$BatchId,
     _$TelemetryBatchSchema._$name$RawSample,
     _$TelemetryBatchSchema._$name$Readings,
@@ -169,6 +176,7 @@ extension type const _$TelemetryBatchSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for TelemetryBatch: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -195,19 +203,28 @@ final class TelemetryBatchCodable implements KeyedCodable<TelemetryBatch> {
       switch (_$keyed.selectKeyIndex(_$TelemetryBatchSchema._$keyOptions)) {
         case _$TelemetryBatchSchema._$key$BatchId:
           if ((_$seen0 & _$TelemetryBatchSchema._$bit$BatchId) != 0) {
-            throw const CodableException('Duplicate field "batchId"');
+            throw const CodableException(
+              'Duplicate field "batchId"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$BatchId = _$keyed.readInt();
           _$seen0 |= _$TelemetryBatchSchema._$bit$BatchId;
         case _$TelemetryBatchSchema._$key$RawSample:
           if ((_$seen0 & _$TelemetryBatchSchema._$bit$RawSample) != 0) {
-            throw const CodableException('Duplicate field "rawSample"');
+            throw const CodableException(
+              'Duplicate field "rawSample"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$RawSample = _$keyed.readBytes();
           _$seen0 |= _$TelemetryBatchSchema._$bit$RawSample;
         case _$TelemetryBatchSchema._$key$Readings:
           if ((_$seen0 & _$TelemetryBatchSchema._$bit$Readings) != 0) {
-            throw const CodableException('Duplicate field "readings"');
+            throw const CodableException(
+              'Duplicate field "readings"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Readings = _$keyed.decodeFloat64List();
           _$seen0 |= _$TelemetryBatchSchema._$bit$Readings;

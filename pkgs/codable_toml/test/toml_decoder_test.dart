@@ -6,7 +6,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:checks/checks.dart';
-import 'package:codable/codable.dart';
+import 'package:codable/codable_driver.dart';
 import 'package:codable/codable_json.dart';
 import 'package:codable_toml/codable_toml.dart';
 import 'package:test/test.dart';
@@ -73,7 +73,7 @@ final class _ShapeSuperDecodable extends SuperDecodable<_Shape> {
       };
 }
 
-final KeyOptions _circleKeys = KeyOptions.of(const <String>[
+final KeyOptions _circleKeys = KeyOptions(const <String>[
   'kind',
   'radius',
   'label',
@@ -96,7 +96,7 @@ _Shape _decodeCircle(Decoder decoder) {
   return _Circle(radius: radius!, label: label);
 }
 
-final KeyOptions _boxKeys = KeyOptions.of(const <String>[
+final KeyOptions _boxKeys = KeyOptions(const <String>[
   'kind',
   'width',
   'height',
@@ -731,30 +731,32 @@ void _registerDecoderContainerAndPolymorphicTests() {
         userInfo: const <Object, Object?>{'env': 'test'},
       );
       check(dec.isHumanReadable).isTrue;
-      check(dec.payload).isNull;
-      check(dec.decodeUniformDoubleList(const <List<String>>[])).isNull;
       check(dec.userInfo['env']).equals('test');
       check(dec.peekKind()).equals(ValueKind.map);
 
-      final opts = KeyOptions.of(const <String>[
+      final opts = KeyOptions(const <String>[
         'alpha',
         'beta',
         'gamma',
         'flags',
         'words',
       ]);
-      final enumOpts = KeyOptions.of(const <String>['zero', 'one', 'two']);
+      final enumOpts = KeyOptions(const <String>['zero', 'one', 'two']);
       final keyed = dec.keyed(options: opts);
-      check(keyed.peekKey()).equals('alpha');
-      check(keyed.readStringSpan).throws<UnsupportedError>();
+      check(() => keyed.selectKeyIndex(opts)).throws<TomlCodableException>();
+      check(keyed.moveNextKey()).isTrue;
       check(keyed.selectKeyIndex(opts)).equals(0);
       check(keyed.selectStringIndex(enumOpts)).equals(1);
+      check(keyed.moveNextKey()).isTrue;
       check(keyed.selectKeyIndex(opts)).equals(1);
       check(keyed.decodeIntList()).deepEquals(<int>[1, 2, 3]);
+      check(keyed.moveNextKey()).isTrue;
       check(keyed.selectKeyIndex(opts)).equals(2);
       check(keyed.decodeFloat64List()).deepEquals(<double>[1.5, 2.5]);
+      check(keyed.moveNextKey()).isTrue;
       check(keyed.selectKeyIndex(opts)).equals(3);
       check(keyed.decodeBoolList()).deepEquals(<bool>[true, false]);
+      check(keyed.moveNextKey()).isTrue;
       check(keyed.selectKeyIndex(opts)).equals(4);
       check(keyed.decodeStringList()).deepEquals(<String>['a', 'b']);
       check(keyed.moveNextKey()).isFalse;
@@ -770,7 +772,7 @@ void _registerDecoderContainerAndPolymorphicTests() {
       check(peekDec.readInt()).equals(1);
       check(peekDec.moveNextKey()).isTrue;
       check(peekDec.peekKind()).equals(ValueKind.string);
-      check(peekDec.selectKeyIndex(KeyOptions.of(const ['a', 'b']))).equals(1);
+      check(peekDec.selectKeyIndex(KeyOptions(const ['a', 'b']))).equals(1);
       check(peekDec.readString()).equals('two');
     });
 
@@ -970,8 +972,8 @@ list_of_bytes = ["AAEC", [10, 20]]
     });
 
     test('does not poison KeyOptions.compiled<Map<String, int>> cache', () {
-      final opts = KeyOptions.of(const <String>['alpha', 'beta']);
-      final enumOpts = KeyOptions.of(const <String>['one', 'two']);
+      final opts = KeyOptions(const <String>['alpha', 'beta']);
+      final enumOpts = KeyOptions(const <String>['one', 'two']);
       final dec = TomlCodableDecoder.fromString('alpha = "two"\n')
           .keyed(options: opts);
       check(dec.moveNextKey()).isTrue;
@@ -1144,6 +1146,62 @@ ports = [80, "bad_port", 443]
         for (final sample in tomlFuzzSmokeCorpus()) {
           fuzzTarget(sample);
         }
+      });
+
+      test('enrichCodableException preserves TomlCodableException line, column, and kind', () {
+        const cause = FormatException('bad port');
+        const original = TomlCodableException(
+          'Invalid port',
+          line: 7,
+          column: 12,
+          kind: CodableErrorKind.invalidValue,
+          actualValue: 'nope',
+          underlyingError: cause,
+        );
+
+        final enriched = enrichCodableException(
+          original,
+          alreadyAttributed: null,
+          containerPath: () => const ['server'],
+          leafPath: () => const ['server', 'port'],
+        );
+        check(enriched).isA<TomlCodableException>().which(
+          .it()
+            ..has('message', (e) => e.message).equals('Invalid port')
+            ..has('line', (e) => e.line).equals(7)
+            ..has('column', (e) => e.column).equals(12)
+            ..has('kind', (e) => e.kind).equals(CodableErrorKind.invalidValue)
+            ..has(
+              'path',
+              (e) => e.path,
+            ).deepEquals(const <Object>['server', 'port'])
+            ..has('actualValue', (e) => e.actualValue).equals('nope')
+            ..has('underlyingError', (e) => e.underlyingError).equals(cause),
+        );
+
+        final relative = const TomlCodableException(
+          'Nested type mismatch',
+          line: 3,
+          column: 9,
+          kind: CodableErrorKind.typeMismatch,
+          path: ['port'],
+        );
+        final prefixed = enrichCodableException(
+          relative,
+          alreadyAttributed: null,
+          containerPath: () => const ['server'],
+          leafPath: () => const ['server', 'other'],
+        );
+        check(prefixed).isA<TomlCodableException>().which(
+          .it()
+            ..has('line', (e) => e.line).equals(3)
+            ..has('column', (e) => e.column).equals(9)
+            ..has('kind', (e) => e.kind).equals(CodableErrorKind.typeMismatch)
+            ..has(
+              'path',
+              (e) => e.path,
+            ).deepEquals(const <Object>['server', 'port']),
+        );
       });
     },
   );

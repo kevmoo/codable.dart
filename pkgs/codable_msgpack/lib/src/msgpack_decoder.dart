@@ -46,7 +46,7 @@ Object _decodeLazyMsgPackScalarOrFallback(
 }
 
 /// Single-pass MessagePack [Decoder] (`isHumanReadable => false`).
-final class MsgPackCodableDecoder implements Decoder {
+final class MsgPackCodableDecoder with BaseDecoderMixin implements Decoder {
   final MsgPackReader _reader;
   final int _depth;
   final MsgPackPathState _pathState;
@@ -139,9 +139,6 @@ final class MsgPackCodableDecoder implements Decoder {
   bool get isHumanReadable => false;
 
   @override
-  Uint8List? get payload => _reader.bytes;
-
-  @override
   ValueKind peekKind() {
     if (_bufferedMapOffset != null) return ValueKind.map;
     _activateThisDecoderContext();
@@ -232,10 +229,6 @@ final class MsgPackCodableDecoder implements Decoder {
     _activateThisDecoderContext();
     return _MsgPackSingleValueDecoder(this);
   }
-
-  @override
-  Float64List? decodeUniformDoubleList(List<List<String>> propertyAliases) =>
-      null;
 }
 
 mixin _MsgPackValueReaderMixin {
@@ -280,13 +273,6 @@ mixin _MsgPackValueReaderMixin {
     final v = _reader.readString();
     _completeValueRead();
     return v;
-  }
-
-  (int start, int end) readStringSpan() {
-    _prepareValueRead();
-    final span = _reader.readTextStringSpan();
-    _completeValueRead();
-    return span;
   }
 
   bool readBool() {
@@ -416,20 +402,12 @@ final class _MsgPackKeyedDecoder extends MsgPackPathNode
   }
 
   @override
-  String? peekKey() {
-    if (!moveNextKey()) return null;
-    final saved = _reader.offset;
-    if (!isMsgPackStringTag(_reader.peekByte())) return null;
-    try {
-      return _reader.readString();
-    } finally {
-      _reader.offset = saved;
-    }
-  }
-
-  @override
   int selectKeyIndex(KeyOptions options) {
-    if (!moveNextKey()) return -1;
+    if (_phase != 1) {
+      _hasKey = false;
+      _pathState.activeNode = this;
+      _reader.fail('No active key in MessagePack map');
+    }
     if (!isMsgPackStringTag(_reader.peekByte())) {
       _hasKey = false;
       _reader.skipItem(_childDepth);

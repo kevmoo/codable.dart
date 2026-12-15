@@ -73,7 +73,7 @@ bool _matchesAt(Uint8List haystack, int offset, List<int> needle) {
 // 1. All-Null, Partial-Null, All-Present, and >= 16 Fields (`map16` Boundary)
 // =============================================================================
 
-@Codable()
+@codable
 final class AllOptionalPatch {
   final int? alpha;
   final String? beta;
@@ -82,7 +82,7 @@ final class AllOptionalPatch {
   const AllOptionalPatch({this.alpha, this.beta, this.gamma});
 }
 
-@Codable()
+@codable
 final class WideNullableRecord {
   final int f01;
   final String f02;
@@ -135,7 +135,7 @@ final class WideNullableRecord {
 
 enum RouteMethod { get, post, put, delete }
 
-@Codable()
+@codable
 final class NestedMeta {
   final String region;
   final int revision;
@@ -154,7 +154,7 @@ final class NestedMeta {
   int get hashCode => Object.hash(region, revision, note);
 }
 
-@Codable()
+@codable
 final class CrossFormatEnvelope {
   final String id;
   final NestedMeta primaryMeta;
@@ -199,7 +199,7 @@ sealed class ShapeNode {
   const ShapeNode();
 }
 
-@Codable()
+@codable
 final class CircleNode extends ShapeNode {
   final String kind;
   final double radius;
@@ -208,7 +208,7 @@ final class CircleNode extends ShapeNode {
   const CircleNode(this.radius, {this.label, this.kind = 'circle'});
 }
 
-@Codable()
+@codable
 final class PolygonNode extends ShapeNode {
   final String kind;
   final List<int> vertices;
@@ -267,7 +267,7 @@ final class AdaptiveEpochOrIsoDateTimeCodable implements Codable<DateTime> {
   }
 }
 
-@Codable()
+@codable
 final class AdaptiveAuditEvent {
   final String actor;
 
@@ -772,7 +772,7 @@ void _registerHandWrittenKnownLengthTests() {
   });
 }
 
-@Codable()
+@codable
 final class EmptyMarker {
   const EmptyMarker();
 
@@ -783,7 +783,7 @@ final class EmptyMarker {
   int get hashCode => 0;
 }
 
-@Codable()
+@codable
 final class MatrixCell {
   final int x;
   final int y;
@@ -798,7 +798,7 @@ final class MatrixCell {
   int get hashCode => Object.hash(x, y);
 }
 
-@Codable()
+@codable
 final class MatrixBoard {
   final List<List<MatrixCell>> cells;
   final List<List<MatrixCell>?> nullableRows;

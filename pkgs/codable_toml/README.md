@@ -13,7 +13,7 @@ AOT, `dart2wasm`, and `dart2js`.
   `Encoder.close()` lifecycle hook. Within every `[table]` and
   `[[array_of_tables]]` element, scalar and inline-array `key = value` pairs are
   emitted before `[subtable]` and `[[array_of_tables]]` sections—even when a
-  Dart `@Codable()` class declares nested object or list fields before scalar
+  Dart `@codable` class declares nested object or list fields before scalar
   fields.
 - **Minimal intermediate headers & empty container fidelity**: Suppresses
   redundant `[parent]` headers when `parent` has zero scalar entries and one or
@@ -45,10 +45,9 @@ AOT, `dart2wasm`, and `dart2js`.
   (`KeyedEncoder` or `MapEncoder`). Encoding a top-level scalar, `null`, or
   top-level array throws a `TomlCodableException`.
 - **No `null` wire values**: TOML v1.0 has no `null` literal. Nullable fields on
-  `@Codable()` classes omit `null` keys cleanly, whereas explicit `null`
-  elements in `List<T?>` or `null` values in `Map<K, V?>` throw a
-  `TomlCodableException` carrying the offending `path` rather than silently
-  dropping entries.
+  `@codable` classes omit `null` keys cleanly, whereas explicit `null` elements
+  in `List<T?>` or `null` values in `Map<K, V?>` throw a `TomlCodableException`
+  carrying the offending `path` rather than silently dropping entries.
 - **Scalar map keys (`MapEncoder`)**: Supports `String`, `int`, `bool`, enum,
   and finite `double` map keys stringified as bare or quoted TOML keys. `null`,
   binary `Uint8List`, non-finite `double`, and composite list/table/map keys
@@ -62,7 +61,7 @@ import 'package:codable_toml/codable_toml.dart';
 
 part 'service_manifest.g.dart';
 
-@Codable()
+@codable
 final class DatabaseConfig {
   final String host;
   final int port;
@@ -70,7 +69,7 @@ final class DatabaseConfig {
   const DatabaseConfig({required this.host, this.port = 5432});
 }
 
-@Codable()
+@codable
 final class ServiceManifest {
   final DatabaseConfig database;
   final String name;

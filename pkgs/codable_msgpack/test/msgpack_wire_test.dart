@@ -365,7 +365,7 @@ void _registerExtensionSkipAndNeverUsedTests() {
             ...utf8.encode('ok'),
             99,
           ]);
-          final opts = KeyOptions.of(const ['ok']);
+          final opts = KeyOptions(const ['ok']);
           final okValue = MsgPackCodableDecoder.decode<int>(
             mapPayload,
             Decodable.fromFunction((d) {
@@ -639,16 +639,15 @@ void _registerCursorMappedAndDepthLimitTests() {
         check(mapped.readString('kind')).equals('rect');
         check(mapped.readInt('w')).equals(50);
 
-        final opts = KeyOptions.of(const ['kind', 'w']);
+        final opts = KeyOptions(const ['kind', 'w']);
         final keyed = decoder.keyed(options: opts);
         final seen = <int>[];
         while (keyed.moveNextKey()) {
           final idx = keyed.selectKeyIndex(opts);
           seen.add(idx);
           if (idx == 0) {
-            check(
-              keyed.selectStringIndex(KeyOptions.of(const ['circle', 'rect'])),
-            ).equals(1);
+            check(keyed.selectStringIndex(KeyOptions(const ['circle', 'rect'])))
+                .equals(1);
           } else if (idx == 1) {
             check(keyed.readInt()).equals(50);
           } else {
@@ -960,7 +959,7 @@ void _testMsgPackReaderOffsetRestore() {
     // Byte-array fallback [1, 256] fails on out-of-range element 1.
     (Uint8List.fromList([0x92, 0x01, 0xcd, 0x01, 0x00]), (r) => r.readBytes()),
     (badUtf8, (r) => r.readString()),
-    (badUtf8, (r) => r.selectString(KeyOptions.of(const ['a']))),
+    (badUtf8, (r) => r.selectString(KeyOptions(const ['a']))),
     (badUtf8, (r) => r.readTextStringSpan()),
     (badUtf8, (r) => r.skipItem()),
   ];
@@ -985,7 +984,7 @@ int _decodeMsgPackKeyedFieldA(Decoder d, KeyOptions opts) {
 }
 
 void _testMsgPackInvalidUtf8SkippedStrings() {
-  final opts = KeyOptions.of(const ['a']);
+  final opts = KeyOptions(const ['a']);
   final decodeA = Decodable<int>.fromFunction(
     (d) => _decodeMsgPackKeyedFieldA(d, opts),
   );

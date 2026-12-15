@@ -81,6 +81,7 @@ DateTime _parseIsoDateTimeString(String raw) {
   } on FormatException catch (e) {
     throw CodableException(
       'Invalid ISO-8601 DateTime: ${e.message}',
+      kind: CodableErrorKind.invalidValue,
       actualValue: raw,
       underlyingError: e,
     );
@@ -105,6 +106,7 @@ final class TomlDateTimeCodec implements Codable<DateTime> {
         if (dt != null) return dt;
         throw TomlCodableException(
           'Expected Offset or Local Date-Time for DateTime, got ${nativeDt.kind}',
+          kind: CodableErrorKind.typeMismatch,
           actualValue: nativeDt,
         );
       }
@@ -118,10 +120,12 @@ final class TomlDateTimeCodec implements Codable<DateTime> {
       ValueKind.boolean => throw CodableException(
         'Expected DateTime literal, string, or epoch integer, '
         'got ValueKind.boolean',
+        kind: CodableErrorKind.typeMismatch,
         actualValue: sv.readBool(),
       ),
       final kind => throw CodableException(
         'Expected DateTime literal, string, or epoch integer, got $kind',
+        kind: CodableErrorKind.typeMismatch,
       ),
     };
   }
@@ -154,10 +158,22 @@ final class TomlCodableException extends CodableException {
     super.message, {
     this.line,
     this.column,
+    super.kind,
     super.path,
     super.actualValue,
     super.underlyingError,
   });
+
+  @override
+  TomlCodableException copyWithPath(List<Object> path) => TomlCodableException(
+    message,
+    line: line,
+    column: column,
+    kind: kind,
+    path: path,
+    actualValue: actualValue,
+    underlyingError: underlyingError,
+  );
 
   @override
   String toString() {

@@ -31,7 +31,7 @@ extension type const _$CborEnvelopeSchema(int _value) {
   static const int _$key$Metrics = 5;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CborEnvelopeSchema._$name$Id,
     _$CborEnvelopeSchema._$name$Priority,
     _$CborEnvelopeSchema._$name$Body,
@@ -65,11 +65,12 @@ extension type const _$CborEnvelopeSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for CborEnvelope: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 
   // Enum Options for FramePriority
-  static final KeyOptions _$enum$FramePriority = KeyOptions.of(const [
+  static final KeyOptions _$enum$FramePriority = KeyOptions(const [
     'low',
     'normal',
     'urgent',
@@ -98,7 +99,10 @@ final class CborEnvelopeCodable implements KeyedCodable<CborEnvelope> {
       switch (_$keyed.selectKeyIndex(_$CborEnvelopeSchema._$keyOptions)) {
         case _$CborEnvelopeSchema._$key$Id:
           if ((_$seen0 & _$CborEnvelopeSchema._$bit$Id) != 0) {
-            throw const CodableException('Duplicate field "id"');
+            throw const CodableException(
+              'Duplicate field "id"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Id = _$keyed.readInt();
           _$seen0 |= _$CborEnvelopeSchema._$bit$Id;
@@ -109,11 +113,17 @@ final class CborEnvelopeCodable implements KeyedCodable<CborEnvelope> {
           if (_$enumIndex >= 0 && _$enumIndex < FramePriority.values.length) {
             _$v$Priority = FramePriority.values[_$enumIndex];
           } else {
-            throw const CodableException('Unknown FramePriority value');
+            throw const CodableException(
+              'Unknown FramePriority value',
+              kind: CodableErrorKind.invalidValue,
+            );
           }
         case _$CborEnvelopeSchema._$key$Body:
           if ((_$seen0 & _$CborEnvelopeSchema._$bit$Body) != 0) {
-            throw const CodableException('Duplicate field "body"');
+            throw const CodableException(
+              'Duplicate field "body"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Body = _$keyed.readBytes();
           _$seen0 |= _$CborEnvelopeSchema._$bit$Body;

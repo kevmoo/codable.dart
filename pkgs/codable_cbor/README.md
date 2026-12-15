@@ -1,6 +1,6 @@
 Zero-dependency definite-length RFC 8949 CBOR serialization driver for
-`package:codable`, streaming directly between `Uint8List` buffers and
-`@Codable()` companions without intermediate `Map` or AST allocations.
+`package:codable`, streaming directly between `Uint8List` buffers and `@codable`
+companions without intermediate `Map` or AST allocations.
 
 `package:codable_cbor` depends exclusively on `package:codable` and the Dart SDK
 (`dart:convert` and `dart:typed_data`), compiling cleanly across the Dart VM,
@@ -22,7 +22,7 @@ AOT, `dart2wasm`, and `dart2js`.
   decode, `UnkeyedDecoder.length` and `MapDecoder.length` expose exact upfront
   counts so typed buffers (`Float64List(len)`) pre-allocate in one shot.
 - **Typed & composite `Map<K, V>` keys (`MapDecoder` / `MapEncoder`)**:
-  Preserves native integer, boolean, enum, tuple, and nested `@Codable()` struct
+  Preserves native integer, boolean, enum, tuple, and nested `@codable` struct
   keys in CBOR Major Type 5 maps without stringifying keys, while
   `Map<String, V>` stays on the zero-closure `KeyedDecoder` / `KeyedEncoder`
   fast path.
@@ -46,7 +46,7 @@ import 'package:codable_cbor/codable_cbor.dart';
 
 part 'packet.g.dart';
 
-@Codable()
+@codable
 final class TelemetryPacket {
   final int sequence;
   final Uint8List payload;

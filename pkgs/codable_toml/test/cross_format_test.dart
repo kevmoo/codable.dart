@@ -89,7 +89,7 @@ bool _matchesAt(Uint8List haystack, int offset, List<int> needle) {
 // 1. Interleaved Field Declaration Order Models
 // =============================================================================
 
-@Codable()
+@codable
 final class RetryPolicy {
   final int maxAttempts;
   final double backoffMultiplier;
@@ -109,7 +109,7 @@ final class RetryPolicy {
   int get hashCode => Object.hash(maxAttempts, backoffMultiplier);
 }
 
-@Codable()
+@codable
 final class SubtableSpec {
   final String host;
   final int port;
@@ -134,7 +134,7 @@ final class SubtableSpec {
 
 /// Declares nested [RetryPolicy] BEFORE scalar fields inside an array-of-tables
 /// item.
-@Codable()
+@codable
 final class EndpointItem {
   final RetryPolicy retry;
   final String path;
@@ -159,7 +159,7 @@ final class EndpointItem {
 
 /// Declares nested struct [subtable] and `List<EndpointItem>` [items] BEFORE
 /// scalar [version], [serviceName], and [enabled].
-@Codable()
+@codable
 final class InterleavedServiceConfig {
   final SubtableSpec subtable;
   final List<EndpointItem> items;
@@ -180,7 +180,7 @@ final class InterleavedServiceConfig {
 // 2. Deeply Nested Tables (a.b.c), Empty Structs, & 2D Inline-Table Fallback
 // =============================================================================
 
-@Codable()
+@codable
 final class EmptyMarker {
   const EmptyMarker();
 
@@ -191,7 +191,7 @@ final class EmptyMarker {
   int get hashCode => 0;
 }
 
-@Codable()
+@codable
 final class LevelC {
   final String region;
   final int replicas;
@@ -206,7 +206,7 @@ final class LevelC {
   int get hashCode => Object.hash(region, replicas);
 }
 
-@Codable()
+@codable
 final class LevelB {
   final LevelC c;
 
@@ -219,7 +219,7 @@ final class LevelB {
   int get hashCode => c.hashCode;
 }
 
-@Codable()
+@codable
 final class LevelA {
   final LevelB b;
 
@@ -232,7 +232,7 @@ final class LevelA {
   int get hashCode => b.hashCode;
 }
 
-@Codable()
+@codable
 final class GridCell {
   final int x;
   final int y;
@@ -248,7 +248,7 @@ final class GridCell {
   int get hashCode => Object.hash(x, y, tag);
 }
 
-@Codable()
+@codable
 final class StructuralHierarchyModel {
   final LevelA a;
   final AllOptionalPatch empty;
@@ -270,10 +270,10 @@ final class StructuralHierarchyModel {
 }
 
 // =============================================================================
-// 3. Nullable @Codable() Fields Across Scalars, Structs, Binary & Collections
+// 3. Nullable @codable Fields Across Scalars, Structs, Binary & Collections
 // =============================================================================
 
-@Codable()
+@codable
 final class AllOptionalPatch {
   final int? alpha;
   final String? beta;
@@ -292,7 +292,7 @@ final class AllOptionalPatch {
   int get hashCode => Object.hash(alpha, beta, gamma);
 }
 
-@Codable()
+@codable
 final class NullableShowcase {
   final String id;
   final int? optInt;
@@ -326,12 +326,12 @@ final class NullableShowcase {
 }
 
 // =============================================================================
-// 4. Typed Maps, Uint8List, @CodableTuple, & SuperDecodable Sealed Hierarchies
+// 4. Typed Maps, Uint8List, Float64List, & SuperDecodable Sealed Hierarchies
 // =============================================================================
 
 enum HttpVerb { get, post, put, delete }
 
-@Codable()
+@codable
 final class TypedFeaturesEnvelope {
   final Map<String, List<int>> stringBuckets;
   final Map<String, LevelC> namedTargets;
@@ -349,8 +349,8 @@ final class TypedFeaturesEnvelope {
     required this.verbQuotas,
     required this.binaryPayload,
     required this.emptyPayload,
-    @CodableTuple(2) required this.coords,
-    @CodableTuple(4) this.normal,
+    required this.coords,
+    this.normal,
   });
 }
 
@@ -358,7 +358,7 @@ sealed class ShapeSpec {
   const ShapeSpec();
 }
 
-@Codable()
+@codable
 final class CircleSpec extends ShapeSpec {
   final LevelC? meta;
   final double radius;
@@ -373,7 +373,7 @@ final class CircleSpec extends ShapeSpec {
   });
 }
 
-@Codable()
+@codable
 final class PolygonSpec extends ShapeSpec {
   final List<int> vertices;
   final bool closed;
@@ -410,7 +410,7 @@ final class ShapeSpecCodable extends SuperDecodable<ShapeSpec>
   }
 }
 
-@Codable()
+@codable
 final class PolymorphicCanvas {
   @CodableKey(codable: ShapeSpecCodable())
   final ShapeSpec hero;
@@ -431,7 +431,7 @@ final class PolymorphicCanvas {
 // 5. TomlDateTimeCodec vs. Date-Looking Strings
 // =============================================================================
 
-@Codable()
+@codable
 final class TimestampCollisionModel {
   @CodableKey(codable: TomlDateTimeCodec())
   final DateTime timestamp;
@@ -452,7 +452,7 @@ final class TimestampCollisionModel {
   });
 }
 
-@Codable()
+@codable
 final class LocalDateTimesRecord {
   @CodableKey(codable: TomlDateTimeCodec())
   final DateTime offsetInstant;
@@ -478,28 +478,28 @@ final class LocalDateTimesRecord {
 // 6. TOML v1.0 Structural Boundary Rejection Models
 // =============================================================================
 
-@Codable()
+@codable
 final class NullableElementListModel {
   final List<int?> values;
 
   const NullableElementListModel({required this.values});
 }
 
-@Codable()
+@codable
 final class NullableStringMapModel {
   final Map<String, int?> scores;
 
   const NullableStringMapModel({required this.scores});
 }
 
-@Codable()
+@codable
 final class NullableIntMapModel {
   final Map<int, int?> buckets;
 
   const NullableIntMapModel({required this.buckets});
 }
 
-@Codable()
+@codable
 final class CompositeMapKeyModel {
   final Map<GridCell, String> cells;
 
@@ -507,10 +507,10 @@ final class CompositeMapKeyModel {
 }
 
 // =============================================================================
-// 7. Generic @Codable() & Zero-Boilerplate Sealed Polymorphism (All 5 Drivers)
+// 7. Generic @codable & Zero-Boilerplate Sealed Polymorphism (All 5 Drivers)
 // =============================================================================
 
-@Codable()
+@codable
 final class PagedEnvelope<T> {
   final int page;
   final T primary;
@@ -527,12 +527,12 @@ final class PagedEnvelope<T> {
   });
 }
 
-@Codable(discriminatorKey: 'kind', fieldRename: FieldRename.snake)
+@GenerateCodable(discriminatorKey: 'kind', fieldRename: FieldRename.snake)
 sealed class PipelineStage {
   const PipelineStage();
 }
 
-@Codable()
+@codable
 final class FetchStage extends PipelineStage {
   final LevelC source;
   final int timeoutMs;
@@ -545,7 +545,7 @@ final class FetchStage extends PipelineStage {
   });
 }
 
-@Codable(discriminatorValue: 'filter_expr')
+@GenerateCodable(discriminatorValue: 'filter_expr')
 final class FilterStage extends PipelineStage {
   final List<String> predicates;
   final bool dropEmpty;
@@ -553,12 +553,12 @@ final class FilterStage extends PipelineStage {
   const FilterStage({required this.predicates, this.dropEmpty = false});
 }
 
-@Codable(discriminatorKey: 'outcome')
+@GenerateCodable(discriminatorKey: 'outcome')
 sealed class StageResult<T> {
   const StageResult();
 }
 
-@Codable(discriminatorValue: 'ok')
+@GenerateCodable(discriminatorValue: 'ok')
 final class StageOk<T> extends StageResult<T> {
   final T data;
   final int elapsedMs;
@@ -566,14 +566,14 @@ final class StageOk<T> extends StageResult<T> {
   const StageOk({required this.data, required this.elapsedMs});
 }
 
-@Codable(discriminatorValue: 'failed')
+@GenerateCodable(discriminatorValue: 'failed')
 final class StageFailed extends StageResult<Never> {
   final String errorCode;
 
   const StageFailed({required this.errorCode});
 }
 
-@Codable()
+@codable
 final class PipelineManifest {
   final PagedEnvelope<LevelC> targets;
   final PipelineStage entryStage;
@@ -786,7 +786,7 @@ void _registerHierarchyAndInlineTableTests() {
 }
 
 void _registerNullableFieldTests() {
-  group('Nullable @Codable() fields across 5 formats', () {
+  group('Nullable @codable fields across 5 formats', () {
     test(
       'roundtrips all-null, partial-null, and populated AllOptionalPatch',
       _testAllOptionalPatchRoundtrips,
@@ -911,9 +911,9 @@ void _verifyPopulatedNullableShowcase(NullableShowcase r) {
 }
 
 void _registerMapsBytesTupleAndPolymorphicTests() {
-  group('Typed maps, Uint8List, @CodableTuple, & SuperDecodable', () {
+  group('Typed maps, Uint8List, Float64List, & SuperDecodable', () {
     test(
-      'roundtrips Map<String, V>, Map<int, V>, Uint8List, & @CodableTuple',
+      'roundtrips Map<String, V>, Map<int, V>, Uint8List, & Float64List',
       () {
         final env = TypedFeaturesEnvelope(
           stringBuckets: const {
@@ -1387,7 +1387,7 @@ void _registerStructuralBoundaryRejectionTests() {
 }
 
 void _registerGenericAndSealedPolymorphicFiveDriverTests() {
-  group('Generic @Codable() & sealed polymorphism across all 5 formats', () {
+  group('Generic @codable & sealed polymorphism across all 5 formats', () {
     test('roundtrips PagedEnvelope<T>, sealed PipelineStage, and generic StageResult<T>', () {
       const manifest = PipelineManifest(
         targets: PagedEnvelope(

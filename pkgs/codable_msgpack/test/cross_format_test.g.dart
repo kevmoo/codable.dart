@@ -25,7 +25,7 @@ extension type const _$AllOptionalPatchSchema(int _value) {
   static const int _$key$Gamma = 2;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$AllOptionalPatchSchema._$name$Alpha,
     _$AllOptionalPatchSchema._$name$Beta,
     _$AllOptionalPatchSchema._$name$Gamma,
@@ -174,7 +174,7 @@ extension type const _$WideNullableRecordSchema(int _value) {
   static const int _$key$F20 = 19;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$WideNullableRecordSchema._$name$F01,
     _$WideNullableRecordSchema._$name$F02,
     _$WideNullableRecordSchema._$name$F03,
@@ -230,6 +230,7 @@ extension type const _$WideNullableRecordSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for WideNullableRecord: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -273,25 +274,37 @@ final class WideNullableRecordCodable
       switch (_$keyed.selectKeyIndex(_$WideNullableRecordSchema._$keyOptions)) {
         case _$WideNullableRecordSchema._$key$F01:
           if ((_$seen0 & _$WideNullableRecordSchema._$bit$F01) != 0) {
-            throw const CodableException('Duplicate field "f01"');
+            throw const CodableException(
+              'Duplicate field "f01"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F01 = _$keyed.readInt();
           _$seen0 |= _$WideNullableRecordSchema._$bit$F01;
         case _$WideNullableRecordSchema._$key$F02:
           if ((_$seen0 & _$WideNullableRecordSchema._$bit$F02) != 0) {
-            throw const CodableException('Duplicate field "f02"');
+            throw const CodableException(
+              'Duplicate field "f02"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F02 = _$keyed.readString();
           _$seen0 |= _$WideNullableRecordSchema._$bit$F02;
         case _$WideNullableRecordSchema._$key$F03:
           if ((_$seen0 & _$WideNullableRecordSchema._$bit$F03) != 0) {
-            throw const CodableException('Duplicate field "f03"');
+            throw const CodableException(
+              'Duplicate field "f03"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F03 = _$keyed.readBool();
           _$seen0 |= _$WideNullableRecordSchema._$bit$F03;
         case _$WideNullableRecordSchema._$key$F04:
           if ((_$seen0 & _$WideNullableRecordSchema._$bit$F04) != 0) {
-            throw const CodableException('Duplicate field "f04"');
+            throw const CodableException(
+              'Duplicate field "f04"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$F04 = _$keyed.readDouble();
           _$seen0 |= _$WideNullableRecordSchema._$bit$F04;
@@ -639,7 +652,7 @@ extension type const _$NestedMetaSchema(int _value) {
   static const int _$key$Note = 2;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$NestedMetaSchema._$name$Region,
     _$NestedMetaSchema._$name$Revision,
     _$NestedMetaSchema._$name$Note,
@@ -670,6 +683,7 @@ extension type const _$NestedMetaSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for NestedMeta: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -693,13 +707,19 @@ final class NestedMetaCodable implements KeyedCodable<NestedMeta> {
       switch (_$keyed.selectKeyIndex(_$NestedMetaSchema._$keyOptions)) {
         case _$NestedMetaSchema._$key$Region:
           if ((_$seen0 & _$NestedMetaSchema._$bit$Region) != 0) {
-            throw const CodableException('Duplicate field "region"');
+            throw const CodableException(
+              'Duplicate field "region"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Region = _$keyed.readString();
           _$seen0 |= _$NestedMetaSchema._$bit$Region;
         case _$NestedMetaSchema._$key$Revision:
           if ((_$seen0 & _$NestedMetaSchema._$bit$Revision) != 0) {
-            throw const CodableException('Duplicate field "revision"');
+            throw const CodableException(
+              'Duplicate field "revision"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Revision = _$keyed.readInt();
           _$seen0 |= _$NestedMetaSchema._$bit$Revision;
@@ -795,7 +815,7 @@ extension type const _$CrossFormatEnvelopeSchema(int _value) {
   static const int _$key$OptionalMetric = 14;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CrossFormatEnvelopeSchema._$name$Id,
     _$CrossFormatEnvelopeSchema._$name$PrimaryMeta,
     _$CrossFormatEnvelopeSchema._$name$BackupMeta,
@@ -860,11 +880,12 @@ extension type const _$CrossFormatEnvelopeSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for CrossFormatEnvelope: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 
   // Enum Options for RouteMethod
-  static final KeyOptions _$enum$RouteMethod = KeyOptions.of(const [
+  static final KeyOptions _$enum$RouteMethod = KeyOptions(const [
     'get',
     'post',
     'put',
@@ -908,13 +929,19 @@ final class CrossFormatEnvelopeCodable
       )) {
         case _$CrossFormatEnvelopeSchema._$key$Id:
           if ((_$seen0 & _$CrossFormatEnvelopeSchema._$bit$Id) != 0) {
-            throw const CodableException('Duplicate field "id"');
+            throw const CodableException(
+              'Duplicate field "id"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Id = _$keyed.readString();
           _$seen0 |= _$CrossFormatEnvelopeSchema._$bit$Id;
         case _$CrossFormatEnvelopeSchema._$key$PrimaryMeta:
           if ((_$seen0 & _$CrossFormatEnvelopeSchema._$bit$PrimaryMeta) != 0) {
-            throw const CodableException('Duplicate field "primaryMeta"');
+            throw const CodableException(
+              'Duplicate field "primaryMeta"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$PrimaryMeta = const NestedMetaCodable().decode(
             _$keyed.nestedDecoder(),
@@ -939,7 +966,10 @@ final class CrossFormatEnvelopeCodable
           _$v$Ports = _$keyed.decodeIntList().toSet();
         case _$CrossFormatEnvelopeSchema._$key$Payload:
           if ((_$seen0 & _$CrossFormatEnvelopeSchema._$bit$Payload) != 0) {
-            throw const CodableException('Duplicate field "payload"');
+            throw const CodableException(
+              'Duplicate field "payload"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Payload = _$keyed.readBytes();
           _$seen0 |= _$CrossFormatEnvelopeSchema._$bit$Payload;
@@ -952,7 +982,10 @@ final class CrossFormatEnvelopeCodable
           }
         case _$CrossFormatEnvelopeSchema._$key$Samples:
           if ((_$seen0 & _$CrossFormatEnvelopeSchema._$bit$Samples) != 0) {
-            throw const CodableException('Duplicate field "samples"');
+            throw const CodableException(
+              'Duplicate field "samples"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Samples = _$keyed.decodeFloat64List();
           _$seen0 |= _$CrossFormatEnvelopeSchema._$bit$Samples;
@@ -991,6 +1024,7 @@ final class CrossFormatEnvelopeCodable
               if (_$enumIdx1Key < 0) {
                 throw CodableException(
                   'Unknown RouteMethod value: "${_$rawEnum1Key}"',
+                  kind: CodableErrorKind.invalidValue,
                   actualValue: _$rawEnum1Key,
                 );
               }
@@ -1002,14 +1036,20 @@ final class CrossFormatEnvelopeCodable
         case _$CrossFormatEnvelopeSchema._$key$PrimaryMetric:
           if ((_$seen0 & _$CrossFormatEnvelopeSchema._$bit$PrimaryMetric) !=
               0) {
-            throw const CodableException('Duplicate field "primaryMetric"');
+            throw const CodableException(
+              'Duplicate field "primaryMetric"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$PrimaryMetric = _$keyed.readNum();
           _$seen0 |= _$CrossFormatEnvelopeSchema._$bit$PrimaryMetric;
         case _$CrossFormatEnvelopeSchema._$key$SecondaryMetric:
           if ((_$seen0 & _$CrossFormatEnvelopeSchema._$bit$SecondaryMetric) !=
               0) {
-            throw const CodableException('Duplicate field "secondaryMetric"');
+            throw const CodableException(
+              'Duplicate field "secondaryMetric"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$SecondaryMetric = _$keyed.readNum();
           _$seen0 |= _$CrossFormatEnvelopeSchema._$bit$SecondaryMetric;
@@ -1299,7 +1339,7 @@ extension type const _$CircleNodeSchema(int _value) {
   static const int _$key$Kind = 2;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CircleNodeSchema._$name$Radius,
     _$CircleNodeSchema._$name$Label,
     _$CircleNodeSchema._$name$Kind,
@@ -1326,6 +1366,7 @@ extension type const _$CircleNodeSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for CircleNode: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -1349,7 +1390,10 @@ final class CircleNodeCodable implements KeyedCodable<CircleNode> {
       switch (_$keyed.selectKeyIndex(_$CircleNodeSchema._$keyOptions)) {
         case _$CircleNodeSchema._$key$Radius:
           if ((_$seen0 & _$CircleNodeSchema._$bit$Radius) != 0) {
-            throw const CodableException('Duplicate field "radius"');
+            throw const CodableException(
+              'Duplicate field "radius"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Radius = _$keyed.readDouble();
           _$seen0 |= _$CircleNodeSchema._$bit$Radius;
@@ -1419,7 +1463,7 @@ extension type const _$PolygonNodeSchema(int _value) {
   static const int _$key$Kind = 2;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$PolygonNodeSchema._$name$Vertices,
     _$PolygonNodeSchema._$name$Closed,
     _$PolygonNodeSchema._$name$Kind,
@@ -1446,6 +1490,7 @@ extension type const _$PolygonNodeSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for PolygonNode: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -1469,7 +1514,10 @@ final class PolygonNodeCodable implements KeyedCodable<PolygonNode> {
       switch (_$keyed.selectKeyIndex(_$PolygonNodeSchema._$keyOptions)) {
         case _$PolygonNodeSchema._$key$Vertices:
           if ((_$seen0 & _$PolygonNodeSchema._$bit$Vertices) != 0) {
-            throw const CodableException('Duplicate field "vertices"');
+            throw const CodableException(
+              'Duplicate field "vertices"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Vertices = _$keyed.decodeIntList();
           _$seen0 |= _$PolygonNodeSchema._$bit$Vertices;
@@ -1524,7 +1572,7 @@ extension type const _$AdaptiveAuditEventSchema(int _value) {
   static const int _$key$TraceId = 3;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$AdaptiveAuditEventSchema._$name$Actor,
     _$AdaptiveAuditEventSchema._$name$OccurredAt,
     _$AdaptiveAuditEventSchema._$name$ExpiresAt,
@@ -1560,6 +1608,7 @@ extension type const _$AdaptiveAuditEventSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for AdaptiveAuditEvent: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -1587,13 +1636,19 @@ final class AdaptiveAuditEventCodable
       switch (_$keyed.selectKeyIndex(_$AdaptiveAuditEventSchema._$keyOptions)) {
         case _$AdaptiveAuditEventSchema._$key$Actor:
           if ((_$seen0 & _$AdaptiveAuditEventSchema._$bit$Actor) != 0) {
-            throw const CodableException('Duplicate field "actor"');
+            throw const CodableException(
+              'Duplicate field "actor"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Actor = _$keyed.readString();
           _$seen0 |= _$AdaptiveAuditEventSchema._$bit$Actor;
         case _$AdaptiveAuditEventSchema._$key$OccurredAt:
           if ((_$seen0 & _$AdaptiveAuditEventSchema._$bit$OccurredAt) != 0) {
-            throw const CodableException('Duplicate field "occurredAt"');
+            throw const CodableException(
+              'Duplicate field "occurredAt"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$OccurredAt = _$keyed.decodeValue(
             const AdaptiveEpochOrIsoDateTimeCodable(),
@@ -1610,7 +1665,10 @@ final class AdaptiveAuditEventCodable
           }
         case _$AdaptiveAuditEventSchema._$key$TraceId:
           if ((_$seen0 & _$AdaptiveAuditEventSchema._$bit$TraceId) != 0) {
-            throw const CodableException('Duplicate field "traceId"');
+            throw const CodableException(
+              'Duplicate field "traceId"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$TraceId = _$keyed.readBytes();
           _$seen0 |= _$AdaptiveAuditEventSchema._$bit$TraceId;
@@ -1696,7 +1754,7 @@ final class AdaptiveAuditEventCodable
 // =============================================================================
 extension type const _$EmptyMarkerSchema(int _value) {
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const []);
+  static final KeyOptions _$keyOptions = KeyOptions(const []);
 }
 
 // =============================================================================
@@ -1744,7 +1802,7 @@ extension type const _$MatrixCellSchema(int _value) {
   static const int _$key$Y = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$MatrixCellSchema._$name$X,
     _$MatrixCellSchema._$name$Y,
   ]);
@@ -1774,6 +1832,7 @@ extension type const _$MatrixCellSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for MatrixCell: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -1796,13 +1855,19 @@ final class MatrixCellCodable implements KeyedCodable<MatrixCell> {
       switch (_$keyed.selectKeyIndex(_$MatrixCellSchema._$keyOptions)) {
         case _$MatrixCellSchema._$key$X:
           if ((_$seen0 & _$MatrixCellSchema._$bit$X) != 0) {
-            throw const CodableException('Duplicate field "x"');
+            throw const CodableException(
+              'Duplicate field "x"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$X = _$keyed.readInt();
           _$seen0 |= _$MatrixCellSchema._$bit$X;
         case _$MatrixCellSchema._$key$Y:
           if ((_$seen0 & _$MatrixCellSchema._$bit$Y) != 0) {
-            throw const CodableException('Duplicate field "y"');
+            throw const CodableException(
+              'Duplicate field "y"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Y = _$keyed.readInt();
           _$seen0 |= _$MatrixCellSchema._$bit$Y;
@@ -1845,7 +1910,7 @@ extension type const _$MatrixBoardSchema(int _value) {
   static const int _$key$NullableRows = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$MatrixBoardSchema._$name$Cells,
     _$MatrixBoardSchema._$name$NullableRows,
   ]);

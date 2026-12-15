@@ -11,7 +11,7 @@ import 'package:codable_msgpack/codable_msgpack.dart';
 
 part 'codable_msgpack_example.g.dart';
 
-@Codable()
+@codable
 final class TelemetryCoordinate {
   final int rack;
   final int slot;
@@ -26,7 +26,7 @@ final class TelemetryCoordinate {
   int get hashCode => Object.hash(rack, slot);
 }
 
-@Codable()
+@codable
 final class TelemetryBatch {
   final int batchId;
   final Uint8List rawSample;

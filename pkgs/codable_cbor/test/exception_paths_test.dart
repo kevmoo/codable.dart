@@ -65,10 +65,10 @@ final class _CircleDecodable implements Decodable<_Circle> {
 
   @override
   _Circle decode(Decoder decoder) {
-    final k = decoder.keyed(options: KeyOptions.of(const ['r']));
+    final k = decoder.keyed(options: KeyOptions(const ['r']));
     double? r;
     while (k.moveNextKey()) {
-      if (k.selectKeyIndex(KeyOptions.of(const ['r'])) == 0) {
+      if (k.selectKeyIndex(KeyOptions(const ['r'])) == 0) {
         r = k.readDouble();
       } else {
         k.skipValue();

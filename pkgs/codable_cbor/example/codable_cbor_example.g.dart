@@ -23,7 +23,7 @@ extension type const _$SensorCoordinateSchema(int _value) {
   static const int _$key$Slot = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$SensorCoordinateSchema._$name$Rack,
     _$SensorCoordinateSchema._$name$Slot,
   ]);
@@ -53,6 +53,7 @@ extension type const _$SensorCoordinateSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for SensorCoordinate: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -77,13 +78,19 @@ final class SensorCoordinateCodable implements KeyedCodable<SensorCoordinate> {
       switch (_$keyed.selectKeyIndex(_$SensorCoordinateSchema._$keyOptions)) {
         case _$SensorCoordinateSchema._$key$Rack:
           if ((_$seen0 & _$SensorCoordinateSchema._$bit$Rack) != 0) {
-            throw const CodableException('Duplicate field "rack"');
+            throw const CodableException(
+              'Duplicate field "rack"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Rack = _$keyed.readInt();
           _$seen0 |= _$SensorCoordinateSchema._$bit$Rack;
         case _$SensorCoordinateSchema._$key$Slot:
           if ((_$seen0 & _$SensorCoordinateSchema._$bit$Slot) != 0) {
-            throw const CodableException('Duplicate field "slot"');
+            throw const CodableException(
+              'Duplicate field "slot"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Slot = _$keyed.readInt();
           _$seen0 |= _$SensorCoordinateSchema._$bit$Slot;
@@ -130,7 +137,7 @@ extension type const _$SensorBatchSchema(int _value) {
   static const int _$key$CalibrationOffsets = 3;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$SensorBatchSchema._$name$BatchId,
     _$SensorBatchSchema._$name$RawSample,
     _$SensorBatchSchema._$name$Readings,
@@ -166,6 +173,7 @@ extension type const _$SensorBatchSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for SensorBatch: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -190,19 +198,28 @@ final class SensorBatchCodable implements KeyedCodable<SensorBatch> {
       switch (_$keyed.selectKeyIndex(_$SensorBatchSchema._$keyOptions)) {
         case _$SensorBatchSchema._$key$BatchId:
           if ((_$seen0 & _$SensorBatchSchema._$bit$BatchId) != 0) {
-            throw const CodableException('Duplicate field "batchId"');
+            throw const CodableException(
+              'Duplicate field "batchId"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$BatchId = _$keyed.readInt();
           _$seen0 |= _$SensorBatchSchema._$bit$BatchId;
         case _$SensorBatchSchema._$key$RawSample:
           if ((_$seen0 & _$SensorBatchSchema._$bit$RawSample) != 0) {
-            throw const CodableException('Duplicate field "rawSample"');
+            throw const CodableException(
+              'Duplicate field "rawSample"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$RawSample = _$keyed.readBytes();
           _$seen0 |= _$SensorBatchSchema._$bit$RawSample;
         case _$SensorBatchSchema._$key$Readings:
           if ((_$seen0 & _$SensorBatchSchema._$bit$Readings) != 0) {
-            throw const CodableException('Duplicate field "readings"');
+            throw const CodableException(
+              'Duplicate field "readings"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Readings = _$keyed.decodeFloat64List();
           _$seen0 |= _$SensorBatchSchema._$bit$Readings;
