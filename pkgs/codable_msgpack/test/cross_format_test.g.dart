@@ -105,23 +105,10 @@ final class AllOptionalPatchCodable implements KeyedCodable<AllOptionalPatch> {
 
   @override
   void encode(AllOptionalPatch _$instance, Encoder _$encoder) {
-    var _$count = 0;
-    final _$v$Alpha = _$instance.alpha;
-    if (_$v$Alpha != null) _$count++;
-    final _$v$Beta = _$instance.beta;
-    if (_$v$Beta != null) _$count++;
-    final _$v$Gamma = _$instance.gamma;
-    if (_$v$Gamma != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    if (_$v$Alpha != null) {
-      _$keyed.encodeInt(_$AllOptionalPatchSchema._$name$Alpha, _$v$Alpha);
-    }
-    if (_$v$Beta != null) {
-      _$keyed.encodeString(_$AllOptionalPatchSchema._$name$Beta, _$v$Beta);
-    }
-    if (_$v$Gamma != null) {
-      _$keyed.encodeBool(_$AllOptionalPatchSchema._$name$Gamma, _$v$Gamma);
-    }
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
+    );
   }
 }
 
@@ -548,92 +535,10 @@ final class WideNullableRecordCodable
 
   @override
   void encode(WideNullableRecord _$instance, Encoder _$encoder) {
-    var _$count = 4;
-    final _$v$F05 = _$instance.f05;
-    if (_$v$F05 != null) _$count++;
-    final _$v$F06 = _$instance.f06;
-    if (_$v$F06 != null) _$count++;
-    final _$v$F07 = _$instance.f07;
-    if (_$v$F07 != null) _$count++;
-    final _$v$F08 = _$instance.f08;
-    if (_$v$F08 != null) _$count++;
-    final _$v$F09 = _$instance.f09;
-    if (_$v$F09 != null) _$count++;
-    final _$v$F10 = _$instance.f10;
-    if (_$v$F10 != null) _$count++;
-    final _$v$F11 = _$instance.f11;
-    if (_$v$F11 != null) _$count++;
-    final _$v$F12 = _$instance.f12;
-    if (_$v$F12 != null) _$count++;
-    final _$v$F13 = _$instance.f13;
-    if (_$v$F13 != null) _$count++;
-    final _$v$F14 = _$instance.f14;
-    if (_$v$F14 != null) _$count++;
-    final _$v$F15 = _$instance.f15;
-    if (_$v$F15 != null) _$count++;
-    final _$v$F16 = _$instance.f16;
-    if (_$v$F16 != null) _$count++;
-    final _$v$F17 = _$instance.f17;
-    if (_$v$F17 != null) _$count++;
-    final _$v$F18 = _$instance.f18;
-    if (_$v$F18 != null) _$count++;
-    final _$v$F19 = _$instance.f19;
-    if (_$v$F19 != null) _$count++;
-    final _$v$F20 = _$instance.f20;
-    if (_$v$F20 != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeInt(_$WideNullableRecordSchema._$name$F01, _$instance.f01);
-    _$keyed.encodeString(_$WideNullableRecordSchema._$name$F02, _$instance.f02);
-    _$keyed.encodeBool(_$WideNullableRecordSchema._$name$F03, _$instance.f03);
-    _$keyed.encodeDouble(_$WideNullableRecordSchema._$name$F04, _$instance.f04);
-    if (_$v$F05 != null) {
-      _$keyed.encodeInt(_$WideNullableRecordSchema._$name$F05, _$v$F05);
-    }
-    if (_$v$F06 != null) {
-      _$keyed.encodeInt(_$WideNullableRecordSchema._$name$F06, _$v$F06);
-    }
-    if (_$v$F07 != null) {
-      _$keyed.encodeInt(_$WideNullableRecordSchema._$name$F07, _$v$F07);
-    }
-    if (_$v$F08 != null) {
-      _$keyed.encodeInt(_$WideNullableRecordSchema._$name$F08, _$v$F08);
-    }
-    if (_$v$F09 != null) {
-      _$keyed.encodeString(_$WideNullableRecordSchema._$name$F09, _$v$F09);
-    }
-    if (_$v$F10 != null) {
-      _$keyed.encodeString(_$WideNullableRecordSchema._$name$F10, _$v$F10);
-    }
-    if (_$v$F11 != null) {
-      _$keyed.encodeString(_$WideNullableRecordSchema._$name$F11, _$v$F11);
-    }
-    if (_$v$F12 != null) {
-      _$keyed.encodeString(_$WideNullableRecordSchema._$name$F12, _$v$F12);
-    }
-    if (_$v$F13 != null) {
-      _$keyed.encodeBool(_$WideNullableRecordSchema._$name$F13, _$v$F13);
-    }
-    if (_$v$F14 != null) {
-      _$keyed.encodeBool(_$WideNullableRecordSchema._$name$F14, _$v$F14);
-    }
-    if (_$v$F15 != null) {
-      _$keyed.encodeDouble(_$WideNullableRecordSchema._$name$F15, _$v$F15);
-    }
-    if (_$v$F16 != null) {
-      _$keyed.encodeDouble(_$WideNullableRecordSchema._$name$F16, _$v$F16);
-    }
-    if (_$v$F17 != null) {
-      _$keyed.encodeInt(_$WideNullableRecordSchema._$name$F17, _$v$F17);
-    }
-    if (_$v$F18 != null) {
-      _$keyed.encodeString(_$WideNullableRecordSchema._$name$F18, _$v$F18);
-    }
-    if (_$v$F19 != null) {
-      _$keyed.encodeBool(_$WideNullableRecordSchema._$name$F19, _$v$F19);
-    }
-    if (_$v$F20 != null) {
-      _$keyed.encodeInt(_$WideNullableRecordSchema._$name$F20, _$v$F20);
-    }
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
+    );
   }
 }
 
@@ -764,15 +669,10 @@ final class NestedMetaCodable implements KeyedCodable<NestedMeta> {
 
   @override
   void encode(NestedMeta _$instance, Encoder _$encoder) {
-    var _$count = 2;
-    final _$v$Note = _$instance.note;
-    if (_$v$Note != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeString(_$NestedMetaSchema._$name$Region, _$instance.region);
-    _$keyed.encodeInt(_$NestedMetaSchema._$name$Revision, _$instance.revision);
-    if (_$v$Note != null) {
-      _$keyed.encodeString(_$NestedMetaSchema._$name$Note, _$v$Note);
-    }
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
+    );
   }
 }
 
@@ -1209,118 +1109,10 @@ final class CrossFormatEnvelopeCodable
 
   @override
   void encode(CrossFormatEnvelope _$instance, Encoder _$encoder) {
-    var _$count = 12;
-    final _$v$BackupMeta = _$instance.backupMeta;
-    if (_$v$BackupMeta != null) _$count++;
-    final _$v$Signature = _$instance.signature;
-    if (_$v$Signature != null) _$count++;
-    final _$v$OptionalMetric = _$instance.optionalMetric;
-    if (_$v$OptionalMetric != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeString(_$CrossFormatEnvelopeSchema._$name$Id, _$instance.id);
-    _$keyed.encodeValue(
-      _$CrossFormatEnvelopeSchema._$name$PrimaryMeta,
-      _$instance.primaryMeta,
-      const NestedMetaCodable(),
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
     );
-    if (_$v$BackupMeta != null) {
-      _$keyed.encodeValue(
-        _$CrossFormatEnvelopeSchema._$name$BackupMeta,
-        _$v$BackupMeta,
-        const NestedMetaCodable(),
-      );
-    }
-    _$keyed.encodeList(
-      _$CrossFormatEnvelopeSchema._$name$History,
-      _$instance.history,
-      const NestedMetaCodable(),
-    );
-    _$keyed.encodeStringList(
-      _$CrossFormatEnvelopeSchema._$name$Tags,
-      _$instance.tags.toList(),
-    );
-    _$keyed.encodeIntList(
-      _$CrossFormatEnvelopeSchema._$name$Ports,
-      _$instance.ports.toList(),
-    );
-    _$keyed.encodeBytes(
-      _$CrossFormatEnvelopeSchema._$name$Payload,
-      _$instance.payload,
-    );
-    if (_$v$Signature != null) {
-      _$keyed.encodeBytes(
-        _$CrossFormatEnvelopeSchema._$name$Signature,
-        _$v$Signature,
-      );
-    }
-    _$keyed.encodeDoubleList(
-      _$CrossFormatEnvelopeSchema._$name$Samples,
-      _$instance.samples,
-    );
-    {
-      final _$k = _$keyed
-          .nestedEncoder(_$CrossFormatEnvelopeSchema._$name$Counters)
-          .keyed(length: _$instance.counters.length);
-      for (final _$entry in _$instance.counters.entries) {
-        _$k.encodeInt(_$entry.key, _$entry.value);
-      }
-    }
-    {
-      final _$m = _$keyed
-          .nestedEncoder(_$CrossFormatEnvelopeSchema._$name$StatusLabels)
-          .map(length: _$instance.statusLabels.length);
-      for (final _$entry in _$instance.statusLabels.entries) {
-        _$m.keyEncoder().singleValue().encodeInt(_$entry.key);
-        _$m.valueEncoder().singleValue().encodeString(_$entry.value);
-      }
-    }
-    {
-      final _$m = _$keyed
-          .nestedEncoder(_$CrossFormatEnvelopeSchema._$name$Quotas)
-          .map(length: _$instance.quotas.length);
-      for (final _$entry in _$instance.quotas.entries) {
-        _$m.keyEncoder().singleValue().encodeString(_$entry.key.name);
-        _$m.valueEncoder().singleValue().encodeInt(_$entry.value);
-      }
-    }
-    switch (_$instance.primaryMetric) {
-      case final int _$v:
-        _$keyed.encodeInt(
-          _$CrossFormatEnvelopeSchema._$name$PrimaryMetric,
-          _$v,
-        );
-      case final _$v:
-        _$keyed.encodeDouble(
-          _$CrossFormatEnvelopeSchema._$name$PrimaryMetric,
-          _$v.toDouble(),
-        );
-    }
-    switch (_$instance.secondaryMetric) {
-      case final int _$v:
-        _$keyed.encodeInt(
-          _$CrossFormatEnvelopeSchema._$name$SecondaryMetric,
-          _$v,
-        );
-      case final _$v:
-        _$keyed.encodeDouble(
-          _$CrossFormatEnvelopeSchema._$name$SecondaryMetric,
-          _$v.toDouble(),
-        );
-    }
-    if (_$v$OptionalMetric != null) {
-      switch (_$v$OptionalMetric) {
-        case final int _$v:
-          _$keyed.encodeInt(
-            _$CrossFormatEnvelopeSchema._$name$OptionalMetric,
-            _$v,
-          );
-        case final _$v:
-          _$keyed.encodeDouble(
-            _$CrossFormatEnvelopeSchema._$name$OptionalMetric,
-            _$v.toDouble(),
-          );
-      }
-    }
   }
 }
 
@@ -1436,15 +1228,10 @@ final class CircleNodeCodable implements KeyedCodable<CircleNode> {
 
   @override
   void encode(CircleNode _$instance, Encoder _$encoder) {
-    var _$count = 2;
-    final _$v$Label = _$instance.label;
-    if (_$v$Label != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeDouble(_$CircleNodeSchema._$name$Radius, _$instance.radius);
-    if (_$v$Label != null) {
-      _$keyed.encodeString(_$CircleNodeSchema._$name$Label, _$v$Label);
-    }
-    _$keyed.encodeString(_$CircleNodeSchema._$name$Kind, _$instance.kind);
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
+    );
   }
 }
 
@@ -1722,29 +1509,9 @@ final class AdaptiveAuditEventCodable
 
   @override
   void encode(AdaptiveAuditEvent _$instance, Encoder _$encoder) {
-    var _$count = 3;
-    final _$v$ExpiresAt = _$instance.expiresAt;
-    if (_$v$ExpiresAt != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeString(
-      _$AdaptiveAuditEventSchema._$name$Actor,
-      _$instance.actor,
-    );
-    _$keyed.encodeValue(
-      _$AdaptiveAuditEventSchema._$name$OccurredAt,
-      _$instance.occurredAt,
-      const AdaptiveEpochOrIsoDateTimeCodable(),
-    );
-    if (_$v$ExpiresAt != null) {
-      _$keyed.encodeValue(
-        _$AdaptiveAuditEventSchema._$name$ExpiresAt,
-        _$v$ExpiresAt,
-        const AdaptiveEpochOrIsoDateTimeCodable(),
-      );
-    }
-    _$keyed.encodeBytes(
-      _$AdaptiveAuditEventSchema._$name$TraceId,
-      _$instance.traceId,
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
     );
   }
 }

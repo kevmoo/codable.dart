@@ -107,23 +107,10 @@ final class OrderItemCodable implements KeyedCodable<OrderItem> {
 
   @override
   void encode(OrderItem _$instance, Encoder _$encoder) {
-    var _$count = 0;
-    final _$v$Count = _$instance.count;
-    if (_$v$Count != null) _$count++;
-    final _$v$ItemNumber = _$instance.itemNumber;
-    if (_$v$ItemNumber != null) _$count++;
-    final _$v$IsRushed = _$instance.isRushed;
-    if (_$v$IsRushed != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    if (_$v$Count != null) {
-      _$keyed.encodeInt(_$OrderItemSchema._$name$Count, _$v$Count);
-    }
-    if (_$v$ItemNumber != null) {
-      _$keyed.encodeInt(_$OrderItemSchema._$name$ItemNumber, _$v$ItemNumber);
-    }
-    if (_$v$IsRushed != null) {
-      _$keyed.encodeBool(_$OrderItemSchema._$name$IsRushed, _$v$IsRushed);
-    }
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
+    );
   }
 }
 
@@ -252,23 +239,10 @@ final class OrderCodable implements KeyedCodable<Order> {
 
   @override
   void encode(Order _$instance, Encoder _$encoder) {
-    var _$count = 1;
-    final _$v$Count = _$instance.count;
-    if (_$v$Count != null) _$count++;
-    final _$v$Item = _$instance.item;
-    if (_$v$Item != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeInt(_$OrderSchema._$name$DateUs, _$instance.dateUs);
-    if (_$v$Count != null) {
-      _$keyed.encodeInt(_$OrderSchema._$name$Count, _$v$Count);
-    }
-    if (_$v$Item != null) {
-      _$keyed.encodeValue(
-        _$OrderSchema._$name$Item,
-        _$v$Item,
-        const OrderItemCodable(),
-      );
-    }
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
+    );
   }
 }
 
@@ -439,24 +413,9 @@ final class PersonCodable implements KeyedCodable<Person> {
 
   @override
   void encode(Person _$instance, Encoder _$encoder) {
-    var _$count = 4;
-    final _$v$MiddleName = _$instance.middleName;
-    if (_$v$MiddleName != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeString(_$PersonSchema._$name$FirstName, _$instance.firstName);
-    _$keyed.encodeString(_$PersonSchema._$name$LastName, _$instance.lastName);
-    _$keyed.encodeValue(
-      _$PersonSchema._$name$DateOfBirth,
-      _$instance.dateOfBirth,
-      const DateTimeIsoCodec(),
-    );
-    if (_$v$MiddleName != null) {
-      _$keyed.encodeString(_$PersonSchema._$name$MiddleName, _$v$MiddleName);
-    }
-    _$keyed.encodeList(
-      _$PersonSchema._$name$Orders,
-      _$instance.orders,
-      const OrderCodable(),
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
     );
   }
 }
@@ -827,51 +786,10 @@ final class OpenApiSpecModelCodable implements KeyedCodable<OpenApiSpecModel> {
 
   @override
   void encode(OpenApiSpecModel _$instance, Encoder _$encoder) {
-    var _$count = 6;
-    final _$v$Signature = _$instance.signature;
-    if (_$v$Signature != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeString(_$OpenApiSpecModelSchema._$name$Path, _$instance.path);
-    _$keyed.encodeString(
-      _$OpenApiSpecModelSchema._$name$Method,
-      _$instance.method.name,
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
     );
-    _$keyed.encodeBytes(
-      _$OpenApiSpecModelSchema._$name$SchemaHash,
-      _$instance.schemaHash,
-    );
-    if (_$v$Signature != null) {
-      _$keyed.encodeBytes(
-        _$OpenApiSpecModelSchema._$name$Signature,
-        _$v$Signature,
-      );
-    }
-    {
-      final _$m = _$keyed
-          .nestedEncoder(_$OpenApiSpecModelSchema._$name$Responses)
-          .map(length: _$instance.responses.length);
-      for (final _$entry in _$instance.responses.entries) {
-        _$m.keyEncoder().singleValue().encodeInt(_$entry.key);
-        _$m.valueEncoder().singleValue().encodeString(_$entry.value);
-      }
-    }
-    {
-      final _$m = _$keyed
-          .nestedEncoder(_$OpenApiSpecModelSchema._$name$RateLimits)
-          .map(length: _$instance.rateLimits.length);
-      for (final _$entry in _$instance.rateLimits.entries) {
-        _$m.keyEncoder().singleValue().encodeString(_$entry.key.name);
-        _$m.valueEncoder().singleValue().encodeInt(_$entry.value);
-      }
-    }
-    {
-      final _$k = _$keyed
-          .nestedEncoder(_$OpenApiSpecModelSchema._$name$LatencyBuckets)
-          .keyed(length: _$instance.latencyBuckets.length);
-      for (final _$entry in _$instance.latencyBuckets.entries) {
-        _$k.encodeIntList(_$entry.key, _$entry.value);
-      }
-    }
   }
 }
 

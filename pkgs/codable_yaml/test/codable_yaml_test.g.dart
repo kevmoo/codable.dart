@@ -436,80 +436,9 @@ final class ServiceSpecCodable implements KeyedCodable<ServiceSpec> {
 
   @override
   void encode(ServiceSpec _$instance, Encoder _$encoder) {
-    var _$count = 8;
-    final _$v$SampleRate = _$instance.sampleRate;
-    if (_$v$SampleRate != null) _$count++;
-    final _$v$TlsCertDer = _$instance.tlsCertDer;
-    if (_$v$TlsCertDer != null) _$count++;
-    final _$v$Bounds = _$instance.bounds;
-    if (_$v$Bounds != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeString(
-      _$ServiceSpecSchema._$name$ServiceName,
-      _$instance.serviceName,
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
     );
-    _$keyed.encodeString(
-      _$ServiceSpecSchema._$name$LogLevel,
-      _$instance.logLevel.name,
-    );
-    _$keyed.encodeInt(
-      _$ServiceSpecSchema._$name$MaxRetries,
-      _$instance.maxRetries,
-    );
-    if (_$v$SampleRate != null) {
-      _$keyed.encodeDouble(
-        _$ServiceSpecSchema._$name$SampleRate,
-        _$v$SampleRate,
-      );
-    }
-    if (_$v$TlsCertDer != null) {
-      _$keyed.encodeBytes(
-        _$ServiceSpecSchema._$name$TlsCertDer,
-        _$v$TlsCertDer,
-      );
-    }
-    if (_$v$Bounds != null) {
-      _$keyed.encodeDoubleList(_$ServiceSpecSchema._$name$Bounds, _$v$Bounds);
-    }
-    _$keyed.encodeStringList(_$ServiceSpecSchema._$name$Tags, _$instance.tags);
-    {
-      final _$k = _$keyed
-          .nestedEncoder(_$ServiceSpecSchema._$name$FeatureQuotas)
-          .keyed(length: _$instance.featureQuotas.length);
-      for (final _$entry in _$instance.featureQuotas.entries) {
-        if (_$entry.value case final _$val1?) {
-          _$k.encodeInt(_$entry.key, _$val1);
-        } else {
-          _$k.encodeNull(_$entry.key);
-        }
-      }
-    }
-    {
-      final _$m = _$keyed
-          .nestedEncoder(_$ServiceSpecSchema._$name$HttpCodes)
-          .map(length: _$instance.httpCodes.length);
-      for (final _$entry in _$instance.httpCodes.entries) {
-        _$m.keyEncoder().singleValue().encodeInt(_$entry.key);
-        _$m.valueEncoder().singleValue().encodeString(_$entry.value);
-      }
-    }
-    {
-      final _$m = _$keyed
-          .nestedEncoder(_$ServiceSpecSchema._$name$AlertByLevel)
-          .map(length: _$instance.alertByLevel.length);
-      for (final _$entry in _$instance.alertByLevel.entries) {
-        _$m.keyEncoder().singleValue().encodeString(_$entry.key.name);
-        _$m.valueEncoder().singleValue().encodeBool(_$entry.value);
-      }
-    }
-    {
-      final _$m = _$keyed
-          .nestedEncoder(_$ServiceSpecSchema._$name$ZoneLabels)
-          .map(length: _$instance.zoneLabels.length);
-      for (final _$entry in _$instance.zoneLabels.entries) {
-        const GridCoordCodable().encode(_$entry.key, _$m.keyEncoder());
-        _$m.valueEncoder().singleValue().encodeString(_$entry.value);
-      }
-    }
   }
 }

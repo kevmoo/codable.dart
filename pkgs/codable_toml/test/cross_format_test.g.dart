@@ -1432,23 +1432,10 @@ final class AllOptionalPatchCodable implements KeyedCodable<AllOptionalPatch> {
 
   @override
   void encode(AllOptionalPatch _$instance, Encoder _$encoder) {
-    var _$count = 0;
-    final _$v$Alpha = _$instance.alpha;
-    if (_$v$Alpha != null) _$count++;
-    final _$v$Beta = _$instance.beta;
-    if (_$v$Beta != null) _$count++;
-    final _$v$Gamma = _$instance.gamma;
-    if (_$v$Gamma != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    if (_$v$Alpha != null) {
-      _$keyed.encodeInt(_$AllOptionalPatchSchema._$name$Alpha, _$v$Alpha);
-    }
-    if (_$v$Beta != null) {
-      _$keyed.encodeString(_$AllOptionalPatchSchema._$name$Beta, _$v$Beta);
-    }
-    if (_$v$Gamma != null) {
-      _$keyed.encodeBool(_$AllOptionalPatchSchema._$name$Gamma, _$v$Gamma);
-    }
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
+    );
   }
 }
 
@@ -1816,111 +1803,10 @@ final class NullableShowcaseCodable implements KeyedCodable<NullableShowcase> {
 
   @override
   void encode(NullableShowcase _$instance, Encoder _$encoder) {
-    var _$count = 1;
-    final _$v$OptInt = _$instance.optInt;
-    if (_$v$OptInt != null) _$count++;
-    final _$v$OptDouble = _$instance.optDouble;
-    if (_$v$OptDouble != null) _$count++;
-    final _$v$OptString = _$instance.optString;
-    if (_$v$OptString != null) _$count++;
-    final _$v$OptBool = _$instance.optBool;
-    if (_$v$OptBool != null) _$count++;
-    final _$v$OptStruct = _$instance.optStruct;
-    if (_$v$OptStruct != null) _$count++;
-    final _$v$OptEmpty = _$instance.optEmpty;
-    if (_$v$OptEmpty != null) _$count++;
-    final _$v$OptBytes = _$instance.optBytes;
-    if (_$v$OptBytes != null) _$count++;
-    final _$v$OptStringList = _$instance.optStringList;
-    if (_$v$OptStringList != null) _$count++;
-    final _$v$OptStructList = _$instance.optStructList;
-    if (_$v$OptStructList != null) _$count++;
-    final _$v$OptIntSet = _$instance.optIntSet;
-    if (_$v$OptIntSet != null) _$count++;
-    final _$v$OptStringMap = _$instance.optStringMap;
-    if (_$v$OptStringMap != null) _$count++;
-    final _$v$OptIntMap = _$instance.optIntMap;
-    if (_$v$OptIntMap != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeString(_$NullableShowcaseSchema._$name$Id, _$instance.id);
-    if (_$v$OptInt != null) {
-      _$keyed.encodeInt(_$NullableShowcaseSchema._$name$OptInt, _$v$OptInt);
-    }
-    if (_$v$OptDouble != null) {
-      _$keyed.encodeDouble(
-        _$NullableShowcaseSchema._$name$OptDouble,
-        _$v$OptDouble,
-      );
-    }
-    if (_$v$OptString != null) {
-      _$keyed.encodeString(
-        _$NullableShowcaseSchema._$name$OptString,
-        _$v$OptString,
-      );
-    }
-    if (_$v$OptBool != null) {
-      _$keyed.encodeBool(_$NullableShowcaseSchema._$name$OptBool, _$v$OptBool);
-    }
-    if (_$v$OptStruct != null) {
-      _$keyed.encodeValue(
-        _$NullableShowcaseSchema._$name$OptStruct,
-        _$v$OptStruct,
-        const LevelCCodable(),
-      );
-    }
-    if (_$v$OptEmpty != null) {
-      _$keyed.encodeValue(
-        _$NullableShowcaseSchema._$name$OptEmpty,
-        _$v$OptEmpty,
-        const AllOptionalPatchCodable(),
-      );
-    }
-    if (_$v$OptBytes != null) {
-      _$keyed.encodeBytes(
-        _$NullableShowcaseSchema._$name$OptBytes,
-        _$v$OptBytes,
-      );
-    }
-    if (_$v$OptStringList != null) {
-      _$keyed.encodeStringList(
-        _$NullableShowcaseSchema._$name$OptStringList,
-        _$v$OptStringList,
-      );
-    }
-    if (_$v$OptStructList != null) {
-      _$keyed.encodeList(
-        _$NullableShowcaseSchema._$name$OptStructList,
-        _$v$OptStructList,
-        const GridCellCodable(),
-      );
-    }
-    if (_$v$OptIntSet != null) {
-      _$keyed.encodeIntList(
-        _$NullableShowcaseSchema._$name$OptIntSet,
-        _$v$OptIntSet.toList(),
-      );
-    }
-    if (_$v$OptStringMap != null) {
-      {
-        final _$k = _$keyed
-            .nestedEncoder(_$NullableShowcaseSchema._$name$OptStringMap)
-            .keyed(length: _$v$OptStringMap.length);
-        for (final _$entry in _$v$OptStringMap.entries) {
-          _$k.encodeInt(_$entry.key, _$entry.value);
-        }
-      }
-    }
-    if (_$v$OptIntMap != null) {
-      {
-        final _$m = _$keyed
-            .nestedEncoder(_$NullableShowcaseSchema._$name$OptIntMap)
-            .map(length: _$v$OptIntMap.length);
-        for (final _$entry in _$v$OptIntMap.entries) {
-          _$m.keyEncoder().singleValue().encodeInt(_$entry.key);
-          _$m.valueEncoder().singleValue().encodeString(_$entry.value);
-        }
-      }
-    }
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
+    );
   }
 }
 
@@ -2262,65 +2148,10 @@ final class TypedFeaturesEnvelopeCodable
 
   @override
   void encode(TypedFeaturesEnvelope _$instance, Encoder _$encoder) {
-    var _$count = 7;
-    final _$v$Normal = _$instance.normal;
-    if (_$v$Normal != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    {
-      final _$k = _$keyed
-          .nestedEncoder(_$TypedFeaturesEnvelopeSchema._$name$StringBuckets)
-          .keyed(length: _$instance.stringBuckets.length);
-      for (final _$entry in _$instance.stringBuckets.entries) {
-        _$k.encodeIntList(_$entry.key, _$entry.value);
-      }
-    }
-    {
-      final _$k = _$keyed
-          .nestedEncoder(_$TypedFeaturesEnvelopeSchema._$name$NamedTargets)
-          .keyed(length: _$instance.namedTargets.length);
-      for (final _$entry in _$instance.namedTargets.entries) {
-        const LevelCCodable().encode(
-          _$entry.value,
-          _$k.nestedEncoder(_$entry.key),
-        );
-      }
-    }
-    {
-      final _$m = _$keyed
-          .nestedEncoder(_$TypedFeaturesEnvelopeSchema._$name$StatusMessages)
-          .map(length: _$instance.statusMessages.length);
-      for (final _$entry in _$instance.statusMessages.entries) {
-        _$m.keyEncoder().singleValue().encodeInt(_$entry.key);
-        _$m.valueEncoder().singleValue().encodeString(_$entry.value);
-      }
-    }
-    {
-      final _$m = _$keyed
-          .nestedEncoder(_$TypedFeaturesEnvelopeSchema._$name$VerbQuotas)
-          .map(length: _$instance.verbQuotas.length);
-      for (final _$entry in _$instance.verbQuotas.entries) {
-        _$m.keyEncoder().singleValue().encodeString(_$entry.key.name);
-        _$m.valueEncoder().singleValue().encodeInt(_$entry.value);
-      }
-    }
-    _$keyed.encodeBytes(
-      _$TypedFeaturesEnvelopeSchema._$name$BinaryPayload,
-      _$instance.binaryPayload,
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
     );
-    _$keyed.encodeBytes(
-      _$TypedFeaturesEnvelopeSchema._$name$EmptyPayload,
-      _$instance.emptyPayload,
-    );
-    _$keyed.encodeDoubleList(
-      _$TypedFeaturesEnvelopeSchema._$name$Coords,
-      _$instance.coords,
-    );
-    if (_$v$Normal != null) {
-      _$keyed.encodeDoubleList(
-        _$TypedFeaturesEnvelopeSchema._$name$Normal,
-        _$v$Normal,
-      );
-    }
   }
 }
 
@@ -2461,24 +2292,10 @@ final class CircleSpecCodable implements KeyedCodable<CircleSpec> {
 
   @override
   void encode(CircleSpec _$instance, Encoder _$encoder) {
-    var _$count = 2;
-    final _$v$Meta = _$instance.meta;
-    if (_$v$Meta != null) _$count++;
-    final _$v$Label = _$instance.label;
-    if (_$v$Label != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    if (_$v$Meta != null) {
-      _$keyed.encodeValue(
-        _$CircleSpecSchema._$name$Meta,
-        _$v$Meta,
-        const LevelCCodable(),
-      );
-    }
-    _$keyed.encodeDouble(_$CircleSpecSchema._$name$Radius, _$instance.radius);
-    if (_$v$Label != null) {
-      _$keyed.encodeString(_$CircleSpecSchema._$name$Label, _$v$Label);
-    }
-    _$keyed.encodeString(_$CircleSpecSchema._$name$Kind, _$instance.kind);
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
+    );
   }
 }
 
@@ -2734,25 +2551,9 @@ final class PolymorphicCanvasCodable
 
   @override
   void encode(PolymorphicCanvas _$instance, Encoder _$encoder) {
-    var _$count = 2;
-    final _$v$Secondary = _$instance.secondary;
-    if (_$v$Secondary != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeValue(
-      _$PolymorphicCanvasSchema._$name$Hero,
-      _$instance.hero,
-      const ShapeSpecCodable(),
-    );
-    if (_$v$Secondary != null) {
-      _$keyed.encodeValue(
-        _$PolymorphicCanvasSchema._$name$Secondary,
-        _$v$Secondary,
-        const ShapeSpecCodable(),
-      );
-    }
-    _$keyed.encodeString(
-      _$PolymorphicCanvasSchema._$name$CanvasId,
-      _$instance.canvasId,
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
     );
   }
 }
@@ -2954,33 +2755,9 @@ final class TimestampCollisionModelCodable
 
   @override
   void encode(TimestampCollisionModel _$instance, Encoder _$encoder) {
-    var _$count = 4;
-    final _$v$ExpiresAt = _$instance.expiresAt;
-    if (_$v$ExpiresAt != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeValue(
-      _$TimestampCollisionModelSchema._$name$Timestamp,
-      _$instance.timestamp,
-      const TomlDateTimeCodec(),
-    );
-    if (_$v$ExpiresAt != null) {
-      _$keyed.encodeValue(
-        _$TimestampCollisionModelSchema._$name$ExpiresAt,
-        _$v$ExpiresAt,
-        const TomlDateTimeCodec(),
-      );
-    }
-    _$keyed.encodeString(
-      _$TimestampCollisionModelSchema._$name$RawIsoString,
-      _$instance.rawIsoString,
-    );
-    _$keyed.encodeString(
-      _$TimestampCollisionModelSchema._$name$RawLocalDateString,
-      _$instance.rawLocalDateString,
-    );
-    _$keyed.encodeString(
-      _$TimestampCollisionModelSchema._$name$RawLocalTimeString,
-      _$instance.rawLocalTimeString,
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
     );
   }
 }
@@ -3155,32 +2932,10 @@ final class LocalDateTimesRecordCodable
 
   @override
   void encode(LocalDateTimesRecord _$instance, Encoder _$encoder) {
-    var _$count = 3;
-    final _$v$DailyWindow = _$instance.dailyWindow;
-    if (_$v$DailyWindow != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeValue(
-      _$LocalDateTimesRecordSchema._$name$OffsetInstant,
-      _$instance.offsetInstant,
-      const TomlDateTimeCodec(),
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
     );
-    _$keyed.encodeValue(
-      _$LocalDateTimesRecordSchema._$name$LocalWallClock,
-      _$instance.localWallClock,
-      const TomlDateTimeCodec(),
-    );
-    _$keyed.encodeValue(
-      _$LocalDateTimesRecordSchema._$name$CalendarDay,
-      _$instance.calendarDay,
-      const TomlDateTimeCodec(),
-    );
-    if (_$v$DailyWindow != null) {
-      _$keyed.encodeValue(
-        _$LocalDateTimesRecordSchema._$name$DailyWindow,
-        _$v$DailyWindow,
-        const TomlDateTimeCodable(),
-      );
-    }
   }
 }
 
@@ -3843,50 +3598,10 @@ final class PagedEnvelopeCodable<T> implements KeyedCodable<PagedEnvelope<T>> {
 
   @override
   void encode(PagedEnvelope<T> _$instance, Encoder _$encoder) {
-    var _$count = 3;
-    final _$v$Primary = _$instance.primary;
-    if (_$v$Primary != null) _$count++;
-    final _$v$NextPreview = _$instance.nextPreview;
-    if (_$v$NextPreview != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeInt(_$PagedEnvelopeSchema._$name$Page, _$instance.page);
-    if (_$v$Primary != null) {
-      _$keyed.encodeValue(
-        _$PagedEnvelopeSchema._$name$Primary,
-        _$v$Primary,
-        this._$t,
-      );
-    }
-    _$keyed.encodeList(
-      _$PagedEnvelopeSchema._$name$Items,
-      _$instance.items,
-      Encodable.fromFunction((T _$item, _$e) {
-        if (_$item case final _$val0?) {
-          this._$t.encode(_$val0, _$e);
-        } else {
-          _$e.singleValue().encodeNull();
-        }
-      }),
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
     );
-    {
-      final _$k = _$keyed
-          .nestedEncoder(_$PagedEnvelopeSchema._$name$Tagged)
-          .keyed(length: _$instance.tagged.length);
-      for (final _$entry in _$instance.tagged.entries) {
-        if (_$entry.value case final _$val1?) {
-          this._$t.encode(_$val1, _$k.nestedEncoder(_$entry.key));
-        } else {
-          _$k.encodeNull(_$entry.key);
-        }
-      }
-    }
-    if (_$v$NextPreview != null) {
-      _$keyed.encodeValue(
-        _$PagedEnvelopeSchema._$name$NextPreview,
-        _$v$NextPreview,
-        this._$t,
-      );
-    }
   }
 }
 
@@ -4117,25 +3832,10 @@ final class FetchStageCodable implements KeyedCodable<FetchStage> {
 
   @override
   void encode(FetchStage _$instance, Encoder _$encoder) {
-    var _$count = 2;
-    final _$v$AuthHeader = _$instance.authHeader;
-    if (_$v$AuthHeader != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeValue(
-      _$FetchStageSchema._$name$Source,
-      _$instance.source,
-      const LevelCCodable(),
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
     );
-    _$keyed.encodeInt(
-      _$FetchStageSchema._$name$TimeoutMs,
-      _$instance.timeoutMs,
-    );
-    if (_$v$AuthHeader != null) {
-      _$keyed.encodeString(
-        _$FetchStageSchema._$name$AuthHeader,
-        _$v$AuthHeader,
-      );
-    }
   }
 }
 
@@ -4455,14 +4155,10 @@ final class StageOkCodable<T> implements KeyedCodable<StageOk<T>> {
 
   @override
   void encode(StageOk<T> _$instance, Encoder _$encoder) {
-    var _$count = 1;
-    final _$v$Data = _$instance.data;
-    if (_$v$Data != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    if (_$v$Data != null) {
-      _$keyed.encodeValue(_$StageOkSchema._$name$Data, _$v$Data, this._$t);
-    }
-    _$keyed.encodeInt(_$StageOkSchema._$name$ElapsedMs, _$instance.elapsedMs);
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
+    );
   }
 }
 
@@ -4810,52 +4506,9 @@ final class PipelineManifestCodable implements KeyedCodable<PipelineManifest> {
 
   @override
   void encode(PipelineManifest _$instance, Encoder _$encoder) {
-    var _$count = 6;
-    final _$v$FallbackStage = _$instance.fallbackStage;
-    if (_$v$FallbackStage != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeValue(
-      _$PipelineManifestSchema._$name$Targets,
-      _$instance.targets,
-      const PagedEnvelopeCodable<LevelC>(LevelCCodable()),
-    );
-    _$keyed.encodeValue(
-      _$PipelineManifestSchema._$name$EntryStage,
-      _$instance.entryStage,
-      const PipelineStageCodable(),
-    );
-    if (_$v$FallbackStage != null) {
-      _$keyed.encodeValue(
-        _$PipelineManifestSchema._$name$FallbackStage,
-        _$v$FallbackStage,
-        const PipelineStageCodable(),
-      );
-    }
-    _$keyed.encodeList(
-      _$PipelineManifestSchema._$name$Stages,
-      _$instance.stages,
-      const PipelineStageCodable(),
-    );
-    {
-      final _$k = _$keyed
-          .nestedEncoder(_$PipelineManifestSchema._$name$StageById)
-          .keyed(length: _$instance.stageById.length);
-      for (final _$entry in _$instance.stageById.entries) {
-        const PipelineStageCodable().encode(
-          _$entry.value,
-          _$k.nestedEncoder(_$entry.key),
-        );
-      }
-    }
-    _$keyed.encodeValue(
-      _$PipelineManifestSchema._$name$LastRun,
-      _$instance.lastRun,
-      const StageResultCodable<GridCell>(GridCellCodable()),
-    );
-    _$keyed.encodeValue(
-      _$PipelineManifestSchema._$name$RetryStatus,
-      _$instance.retryStatus,
-      _$PipelineManifestSchema._$codec$0,
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
     );
   }
 }

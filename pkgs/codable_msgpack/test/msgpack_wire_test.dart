@@ -32,6 +32,7 @@ void main() {
   _registerSinglePassAndBackpatchTests();
   _registerCursorMappedAndDepthLimitTests();
   _registerMalformedAndFuzzTests();
+  _registerStdlibAndNullableTests();
 }
 
 void _registerCanonicalIntegerTests() {
@@ -1132,3 +1133,183 @@ Object? _decodeAnyMalformedProbe(Decoder d) => switch (d.peekKind()) {
     return null;
   }(),
 };
+
+void _registerStdlibAndNullableTests() {
+  group('MessagePack stdlib codecs, NullableCodable, and JsonValueCodable', () {
+    test(
+      'roundtrips stdlib codecs, NullableCodable, and JsonValueCodable in '
+      'both requireKnownLength modes',
+      _testMsgPackStdlibAndJsonValue,
+    );
+    test(
+      'supports lazy Iterable via .iterable when requireKnownLength is false',
+      _testMsgPackIterableCombinator,
+    );
+  });
+}
+
+void _testMsgPackStdlibAndJsonValue() {
+  final dt = DateTime.utc(2026, 11, 14, 2, 30, 45, 125);
+  final uri = Uri.parse('https://example.com/msgpack?k=1');
+  const dur = Duration(milliseconds: 1250);
+  final big = BigInt.parse('123456789012345678901234567890');
+  const setCodec = SetCodable(intCodable);
+  const strMapCodec = MapCodable<String, int?>(
+    stringCodable,
+    NullableCodable(intCodable),
+  );
+  const intMapCodec = MapCodable<int, List<String>?>(
+    intCodable,
+    NullableCodable(ListCodable(stringCodable)),
+  );
+  final raw = Uint8List.fromList([0xca, 0xfe, 0xba, 0xbe]);
+  final tree = <String, Object?>{
+    'nil': null,
+    'flag': true,
+    'int': 99,
+    'dbl': 2.5,
+    'str': 'mp',
+    'bin': raw,
+    'arr': <Object?>[
+      1,
+      null,
+      <String, Object?>{'ok': true},
+    ],
+  };
+
+  for (final reqKnown in const [true, false]) {
+    check(
+      MsgPackCodableDecoder.decode(
+        MsgPackCodableEncoder.encode(
+          null,
+          const MapCodable(stringCodable, intCodable).nullable,
+          requireKnownLength: reqKnown,
+        ),
+        const MapCodable(stringCodable, intCodable).nullable,
+      ),
+    ).isNull;
+    check(
+      MsgPackCodableDecoder.decode(
+        MsgPackCodableEncoder.encode(
+          dt,
+          dateTimeCodable,
+          requireKnownLength: reqKnown,
+        ),
+        dateTimeCodable,
+      ),
+    ).equals(dt);
+    check(
+      MsgPackCodableDecoder.decode(
+        MsgPackCodableEncoder.encode(
+          uri,
+          uriCodable,
+          requireKnownLength: reqKnown,
+        ),
+        uriCodable,
+      ),
+    ).equals(uri);
+    check(
+      MsgPackCodableDecoder.decode(
+        MsgPackCodableEncoder.encode(
+          dur,
+          durationCodable,
+          requireKnownLength: reqKnown,
+        ),
+        durationCodable,
+      ),
+    ).equals(dur);
+    check(
+      MsgPackCodableDecoder.decode(
+        MsgPackCodableEncoder.encode(
+          big,
+          bigIntCodable,
+          requireKnownLength: reqKnown,
+        ),
+        bigIntCodable,
+      ),
+    ).equals(big);
+    check(
+      MsgPackCodableDecoder.decode(
+        MsgPackCodableEncoder.encode(
+          {4, 5},
+          setCodec,
+          requireKnownLength: reqKnown,
+        ),
+        setCodec,
+      ),
+    ).deepEquals({4, 5});
+    check(
+      MsgPackCodableDecoder.decode(
+        MsgPackCodableEncoder.encode(
+          {'a': 1, 'b': null},
+          strMapCodec,
+          requireKnownLength: reqKnown,
+        ),
+        strMapCodec,
+      ),
+    ).deepEquals({'a': 1, 'b': null});
+    check(
+      MsgPackCodableDecoder.decode(
+        MsgPackCodableEncoder.encode(
+          {
+            1: ['x'],
+            2: null,
+          },
+          intMapCodec,
+          requireKnownLength: reqKnown,
+        ),
+        intMapCodec,
+      ),
+    ).deepEquals({
+      1: ['x'],
+      2: null,
+    });
+
+    final decodedDyn = MsgPackCodableDecoder.decode(
+      MsgPackCodableEncoder.encode(
+        tree,
+        jsonValueCodable,
+        requireKnownLength: reqKnown,
+      ),
+      jsonValueCodable,
+    );
+    final map = decodedDyn! as Map<String, Object?>;
+    check(map['nil']).isNull;
+    check(map['bin']).isA<Uint8List>().deepEquals(raw);
+    check(map['arr']).isA<List<Object?>>().deepEquals(<Object?>[
+      1,
+      null,
+      <String, Object?>{'ok': true},
+    ]);
+  }
+
+  final badBigBytes = MsgPackCodableEncoder.encode(
+    {'big': 'not_a_bigint'},
+    const MapCodable(stringCodable, stringCodable),
+    requireKnownLength: true,
+  );
+  check(
+    () => MsgPackCodableDecoder.decode(
+      badBigBytes,
+      const MapCodable(stringCodable, bigIntCodable),
+    ),
+  ).throws<CodableException>().which(
+    .it()
+      ..has('kind', (e) => e.kind).equals(CodableErrorKind.invalidValue)
+      ..has('formattedPath', (e) => e.formattedPath).equals('big'),
+  );
+}
+
+void _testMsgPackIterableCombinator() {
+  final lazy = [1, 2, 3, 4].where((n) => n.isOdd);
+  final bytes = MsgPackCodableEncoder.encode(lazy, intCodable.iterable);
+  check(MsgPackCodableDecoder.decode(bytes, const ListCodable(intCodable)))
+      .deepEquals([1, 3]);
+  check(
+    () => MsgPackCodableEncoder.encode(
+      lazy,
+      intCodable.iterable,
+      requireKnownLength: true,
+    ),
+  ).throws<CodableException>();
+}

@@ -619,6 +619,7 @@ void main() {
   _registerDateTimeVsDateStringTests();
   _registerStructuralBoundaryRejectionTests();
   _registerGenericAndSealedPolymorphicFiveDriverTests();
+  _registerStdlibCodecsCrossFormatTests();
 }
 
 void _registerInterleavedOrderingTests() {
@@ -1507,4 +1508,149 @@ void _registerGenericAndSealedPolymorphicFiveDriverTests() {
       }
     });
   });
+}
+
+void _registerStdlibCodecsCrossFormatTests() {
+  group(
+    'Stdlib codecs, NullableCodable, & JsonValueCodable across drivers',
+    () {
+      test(
+        'roundtrips stdlib codecs, NullableCodable, & JsonValueCodable across '
+        'all 5 formats',
+        _testStdlibCodecsFiveFormats,
+      );
+      test(
+        'enforces TOML v1.0 invariants and native timestamp decoding on stdlib '
+        'codecs',
+        _testTomlStdlibInvariantsAndDiagnostics,
+      );
+    },
+  );
+}
+
+void _testStdlibCodecsFiveFormats() {
+  final dt = DateTime.utc(2026, 11, 14, 2, 30, 45, 125);
+  final uri = Uri.parse('https://example.com/api/v1?lang=dart');
+  const dur = Duration(milliseconds: 1750);
+  final big = BigInt.parse('123456789012345678901234567890');
+  const level = LevelC(region: 'us-east1', replicas: 3);
+  const shape = CircleSpec(radius: 4.5, label: 'orb');
+
+  for (final r in _roundtripAllFiveFormats({
+    'at': dt,
+  }, const MapCodable(stringCodable, dateTimeCodable))) {
+    check(r).deepEquals({'at': dt});
+  }
+  for (final r in _roundtripAllFiveFormats({
+    'url': uri,
+  }, const MapCodable(stringCodable, uriCodable))) {
+    check(r).deepEquals({'url': uri});
+  }
+  for (final r in _roundtripAllFiveFormats({
+    'ttl': dur,
+  }, const MapCodable(stringCodable, durationCodable))) {
+    check(r).deepEquals({'ttl': dur});
+  }
+  for (final r in _roundtripAllFiveFormats({
+    'id': big,
+  }, const MapCodable(stringCodable, bigIntCodable))) {
+    check(r).deepEquals({'id': big});
+  }
+  for (final r in _roundtripAllFiveFormats({
+    'tags': {'a', 'b'},
+  }, const MapCodable(stringCodable, SetCodable(stringCodable)))) {
+    check(r['tags']).isNotNull().deepEquals({'a', 'b'});
+  }
+  for (final r in _roundtripAllFiveFormats({
+    200: 'ok',
+    404: 'missing',
+  }, const MapCodable(intCodable, stringCodable))) {
+    check(r).deepEquals({200: 'ok', 404: 'missing'});
+  }
+  for (final r in _roundtripAllFiveFormats({
+    'c': level,
+  }, MapCodable(stringCodable, const LevelCCodable().nullable))) {
+    check(r['c']).equals(level);
+  }
+  for (final r in _roundtripAllFiveFormats({
+    's': shape,
+  }, MapCodable(stringCodable, const ShapeSpecCodable().nullable))) {
+    check(r['s']).isA<CircleSpec>().has('radius', (c) => c.radius).equals(4.5);
+  }
+
+  final dynDoc = <String, Object?>{
+    'name': 'edge',
+    'count': 42,
+    'ratio': 1.5,
+    'active': true,
+    'items': <Object?>[1, 'two', true],
+    'nested': <String, Object?>{'k': 'v'},
+  };
+  for (final r in _roundtripAllFiveFormats<Object?>(dynDoc, jsonValueCodable)) {
+    check(r).isA<Map<String, Object?>>().deepEquals(dynDoc);
+  }
+
+  // Null-supporting formats (JSON, YAML, CBOR, MessagePack) roundtrip null
+  // objects/lists/scalars via NullableCodable without calling singleValue()
+  // prematurely on non-null composite values.
+  final nullShapeCodec = const ShapeSpecCodable().nullable;
+  check(_roundtripJson(null, nullShapeCodec)).isNull;
+  check(_roundtripYaml(null, nullShapeCodec)).isNull;
+  check(_roundtripCbor(null, nullShapeCodec).$1).isNull;
+  check(_roundtripMsgPack(null, nullShapeCodec).$1).isNull;
+}
+
+void _testTomlStdlibInvariantsAndDiagnostics() {
+  // DateTimeCodable decodes native unquoted TOML Offset Date-Time literals too.
+  final fromNative = TomlCodableDecoder.decode(
+    'at = 2026-11-14T02:30:45.125Z\n',
+    const MapCodable(stringCodable, dateTimeCodable),
+  );
+  check(fromNative['at']).equals(DateTime.utc(2026, 11, 14, 2, 30, 45, 125));
+
+  // Invalid stdlib scalar values preserve TomlCodableException line/column/kind.
+  check(
+    () => TomlCodableDecoder.decode(
+      '[meta]\nat = "not-iso"\n',
+      const MapCodable(
+        stringCodable,
+        MapCodable(stringCodable, dateTimeCodable),
+      ),
+    ),
+  ).throws<TomlCodableException>().which(
+    .it()
+      ..has('kind', (e) => e.kind).equals(CodableErrorKind.invalidValue)
+      ..has('formattedPath', (e) => e.formattedPath).equals('meta.at')
+      ..has('line', (e) => e.line).equals(2)
+      ..has('column', (e) => e.column).equals(6),
+  );
+
+  // TOML v1.0 rejects null values in JsonValueCodable & MapCodable and rejects
+  // non-table roots cleanly.
+  check(
+        () => TomlCodableEncoder.encode<Object?>(<String, Object?>{
+          'missing': null,
+        }, jsonValueCodable),
+      )
+      .throws<TomlCodableException>()
+      .has('path', (e) => e.path)
+      .deepEquals(const <Object>['missing']);
+
+  check(
+        () => TomlCodableEncoder.encode(
+          {'a': null},
+          const MapCodable<String, int?>(
+            stringCodable,
+            NullableCodable(intCodable),
+          ),
+        ),
+      )
+      .throws<TomlCodableException>()
+      .has('path', (e) => e.path)
+      .deepEquals(const <Object>['a']);
+
+  check(
+    () =>
+        TomlCodableEncoder.encode(DateTime.utc(2026, 11, 14), dateTimeCodable),
+  ).throws<TomlCodableException>();
 }

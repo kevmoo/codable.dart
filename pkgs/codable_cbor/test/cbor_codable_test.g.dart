@@ -200,31 +200,9 @@ final class CborEnvelopeCodable implements KeyedCodable<CborEnvelope> {
 
   @override
   void encode(CborEnvelope _$instance, Encoder _$encoder) {
-    var _$count = 5;
-    final _$v$Digest = _$instance.digest;
-    if (_$v$Digest != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeInt(_$CborEnvelopeSchema._$name$Id, _$instance.id);
-    _$keyed.encodeString(
-      _$CborEnvelopeSchema._$name$Priority,
-      _$instance.priority.name,
-    );
-    _$keyed.encodeBytes(_$CborEnvelopeSchema._$name$Body, _$instance.body);
-    if (_$v$Digest != null) {
-      _$keyed.encodeBytes(_$CborEnvelopeSchema._$name$Digest, _$v$Digest);
-    }
-    {
-      final _$m = _$keyed
-          .nestedEncoder(_$CborEnvelopeSchema._$name$Headers)
-          .map(length: _$instance.headers.length);
-      for (final _$entry in _$instance.headers.entries) {
-        _$m.keyEncoder().singleValue().encodeInt(_$entry.key);
-        _$m.valueEncoder().singleValue().encodeString(_$entry.value);
-      }
-    }
-    _$keyed.encodeDoubleList(
-      _$CborEnvelopeSchema._$name$Metrics,
-      _$instance.metrics,
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
     );
   }
 }
