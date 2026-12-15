@@ -10,6 +10,7 @@ import 'package:codable/codable.dart';
 import 'package:codable/codable_json.dart';
 import 'package:codable/src/json/driver/dart_object_decoder.dart';
 import 'package:codable/src/json/driver/driver_streaming.dart' as streaming;
+import 'package:codable/src/json/substrate/substrate.dart';
 import 'package:test/test.dart';
 
 const bool _isJs = identical(1.0, 1);
@@ -60,10 +61,14 @@ void _expectPathError(
   Object? actual, {
   String? because,
   String? notContaining,
+  CodableErrorKind? kind,
 }) {
   final ex = check(fn, because: because).throws<CodableException>();
   ex.has('path', (e) => e.path).deepEquals(path);
   ex.has('actualValue', (e) => e.actualValue).equals(actual);
+  if (kind != null) {
+    ex.has('kind', (e) => e.kind).equals(kind);
+  }
   if (notContaining != null) {
     ex.has('message', (e) => e.message.contains(notContaining)).isFalse;
   }
@@ -79,35 +84,6 @@ final _simpleObjDec = Decodable<Map<String, int>>.fromFunction((d) {
   return {for (; k.moveNextKey();) k.nextKey(): k.readInt()};
 });
 
-final _uniformPointDec = Decodable<Float64List>.fromFunction((d) {
-  final fast = d.decodeUniformDoubleList(const [
-    ['x'],
-    ['y'],
-  ]);
-  if (fast != null) return fast;
-  final u = d.unkeyed();
-  final out = <double>[];
-  while (u.moveNext()) {
-    final k = u.nestedDecoder().keyed();
-    double? x;
-    double? y;
-    while (k.moveNextKey()) {
-      switch (k.nextKey()) {
-        case 'x':
-          x = k.readDouble();
-        case 'y':
-          y = k.readDouble();
-        default:
-          k.skipValue();
-      }
-    }
-    out
-      ..add(x!)
-      ..add(y!);
-  }
-  return Float64List.fromList(out);
-});
-
 int _decodeEarlyExitA(Decoder d) {
   final k = d.keyed();
   while (k.moveNextKey()) {
@@ -115,6 +91,12 @@ int _decodeEarlyExitA(Decoder d) {
     k.skipValue();
   }
   return -1;
+}
+
+String _decodeEarlyExitKeyOnly(Decoder d) {
+  final k = d.keyed();
+  check(k.moveNextKey()).isTrue;
+  return k.nextKey();
 }
 
 int _decodeFirstInt(Decoder d) {
@@ -142,22 +124,13 @@ void _skipCaught(void Function() fn, KeyedDecoder k) {
   }
 }
 
-int _decodeAfterCaughtList(Decoder d, {required bool uniform}) {
+int _decodeAfterCaughtList(Decoder d) {
   final k = d.keyed();
   var bVal = 0;
   while (k.moveNextKey()) {
     switch (k.nextKey()) {
       case 'a':
-        _skipCaught(() {
-          if (!uniform) {
-            k.decodeIntList();
-          } else if (k.nestedDecoder().decodeUniformDoubleList(const [
-                ['x'],
-              ]) ==
-              null) {
-            k.skipValue();
-          }
-        }, k);
+        _skipCaught(k.decodeIntList, k);
       case 'b':
         bVal = k.readInt();
       default:
@@ -174,17 +147,19 @@ void main() {
   group('EOF, trailing tokens, and early-exit draining', () {
     test('accepts trailing whitespace and rejects trailing garbage', _testEof);
     test('drains valid early-exit objects and arrays', _testValidEarlyExit);
+    test('recovers from nested container early-exit', _testNestedEarlyExit);
     test('rejects truncated/malformed early-exit and empty input', _testBadEof);
     test('JsonTokenReader.skipValue handles leading array comma', _testSkip);
   });
   group('StreamingPathTracker pool and diagnostic safety', () {
     test('caught list errors do not poison later diagnostics', _testPrimErrors);
     test('mapped throws, deep nesting, and re-entrancy stay clean', _testPool);
+    test('propagates CodableErrorKind across JSON drivers', _testErrorKinds);
   });
   group('JS/Wasm cross-platform parity', () {
     test('keyed(options:) visits unknown keys and empty options', _testKeyed);
     test('unkeyed(length:) avoids null padding and negatives', _testUnkeyed);
-    test('decodeUniformDoubleList aliases, arrays, and paths', _testUniform);
+    test('KeyOptions rejects duplicate keys', _testKeyOptionsDuplicates);
   });
   group('DartObjectDecoder untyped Map support', () {
     test('supports untyped String, typed, and null Map keys', _testDartObject);
@@ -220,7 +195,6 @@ void _testEof() {
     ('true false', Decodable.fromFunction((d) => d.singleValue().readBool())),
     ('"hi" "bye"', Decodable.fromFunction((d) => d.singleValue().readString())),
     ('null ,', Decodable.fromFunction((d) => d.singleValue().readNull())),
-    ('[{"x":1.0,"y":2.0}] trailing', _uniformPointDec),
     (
       '{"a":1} trailing',
       Decodable.fromFunction((d) => d.mapped().readInt('a')),
@@ -271,6 +245,179 @@ void _testValidEarlyExit() {
       check(run(payload, dec), because: '$name $payload').equals(expected);
     }
   }
+}
+
+(Object?, Object?) _decodePairAfterEarlyChild(
+  Decoder d,
+  Decodable<Object?> childDec,
+) {
+  final k = d.keyed();
+  Object? first;
+  Object? second;
+  while (k.moveNextKey()) {
+    switch (k.nextKey()) {
+      case 'first':
+        first = k.decodeValue(childDec);
+      case 'second':
+        second = k.readInt();
+      default:
+        k.skipValue();
+    }
+  }
+  return (first, second);
+}
+
+List<int> _decodeEarlyItemsInUnkeyed(Decoder d) {
+  final u = d.unkeyed();
+  return [
+    for (; u.moveNext();)
+      u.decodeElement(const Decodable<int>.fromFunction(_decodeEarlyExitA)),
+  ];
+}
+
+(List<int>, int) _decodeEarlyItemsInKeyedList(Decoder d) {
+  final k = d.keyed();
+  var items = const <int>[];
+  var tail = -1;
+  while (k.moveNextKey()) {
+    switch (k.nextKey()) {
+      case 'items':
+        items = k.decodeList(
+          const Decodable<int>.fromFunction(_decodeEarlyExitA),
+        );
+      case 'tail':
+        tail = k.readInt();
+      default:
+        k.skipValue();
+    }
+  }
+  return (items, tail);
+}
+
+(List<int>, int) _decodeEarlyItemsInUnkeyedList(Decoder d) {
+  final u = d.unkeyed();
+  check(u.moveNext()).isTrue;
+  final items = u.decodeList(
+    const Decodable<int>.fromFunction(_decodeEarlyExitA),
+  );
+  check(u.moveNext()).isTrue;
+  final tail = u.readInt();
+  check(u.moveNext()).isFalse;
+  return (items, tail);
+}
+
+Map<String, int> _decodeEarlyItemsInMap(Decoder d) {
+  final m = d.map();
+  return {
+    for (; m.moveNextEntry();)
+      m.keyDecoder().singleValue().readString(): m
+          .valueDecoder()
+          .singleValue()
+          .decode(const Decodable<int>.fromFunction(_decodeEarlyExitA)),
+  };
+}
+
+int _decodeTwoLevelEarlyChild(Decoder d) {
+  final k = d.keyed();
+  while (k.moveNextKey()) {
+    if (k.nextKey() == 'inner') {
+      return _decodeEarlyExitA(k.nestedDecoder());
+    }
+    k.skipValue();
+  }
+  return -1;
+}
+
+void _testNestedEarlyExit() {
+  const earlyObj = Decodable<int>.fromFunction(_decodeEarlyExitA);
+  const earlyKey = Decodable<String>.fromFunction(_decodeEarlyExitKeyOnly);
+  const earlyArr = Decodable<int>.fromFunction(_decodeFirstInt);
+  const twoLevel = Decodable<int>.fromFunction(_decodeTwoLevelEarlyChild);
+
+  final keyedAfterObj = Decodable.fromFunction(
+    (d) => _decodePairAfterEarlyChild(d, earlyObj),
+  );
+  final keyedAfterKeyOnly = Decodable.fromFunction(
+    (d) => _decodePairAfterEarlyChild(d, earlyKey),
+  );
+  final keyedAfterArr = Decodable.fromFunction(
+    (d) => _decodePairAfterEarlyChild(d, earlyArr),
+  );
+  final keyedAfterTwoLevel = Decodable.fromFunction(
+    (d) => _decodePairAfterEarlyChild(d, twoLevel),
+  );
+
+  for (final (name, run) in _runners) {
+    check(
+      run('{"first":{"a":1,"b":[2,3],"c":"x"},"second":42}', keyedAfterObj),
+      because: '$name keyed->keyed',
+    ).equals((1, 42));
+    check(
+      run('{"first":{"a":[1,2],"b":3},"second":42}', keyedAfterKeyOnly),
+      because: '$name keyed->keyOnly',
+    ).equals(('a', 42));
+    check(
+      run('{"first":[10,20,{"deep":true}],"second":42}', keyedAfterArr),
+      because: '$name keyed->unkeyed',
+    ).equals((10, 42));
+    check(
+      run('{"first":{"a":7,"b":8}}', keyedAfterObj),
+      because: '$name keyed->lastField',
+    ).equals((7, null));
+    check(
+      run(
+        '{"first":{"inner":{"a":5,"y":6},"z":7},"second":99}',
+        keyedAfterTwoLevel,
+      ),
+      because: '$name twoLevel',
+    ).equals((5, 99));
+    check(
+      run(
+        '[{"a":1,"b":2},{"a":3,"b":4}]',
+        const Decodable.fromFunction(_decodeEarlyItemsInUnkeyed),
+      ),
+      because: '$name unkeyed->keyed',
+    ).deepEquals(const [1, 3]);
+    final (kList, kTail) = run(
+      '{"items":[{"a":1,"extra":9},{"a":2,"extra":8}],"tail":7}',
+      const Decodable.fromFunction(_decodeEarlyItemsInKeyedList),
+    );
+    check(kList, because: '$name keyed.decodeList').deepEquals(const [1, 2]);
+    check(kTail, because: '$name keyed.decodeList tail').equals(7);
+    final (uList, uTail) = run(
+      '[[{"a":1,"b":2},{"a":3,"b":4}], 99]',
+      const Decodable.fromFunction(_decodeEarlyItemsInUnkeyedList),
+    );
+    check(uList, because: '$name unkeyed.decodeList').deepEquals(const [1, 3]);
+    check(uTail, because: '$name unkeyed.decodeList tail').equals(99);
+    check(
+      run(
+        '{"m1":{"a":1,"b":2},"m2":{"a":3,"b":4}}',
+        const Decodable.fromFunction(_decodeEarlyItemsInMap),
+      ),
+      because: '$name map->keyed',
+    ).deepEquals(const {'m1': 1, 'm2': 3});
+
+    // Sibling error path stays accurate after draining an early-exited child.
+    _expectPathError(
+      () => run('{"first":{"a":1,"b":2},"second":"bad_int"}', keyedAfterObj),
+      const ['second'],
+      'bad_int',
+      kind: CodableErrorKind.typeMismatch,
+      because: '$name sibling error after drain',
+    );
+
+    // Malformed JSON in the drained child remainder throws FormatException.
+    check(
+      () => run('{"first":{"a":1, BAD},"second":42}', keyedAfterObj),
+      because: '$name malformed drained child',
+    ).throws<FormatException>();
+  }
+
+  // Direct untracked fromBytes() (StreamingDepthState without tracker).
+  final directBytes = utf8.encode('{"first":{"a":1,"b":[2,3]},"second":42}');
+  check(keyedAfterObj.decode(JsonCodableDecoder.fromBytes(directBytes)))
+      .equals((1, 42));
 }
 
 void _testBadEof() {
@@ -336,12 +483,7 @@ void _testSkip() {
 }
 
 void _testPrimErrors() {
-  final primDec = Decodable<int>.fromFunction(
-    (d) => _decodeAfterCaughtList(d, uniform: false),
-  );
-  final uniformDec = Decodable<int>.fromFunction(
-    (d) => _decodeAfterCaughtList(d, uniform: true),
-  );
+  const primDec = Decodable<int>.fromFunction(_decodeAfterCaughtList);
   final sameKeyDec = Decodable<int>.fromFunction((d) {
     final k = d.keyed();
     check(k.moveNextKey()).isTrue;
@@ -359,6 +501,7 @@ void _testPrimErrors() {
       () => run('{"a":"not_list","b":"bad_int"}', primDec),
       const ['b'],
       'bad_int',
+      kind: CodableErrorKind.typeMismatch,
       because: name,
       notContaining: 'Expected List',
     );
@@ -368,15 +511,8 @@ void _testPrimErrors() {
       () => JsonCodableDecoder.decode('{"a":"not_list"}', sameKeyDec),
       const ['a'],
       'not_list',
+      kind: CodableErrorKind.typeMismatch,
       notContaining: 'Expected List',
-    );
-    _expectPathError(
-      () => JsonCodableDecoder.decode(
-        '{"a":"not_array","b":"bad_int"}',
-        uniformDec,
-      ),
-      const ['b'],
-      'bad_int',
     );
   }
 }
@@ -440,13 +576,54 @@ void _testPool() {
   }
 }
 
+void _testErrorKinds() {
+  final bytesDec = Decodable<Uint8List>.fromFunction(
+    (d) => d.mapped().readBytes('b'),
+  );
+  final missingDec = Decodable<int>.fromFunction(
+    (d) => d.mapped().readInt('missing'),
+  );
+  final typeDec = Decodable<int>.fromFunction((d) => d.singleValue().readInt());
+
+  for (final (name, run) in _runners) {
+    _expectPathError(
+      () => run('{"b":[1, 256]}', bytesDec),
+      const ['b', 1],
+      256,
+      kind: CodableErrorKind.invalidValue,
+      because: '$name byte range',
+    );
+    _expectPathError(
+      () => run('{"b":"%%%bad%%%"}', bytesDec),
+      const ['b'],
+      '%%%bad%%%',
+      kind: CodableErrorKind.invalidValue,
+      because: '$name base64',
+    );
+    _expectPathError(
+      () => run('{}', missingDec),
+      const ['missing'],
+      null,
+      kind: CodableErrorKind.missingKey,
+      because: '$name missingKey',
+    );
+    _expectPathError(
+      () => run('"nope"', typeDec),
+      const [],
+      'nope',
+      kind: CodableErrorKind.typeMismatch,
+      because: '$name typeMismatch',
+    );
+  }
+}
+
 List<(int, int)> _readIndices(KeyedDecoder k, KeyOptions opts) => [
   for (; k.moveNextKey();) (k.selectKeyIndex(opts), k.readInt()),
 ];
 
 void _testKeyed() {
-  final opts = KeyOptions.of(const ['a', 'b']);
-  final empty = KeyOptions.of(const []);
+  final opts = KeyOptions(const ['a', 'b']);
+  final empty = KeyOptions(const <String>[]);
   final cases = <(String, Decodable<List<(int, int)>>, List<(int, int)>)>[
     (
       '{"a":1,"unknown":99,"b":2}',
@@ -517,73 +694,10 @@ void _testUnkeyed() {
   }
 }
 
-void _testUniform() {
-  const delimiterCases = <(String, List<List<String>>, List<double>)>[
-    (
-      '[{"a,b":1.5,"c":2.5}]',
-      [
-        ['a,b'],
-        ['c'],
-      ],
-      [1.5, 2.5],
-    ),
-    (
-      '[{"a":3.5,"c":4.5}]',
-      [
-        ['a', 'b'],
-        ['c'],
-      ],
-      [3.5, 4.5],
-    ),
-    (
-      '[{"a|b":5.5,"c":6.5}]',
-      [
-        ['a|b'],
-        ['c'],
-      ],
-      [5.5, 6.5],
-    ),
-    (
-      '[{"a":7.5,"b":8.5,"c":9.5}]',
-      [
-        ['a'],
-        ['b'],
-        ['c'],
-      ],
-      [7.5, 8.5, 9.5],
-    ),
-  ];
-
-  for (final (name, run) in _runners) {
-    for (final (payload, aliases, expected) in delimiterCases) {
-      check(
-        run(
-          payload,
-          Decodable.fromFunction((d) => d.decodeUniformDoubleList(aliases)),
-        ),
-        because: '$name $payload',
-      ).isNotNull().deepEquals(expected);
-    }
-    _expectPathError(
-      () => run('[{"x":1.0,"y":"bad"}]', _uniformPointDec),
-      const [0, 'y'],
-      'bad',
-      because: name,
-    );
-  }
-
-  final arrDec = Decodable<Float64List?>.fromFunction(
-    (d) => d.decodeUniformDoubleList(const [
-      ['0'],
-    ]),
-  );
-  if (_isJs || _isWasm) check(_runJsDom('[[1.5]]', arrDec)).isNull;
-  if (!_isJs) {
-    check(() => JsonCodableDecoder.decode('[[1.5]]', arrDec))
-        .throws<CodableException>()
-        .has('path', (e) => e.path)
-        .deepEquals(const [0]);
-  }
+void _testKeyOptionsDuplicates() {
+  check(() => KeyOptions(const ['a', 'b', 'a'])).throws<ArgumentError>();
+  check(() => KeyOptions(const ['dup', 'dup'])).throws<ArgumentError>();
+  check(KeyOptions(const <String>[]).length).equals(0);
 }
 
 void _testDartObject() {

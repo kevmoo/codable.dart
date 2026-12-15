@@ -42,6 +42,7 @@ void _validateWellFormedUtf16(String value) {
     throw CodableException(
       'Invalid unpaired UTF-16 surrogate '
       '(U+${cu.toRadixString(16).toUpperCase()}) in YAML string',
+      kind: CodableErrorKind.invalidValue,
       actualValue: value,
     );
   }
@@ -62,6 +63,7 @@ String _formatYamlInt(int value) {
     throw CodableException(
       'Integer $value exceeds JavaScript 53-bit safe integer range '
       '[$_yamlJsMinSafeInt, $_yamlJsMaxSafeInt]',
+      kind: CodableErrorKind.invalidValue,
       actualValue: value,
     );
   }
@@ -244,7 +246,7 @@ bool _isEmptyCollection(_YamlOut node) => switch (node) {
 
 /// Human-readable YAML [Encoder] supporting block and flow emission, scalars,
 /// Base64 bytes, lists, string-keyed objects, and arbitrary-keyed maps.
-final class YamlCodableEncoder implements Encoder {
+final class YamlCodableEncoder with BaseEncoderMixin implements Encoder {
   @override
   final Map<Object, Object?> userInfo;
 
@@ -298,19 +300,17 @@ final class YamlCodableEncoder implements Encoder {
 
   _YamlOut _resolvedOut() => _out ?? const _YamlOutScalar('null');
 
-  @override
-  bool get isHumanReadable => true;
-
   void _checkDepth() {
     if (_depth >= _maxYamlDepth) {
       throw const CodableException(
         'YAML nesting depth exceeds limit of $_maxYamlDepth',
+        kind: CodableErrorKind.formatError,
       );
     }
   }
 
   @override
-  KeyedEncoder keyed({KeyOptions? options, int? length}) {
+  KeyedEncoder keyed({int? length}) {
     _checkDepth();
     final mapOut = _YamlOutMap();
     _out = mapOut;

@@ -21,7 +21,7 @@ extension type const _$DateTimeExampleSchema(int _value) {
   static const int _$key$When = 0;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$DateTimeExampleSchema._$name$When,
   ]);
 
@@ -46,6 +46,7 @@ extension type const _$DateTimeExampleSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for DateTimeExample: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -69,7 +70,10 @@ final class DateTimeExampleCodable implements KeyedCodable<DateTimeExample> {
       switch (_$keyed.selectKeyIndex(_$DateTimeExampleSchema._$keyOptions)) {
         case _$DateTimeExampleSchema._$key$When:
           if ((_$seen0 & _$DateTimeExampleSchema._$bit$When) != 0) {
-            throw const CodableException('Duplicate field "when"');
+            throw const CodableException(
+              'Duplicate field "when"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$When = _$keyed.decodeValue(const DateTimeEpochDecoder());
           _$seen0 |= _$DateTimeExampleSchema._$bit$When;

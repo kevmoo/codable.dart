@@ -7,68 +7,68 @@ import 'dart:typed_data';
 
 import 'package:codable/codable_json.dart';
 
-/// Demonstrates parsing flattened collections out of deeply nested JSON
-/// structures directly from the token stream without intermediate Map
-/// allocations.
+/// Demonstrates extracting flattened collections out of deeply nested JSON
+/// structures using streaming [Decoder] and [Encoder] cursors without
+/// intermediate `Map` allocations.
 class NestedValueExample {
   final List<String> nestedValues;
 
   const NestedValueExample(this.nestedValues);
+}
 
-  static NestedValueExample fromReader(JsonTokenReader reader) {
-    reader.beginObject();
+final class NestedValueExampleCodable implements Codable<NestedValueExample> {
+  const NestedValueExampleCodable();
+
+  @override
+  NestedValueExample decode(Decoder decoder) {
     final values = <String>[];
-
-    while (reader.moveNext()) {
-      final key = reader.nextName();
-      if (key == 'root_items') {
-        reader.beginObject();
-        while (reader.moveNext()) {
-          final subKey = reader.nextName();
-          if (subKey == 'items') {
-            reader.beginArray();
-            while (reader.moveNext()) {
-              reader.beginObject();
-              while (reader.moveNext()) {
-                final itemField = reader.nextName();
-                if (itemField == 'name') {
-                  values.add(reader.readString());
-                } else {
-                  reader.skipValue();
-                }
-              }
-              reader.endObject();
-            }
-            reader.endArray();
-          } else {
-            reader.skipValue();
-          }
-        }
-        reader.endObject();
+    final root = decoder.keyed();
+    while (root.moveNextKey()) {
+      if (root.nextKey() == 'root_items') {
+        _readRootItems(root.nestedDecoder(), values);
       } else {
-        reader.skipValue();
+        root.skipValue();
       }
     }
-    reader.endObject();
-
     return NestedValueExample(values);
   }
 
-  void toWriter(JsonTokenWriter writer) {
-    writer.beginObject();
-    writer.writeName('root_items');
-    writer.beginObject();
-    writer.writeName('items');
-    writer.beginArray();
-    for (final val in nestedValues) {
-      writer.beginObject();
-      writer.writeName('name');
-      writer.writeString(val);
-      writer.endObject();
+  void _readRootItems(Decoder decoder, List<String> values) {
+    final container = decoder.keyed();
+    while (container.moveNextKey()) {
+      if (container.nextKey() == 'items') {
+        _readItemsArray(container.nestedDecoder(), values);
+      } else {
+        container.skipValue();
+      }
     }
-    writer.endArray();
-    writer.endObject();
-    writer.endObject();
+  }
+
+  void _readItemsArray(Decoder decoder, List<String> values) {
+    final array = decoder.unkeyed();
+    while (array.moveNext()) {
+      final item = array.nestedDecoder().keyed();
+      while (item.moveNextKey()) {
+        if (item.nextKey() == 'name') {
+          values.add(item.readString());
+        } else {
+          item.skipValue();
+        }
+      }
+    }
+  }
+
+  @override
+  void encode(NestedValueExample value, Encoder encoder) {
+    final items = encoder
+        .keyed(length: 1)
+        .nestedEncoder('root_items')
+        .keyed(length: 1)
+        .nestedEncoder('items')
+        .unkeyed(length: value.nestedValues.length);
+    for (final name in value.nestedValues) {
+      items.nestedEncoder().keyed(length: 1).encodeString('name', name);
+    }
   }
 }
 
@@ -86,13 +86,16 @@ void main() {
   ''';
 
   final bytes = Uint8List.fromList(utf8.encode(json));
-  final reader = JsonTokenReader.fromBytes(bytes);
-  final example = NestedValueExample.fromReader(reader);
+  final example = JsonCodableDecoder.decodeBytes(
+    bytes,
+    const NestedValueExampleCodable(),
+  );
 
   print('Extracted items: ${example.nestedValues.join(', ')}');
 
-  final builder = BytesBuilder();
-  final writer = JsonTokenWriter.toSink(builder);
-  example.toWriter(writer);
-  print('Serialized root_items: ${utf8.decode(builder.toBytes())}');
+  final encoded = JsonCodableEncoder.encodeBytes(
+    example,
+    const NestedValueExampleCodable(),
+  );
+  print('Serialized root_items: ${utf8.decode(encoded)}');
 }

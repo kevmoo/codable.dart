@@ -18,7 +18,7 @@ part 'cbor_codable_test.g.dart';
 
 enum FramePriority { low, normal, urgent }
 
-@Codable()
+@codable
 final class CborEnvelope {
   final int id;
   final FramePriority priority;
@@ -371,7 +371,7 @@ void _registerCursorDrainAndEncoderErrorTests() {
         check(mapped.readBool('flag')).isTrue;
 
         // Rewind handoff to KeyedDecoder skips integer key 7 cleanly
-        final opts = KeyOptions.of(const ['target']);
+        final opts = KeyOptions(const ['target']);
         final keyed = decoder.keyed(options: opts);
         final indices = <int>[];
         while (keyed.moveNextKey()) {
@@ -1030,7 +1030,7 @@ void _testCborReaderOffsetRestore() {
     // Byte-array fallback [1, 256] fails on out-of-range element 1.
     (Uint8List.fromList([0x82, 0x01, 0x19, 0x01, 0x00]), (r) => r.readBytes()),
     (badUtf8, (r) => r.readString()),
-    (badUtf8, (r) => r.selectString(KeyOptions.of(const ['a']))),
+    (badUtf8, (r) => r.selectString(KeyOptions(const ['a']))),
     (badUtf8, (r) => r.readTextStringSpan()),
     (badUtf8, (r) => r.skipItem()),
   ];
@@ -1055,7 +1055,7 @@ int _decodeKeyedFieldA(Decoder d, KeyOptions opts) {
 }
 
 void _testCborInvalidUtf8SkippedKeys() {
-  final opts = KeyOptions.of(const ['a']);
+  final opts = KeyOptions(const ['a']);
   final decodeA = Decodable<int>.fromFunction(
     (d) => _decodeKeyedFieldA(d, opts),
   );

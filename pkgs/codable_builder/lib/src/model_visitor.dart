@@ -15,7 +15,8 @@ import 'polymorphic_helper.dart';
 import 'type_helper.dart';
 import 'utils.dart';
 
-/// Visitor and metadata extractor for [@Codable] annotated classes.
+/// Visitor and metadata extractor for [@GenerateCodable] (and [@codable])
+/// annotated classes.
 final class ModelVisitor {
   final TypeClassifier _typeClassifier;
   final PolymorphicModelVisitor _polymorphicVisitor;
@@ -30,7 +31,6 @@ final class ModelVisitor {
   ModelDescriptor visitClass(ClassElement element, ConstantReader annotation) {
     final createEncoder = annotation.peek('createEncoder')?.boolValue ?? true;
     final createDecoder = annotation.peek('createDecoder')?.boolValue ?? true;
-    final useGoldenMask = annotation.peek('useGoldenMask')?.boolValue ?? true;
     final fieldRename = _extractFieldRename(annotation);
     final typeParameters = _extractTypeParameters(element);
 
@@ -40,7 +40,6 @@ final class ModelVisitor {
         annotation: annotation,
         createEncoder: createEncoder,
         createDecoder: createDecoder,
-        useGoldenMask: useGoldenMask,
         fieldRename: fieldRename,
         typeParameters: typeParameters,
         inspectSubtypeKeys: _inspectClassWireKeys,
@@ -51,8 +50,8 @@ final class ModelVisitor {
     if (element.isAbstract && !constructor.isFactory) {
       throw InvalidGenerationSourceError(
         'Abstract class "${element.name}" cannot be instantiated directly. '
-        'Mark it "sealed" or specify @Codable(discriminatorKey: ...) for '
-        'polymorphic serialization.',
+        'Mark it "sealed" or specify @GenerateCodable(discriminatorKey: ...) '
+        'for polymorphic serialization.',
         element: element,
       );
     }
@@ -111,7 +110,6 @@ final class ModelVisitor {
       className: element.name ?? '',
       createEncoder: createEncoder,
       createDecoder: createDecoder,
-      useGoldenMask: useGoldenMask,
       fieldRename: fieldRename,
       fields: processedFields,
       requiredFields: processedRequiredFields,
@@ -190,12 +188,6 @@ final class ModelVisitor {
           paramName,
           codableKeyTypeChecker,
         );
-    final tupleReader = _readParameterAnnotation(
-      element,
-      param,
-      paramName,
-      codableTupleTypeChecker,
-    );
 
     final customName = keyReader?.peek('name')?.stringValue;
     final aliases = _extractAliases(keyReader);
@@ -224,7 +216,6 @@ final class ModelVisitor {
       param,
       element.library,
     );
-    final tupleLength = tupleReader?.peek('length')?.intValue;
 
     if (!ignore) {
       _validateActiveParameter(
@@ -236,8 +227,6 @@ final class ModelVisitor {
         codableSpec: codableSpec,
         customDecoderSpec: customDecoderSpec,
         customEncoderSpec: customEncoderSpec,
-        hasTupleAnnotation: tupleReader != null,
-        tupleLength: tupleLength,
       );
     }
 
@@ -266,7 +255,6 @@ final class ModelVisitor {
 
     final classified = _typeClassifier.classify(
       param.type,
-      tupleLength: tupleLength,
       customDecoderCode: customDecoderCode,
       customEncoderCode: customEncoderCode,
     );
@@ -307,7 +295,6 @@ final class ModelVisitor {
       ignore: ignore,
       customDecoderCode: customDecoderCode,
       customEncoderCode: customEncoderCode,
-      tupleLength: tupleLength,
       elementType: classified.elementType,
       mapKeyType: classified.mapKeyType,
       mapValueType: classified.mapValueType,
@@ -414,27 +401,6 @@ final class ModelVisitor {
       }
     }
     return false;
-  }
-
-  static void _validateTupleAnnotation(
-    FormalParameterElement param,
-    int? tupleLength,
-  ) {
-    if (tupleLength == null || tupleLength <= 0) {
-      throw InvalidGenerationSourceError(
-        '@CodableTuple length on parameter "${param.name}" must be greater '
-        'than 0, got $tupleLength.',
-        element: param,
-      );
-    }
-    if (!isNumericTupleTargetType(param.type)) {
-      throw InvalidGenerationSourceError(
-        '@CodableTuple($tupleLength) on parameter "${param.name}" requires a '
-        'numeric list type (List<int>, List<double>, Float32List, Float64List, '
-        'or integer TypedData list), got "${param.type.getDisplayString()}".',
-        element: param,
-      );
-    }
   }
 
   List<String> _extractAliases(ConstantReader? keyReader) =>
@@ -560,7 +526,8 @@ final class ModelVisitor {
         '@CodableKey(customDecoder: ...) on a class with '
         'createEncoder: true, and "${param.type.getDisplayString()}" is '
         'not natively encodable. Implement Codable/Encodable, pass '
-        'codable: or customEncoder:, or set @Codable(createEncoder: false).',
+        'codable: or customEncoder:, or set '
+        '@GenerateCodable(createEncoder: false).',
         element: param,
       );
     }
@@ -571,7 +538,8 @@ final class ModelVisitor {
         '@CodableKey(customEncoder: ...) on a class with '
         'createDecoder: true, and "${param.type.getDisplayString()}" is '
         'not natively decodable. Implement Codable/Decodable, pass '
-        'codable: or customDecoder:, or set @Codable(createDecoder: false).',
+        'codable: or customDecoder:, or set '
+        '@GenerateCodable(createDecoder: false).',
         element: param,
       );
     }
@@ -736,7 +704,7 @@ final class ModelVisitor {
     return InvalidGenerationSourceError(
       'Unsupported type "$typeStr" on parameter "${param.name}" '
       '(${param.type.getDisplayString()}) is not natively codable. '
-      'Annotate "$typeStr" with @Codable() or provide '
+      'Annotate "$typeStr" with @codable / @GenerateCodable() or provide '
       '@CodableKey(codable: ...), customDecoder:, or customEncoder: on the '
       'field.',
       element: param,
@@ -751,8 +719,8 @@ final class ModelVisitor {
     return InvalidGenerationSourceError(
       'Unsupported Map key type "$keyStr" on parameter "${param.name}" '
       '(${param.type.getDisplayString()}). Map keys must be non-nullable '
-      'String, int, double, num, bool, an enum, or a @Codable() class, or '
-      'provide @CodableKey(codable: ...), customDecoder:, or customEncoder: '
+      'String, int, double, num, bool, an enum, or a @GenerateCodable class, '
+      'or provide @CodableKey(codable: ...), customDecoder:, or customEncoder: '
       'on the field.',
       element: param,
     );
@@ -808,7 +776,6 @@ final class ModelVisitor {
           ignore: raw.ignore,
           customDecoderCode: raw.customDecoderCode,
           customEncoderCode: raw.customEncoderCode,
-          tupleLength: raw.tupleLength,
           elementType: raw.elementType,
           mapKeyType: raw.mapKeyType,
           mapValueType: raw.mapValueType,
@@ -873,8 +840,6 @@ final class ModelVisitor {
     required _CodecSpec? codableSpec,
     required _CodecSpec? customDecoderSpec,
     required _CodecSpec? customEncoderSpec,
-    required bool hasTupleAnnotation,
-    required int? tupleLength,
   }) {
     if (createEncoder) {
       _validateReadableGetter(element, param, paramName);
@@ -888,9 +853,6 @@ final class ModelVisitor {
       customDecoderSpec: customDecoderSpec,
       customEncoderSpec: customEncoderSpec,
     );
-    if (hasTupleAnnotation) {
-      _validateTupleAnnotation(param, tupleLength);
-    }
   }
 
   static void _validateReadableGetter(
@@ -904,7 +866,7 @@ final class ModelVisitor {
         'Parameter "$paramName" on "${element.name}" has no matching '
         'readable getter for encoding. Add a field or getter named '
         '"$paramName", mark it @CodableKey(ignore: true), or set '
-        '@Codable(createEncoder: false).',
+        '@GenerateCodable(createEncoder: false).',
         element: param,
       );
     }
@@ -1349,7 +1311,6 @@ final class _RawFieldData {
   final bool ignore;
   final String? customDecoderCode;
   final String? customEncoderCode;
-  final int? tupleLength;
   final DartType? elementType;
   final DartType? mapKeyType;
   final DartType? mapValueType;
@@ -1373,7 +1334,6 @@ final class _RawFieldData {
     required this.ignore,
     this.customDecoderCode,
     this.customEncoderCode,
-    this.tupleLength,
     this.elementType,
     this.mapKeyType,
     this.mapValueType,

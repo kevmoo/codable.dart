@@ -94,10 +94,6 @@ void main(List<String> args) async {
       'pkgs/codable/example/polymorphic_example.dart',
       'pkgs/codable/example/polymorphic_example.g.dart',
     ),
-    (
-      'pkgs/codable/example/tuple_example.dart',
-      'pkgs/codable/example/tuple_example.g.dart',
-    ),
   ];
 
   for (final (source, target) in targets) {

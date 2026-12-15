@@ -48,7 +48,7 @@ Object _decodeLazyCborScalarOrFallback(
 }
 
 /// Definite-length RFC 8949 CBOR [Decoder] (`isHumanReadable => false`).
-final class CborCodableDecoder implements Decoder {
+final class CborCodableDecoder with BaseDecoderMixin implements Decoder {
   final CborReader _reader;
   final int _depth;
   final CborPathState _pathState;
@@ -141,9 +141,6 @@ final class CborCodableDecoder implements Decoder {
   bool get isHumanReadable => false;
 
   @override
-  Uint8List? get payload => _reader.bytes;
-
-  @override
   ValueKind peekKind() {
     if (_bufferedMapOffset != null) return ValueKind.map;
     _activateThisDecoderContext();
@@ -234,10 +231,6 @@ final class CborCodableDecoder implements Decoder {
     _activateThisDecoderContext();
     return _CborSingleValueDecoder(this);
   }
-
-  @override
-  Float64List? decodeUniformDoubleList(List<List<String>> propertyAliases) =>
-      null;
 }
 
 mixin _CborValueReaderMixin {
@@ -282,13 +275,6 @@ mixin _CborValueReaderMixin {
     final v = _reader.readString();
     _completeValueRead();
     return v;
-  }
-
-  (int start, int end) readStringSpan() {
-    _prepareValueRead();
-    final span = _reader.readTextStringSpan();
-    _completeValueRead();
-    return span;
   }
 
   bool readBool() {
@@ -418,20 +404,12 @@ final class _CborKeyedDecoder extends CborPathNode
   }
 
   @override
-  String? peekKey() {
-    if (!moveNextKey()) return null;
-    final saved = _reader.offset;
-    if ((_reader.peekByte() >>> 5) != 3) return null;
-    try {
-      return _reader.readString();
-    } finally {
-      _reader.offset = saved;
-    }
-  }
-
-  @override
   int selectKeyIndex(KeyOptions options) {
-    if (!moveNextKey()) return -1;
+    if (_phase != 1) {
+      _hasKey = false;
+      _pathState.activeNode = this;
+      _reader.fail('No active key in CBOR map');
+    }
     if ((_reader.peekByte() >>> 5) != 3) {
       _hasKey = false;
       _reader.skipItem(_childDepth);

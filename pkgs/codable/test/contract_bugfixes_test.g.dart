@@ -15,7 +15,7 @@ part of 'contract_bugfixes_test.dart';
 // =============================================================================
 extension type const _$EmptyMarkerSchema(int _value) {
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const []);
+  static final KeyOptions _$keyOptions = KeyOptions(const []);
 }
 
 // =============================================================================
@@ -65,7 +65,7 @@ extension type const _$GridCellSchema(int _value) {
   static const int _$key$Label = 2;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$GridCellSchema._$name$Row,
     _$GridCellSchema._$name$Col,
     _$GridCellSchema._$name$Label,
@@ -96,6 +96,7 @@ extension type const _$GridCellSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for GridCell: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -119,13 +120,19 @@ final class GridCellCodable implements KeyedCodable<GridCell> {
       switch (_$keyed.selectKeyIndex(_$GridCellSchema._$keyOptions)) {
         case _$GridCellSchema._$key$Row:
           if ((_$seen0 & _$GridCellSchema._$bit$Row) != 0) {
-            throw const CodableException('Duplicate field "row"');
+            throw const CodableException(
+              'Duplicate field "row"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Row = _$keyed.readInt();
           _$seen0 |= _$GridCellSchema._$bit$Row;
         case _$GridCellSchema._$key$Col:
           if ((_$seen0 & _$GridCellSchema._$bit$Col) != 0) {
-            throw const CodableException('Duplicate field "col"');
+            throw const CodableException(
+              'Duplicate field "col"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Col = _$keyed.readInt();
           _$seen0 |= _$GridCellSchema._$bit$Col;
@@ -171,7 +178,7 @@ extension type const _$GridBoardSchema(int _value) {
   static const int _$key$NullableRows = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$GridBoardSchema._$name$Cells,
     _$GridBoardSchema._$name$NullableRows,
   ]);

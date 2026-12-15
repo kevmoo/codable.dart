@@ -222,7 +222,7 @@ abstract interface class _CborCloseable {
 }
 
 /// Definite-length RFC 8949 CBOR [Encoder] (`isHumanReadable => false`).
-final class CborCodableEncoder implements Encoder {
+final class CborCodableEncoder with BaseEncoderMixin implements Encoder {
   final _CborWriter _writer;
   final int _depth;
   _CborCloseable? _activeContainer;
@@ -281,7 +281,7 @@ final class CborCodableEncoder implements Encoder {
   bool get isHumanReadable => false;
 
   @override
-  KeyedEncoder keyed({KeyOptions? options, int? length}) {
+  KeyedEncoder keyed({int? length}) {
     _ensureNotConsumed();
     checkCborDepth(_depth);
     final container = _CborKeyedEncoder(this, _writer, length: length);

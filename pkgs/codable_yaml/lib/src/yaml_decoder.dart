@@ -12,16 +12,6 @@ import 'yaml_exception.dart';
 const int _maxYamlDepth = 64;
 const int _maxYamlAliasVisits = 10000;
 
-List<Object> _resolveYamlErrorPath(_YamlTrace trace, CodableException e) {
-  if (identical(e, trace.attributedError)) {
-    return List<Object>.unmodifiable(e.path);
-  }
-  if (e.path.isEmpty) {
-    return List<Object>.unmodifiable(trace.path);
-  }
-  return List<Object>.unmodifiable(<Object>[...trace.containerPath, ...e.path]);
-}
-
 final class _YamlTrace {
   YamlNode node;
   List<Object> containerPath = const [];
@@ -49,12 +39,7 @@ final class _YamlTrace {
   Never fail(CodableException error) {
     final withPath = error.path.isNotEmpty || path.isEmpty
         ? error
-        : CodableException(
-            error.message,
-            path: List<Object>.unmodifiable(path),
-            actualValue: error.actualValue,
-            underlyingError: error.underlyingError,
-          );
+        : error.copyWithPath(List<Object>.unmodifiable(path));
     attributedError = withPath;
     throw withPath;
   }
@@ -68,9 +53,15 @@ ValueKind _yamlNodeKind(YamlNode node) => switch (node) {
     final bool _ => ValueKind.boolean,
     final num _ => ValueKind.number,
     final String _ => ValueKind.string,
-    _ => throw CodableException('Unsupported YAML scalar value: $value'),
+    _ => throw CodableException(
+      'Unsupported YAML scalar value: $value',
+      kind: CodableErrorKind.formatError,
+    ),
   },
-  _ => throw CodableException('Unsupported YAML node: ${node.runtimeType}'),
+  _ => throw CodableException(
+    'Unsupported YAML node: ${node.runtimeType}',
+    kind: CodableErrorKind.formatError,
+  ),
 };
 
 void _pushYamlContainerChildren(
@@ -86,6 +77,7 @@ void _pushYamlContainerChildren(
     throw YamlCodableException(
       'YAML nesting depth exceeds limit of $_maxYamlDepth',
       node.span,
+      kind: CodableErrorKind.formatError,
       source: source,
     );
   }
@@ -117,6 +109,7 @@ void _validateYamlTree(YamlNode root, {String? source}) {
         'YAML alias expansion exceeds limit of '
         '$_maxYamlAliasVisits node visits',
         node.span,
+        kind: CodableErrorKind.formatError,
         source: source,
       );
     }
@@ -145,6 +138,7 @@ CodableException _yamlTypeMismatch(
   };
   return CodableException(
     'Expected value of type $expectedType but got $actualType',
+    kind: CodableErrorKind.typeMismatch,
     path: path,
   );
 }
@@ -257,6 +251,7 @@ void _checkJsYamlSafeInt(YamlNode node, int v) {
       throw CodableException(
         'YAML integer $raw exceeds JavaScript 53-bit safe integer range '
         '[$_yamlJsMinSafeInt, $_yamlJsMaxSafeInt]',
+        kind: CodableErrorKind.invalidValue,
         actualValue: raw,
       );
     }
@@ -265,6 +260,7 @@ void _checkJsYamlSafeInt(YamlNode node, int v) {
     throw CodableException(
       'YAML integer $v exceeds JavaScript 53-bit safe integer range '
       '[$_yamlJsMinSafeInt, $_yamlJsMaxSafeInt]',
+      kind: CodableErrorKind.invalidValue,
       actualValue: v,
     );
   }
@@ -280,6 +276,7 @@ int _coerceYamlStringToInt(String v) {
       throw CodableException(
         'YAML integer $v exceeds JavaScript 53-bit safe integer range '
         '[$_yamlJsMinSafeInt, $_yamlJsMaxSafeInt]',
+        kind: CodableErrorKind.invalidValue,
         actualValue: v,
       );
     }
@@ -321,6 +318,7 @@ num _coerceYamlStringToNum(String v) {
       throw CodableException(
         'YAML integer $v exceeds JavaScript 53-bit safe integer range '
         '[$_yamlJsMinSafeInt, $_yamlJsMaxSafeInt]',
+        kind: CodableErrorKind.invalidValue,
         actualValue: v,
       );
     }
@@ -358,7 +356,7 @@ bool _readYamlBool(YamlNode node, {bool coerceString = false}) {
 
 /// YAML format [Decoder] wrapping `package:yaml`'s [YamlNode] tree with
 /// exact `SourceSpan` diagnostics.
-final class YamlCodableDecoder implements Decoder {
+final class YamlCodableDecoder with BaseDecoderMixin implements Decoder {
   final YamlNode _node;
   final List<Object> _path;
   final _YamlTrace _trace;
@@ -404,6 +402,7 @@ final class YamlCodableDecoder implements Decoder {
       throw YamlCodableException(
         e.message,
         e.span,
+        kind: CodableErrorKind.formatError,
         underlyingError: e,
         source: yaml,
       );
@@ -412,25 +411,25 @@ final class YamlCodableDecoder implements Decoder {
     final decoder = YamlCodableDecoder._validated(rootNode, userInfo: userInfo);
     try {
       return decodable.decode(decoder);
-    } on YamlCodableException {
-      rethrow;
     } on CodableException catch (e) {
+      final enriched = enrichCodableException(
+        e,
+        alreadyAttributed: decoder._trace.attributedError,
+        containerPath: () => decoder._trace.containerPath,
+        leafPath: () => decoder._trace.path,
+      );
+      if (enriched is YamlCodableException) throw enriched;
       throw YamlCodableException(
-        e.message,
+        enriched.message,
         decoder._trace.node.span,
-        path: _resolveYamlErrorPath(decoder._trace, e),
-        actualValue: e.actualValue,
-        underlyingError: e.underlyingError ?? e,
+        kind: enriched.kind,
+        path: List<Object>.unmodifiable(enriched.path),
+        actualValue: enriched.actualValue,
+        underlyingError: enriched.underlyingError ?? e,
         source: yaml,
       );
     }
   }
-
-  @override
-  bool get isHumanReadable => true;
-
-  @override
-  Uint8List? get payload => null;
 
   @override
   ValueKind peekKind() {
@@ -482,10 +481,6 @@ final class YamlCodableDecoder implements Decoder {
       isMapKey: _isMapKey,
     );
   }
-
-  @override
-  Float64List? decodeUniformDoubleList(List<List<String>> propertyAliases) =>
-      null;
 }
 
 mixin _YamlSequentialCursorMixin {
@@ -656,11 +651,11 @@ final class _YamlKeyedDecoder
   }
 
   @override
-  String? peekKey() => moveNextKey() ? _activeKey : null;
-
-  @override
   int selectKeyIndex(KeyOptions options) {
-    if (!moveNextKey()) return -1;
+    if (_phase != 1) {
+      _trace.setContainer(_map, _parentPath);
+      _trace.fail(const CodableException('No active key in YAML map'));
+    }
     _phase = 2;
     final key = _activeKey;
     return key == null ? -1 : options.indexOf(key);
@@ -921,6 +916,7 @@ final class _YamlSingleValueDecoder
       _trace.fail(
         CodableException(
           'Expected base64 string or byte list, got $kind',
+          kind: CodableErrorKind.typeMismatch,
           actualValue: _scalarValue(node),
         ),
       );

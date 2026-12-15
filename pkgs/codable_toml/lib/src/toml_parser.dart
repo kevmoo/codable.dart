@@ -2,6 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:codable/codable.dart';
+
 import 'toml_types.dart';
 
 /// Maximum nesting depth allowed for TOML arrays, inline tables, key paths, and
@@ -177,12 +179,14 @@ TomlDateTime parseTomlDateTimeLiteral(String raw) {
   } on TomlCodableException catch (e) {
     throw TomlCodableException(
       e.message,
+      kind: e.kind,
       actualValue: e.actualValue ?? raw,
       underlyingError: e.underlyingError,
     );
   }
   throw TomlCodableException(
     'Invalid TOML date-time literal',
+    kind: CodableErrorKind.invalidValue,
     actualValue: raw,
   );
 }
@@ -195,13 +199,19 @@ final class _TomlParser {
 
   _TomlParser(this._source) : _length = _source.length;
 
-  Never _fail(String message, [int? atOffset, Object? actualValue]) {
+  Never _fail(
+    String message, [
+    int? atOffset,
+    Object? actualValue,
+    CodableErrorKind kind = CodableErrorKind.formatError,
+  ]) {
     final pos = atOffset ?? _offset;
     final (line, column) = computeTomlLineColumn(_source, pos);
     throw TomlCodableException(
       message,
       line: line,
       column: column,
+      kind: kind,
       actualValue: actualValue,
     );
   }
@@ -508,7 +518,12 @@ final class _TomlParser {
     }
     final last = path.last;
     if (curr.entries.containsKey(last.name)) {
-      _fail('Duplicate key "${last.name}"', last.offset);
+      _fail(
+        'Duplicate key "${last.name}"',
+        last.offset,
+        last.name,
+        CodableErrorKind.duplicateKey,
+      );
     }
     curr.entries[last.name] = TomlEntry(
       key: last.name,

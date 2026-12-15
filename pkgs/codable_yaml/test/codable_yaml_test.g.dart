@@ -23,7 +23,7 @@ extension type const _$GridCoordSchema(int _value) {
   static const int _$key$Col = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$GridCoordSchema._$name$Row,
     _$GridCoordSchema._$name$Col,
   ]);
@@ -53,6 +53,7 @@ extension type const _$GridCoordSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for GridCoord: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -75,13 +76,19 @@ final class GridCoordCodable implements KeyedCodable<GridCoord> {
       switch (_$keyed.selectKeyIndex(_$GridCoordSchema._$keyOptions)) {
         case _$GridCoordSchema._$key$Row:
           if ((_$seen0 & _$GridCoordSchema._$bit$Row) != 0) {
-            throw const CodableException('Duplicate field "row"');
+            throw const CodableException(
+              'Duplicate field "row"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Row = _$keyed.readInt();
           _$seen0 |= _$GridCoordSchema._$bit$Row;
         case _$GridCoordSchema._$key$Col:
           if ((_$seen0 & _$GridCoordSchema._$bit$Col) != 0) {
-            throw const CodableException('Duplicate field "col"');
+            throw const CodableException(
+              'Duplicate field "col"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Col = _$keyed.readInt();
           _$seen0 |= _$GridCoordSchema._$bit$Col;
@@ -144,7 +151,7 @@ extension type const _$ServiceSpecSchema(int _value) {
   static const int _$key$ZoneLabels = 11;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$ServiceSpecSchema._$name$ServiceName,
     _$ServiceSpecSchema._$alias$ServiceNameName,
     _$ServiceSpecSchema._$name$LogLevel,
@@ -180,11 +187,12 @@ extension type const _$ServiceSpecSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for ServiceSpec: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 
   // Enum Options for LogLevel
-  static final KeyOptions _$enum$LogLevel = KeyOptions.of(const [
+  static final KeyOptions _$enum$LogLevel = KeyOptions(const [
     'debug',
     'info',
     'warn',
@@ -220,7 +228,10 @@ final class ServiceSpecCodable implements KeyedCodable<ServiceSpec> {
         case _$ServiceSpecSchema._$key$ServiceName:
         case _$ServiceSpecSchema._$aliasKey$ServiceNameName:
           if ((_$seen0 & _$ServiceSpecSchema._$bit$ServiceName) != 0) {
-            throw const CodableException('Duplicate field "service_name"');
+            throw const CodableException(
+              'Duplicate field "service_name"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$ServiceName = _$keyed.readString();
           _$seen0 |= _$ServiceSpecSchema._$bit$ServiceName;
@@ -231,7 +242,10 @@ final class ServiceSpecCodable implements KeyedCodable<ServiceSpec> {
           if (_$enumIndex >= 0 && _$enumIndex < LogLevel.values.length) {
             _$v$LogLevel = LogLevel.values[_$enumIndex];
           } else {
-            throw const CodableException('Unknown LogLevel value');
+            throw const CodableException(
+              'Unknown LogLevel value',
+              kind: CodableErrorKind.invalidValue,
+            );
           }
         case _$ServiceSpecSchema._$key$MaxRetries:
           _$v$MaxRetries = _$keyed.readInt();
@@ -255,12 +269,6 @@ final class ServiceSpecCodable implements KeyedCodable<ServiceSpec> {
             _$v$Bounds = null;
           } else {
             _$v$Bounds = _$keyed.decodeFloat64List();
-            if (_$v$Bounds.length != 2) {
-              throw CodableException(
-                'Expected tuple of length 2 for "bounds", got ${_$v$Bounds.length}',
-                actualValue: _$v$Bounds.length,
-              );
-            }
           }
         case _$ServiceSpecSchema._$key$Tags:
           _$v$Tags = _$keyed.decodeStringList();
@@ -299,6 +307,7 @@ final class ServiceSpecCodable implements KeyedCodable<ServiceSpec> {
               if (_$enumIdx1Key < 0) {
                 throw CodableException(
                   'Unknown LogLevel value: "${_$rawEnum1Key}"',
+                  kind: CodableErrorKind.invalidValue,
                   actualValue: _$rawEnum1Key,
                 );
               }

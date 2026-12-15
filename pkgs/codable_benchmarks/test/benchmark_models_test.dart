@@ -37,7 +37,7 @@ void main() {
         check(coordinates.last.latitude).equals(39.9);
       });
 
-      test('decodes coordinates array using CoordinateCodable.decodeList', () {
+      test('decodes coordinates array using CoordinateCodable.list', () {
         final list = List.generate(
           100,
           (i) =>
@@ -48,7 +48,7 @@ void main() {
         final bytes = Uint8List.fromList(utf8.encode(jsonStr));
 
         final decoder = JsonCodableDecoder.fromBytes(bytes);
-        final coordinates = const CoordinateCodable().decodeList(decoder);
+        final coordinates = const CoordinateCodable().list.decode(decoder);
 
         check(coordinates.length).equals(100);
         check(coordinates.first.latitude).equals(40.0);

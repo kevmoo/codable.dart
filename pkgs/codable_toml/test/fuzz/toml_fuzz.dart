@@ -25,7 +25,7 @@ void fuzzTarget(Uint8List bytes) {
   _fuzzMappedAndMapKeyCoercion(bytes);
 }
 
-final KeyOptions _fuzzSchemaKeys = KeyOptions.of(const <String>[
+final KeyOptions _fuzzSchemaKeys = KeyOptions(const <String>[
   'id',
   'name',
   'active',
@@ -213,7 +213,7 @@ void _fuzzMappedAndMapKeyCoercion(Uint8List bytes) {
     }
     final keyed = decoder.keyed(options: _fuzzSchemaKeys);
     while (keyed.moveNextKey()) {
-      keyed.peekKey();
+      keyed.nextKey();
       keyed.skipValue();
     }
     final map = decoder.map();

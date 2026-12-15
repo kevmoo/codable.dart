@@ -1,10 +1,6 @@
 /// Core [Codable], [Encodable], and [Decodable] contracts.
 library;
 
-import 'package:meta/meta.dart';
-import 'package:meta/meta_meta.dart';
-
-import 'annotations.dart';
 import 'decoder.dart';
 import 'encoder.dart';
 
@@ -48,22 +44,8 @@ abstract interface class KeyedCodable<T>
     implements Codable<T>, KeyedEncodable<T>;
 
 /// Unified companion contract for serializing and deserializing values of type
-/// [T], and the metadata annotation (`@Codable()`) designating a class for
-/// code generation.
-@Target({TargetKind.classType})
-@optionalTypeArgs
+/// [T].
 abstract interface class Codable<T> implements Decodable<T>, Encodable<T> {
-  /// Creates a `@Codable(...)` metadata annotation for code generation.
-  const factory Codable({
-    bool createEncoder,
-    bool createDecoder,
-    bool useGoldenMask,
-    FieldRename fieldRename,
-    String? discriminatorKey,
-    String? discriminatorValue,
-    List<Type>? subtypes,
-  }) = CodableAnnotation;
-
   /// Creates a [Codable] from standalone [decode] and [encode] functions.
   const factory Codable.fromFunctions({
     required T Function(Decoder decoder) decode,

@@ -25,7 +25,7 @@ extension type const _$BaseResponseSchema(int _value) {
   static const int _$key$Data = 2;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$BaseResponseSchema._$name$Status,
     _$BaseResponseSchema._$name$Message,
     _$BaseResponseSchema._$name$Data,
@@ -60,6 +60,7 @@ extension type const _$BaseResponseSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for BaseResponse: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -85,19 +86,28 @@ final class BaseResponseCodable<T> implements KeyedCodable<BaseResponse<T>> {
       switch (_$keyed.selectKeyIndex(_$BaseResponseSchema._$keyOptions)) {
         case _$BaseResponseSchema._$key$Status:
           if ((_$seen0 & _$BaseResponseSchema._$bit$Status) != 0) {
-            throw const CodableException('Duplicate field "status"');
+            throw const CodableException(
+              'Duplicate field "status"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Status = _$keyed.readInt();
           _$seen0 |= _$BaseResponseSchema._$bit$Status;
         case _$BaseResponseSchema._$key$Message:
           if ((_$seen0 & _$BaseResponseSchema._$bit$Message) != 0) {
-            throw const CodableException('Duplicate field "message"');
+            throw const CodableException(
+              'Duplicate field "message"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Message = _$keyed.readString();
           _$seen0 |= _$BaseResponseSchema._$bit$Message;
         case _$BaseResponseSchema._$key$Data:
           if ((_$seen0 & _$BaseResponseSchema._$bit$Data) != 0) {
-            throw const CodableException('Duplicate field "data"');
+            throw const CodableException(
+              'Duplicate field "data"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           if (_$keyed.isNextNull() && null is T) {
             _$keyed.readNull();
@@ -176,7 +186,7 @@ extension type const _$ArticleSchema(int _value) {
   static const int _$key$Author = 2;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$ArticleSchema._$name$Id,
     _$ArticleSchema._$name$Title,
     _$ArticleSchema._$name$Author,
@@ -207,6 +217,7 @@ extension type const _$ArticleSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for Article: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -230,13 +241,19 @@ final class ArticleCodable implements KeyedCodable<Article> {
       switch (_$keyed.selectKeyIndex(_$ArticleSchema._$keyOptions)) {
         case _$ArticleSchema._$key$Id:
           if ((_$seen0 & _$ArticleSchema._$bit$Id) != 0) {
-            throw const CodableException('Duplicate field "id"');
+            throw const CodableException(
+              'Duplicate field "id"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Id = _$keyed.readInt();
           _$seen0 |= _$ArticleSchema._$bit$Id;
         case _$ArticleSchema._$key$Title:
           if ((_$seen0 & _$ArticleSchema._$bit$Title) != 0) {
-            throw const CodableException('Duplicate field "title"');
+            throw const CodableException(
+              'Duplicate field "title"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Title = _$keyed.readString();
           _$seen0 |= _$ArticleSchema._$bit$Title;
@@ -310,7 +327,7 @@ extension type const _$UserSchema(int _value) {
   static const int _$key$Email = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$UserSchema._$name$Id,
     _$UserSchema._$name$Email,
   ]);
@@ -340,6 +357,7 @@ extension type const _$UserSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for User: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -362,13 +380,19 @@ final class UserCodable implements KeyedCodable<User> {
       switch (_$keyed.selectKeyIndex(_$UserSchema._$keyOptions)) {
         case _$UserSchema._$key$Id:
           if ((_$seen0 & _$UserSchema._$bit$Id) != 0) {
-            throw const CodableException('Duplicate field "id"');
+            throw const CodableException(
+              'Duplicate field "id"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Id = _$keyed.readInt();
           _$seen0 |= _$UserSchema._$bit$Id;
         case _$UserSchema._$key$Email:
           if ((_$seen0 & _$UserSchema._$bit$Email) != 0) {
-            throw const CodableException('Duplicate field "email"');
+            throw const CodableException(
+              'Duplicate field "email"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Email = _$keyed.readString();
           _$seen0 |= _$UserSchema._$bit$Email;

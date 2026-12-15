@@ -103,6 +103,7 @@ void _writeEscapedRune(
     throw TomlCodableException(
       'Invalid unpaired UTF-16 surrogate '
       '(U+${rune.toRadixString(16).toUpperCase()}) in TOML string',
+      kind: CodableErrorKind.invalidValue,
       path: path,
       actualValue: sourceValue,
     );
@@ -153,6 +154,7 @@ String _formatTomlInt(int value, List<Object> path) {
     throw TomlCodableException(
       'Integer $value exceeds JavaScript 53-bit safe integer range '
       '[$_jsMinSafeInt, $_jsMaxSafeInt]',
+      kind: CodableErrorKind.invalidValue,
       path: path,
       actualValue: value,
     );
@@ -176,6 +178,7 @@ void _validateTomlDateTime(TomlDateTime value, List<Object> path) {
   if (raw.isEmpty) {
     throw TomlCodableException(
       'Invalid empty TOML date-time literal',
+      kind: CodableErrorKind.invalidValue,
       path: path,
       actualValue: raw,
     );
@@ -186,6 +189,7 @@ void _validateTomlDateTime(TomlDateTime value, List<Object> path) {
   } on TomlCodableException catch (e) {
     throw TomlCodableException(
       e.message,
+      kind: e.kind,
       path: path,
       actualValue: raw,
       underlyingError: e.underlyingError,
@@ -195,6 +199,7 @@ void _validateTomlDateTime(TomlDateTime value, List<Object> path) {
     throw TomlCodableException(
       'TOML date-time literal "$raw" parsed as ${parsed.kind.name}, '
       'expected ${value.kind.name}',
+      kind: CodableErrorKind.invalidValue,
       path: path,
       actualValue: raw,
     );
@@ -253,6 +258,7 @@ void _validateTableKey(
     if (rune >= 0xd800 && rune <= 0xdfff) {
       throw TomlCodableException(
         'Invalid unpaired UTF-16 surrogate in TOML key',
+        kind: CodableErrorKind.invalidValue,
         path: [...tablePath, key],
         actualValue: key,
       );
@@ -261,6 +267,7 @@ void _validateTableKey(
   if (!seenKeys.add(key)) {
     throw TomlCodableException(
       'Duplicate TOML key "$key"',
+      kind: CodableErrorKind.duplicateKey,
       path: [...tablePath, key],
       actualValue: key,
     );
@@ -392,7 +399,7 @@ void _emitInlineTable(List<(String, _ResolvedNode)> entries, StringBuffer out) {
 /// scalar and inline-array entries are always emitted before `[subtable]` and
 /// `[[array_of_tables]]` sections regardless of Dart field declaration order,
 /// without requiring an explicit `Encoder.close()` lifecycle method.
-final class TomlCodableEncoder implements Encoder {
+final class TomlCodableEncoder with BaseEncoderMixin implements Encoder {
   @override
   final Map<Object, Object?> userInfo;
 
@@ -424,6 +431,7 @@ final class TomlCodableEncoder implements Encoder {
     } on CodableException catch (e) {
       throw TomlCodableException(
         e.message,
+        kind: e.kind,
         path: e.path.isNotEmpty ? e.path : encoder._trace.path,
         actualValue: e.actualValue,
         underlyingError: e.underlyingError ?? e,
@@ -452,9 +460,6 @@ final class TomlCodableEncoder implements Encoder {
     return out.toString();
   }
 
-  @override
-  bool get isHumanReadable => true;
-
   TomlCodableEncoder _spawnChild(Object segment) {
     final nextPath = <Object>[..._path, segment];
     _trace.path = nextPath;
@@ -471,6 +476,7 @@ final class TomlCodableEncoder implements Encoder {
     if (_depth >= _maxTomlDepth) {
       throw TomlCodableException(
         'TOML nesting depth exceeds limit of $_maxTomlDepth',
+        kind: CodableErrorKind.formatError,
         path: _path,
       );
     }
@@ -493,7 +499,7 @@ final class TomlCodableEncoder implements Encoder {
   }
 
   @override
-  KeyedEncoder keyed({KeyOptions? options, int? length}) {
+  KeyedEncoder keyed({int? length}) {
     _ensureWritableContainer();
     final table = _TomlTable();
     _node = table;
@@ -712,6 +718,7 @@ final class _TomlMapKeyEncoder
     if (!value.isFinite) {
       throw TomlCodableException(
         'TOML map keys must be finite numbers, got $value',
+        kind: CodableErrorKind.invalidValue,
         path: _path,
         actualValue: value,
       );

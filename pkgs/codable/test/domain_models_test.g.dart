@@ -27,7 +27,7 @@ extension type const _$CoordinateSchema(int _value) {
   static const int _$aliasKey$LongitudeLon = 3;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CoordinateSchema._$name$Latitude,
     _$CoordinateSchema._$alias$LatitudeLat,
     _$CoordinateSchema._$name$Longitude,
@@ -59,6 +59,7 @@ extension type const _$CoordinateSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for Coordinate: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -82,14 +83,20 @@ final class CoordinateCodable implements KeyedCodable<Coordinate> {
         case _$CoordinateSchema._$key$Latitude:
         case _$CoordinateSchema._$aliasKey$LatitudeLat:
           if ((_$seen0 & _$CoordinateSchema._$bit$Latitude) != 0) {
-            throw const CodableException('Duplicate field "latitude"');
+            throw const CodableException(
+              'Duplicate field "latitude"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Latitude = _$keyed.readDouble();
           _$seen0 |= _$CoordinateSchema._$bit$Latitude;
         case _$CoordinateSchema._$key$Longitude:
         case _$CoordinateSchema._$aliasKey$LongitudeLon:
           if ((_$seen0 & _$CoordinateSchema._$bit$Longitude) != 0) {
-            throw const CodableException('Duplicate field "longitude"');
+            throw const CodableException(
+              'Duplicate field "longitude"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Longitude = _$keyed.readDouble();
           _$seen0 |= _$CoordinateSchema._$bit$Longitude;
@@ -102,31 +109,6 @@ final class CoordinateCodable implements KeyedCodable<Coordinate> {
     _$CoordinateSchema._$validate(_$seen0);
 
     return Coordinate(latitude: _$v$Latitude!, longitude: _$v$Longitude!);
-  }
-
-  List<Coordinate> decodeList(Decoder _$decoder) {
-    final _$flatDoubles = _$decoder.decodeUniformDoubleList(const [
-      ['latitude', 'lat'],
-      ['longitude', 'lon'],
-    ]);
-    if (_$flatDoubles != null) {
-      final _$count = _$flatDoubles.length ~/ 2;
-      return List<Coordinate>.generate(
-        _$count,
-        (_$i) => Coordinate(
-          latitude: _$flatDoubles[_$i * 2 + 0],
-          longitude: _$flatDoubles[_$i * 2 + 1],
-        ),
-        growable: true,
-      );
-    }
-
-    final _$unkeyed = _$decoder.unkeyed();
-    final _$list = <Coordinate>[];
-    while (_$unkeyed.moveNext()) {
-      _$list.add(decode(_$unkeyed.nestedDecoder()));
-    }
-    return _$list;
   }
 
   @override
@@ -169,7 +151,7 @@ extension type const _$UserProfileSchema(int _value) {
   static const int _$key$Tags = 4;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$UserProfileSchema._$name$Id,
     _$UserProfileSchema._$name$Email,
     _$UserProfileSchema._$name$Role,
@@ -210,11 +192,12 @@ extension type const _$UserProfileSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for UserProfile: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 
   // Enum Options for UserRole
-  static final KeyOptions _$enum$UserRole = KeyOptions.of(const [
+  static final KeyOptions _$enum$UserRole = KeyOptions(const [
     'admin',
     'member',
     'guest',
@@ -242,19 +225,28 @@ final class UserProfileCodable implements KeyedCodable<UserProfile> {
       switch (_$keyed.selectKeyIndex(_$UserProfileSchema._$keyOptions)) {
         case _$UserProfileSchema._$key$Id:
           if ((_$seen0 & _$UserProfileSchema._$bit$Id) != 0) {
-            throw const CodableException('Duplicate field "id"');
+            throw const CodableException(
+              'Duplicate field "id"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Id = _$keyed.readString();
           _$seen0 |= _$UserProfileSchema._$bit$Id;
         case _$UserProfileSchema._$key$Email:
           if ((_$seen0 & _$UserProfileSchema._$bit$Email) != 0) {
-            throw const CodableException('Duplicate field "email"');
+            throw const CodableException(
+              'Duplicate field "email"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Email = _$keyed.readString();
           _$seen0 |= _$UserProfileSchema._$bit$Email;
         case _$UserProfileSchema._$key$Role:
           if ((_$seen0 & _$UserProfileSchema._$bit$Role) != 0) {
-            throw const CodableException('Duplicate field "role"');
+            throw const CodableException(
+              'Duplicate field "role"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           final _$enumIndex = _$keyed.selectStringIndex(
             _$UserProfileSchema._$enum$UserRole,
@@ -262,12 +254,18 @@ final class UserProfileCodable implements KeyedCodable<UserProfile> {
           if (_$enumIndex >= 0 && _$enumIndex < UserRole.values.length) {
             _$v$Role = UserRole.values[_$enumIndex];
           } else {
-            throw const CodableException('Unknown UserRole value');
+            throw const CodableException(
+              'Unknown UserRole value',
+              kind: CodableErrorKind.invalidValue,
+            );
           }
           _$seen0 |= _$UserProfileSchema._$bit$Role;
         case _$UserProfileSchema._$key$Zip:
           if ((_$seen0 & _$UserProfileSchema._$bit$Zip) != 0) {
-            throw const CodableException('Duplicate field "zip"');
+            throw const CodableException(
+              'Duplicate field "zip"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Zip = _$keyed.decodeValue(const ZipCodeDecoder());
           _$seen0 |= _$UserProfileSchema._$bit$Zip;
@@ -325,7 +323,7 @@ extension type const _$CarSchema(int _value) {
   static const int _$key$Doors = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CarSchema._$name$MaxSpeed,
     _$CarSchema._$name$Doors,
   ]);
@@ -355,6 +353,7 @@ extension type const _$CarSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for Car: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -377,13 +376,19 @@ final class CarCodable implements KeyedCodable<Car> {
       switch (_$keyed.selectKeyIndex(_$CarSchema._$keyOptions)) {
         case _$CarSchema._$key$MaxSpeed:
           if ((_$seen0 & _$CarSchema._$bit$MaxSpeed) != 0) {
-            throw const CodableException('Duplicate field "maxSpeed"');
+            throw const CodableException(
+              'Duplicate field "maxSpeed"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$MaxSpeed = _$keyed.readInt();
           _$seen0 |= _$CarSchema._$bit$MaxSpeed;
         case _$CarSchema._$key$Doors:
           if ((_$seen0 & _$CarSchema._$bit$Doors) != 0) {
-            throw const CodableException('Duplicate field "doors"');
+            throw const CodableException(
+              'Duplicate field "doors"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Doors = _$keyed.readInt();
           _$seen0 |= _$CarSchema._$bit$Doors;
@@ -426,7 +431,7 @@ extension type const _$BicycleSchema(int _value) {
   static const int _$key$HasBell = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$BicycleSchema._$name$MaxSpeed,
     _$BicycleSchema._$name$HasBell,
   ]);
@@ -456,6 +461,7 @@ extension type const _$BicycleSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for Bicycle: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -478,13 +484,19 @@ final class BicycleCodable implements KeyedCodable<Bicycle> {
       switch (_$keyed.selectKeyIndex(_$BicycleSchema._$keyOptions)) {
         case _$BicycleSchema._$key$MaxSpeed:
           if ((_$seen0 & _$BicycleSchema._$bit$MaxSpeed) != 0) {
-            throw const CodableException('Duplicate field "maxSpeed"');
+            throw const CodableException(
+              'Duplicate field "maxSpeed"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$MaxSpeed = _$keyed.readInt();
           _$seen0 |= _$BicycleSchema._$bit$MaxSpeed;
         case _$BicycleSchema._$key$HasBell:
           if ((_$seen0 & _$BicycleSchema._$bit$HasBell) != 0) {
-            throw const CodableException('Duplicate field "hasBell"');
+            throw const CodableException(
+              'Duplicate field "hasBell"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$HasBell = _$keyed.readBool();
           _$seen0 |= _$BicycleSchema._$bit$HasBell;
@@ -541,7 +553,7 @@ extension type const _$TelemetryPacketSchema(int _value) {
   static const int _$key$Notes = 8;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$TelemetryPacketSchema._$name$PacketId,
     _$TelemetryPacketSchema._$name$RegionZip,
     _$TelemetryPacketSchema._$name$StatusCode,
@@ -595,6 +607,7 @@ extension type const _$TelemetryPacketSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for TelemetryPacket: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -626,25 +639,37 @@ final class TelemetryPacketCodable implements KeyedCodable<TelemetryPacket> {
       switch (_$keyed.selectKeyIndex(_$TelemetryPacketSchema._$keyOptions)) {
         case _$TelemetryPacketSchema._$key$PacketId:
           if ((_$seen0 & _$TelemetryPacketSchema._$bit$PacketId) != 0) {
-            throw const CodableException('Duplicate field "packetId"');
+            throw const CodableException(
+              'Duplicate field "packetId"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$PacketId = _$keyed.decodeValue(const FlexibleIdDecoder());
           _$seen0 |= _$TelemetryPacketSchema._$bit$PacketId;
         case _$TelemetryPacketSchema._$key$RegionZip:
           if ((_$seen0 & _$TelemetryPacketSchema._$bit$RegionZip) != 0) {
-            throw const CodableException('Duplicate field "regionZip"');
+            throw const CodableException(
+              'Duplicate field "regionZip"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$RegionZip = _$keyed.decodeValue(const ZipCodeDecoder());
           _$seen0 |= _$TelemetryPacketSchema._$bit$RegionZip;
         case _$TelemetryPacketSchema._$key$StatusCode:
           if ((_$seen0 & _$TelemetryPacketSchema._$bit$StatusCode) != 0) {
-            throw const CodableException('Duplicate field "statusCode"');
+            throw const CodableException(
+              'Duplicate field "statusCode"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$StatusCode = _$keyed.readString();
           _$seen0 |= _$TelemetryPacketSchema._$bit$StatusCode;
         case _$TelemetryPacketSchema._$key$Reading:
           if ((_$seen0 & _$TelemetryPacketSchema._$bit$Reading) != 0) {
-            throw const CodableException('Duplicate field "reading"');
+            throw const CodableException(
+              'Duplicate field "reading"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Reading = _$keyed.readNum();
           _$seen0 |= _$TelemetryPacketSchema._$bit$Reading;
@@ -671,7 +696,10 @@ final class TelemetryPacketCodable implements KeyedCodable<TelemetryPacket> {
           }
         case _$TelemetryPacketSchema._$key$Vehicle:
           if ((_$seen0 & _$TelemetryPacketSchema._$bit$Vehicle) != 0) {
-            throw const CodableException('Duplicate field "vehicle"');
+            throw const CodableException(
+              'Duplicate field "vehicle"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Vehicle = _$keyed.decodeValue(const VehicleSuperDecodable());
           _$seen0 |= _$TelemetryPacketSchema._$bit$Vehicle;
@@ -875,7 +903,7 @@ extension type const _$UserWithLocationSchema(int _value) {
   static const int _$key$Location = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$UserWithLocationSchema._$name$Profile,
     _$UserWithLocationSchema._$name$Location,
   ]);
@@ -905,6 +933,7 @@ extension type const _$UserWithLocationSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for UserWithLocation: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -929,7 +958,10 @@ final class UserWithLocationCodable implements KeyedCodable<UserWithLocation> {
       switch (_$keyed.selectKeyIndex(_$UserWithLocationSchema._$keyOptions)) {
         case _$UserWithLocationSchema._$key$Profile:
           if ((_$seen0 & _$UserWithLocationSchema._$bit$Profile) != 0) {
-            throw const CodableException('Duplicate field "profile"');
+            throw const CodableException(
+              'Duplicate field "profile"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Profile = const UserProfileCodable().decode(
             _$keyed.nestedDecoder(),
@@ -937,7 +969,10 @@ final class UserWithLocationCodable implements KeyedCodable<UserWithLocation> {
           _$seen0 |= _$UserWithLocationSchema._$bit$Profile;
         case _$UserWithLocationSchema._$key$Location:
           if ((_$seen0 & _$UserWithLocationSchema._$bit$Location) != 0) {
-            throw const CodableException('Duplicate field "location"');
+            throw const CodableException(
+              'Duplicate field "location"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Location = const CoordinateCodable().decode(
             _$keyed.nestedDecoder(),

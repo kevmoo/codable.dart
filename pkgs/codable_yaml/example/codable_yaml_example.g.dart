@@ -25,7 +25,7 @@ extension type const _$EndpointConfigSchema(int _value) {
   static const int _$key$Tls = 2;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$EndpointConfigSchema._$name$Host,
     _$EndpointConfigSchema._$name$Port,
     _$EndpointConfigSchema._$name$Tls,
@@ -56,6 +56,7 @@ extension type const _$EndpointConfigSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for EndpointConfig: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -81,13 +82,19 @@ final class EndpointConfigCodable implements KeyedCodable<EndpointConfig> {
       switch (_$keyed.selectKeyIndex(_$EndpointConfigSchema._$keyOptions)) {
         case _$EndpointConfigSchema._$key$Host:
           if ((_$seen0 & _$EndpointConfigSchema._$bit$Host) != 0) {
-            throw const CodableException('Duplicate field "host"');
+            throw const CodableException(
+              'Duplicate field "host"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Host = _$keyed.readString();
           _$seen0 |= _$EndpointConfigSchema._$bit$Host;
         case _$EndpointConfigSchema._$key$Port:
           if ((_$seen0 & _$EndpointConfigSchema._$bit$Port) != 0) {
-            throw const CodableException('Duplicate field "port"');
+            throw const CodableException(
+              'Duplicate field "port"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Port = _$keyed.readInt();
           _$seen0 |= _$EndpointConfigSchema._$bit$Port;
@@ -139,7 +146,7 @@ extension type const _$GatewayManifestSchema(int _value) {
   static const int _$key$AllowedOrigins = 4;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$GatewayManifestSchema._$name$Service,
     _$GatewayManifestSchema._$name$Primary,
     _$GatewayManifestSchema._$name$Fallback,
@@ -176,6 +183,7 @@ extension type const _$GatewayManifestSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for GatewayManifest: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -203,13 +211,19 @@ final class GatewayManifestCodable implements KeyedCodable<GatewayManifest> {
       switch (_$keyed.selectKeyIndex(_$GatewayManifestSchema._$keyOptions)) {
         case _$GatewayManifestSchema._$key$Service:
           if ((_$seen0 & _$GatewayManifestSchema._$bit$Service) != 0) {
-            throw const CodableException('Duplicate field "service"');
+            throw const CodableException(
+              'Duplicate field "service"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Service = _$keyed.readString();
           _$seen0 |= _$GatewayManifestSchema._$bit$Service;
         case _$GatewayManifestSchema._$key$Primary:
           if ((_$seen0 & _$GatewayManifestSchema._$bit$Primary) != 0) {
-            throw const CodableException('Duplicate field "primary"');
+            throw const CodableException(
+              'Duplicate field "primary"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Primary = const EndpointConfigCodable().decode(
             _$keyed.nestedDecoder(),
@@ -217,7 +231,10 @@ final class GatewayManifestCodable implements KeyedCodable<GatewayManifest> {
           _$seen0 |= _$GatewayManifestSchema._$bit$Primary;
         case _$GatewayManifestSchema._$key$Fallback:
           if ((_$seen0 & _$GatewayManifestSchema._$bit$Fallback) != 0) {
-            throw const CodableException('Duplicate field "fallback"');
+            throw const CodableException(
+              'Duplicate field "fallback"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Fallback = const EndpointConfigCodable().decode(
             _$keyed.nestedDecoder(),

@@ -3,7 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:checks/checks.dart';
-import 'package:codable/codable.dart';
+import 'package:codable/codable_driver.dart';
 import 'package:codable_yaml/codable_yaml.dart';
 import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
@@ -511,6 +511,10 @@ void _registerSecurityAndDiagnosticTests() {
       'YamlCodableException.toString includes formattedPath when non-empty',
       _testYamlExceptionToStringPath,
     );
+    test(
+      'enrichCodableException preserves YamlCodableException span and kind',
+      _testYamlEnrichPreservesSpanAndKind,
+    );
   });
 }
 
@@ -744,4 +748,59 @@ void _testYamlExceptionToStringPath() {
   }
   check(withSpan).isNotNull();
   check(withSpan!.toString()).contains('at path server.port');
+  check(withSpan.kind).equals(CodableErrorKind.typeMismatch);
+}
+
+void _testYamlEnrichPreservesSpanAndKind() {
+  const source = 'server:\n  port: nope\n';
+  final root = loadYamlNode(source, sourceUrl: Uri.parse('app.yaml'));
+  final span =
+      ((root as YamlMap).nodes['server'] as YamlMap).nodes['port']!.span;
+  const cause = FormatException('bad port');
+  final original = YamlCodableException(
+    'Invalid port',
+    span,
+    kind: CodableErrorKind.invalidValue,
+    actualValue: 'nope',
+    underlyingError: cause,
+    source: source,
+  );
+
+  final enriched = enrichCodableException(
+    original,
+    alreadyAttributed: null,
+    containerPath: () => const ['server'],
+    leafPath: () => const ['server', 'port'],
+  );
+
+  check(enriched).isA<YamlCodableException>().which(
+    .it()
+      ..has('message', (e) => e.message).equals('Invalid port')
+      ..has('span', (e) => e.span).equals(span)
+      ..has('kind', (e) => e.kind).equals(CodableErrorKind.invalidValue)
+      ..has('path', (e) => e.path).deepEquals(const <Object>['server', 'port'])
+      ..has('actualValue', (e) => e.actualValue).equals('nope')
+      ..has('underlyingError', (e) => e.underlyingError).equals(cause)
+      ..has('source', (e) => e.source).equals(source),
+  );
+
+  final relative = YamlCodableException(
+    'Nested invalid port',
+    span,
+    kind: CodableErrorKind.typeMismatch,
+    path: const ['port'],
+    source: source,
+  );
+  final prefixed = enrichCodableException(
+    relative,
+    alreadyAttributed: null,
+    containerPath: () => const ['server'],
+    leafPath: () => const ['server', 'other'],
+  );
+  check(prefixed).isA<YamlCodableException>().which(
+    .it()
+      ..has('span', (e) => e.span).equals(span)
+      ..has('kind', (e) => e.kind).equals(CodableErrorKind.typeMismatch)
+      ..has('path', (e) => e.path).deepEquals(const <Object>['server', 'port']),
+  );
 }

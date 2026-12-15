@@ -68,10 +68,7 @@ Object _hydrateJsonSerializable(String name, Object? jsonAst) {
 Decodable<Object?> _decodableForDataset(String name) {
   switch (name) {
     case 'coordinates':
-      return Decodable<List<codable_coord.Coordinate>>.fromFunction(
-        (decoder) =>
-            const codable_coord.CoordinateCodable().decodeList(decoder),
-      );
+      return const codable_coord.CoordinateCodable().list;
     case 'canada':
       return const codable_canada.CanadaFeatureCollectionCodable();
     default:

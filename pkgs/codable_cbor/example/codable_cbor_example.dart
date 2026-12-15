@@ -11,7 +11,7 @@ import 'package:codable_cbor/codable_cbor.dart';
 
 part 'codable_cbor_example.g.dart';
 
-@Codable()
+@codable
 final class SensorCoordinate {
   final int rack;
   final int slot;
@@ -26,7 +26,7 @@ final class SensorCoordinate {
   int get hashCode => Object.hash(rack, slot);
 }
 
-@Codable()
+@codable
 final class SensorBatch {
   final int batchId;
   final Uint8List rawSample;

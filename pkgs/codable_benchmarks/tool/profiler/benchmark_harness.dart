@@ -36,7 +36,7 @@ final utf8JsonDecoder = utf8.decoder.fuse(json.decoder);
 final utf8JsonEncoder = json.encoder.fuse(utf8.encoder);
 
 // Pre-decoded models for encode benchmarks (evaluated lazily on first access)
-final _coordinatesCodable = const codable_coord.CoordinateCodable().decodeList(
+final _coordinatesCodable = const codable_coord.CoordinateCodable().list.decode(
   JsonCodableDecoder.fromBytes(coordinatesBytes),
 );
 final _coordinatesListEncodable =
@@ -107,9 +107,6 @@ JsonCodableDecoder _createDecoder(Uint8List bytes, String impl) {
       bytes,
       userInfo: const {#forceJsDom: true},
     );
-  }
-  if (impl == 'codable_reader' || impl == 'reader') {
-    return JsonCodableDecoder.fromReader(JsonTokenReader.fromBytes(bytes));
   }
   return JsonCodableDecoder.fromBytes(bytes);
 }
@@ -187,7 +184,7 @@ void Function() resolveBenchmarkAction(
               Blackhole.consume(list);
             }
           : () {
-              final list = const codable_coord.CoordinateCodable().decodeList(
+              final list = const codable_coord.CoordinateCodable().list.decode(
                 _createDecoder(coordinatesBytes, impl),
               );
               Blackhole.consume(list);
@@ -213,7 +210,7 @@ void Function() resolveBenchmarkAction(
     'twitter_encode' =>
       isCodable
           ? () {
-              final outBytes = JsonCodableEncoder.toBytes(
+              final outBytes = JsonCodableEncoder.encodeBytes(
                 _twitterCodable,
                 const codable_twitter.TwitterResponseCodable(),
               );
@@ -227,7 +224,7 @@ void Function() resolveBenchmarkAction(
     'citm_catalog_encode' || 'citm_encode' =>
       isCodable
           ? () {
-              final outBytes = JsonCodableEncoder.toBytes(
+              final outBytes = JsonCodableEncoder.encodeBytes(
                 _citmCodable,
                 const codable_citm.CitmCatalogCodable(),
               );
@@ -241,7 +238,7 @@ void Function() resolveBenchmarkAction(
     'canada_encode' =>
       isCodable
           ? () {
-              final outBytes = JsonCodableEncoder.toBytes(
+              final outBytes = JsonCodableEncoder.encodeBytes(
                 _canadaCodable,
                 const codable_canada.CanadaFeatureCollectionCodable(),
               );
@@ -255,7 +252,7 @@ void Function() resolveBenchmarkAction(
     'coordinates_encode' || 'coord_encode' =>
       isCodable
           ? () {
-              final outBytes = JsonCodableEncoder.toBytes(
+              final outBytes = JsonCodableEncoder.encodeBytes(
                 _coordinatesCodable,
                 _coordinatesListEncodable,
               );
@@ -270,7 +267,7 @@ void Function() resolveBenchmarkAction(
     'small_encode' =>
       isCodable
           ? () {
-              final outBytes = JsonCodableEncoder.toBytes(
+              final outBytes = JsonCodableEncoder.encodeBytes(
                 _smallCodable,
                 const codable_small.SmallDocumentCodable(),
               );

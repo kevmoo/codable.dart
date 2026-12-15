@@ -208,7 +208,7 @@ bool _mapNodesEqual(
   return true;
 }
 
-final KeyOptions _fuzzSchemaKeys = KeyOptions.of(const [
+final KeyOptions _fuzzSchemaKeys = KeyOptions(const [
   'id',
   'name',
   'data',

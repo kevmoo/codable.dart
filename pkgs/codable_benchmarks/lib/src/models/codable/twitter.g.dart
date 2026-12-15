@@ -23,7 +23,7 @@ extension type const _$TwitterMetadataSchema(int _value) {
   static const int _$key$IsoLanguageCode = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$TwitterMetadataSchema._$name$ResultType,
     _$TwitterMetadataSchema._$name$IsoLanguageCode,
   ]);
@@ -100,7 +100,7 @@ extension type const _$TwitterUserMentionSchema(int _value) {
   static const int _$key$Indices = 4;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$TwitterUserMentionSchema._$name$ScreenName,
     _$TwitterUserMentionSchema._$name$Name,
     _$TwitterUserMentionSchema._$name$Id,
@@ -142,6 +142,7 @@ extension type const _$TwitterUserMentionSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for TwitterUserMention: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -170,25 +171,37 @@ final class TwitterUserMentionCodable
       switch (_$keyed.selectKeyIndex(_$TwitterUserMentionSchema._$keyOptions)) {
         case _$TwitterUserMentionSchema._$key$ScreenName:
           if ((_$seen0 & _$TwitterUserMentionSchema._$bit$ScreenName) != 0) {
-            throw const CodableException('Duplicate field "screen_name"');
+            throw const CodableException(
+              'Duplicate field "screen_name"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$ScreenName = _$keyed.readString();
           _$seen0 |= _$TwitterUserMentionSchema._$bit$ScreenName;
         case _$TwitterUserMentionSchema._$key$Name:
           if ((_$seen0 & _$TwitterUserMentionSchema._$bit$Name) != 0) {
-            throw const CodableException('Duplicate field "name"');
+            throw const CodableException(
+              'Duplicate field "name"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Name = _$keyed.readString();
           _$seen0 |= _$TwitterUserMentionSchema._$bit$Name;
         case _$TwitterUserMentionSchema._$key$Id:
           if ((_$seen0 & _$TwitterUserMentionSchema._$bit$Id) != 0) {
-            throw const CodableException('Duplicate field "id"');
+            throw const CodableException(
+              'Duplicate field "id"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Id = _$keyed.readInt();
           _$seen0 |= _$TwitterUserMentionSchema._$bit$Id;
         case _$TwitterUserMentionSchema._$key$IdStr:
           if ((_$seen0 & _$TwitterUserMentionSchema._$bit$IdStr) != 0) {
-            throw const CodableException('Duplicate field "id_str"');
+            throw const CodableException(
+              'Duplicate field "id_str"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$IdStr = _$keyed.readString();
           _$seen0 |= _$TwitterUserMentionSchema._$bit$IdStr;
@@ -258,7 +271,7 @@ extension type const _$TwitterUrlSchema(int _value) {
   static const int _$key$Indices = 3;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$TwitterUrlSchema._$name$Url,
     _$TwitterUrlSchema._$name$ExpandedUrl,
     _$TwitterUrlSchema._$name$DisplayUrl,
@@ -294,6 +307,7 @@ extension type const _$TwitterUrlSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for TwitterUrl: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -318,19 +332,28 @@ final class TwitterUrlCodable implements KeyedCodable<TwitterUrl> {
       switch (_$keyed.selectKeyIndex(_$TwitterUrlSchema._$keyOptions)) {
         case _$TwitterUrlSchema._$key$Url:
           if ((_$seen0 & _$TwitterUrlSchema._$bit$Url) != 0) {
-            throw const CodableException('Duplicate field "url"');
+            throw const CodableException(
+              'Duplicate field "url"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Url = _$keyed.readString();
           _$seen0 |= _$TwitterUrlSchema._$bit$Url;
         case _$TwitterUrlSchema._$key$ExpandedUrl:
           if ((_$seen0 & _$TwitterUrlSchema._$bit$ExpandedUrl) != 0) {
-            throw const CodableException('Duplicate field "expanded_url"');
+            throw const CodableException(
+              'Duplicate field "expanded_url"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$ExpandedUrl = _$keyed.readString();
           _$seen0 |= _$TwitterUrlSchema._$bit$ExpandedUrl;
         case _$TwitterUrlSchema._$key$DisplayUrl:
           if ((_$seen0 & _$TwitterUrlSchema._$bit$DisplayUrl) != 0) {
-            throw const CodableException('Duplicate field "display_url"');
+            throw const CodableException(
+              'Duplicate field "display_url"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$DisplayUrl = _$keyed.readString();
           _$seen0 |= _$TwitterUrlSchema._$bit$DisplayUrl;
@@ -389,7 +412,7 @@ extension type const _$TwitterEntitiesUrlsSchema(int _value) {
   static const int _$key$Urls = 0;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$TwitterEntitiesUrlsSchema._$name$Urls,
   ]);
 }
@@ -455,7 +478,7 @@ extension type const _$TwitterUserEntitiesSchema(int _value) {
   static const int _$key$Description = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$TwitterUserEntitiesSchema._$name$Url,
     _$TwitterUserEntitiesSchema._$name$Description,
   ]);
@@ -572,7 +595,7 @@ extension type const _$TwitterEntitiesSchema(int _value) {
   static const int _$key$UserMentions = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$TwitterEntitiesSchema._$name$Urls,
     _$TwitterEntitiesSchema._$name$UserMentions,
   ]);
@@ -728,7 +751,7 @@ extension type const _$TwitterUserSchema(int _value) {
   static const int _$key$Notifications = 39;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$TwitterUserSchema._$name$Id,
     _$TwitterUserSchema._$name$IdStr,
     _$TwitterUserSchema._$name$Name,
@@ -809,6 +832,7 @@ extension type const _$TwitterUserSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for TwitterUser: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -869,25 +893,37 @@ final class TwitterUserCodable implements KeyedCodable<TwitterUser> {
       switch (_$keyed.selectKeyIndex(_$TwitterUserSchema._$keyOptions)) {
         case _$TwitterUserSchema._$key$Id:
           if ((_$seen0 & _$TwitterUserSchema._$bit$Id) != 0) {
-            throw const CodableException('Duplicate field "id"');
+            throw const CodableException(
+              'Duplicate field "id"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Id = _$keyed.readInt();
           _$seen0 |= _$TwitterUserSchema._$bit$Id;
         case _$TwitterUserSchema._$key$IdStr:
           if ((_$seen0 & _$TwitterUserSchema._$bit$IdStr) != 0) {
-            throw const CodableException('Duplicate field "id_str"');
+            throw const CodableException(
+              'Duplicate field "id_str"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$IdStr = _$keyed.readString();
           _$seen0 |= _$TwitterUserSchema._$bit$IdStr;
         case _$TwitterUserSchema._$key$Name:
           if ((_$seen0 & _$TwitterUserSchema._$bit$Name) != 0) {
-            throw const CodableException('Duplicate field "name"');
+            throw const CodableException(
+              'Duplicate field "name"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Name = _$keyed.readString();
           _$seen0 |= _$TwitterUserSchema._$bit$Name;
         case _$TwitterUserSchema._$key$ScreenName:
           if ((_$seen0 & _$TwitterUserSchema._$bit$ScreenName) != 0) {
-            throw const CodableException('Duplicate field "screen_name"');
+            throw const CodableException(
+              'Duplicate field "screen_name"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$ScreenName = _$keyed.readString();
           _$seen0 |= _$TwitterUserSchema._$bit$ScreenName;
@@ -921,7 +957,10 @@ final class TwitterUserCodable implements KeyedCodable<TwitterUser> {
           _$v$ListedCount = _$keyed.readInt();
         case _$TwitterUserSchema._$key$CreatedAt:
           if ((_$seen0 & _$TwitterUserSchema._$bit$CreatedAt) != 0) {
-            throw const CodableException('Duplicate field "created_at"');
+            throw const CodableException(
+              'Duplicate field "created_at"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$CreatedAt = _$keyed.readString();
           _$seen0 |= _$TwitterUserSchema._$bit$CreatedAt;
@@ -1434,7 +1473,7 @@ extension type const _$TwitterStatusSchema(int _value) {
   static const int _$key$RetweetedStatus = 20;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$TwitterStatusSchema._$name$Metadata,
     _$TwitterStatusSchema._$name$CreatedAt,
     _$TwitterStatusSchema._$name$Id,
@@ -1496,6 +1535,7 @@ extension type const _$TwitterStatusSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for TwitterStatus: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -1548,31 +1588,46 @@ final class TwitterStatusCodable implements KeyedCodable<TwitterStatus> {
           }
         case _$TwitterStatusSchema._$key$CreatedAt:
           if ((_$seen0 & _$TwitterStatusSchema._$bit$CreatedAt) != 0) {
-            throw const CodableException('Duplicate field "created_at"');
+            throw const CodableException(
+              'Duplicate field "created_at"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$CreatedAt = _$keyed.readString();
           _$seen0 |= _$TwitterStatusSchema._$bit$CreatedAt;
         case _$TwitterStatusSchema._$key$Id:
           if ((_$seen0 & _$TwitterStatusSchema._$bit$Id) != 0) {
-            throw const CodableException('Duplicate field "id"');
+            throw const CodableException(
+              'Duplicate field "id"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Id = _$keyed.readInt();
           _$seen0 |= _$TwitterStatusSchema._$bit$Id;
         case _$TwitterStatusSchema._$key$IdStr:
           if ((_$seen0 & _$TwitterStatusSchema._$bit$IdStr) != 0) {
-            throw const CodableException('Duplicate field "id_str"');
+            throw const CodableException(
+              'Duplicate field "id_str"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$IdStr = _$keyed.readString();
           _$seen0 |= _$TwitterStatusSchema._$bit$IdStr;
         case _$TwitterStatusSchema._$key$Text:
           if ((_$seen0 & _$TwitterStatusSchema._$bit$Text) != 0) {
-            throw const CodableException('Duplicate field "text"');
+            throw const CodableException(
+              'Duplicate field "text"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Text = _$keyed.readString();
           _$seen0 |= _$TwitterStatusSchema._$bit$Text;
         case _$TwitterStatusSchema._$key$Source:
           if ((_$seen0 & _$TwitterStatusSchema._$bit$Source) != 0) {
-            throw const CodableException('Duplicate field "source"');
+            throw const CodableException(
+              'Duplicate field "source"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Source = _$keyed.readString();
           _$seen0 |= _$TwitterStatusSchema._$bit$Source;
@@ -1966,7 +2021,7 @@ extension type const _$TwitterSearchMetadataSchema(int _value) {
   static const int _$key$SinceIdStr = 8;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$TwitterSearchMetadataSchema._$name$CompletedIn,
     _$TwitterSearchMetadataSchema._$name$MaxId,
     _$TwitterSearchMetadataSchema._$name$MaxIdStr,
@@ -2020,6 +2075,7 @@ extension type const _$TwitterSearchMetadataSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for TwitterSearchMetadata: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -2055,19 +2111,28 @@ final class TwitterSearchMetadataCodable
         case _$TwitterSearchMetadataSchema._$key$CompletedIn:
           if ((_$seen0 & _$TwitterSearchMetadataSchema._$bit$CompletedIn) !=
               0) {
-            throw const CodableException('Duplicate field "completed_in"');
+            throw const CodableException(
+              'Duplicate field "completed_in"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$CompletedIn = _$keyed.readDouble();
           _$seen0 |= _$TwitterSearchMetadataSchema._$bit$CompletedIn;
         case _$TwitterSearchMetadataSchema._$key$MaxId:
           if ((_$seen0 & _$TwitterSearchMetadataSchema._$bit$MaxId) != 0) {
-            throw const CodableException('Duplicate field "max_id"');
+            throw const CodableException(
+              'Duplicate field "max_id"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$MaxId = _$keyed.readInt();
           _$seen0 |= _$TwitterSearchMetadataSchema._$bit$MaxId;
         case _$TwitterSearchMetadataSchema._$key$MaxIdStr:
           if ((_$seen0 & _$TwitterSearchMetadataSchema._$bit$MaxIdStr) != 0) {
-            throw const CodableException('Duplicate field "max_id_str"');
+            throw const CodableException(
+              'Duplicate field "max_id_str"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$MaxIdStr = _$keyed.readString();
           _$seen0 |= _$TwitterSearchMetadataSchema._$bit$MaxIdStr;
@@ -2075,7 +2140,10 @@ final class TwitterSearchMetadataCodable
           _$v$NextResults = _$keyed.readString();
         case _$TwitterSearchMetadataSchema._$key$Query:
           if ((_$seen0 & _$TwitterSearchMetadataSchema._$bit$Query) != 0) {
-            throw const CodableException('Duplicate field "query"');
+            throw const CodableException(
+              'Duplicate field "query"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Query = _$keyed.readString();
           _$seen0 |= _$TwitterSearchMetadataSchema._$bit$Query;
@@ -2083,7 +2151,10 @@ final class TwitterSearchMetadataCodable
           _$v$RefreshUrl = _$keyed.readString();
         case _$TwitterSearchMetadataSchema._$key$Count:
           if ((_$seen0 & _$TwitterSearchMetadataSchema._$bit$Count) != 0) {
-            throw const CodableException('Duplicate field "count"');
+            throw const CodableException(
+              'Duplicate field "count"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Count = _$keyed.readInt();
           _$seen0 |= _$TwitterSearchMetadataSchema._$bit$Count;
@@ -2174,7 +2245,7 @@ extension type const _$TwitterResponseSchema(int _value) {
   static const int _$key$SearchMetadata = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$TwitterResponseSchema._$name$Statuses,
     _$TwitterResponseSchema._$name$SearchMetadata,
   ]);
@@ -2200,6 +2271,7 @@ extension type const _$TwitterResponseSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for TwitterResponse: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -2228,7 +2300,10 @@ final class TwitterResponseCodable implements KeyedCodable<TwitterResponse> {
           );
         case _$TwitterResponseSchema._$key$SearchMetadata:
           if ((_$seen0 & _$TwitterResponseSchema._$bit$SearchMetadata) != 0) {
-            throw const CodableException('Duplicate field "search_metadata"');
+            throw const CodableException(
+              'Duplicate field "search_metadata"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$SearchMetadata = const TwitterSearchMetadataCodable().decode(
             _$keyed.nestedDecoder(),

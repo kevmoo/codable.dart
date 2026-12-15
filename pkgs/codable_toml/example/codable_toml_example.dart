@@ -9,7 +9,7 @@ import 'package:codable_toml/codable_toml.dart';
 
 part 'codable_toml_example.g.dart';
 
-@Codable()
+@codable
 final class DatabaseConfig {
   final String host;
   final int port;
@@ -17,7 +17,7 @@ final class DatabaseConfig {
   const DatabaseConfig({required this.host, this.port = 5432});
 }
 
-@Codable()
+@codable
 final class EndpointRule {
   final String path;
   final int rateLimit;
@@ -25,7 +25,7 @@ final class EndpointRule {
   const EndpointRule({required this.path, required this.rateLimit});
 }
 
-@Codable()
+@codable
 final class ServiceManifest {
   // Declared before scalar fields to demonstrate TOML table reordering.
   final DatabaseConfig database;

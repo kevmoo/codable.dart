@@ -130,7 +130,7 @@ extension type const _$CarSchema(int _value) {
   static const int _$key$Doors = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CarSchema._$name$MaxSpeed,
     _$CarSchema._$name$Doors,
   ]);
@@ -160,6 +160,7 @@ extension type const _$CarSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for Car: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -182,13 +183,19 @@ final class CarCodable implements KeyedCodable<Car> {
       switch (_$keyed.selectKeyIndex(_$CarSchema._$keyOptions)) {
         case _$CarSchema._$key$MaxSpeed:
           if ((_$seen0 & _$CarSchema._$bit$MaxSpeed) != 0) {
-            throw const CodableException('Duplicate field "maxSpeed"');
+            throw const CodableException(
+              'Duplicate field "maxSpeed"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$MaxSpeed = _$keyed.readInt();
           _$seen0 |= _$CarSchema._$bit$MaxSpeed;
         case _$CarSchema._$key$Doors:
           if ((_$seen0 & _$CarSchema._$bit$Doors) != 0) {
-            throw const CodableException('Duplicate field "doors"');
+            throw const CodableException(
+              'Duplicate field "doors"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Doors = _$keyed.readInt();
           _$seen0 |= _$CarSchema._$bit$Doors;
@@ -231,7 +238,7 @@ extension type const _$BicycleSchema(int _value) {
   static const int _$key$HasBell = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$BicycleSchema._$name$MaxSpeed,
     _$BicycleSchema._$name$HasBell,
   ]);
@@ -261,6 +268,7 @@ extension type const _$BicycleSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for Bicycle: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -283,13 +291,19 @@ final class BicycleCodable implements KeyedCodable<Bicycle> {
       switch (_$keyed.selectKeyIndex(_$BicycleSchema._$keyOptions)) {
         case _$BicycleSchema._$key$MaxSpeed:
           if ((_$seen0 & _$BicycleSchema._$bit$MaxSpeed) != 0) {
-            throw const CodableException('Duplicate field "maxSpeed"');
+            throw const CodableException(
+              'Duplicate field "maxSpeed"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$MaxSpeed = _$keyed.readInt();
           _$seen0 |= _$BicycleSchema._$bit$MaxSpeed;
         case _$BicycleSchema._$key$HasBell:
           if ((_$seen0 & _$BicycleSchema._$bit$HasBell) != 0) {
-            throw const CodableException('Duplicate field "hasBell"');
+            throw const CodableException(
+              'Duplicate field "hasBell"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$HasBell = _$keyed.readBool();
           _$seen0 |= _$BicycleSchema._$bit$HasBell;
@@ -332,7 +346,7 @@ extension type const _$CargoVanSchema(int _value) {
   static const int _$key$PayloadTons = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CargoVanSchema._$name$MaxSpeed,
     _$CargoVanSchema._$name$PayloadTons,
   ]);
@@ -362,6 +376,7 @@ extension type const _$CargoVanSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for CargoVan: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -384,13 +399,19 @@ final class CargoVanCodable implements KeyedCodable<CargoVan> {
       switch (_$keyed.selectKeyIndex(_$CargoVanSchema._$keyOptions)) {
         case _$CargoVanSchema._$key$MaxSpeed:
           if ((_$seen0 & _$CargoVanSchema._$bit$MaxSpeed) != 0) {
-            throw const CodableException('Duplicate field "maxSpeed"');
+            throw const CodableException(
+              'Duplicate field "maxSpeed"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$MaxSpeed = _$keyed.readInt();
           _$seen0 |= _$CargoVanSchema._$bit$MaxSpeed;
         case _$CargoVanSchema._$key$PayloadTons:
           if ((_$seen0 & _$CargoVanSchema._$bit$PayloadTons) != 0) {
-            throw const CodableException('Duplicate field "payloadTons"');
+            throw const CodableException(
+              'Duplicate field "payloadTons"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$PayloadTons = _$keyed.readDouble();
           _$seen0 |= _$CargoVanSchema._$bit$PayloadTons;

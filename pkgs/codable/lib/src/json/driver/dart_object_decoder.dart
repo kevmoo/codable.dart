@@ -45,6 +45,7 @@ final class DartObjectErrorState {
 
 Never _throwDartObjectError(
   String message, {
+  CodableErrorKind kind = CodableErrorKind.other,
   List<Object> path = const [],
   Object? actualValue,
   Object? underlyingError,
@@ -52,6 +53,7 @@ Never _throwDartObjectError(
 }) {
   final error = CodableException(
     message,
+    kind: kind,
     path: List<Object>.unmodifiable(path),
     actualValue: actualValue,
     underlyingError: underlyingError,
@@ -72,6 +74,7 @@ Uint8List decodeJsonBase64Bytes(
   } on FormatException catch (e) {
     _throwDartObjectError(
       'Invalid base64 string for bytes: ${e.message}',
+      kind: CodableErrorKind.invalidValue,
       path: path,
       actualValue: encoded,
       underlyingError: e,
@@ -101,6 +104,7 @@ ValueKind _dartObjectToValueKind(
   Map() => ValueKind.map,
   _ => _throwDartObjectError(
     'Unexpected value kind for $v',
+    kind: CodableErrorKind.typeMismatch,
     path: path,
     actualValue: _diagnosticScalar(v),
     errorState: errorState,
@@ -161,6 +165,7 @@ Uint8List _decodeObjectBytes(
   }
   _throwDartObjectError(
     'Expected base64 string or byte list, found $v',
+    kind: CodableErrorKind.typeMismatch,
     path: path,
     actualValue: _diagnosticScalar(v),
     errorState: errorState,
@@ -178,6 +183,9 @@ Uint8List _decodeByteListFromObjects(
     if (e is! int || e < 0 || e > 255) {
       _throwDartObjectError(
         'Expected byte 0..255 in list, found $e',
+        kind: e is int
+            ? CodableErrorKind.invalidValue
+            : CodableErrorKind.typeMismatch,
         path: <Object>[...path, i],
         actualValue: _diagnosticScalar(e),
         errorState: errorState,
@@ -208,9 +216,6 @@ final class DartObjectDecoder implements Decoder {
   bool get isHumanReadable => true;
 
   @override
-  Uint8List? get payload => null;
-
-  @override
   ValueKind peekKind() {
     _errorState?.setContainer(_path);
     return _dartObjectToValueKind(_value, path: _path, errorState: _errorState);
@@ -225,6 +230,7 @@ final class DartObjectDecoder implements Decoder {
           _throwDartObjectError(
             'Expected String keys in object for $containerName(), '
             'found ${key.runtimeType}',
+            kind: CodableErrorKind.typeMismatch,
             path: _path,
             actualValue: _diagnosticScalar(key),
             errorState: _errorState,
@@ -235,6 +241,7 @@ final class DartObjectDecoder implements Decoder {
     }
     _throwDartObjectError(
       'Expected object for $containerName(), found $v',
+      kind: CodableErrorKind.typeMismatch,
       path: _path,
       actualValue: _diagnosticScalar(v),
       errorState: _errorState,
@@ -277,6 +284,7 @@ final class DartObjectDecoder implements Decoder {
     }
     _throwDartObjectError(
       'Expected object for map(), found $v',
+      kind: CodableErrorKind.typeMismatch,
       path: _path,
       actualValue: _diagnosticScalar(v),
       errorState: _errorState,
@@ -297,6 +305,7 @@ final class DartObjectDecoder implements Decoder {
     }
     _throwDartObjectError(
       'Expected array for unkeyed(), found $v',
+      kind: CodableErrorKind.typeMismatch,
       path: _path,
       actualValue: _diagnosticScalar(v),
       errorState: _errorState,
@@ -314,10 +323,6 @@ final class DartObjectDecoder implements Decoder {
       _errorState,
     );
   }
-
-  @override
-  Float64List? decodeUniformDoubleList(List<List<String>> propertyAliases) =>
-      null;
 }
 
 /// Random-access [MappedDecoder] over a String-keyed [Map].
@@ -350,6 +355,7 @@ final class DartObjectMappedDecoder
   Never _failExpected(String expected, String key, Object? v) {
     _throwDartObjectError(
       'Expected $expected for $key, found $v',
+      kind: CodableErrorKind.typeMismatch,
       path: <Object>[..._path, key],
       actualValue: _diagnosticScalar(v),
       errorState: _errorState,
@@ -458,6 +464,7 @@ mixin _DartObjectSequentialMixin {
   Never _failValue(String expected, Object? v) {
     _throwDartObjectError(
       'Expected $expected, found $v',
+      kind: CodableErrorKind.typeMismatch,
       path: _currentValuePath(),
       actualValue: _diagnosticScalar(v),
       errorState: _errorState,
@@ -635,9 +642,6 @@ final class DartObjectKeyedDecoder
   }
 
   @override
-  String? peekKey() => moveNextKey() ? _activeKey : null;
-
-  @override
   int selectKeyIndex(KeyOptions options) =>
       moveNextKey() ? options.indexOf(_activeKey!) : -1;
 
@@ -676,12 +680,7 @@ final class DartObjectMapDecoder implements MapDecoder {
     final keyPath = _hasCurrent
         ? List<Object>.unmodifiable(<Object>[..._path, _currentKeySegment])
         : List<Object>.unmodifiable(_path);
-    final enriched = CodableException(
-      e.message,
-      path: keyPath,
-      actualValue: e.actualValue,
-      underlyingError: e.underlyingError,
-    );
+    final enriched = e.copyWithPath(keyPath);
     _errorState?.record(enriched);
     return enriched;
   }

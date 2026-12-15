@@ -15,7 +15,7 @@ extension type const _$MapSchema(int _value) {
   static const int _$key$Title = 0;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$MapSchema._$name$Title,
   ]);
 
@@ -40,6 +40,7 @@ extension type const _$MapSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for Map: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -61,7 +62,10 @@ final class MapCodable implements KeyedCodable<Map> {
       switch (_$keyed.selectKeyIndex(_$MapSchema._$keyOptions)) {
         case _$MapSchema._$key$Title:
           if ((_$seen0 & _$MapSchema._$bit$Title) != 0) {
-            throw const CodableException('Duplicate field "title"');
+            throw const CodableException(
+              'Duplicate field "title"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Title = _$keyed.readString();
           _$seen0 |= _$MapSchema._$bit$Title;
@@ -101,7 +105,7 @@ extension type const _$SetSchema(int _value) {
   static const int _$key$Count = 0;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$SetSchema._$name$Count,
   ]);
 
@@ -126,6 +130,7 @@ extension type const _$SetSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for Set: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -147,7 +152,10 @@ final class SetCodable implements KeyedCodable<Set> {
       switch (_$keyed.selectKeyIndex(_$SetSchema._$keyOptions)) {
         case _$SetSchema._$key$Count:
           if ((_$seen0 & _$SetSchema._$bit$Count) != 0) {
-            throw const CodableException('Duplicate field "count"');
+            throw const CodableException(
+              'Duplicate field "count"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Count = _$keyed.readInt();
           _$seen0 |= _$SetSchema._$bit$Count;
@@ -187,7 +195,7 @@ extension type const _$ListSchema(int _value) {
   static const int _$key$Label = 0;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$ListSchema._$name$Label,
   ]);
 
@@ -212,6 +220,7 @@ extension type const _$ListSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for List: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -233,7 +242,10 @@ final class ListCodable implements KeyedCodable<List> {
       switch (_$keyed.selectKeyIndex(_$ListSchema._$keyOptions)) {
         case _$ListSchema._$key$Label:
           if ((_$seen0 & _$ListSchema._$bit$Label) != 0) {
-            throw const CodableException('Duplicate field "label"');
+            throw const CodableException(
+              'Duplicate field "label"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Label = _$keyed.readString();
           _$seen0 |= _$ListSchema._$bit$Label;

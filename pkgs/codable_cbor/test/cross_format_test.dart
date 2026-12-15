@@ -56,7 +56,7 @@ bool _matchesAt(Uint8List haystack, int offset, List<int> needle) {
 }
 
 // =============================================================================
-// 1. Generated @Codable() Models Across JSON <-> YAML <-> CBOR
+// 1. Generated @codable Models Across JSON <-> YAML <-> CBOR
 // =============================================================================
 
 enum HttpVerb { get, post, delete }
@@ -73,7 +73,7 @@ final class DateTimeIsoCodec implements Codable<DateTime> {
       encoder.singleValue().encodeString(value.toUtc().toIso8601String());
 }
 
-@Codable()
+@codable
 final class OrderItem {
   final int? count;
   final int? itemNumber;
@@ -82,7 +82,7 @@ final class OrderItem {
   const OrderItem({this.count, this.itemNumber, this.isRushed});
 }
 
-@Codable()
+@codable
 final class Order {
   final int dateUs;
   final int? count;
@@ -91,7 +91,7 @@ final class Order {
   const Order({required this.dateUs, this.count, this.item});
 }
 
-@Codable()
+@codable
 final class Person {
   final String firstName;
   final String? middleName;
@@ -115,7 +115,7 @@ final class Person {
   });
 }
 
-@Codable()
+@codable
 final class PointKey {
   final int x;
   final int y;
@@ -130,7 +130,7 @@ final class PointKey {
   int get hashCode => Object.hash(x, y);
 }
 
-@Codable()
+@codable
 final class OpenApiSpecModel {
   final String path;
   final HttpVerb method;
@@ -151,7 +151,7 @@ final class OpenApiSpecModel {
   });
 }
 
-@Codable()
+@codable
 final class GridOverlayModel {
   final Map<PointKey, String> cells;
 
@@ -201,7 +201,7 @@ final class RecordKeyMapCodable implements Codable<Map<(int, String), int>> {
 // 3. String-Keyed Maps via KeyedEncoder(length:) & KeyedDecoder (Option A)
 // =============================================================================
 
-@Codable()
+@codable
 final class StringMapBundle {
   final Map<String, String> emptyLabels;
   final Map<String, String> bulkAttributes;
@@ -273,14 +273,14 @@ sealed class Shape {
   const Shape();
 }
 
-@Codable()
+@codable
 final class CircleShape extends Shape {
   final String kind;
   final double radius;
   const CircleShape(this.radius, {this.kind = 'circle'});
 }
 
-@Codable()
+@codable
 final class RectShape extends Shape {
   final String kind;
   final int width;
@@ -398,7 +398,7 @@ final class AdaptiveDateTimeCodable implements Codable<DateTime> {
   }
 }
 
-@Codable()
+@codable
 final class AuditEvent {
   @CodableKey(codable: AdaptiveUuidCodable())
   final UuidValue id;
@@ -1032,14 +1032,11 @@ void _registerCborFidelityAndTruncationTests() {
           (v, e) => e.singleValue().encodeString(v),
         ),
       );
-      final spanText = CborCodableDecoder.decode(
+      final decodedText = CborCodableDecoder.decode(
         strBytes,
-        Decodable.fromFunction((d) {
-          final (start, end) = d.singleValue().readStringSpan();
-          return utf8.decode(d.payload!.sublist(start, end));
-        }),
+        Decodable.fromFunction((d) => d.singleValue().readString()),
       );
-      check(spanText).equals('codable-cbor');
+      check(decodedText).equals('codable-cbor');
     });
 
     test('rejects every truncated prefix of an encoded CBOR model cleanly', () {

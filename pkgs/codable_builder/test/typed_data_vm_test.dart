@@ -14,7 +14,7 @@ import 'package:test/test.dart';
 import 'fixtures/test_models.dart';
 
 void main() {
-  group('VM 64-bit TypedData Roundtrip & Tuple Validation', () {
+  group('VM 64-bit TypedData Roundtrip', () {
     test('roundtrips Int64List and Uint64List across KeyedDecoder and MappedDecoder', () {
       final model = Vm64BitTypedDataModel(
         int64: Int64List.fromList([-9000000000000, 0, 9000000000000]),
@@ -27,8 +27,6 @@ void main() {
         namedUint64s: {
           'counters': Uint64List.fromList([10, 20, 30]),
         },
-        tupleInt64: Int64List.fromList([-5, 5]),
-        tupleUint64: Uint64List.fromList([11, 22]),
       );
 
       final encoded = JsonCodableEncoder.encode(
@@ -51,20 +49,7 @@ void main() {
         check(decoded.namedUint64s['counters'])
             .isNotNull()
             .deepEquals([10, 20, 30]);
-        check(decoded.tupleInt64).isNotNull().deepEquals([-5, 5]);
-        check(decoded.tupleUint64).isNotNull().deepEquals([11, 22]);
       }
-
-      const badTupleJson =
-          '{"int64": [1], "uint64": [2], "tupleInt64": [1, 2, 3]}';
-      check(
-            () => const Vm64BitTypedDataModelCodable().decode(
-              JsonCodableDecoder.fromString(badTupleJson),
-            ),
-          )
-          .throws<CodableException>()
-          .has('actualValue', (e) => e.actualValue)
-          .equals(3);
     });
   });
 }

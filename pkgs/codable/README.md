@@ -28,11 +28,10 @@ models from how the JSON payload is represented in memory.
 - `package:codable/codable.dart` — Format-agnostic companion contracts
   (`Codable<T>`, `KeyedCodable<T>`, `Decodable<T>`, `Encodable<T>`,
   `KeyedEncodable<T>`, `SuperCodable<T>`, `SuperDecodable<T>`, `Decoder`,
-  `Encoder`, `KeyOptions`, and `@Codable` annotations).
+  `Encoder`, `KeyOptions`, and `@codable` / `@GenerateCodable` annotations).
 - `package:codable/codable_json.dart` — Re-exports
   `package:codable/codable.dart` plus the JSON drivers (`JsonCodableDecoder`,
-  `JsonCodableEncoder`) and low-level UTF-8 token streaming primitives
-  (`JsonTokenReader`, `JsonTokenWriter`, `JsonKeyOptions`, `jsonUtf8`).
+  `JsonCodableEncoder`).
 
 ### Core Companion Contracts
 
@@ -52,19 +51,7 @@ abstract interface class Encodable<T> {
   void encode(T value, Encoder encoder);
 }
 
-@Target({TargetKind.classType})
-@optionalTypeArgs
 abstract interface class Codable<T> implements Decodable<T>, Encodable<T> {
-  const factory Codable({
-    bool createEncoder,
-    bool createDecoder,
-    bool useGoldenMask,
-    FieldRename fieldRename,
-    String? discriminatorKey,
-    String? discriminatorValue,
-    List<Type>? subtypes,
-  }) = CodableAnnotation;
-
   const factory Codable.fromFunctions({
     required T Function(Decoder decoder) decode,
     required void Function(T value, Encoder encoder) encode,
@@ -78,9 +65,9 @@ A `Decoder` or `Encoder` represents a single value position in the payload and
 opens one of five container shapes:
 
 - **`KeyedDecoder` / `KeyedEncoder` (`decoder.keyed({options})` /
-  `encoder.keyed({options, length})`)**: Sequential streaming over string-keyed
-  object pairs (`{ "id": 1, "name": "Ada" }`). Callers advance through fields in
-  wire order using `while (keyed.moveNextKey())`, match expected keys via
+  `encoder.keyed({length})`)**: Sequential streaming over string-keyed object
+  pairs (`{ "id": 1, "name": "Ada" }`). Callers advance through fields in wire
+  order using `while (keyed.moveNextKey())`, match expected keys via
   `keyed.selectKeyIndex(options)` (backed by per-driver `KeyOptions.compiled<T>`
   caches without allocating a `String` per key), and call `keyed.skipValue()` on
   unknown fields.
@@ -119,14 +106,15 @@ opens one of five container shapes:
 - **Driver base mixins (`package:codable/codable_driver.dart`)**: Custom format
   drivers (such as `package:codable_yaml`, `package:codable_cbor`,
   `package:codable_msgpack`, and `package:codable_toml`) import
-  `package:codable/codable_driver.dart` and mix in `BaseKeyedDecoderMixin`,
-  `BaseMappedDecoderMixin`, `BaseUnkeyedDecoderMixin`,
-  `BaseSingleValueDecoderMixin`, `BaseKeyedEncoderMixin`,
-  `BaseUnkeyedEncoderMixin`, `BaseSingleValueEncoderMixin`, and
-  `BaseStringMapKeyEncoderMixin` (alongside `StringMapKeyDecoder`) to inherit
-  nullable, collection, string map-key, and Base64 `Bytes` delegation from
-  minimal primitive implementations, and cache driver-specific key tables on
-  shared schemas via `options.compiled<T>(compile)`.
+  `package:codable/codable_driver.dart` and mix in `BaseDecoderMixin`,
+  `BaseEncoderMixin`, `BaseKeyedDecoderMixin`, `BaseMappedDecoderMixin`,
+  `BaseUnkeyedDecoderMixin`, `BaseSingleValueDecoderMixin`,
+  `BaseKeyedEncoderMixin`, `BaseUnkeyedEncoderMixin`,
+  `BaseSingleValueEncoderMixin`, and `BaseStringMapKeyEncoderMixin` (alongside
+  `StringMapKeyDecoder`) to inherit nullable, collection, string map-key, and
+  Base64 `Bytes` delegation from minimal primitive implementations, and cache
+  driver-specific key tables on shared schemas via
+  `options.compiled<T>(compile)`.
 
 ### Target-Aware Execution (VM / Wasm vs. Web JS)
 
@@ -146,17 +134,18 @@ for the current compilation target:
 
 ### Defining an Annotated Model
 
-Annotate your domain class with `@Codable()` and include a
-`part '<file>.g.dart';` directive. `package:codable_builder` generates a `const`
-companion class `<ClassName>Codable` implementing `Codable<<ClassName>>`—leaving
-your domain class completely clean:
+Annotate your domain class with `@codable` (or `@GenerateCodable(...)` to
+configure options) and include a `part '<file>.g.dart';` directive.
+`package:codable_builder` generates a `const` companion class
+`<ClassName>Codable` implementing `Codable<<ClassName>>`—leaving your domain
+class completely clean:
 
 ```dart
 import 'package:codable/codable_json.dart';
 
 part 'user.g.dart';
 
-@Codable(fieldRename: FieldRename.snake)
+@GenerateCodable(fieldRename: FieldRename.snake)
 class User {
   final int id;
   final String displayName;
@@ -235,7 +224,7 @@ import 'package:codable/codable_json.dart';
 
 void encodeExamples(User user) {
   // 1. Encode directly to a UTF-8 Uint8List:
-  final Uint8List utf8Bytes = JsonCodableEncoder.toBytes(
+  final Uint8List utf8Bytes = JsonCodableEncoder.encodeBytes(
     user,
     const UserCodable(),
   );
@@ -251,7 +240,7 @@ void encodeExamples(User user) {
   JsonCodableEncoder.toSink(builder, user, const UserCodable());
 
   // 4. Encode a top-level list of models:
-  final listBytes = JsonCodableEncoder.toBytes(
+  final listBytes = JsonCodableEncoder.encodeBytes(
     [user],
     const UserCodable().list,
   );
@@ -297,7 +286,7 @@ class Point {
 final class PointCodable implements Codable<Point> {
   const PointCodable();
 
-  static final KeyOptions _options = KeyOptions.of(['x', 'y', 'label']);
+  static final KeyOptions _options = KeyOptions(['x', 'y', 'label']);
 
   @override
   Point decode(Decoder decoder) {
@@ -327,7 +316,7 @@ final class PointCodable implements Codable<Point> {
 
   @override
   void encode(Point value, Encoder encoder) {
-    final keyed = encoder.keyed(options: _options);
+    final keyed = encoder.keyed(length: value.label == null ? 2 : 3);
     keyed.encodeDouble('x', value.x);
     keyed.encodeDouble('y', value.y);
     keyed.encodeNullableString('label', value.label);
@@ -387,7 +376,7 @@ Attach the custom codec to any field with `@CodableKey(codable: ...)` (or pass
 `customDecoder:` / `customEncoder:` for asymmetric codecs):
 
 ```dart
-@Codable()
+@codable
 class Event {
   @CodableKey(codable: FlexibleDateTimeCodec())
   final DateTime timestamp;
@@ -398,26 +387,26 @@ class Event {
 
 ### C. Polymorphic Subtype Dispatch
 
-Annotate a `sealed` class with `@Codable(discriminatorKey: 'type')` (or
-`@Codable()`, which defaults `discriminatorKey` to `'type'`) and each concrete
-subtype with `@Codable()` (optionally overriding `discriminatorValue:`) to
-generate a bidirectional polymorphic companion with single-pass `1 + subCount`
-container framing:
+Annotate a `sealed` class with `@GenerateCodable(discriminatorKey: 'type')` (or
+`@codable`, which defaults `discriminatorKey` to `'type'`) and each concrete
+subtype with `@codable` (optionally overriding `discriminatorValue:` with
+`@GenerateCodable`) to generate a bidirectional polymorphic companion with
+single-pass `1 + subCount` container framing:
 
 ```dart
-@Codable(discriminatorKey: 'type')
+@GenerateCodable(discriminatorKey: 'type')
 sealed class Vehicle {
   final int maxSpeed;
   const Vehicle({required this.maxSpeed});
 }
 
-@Codable()
+@codable
 class Car extends Vehicle {
   final int doors;
   const Car({required super.maxSpeed, required this.doors});
 }
 
-@Codable(discriminatorValue: 'cargo_van')
+@GenerateCodable(discriminatorValue: 'cargo_van')
 class CargoVan extends Vehicle {
   final double payloadTons;
   const CargoVan({required super.maxSpeed, required this.payloadTons});
@@ -434,13 +423,13 @@ complete working example.
 
 ### D. Generic Models
 
-Annotate a generic class with `@Codable()` to synthesize a parameterized
-companion `<Model>Codable<T>(...)` that wires inner `Codable<T>`,
-`Decodable<T>`, or `Encodable<T>` codecs across concrete models, `.list`
-collections, and `.nullable` payloads:
+Annotate a generic class with `@codable` to synthesize a parameterized companion
+`<Model>Codable<T>(...)` that wires inner `Codable<T>`, `Decodable<T>`, or
+`Encodable<T>` codecs across concrete models, `.list` collections, and
+`.nullable` payloads:
 
 ```dart
-@Codable()
+@codable
 class BaseResponse<T> {
   final int status;
   final T data;
@@ -458,10 +447,10 @@ final optionalEnvelope = BaseResponseCodable<Article?>(
 
 See the [`example/`](example/) directory for self-contained examples:
 
-- [`example/basic_example.dart`](example/basic_example.dart) — `@Codable()`,
+- [`example/basic_example.dart`](example/basic_example.dart) — `@codable`,
   `@CodableKey()` aliases, nested models, and `Codable<DateTime>`.
 - [`example/generic_response_example.dart`](example/generic_response_example.dart)
-  — Generic `@Codable()` envelope (`BaseResponse<T>`) across concrete, `.list`,
+  — Generic `@codable` envelope (`BaseResponse<T>`) across concrete, `.list`,
   and `.nullable` payloads.
 - [`example/custom_decoder_example.dart`](example/custom_decoder_example.dart) —
   Multi-representation field normalization (epoch integer vs. ISO-8601 string).
@@ -470,7 +459,7 @@ See the [`example/`](example/) directory for self-contained examples:
   / `CargoVan`).
 - [`example/nested_values_example.dart`](example/nested_values_example.dart) —
   Direct streaming nested array extraction without intermediate wrappers.
-- [`example/tuple_example.dart`](example/tuple_example.dart) — Fixed-length
-  numeric tuple decoding into `Float64List` via `@CodableTuple(2)`.
+- [`example/tuple_example.dart`](example/tuple_example.dart) — Unboxed
+  `Float64List` numeric array decoding and encoding.
 - [`example/zero_copy_streaming_example.dart`](example/zero_copy_streaming_example.dart)
   — Zero-copy streaming deserialization over UTF-8 byte buffers.

@@ -4,7 +4,6 @@ library;
 import 'dart:typed_data';
 
 import 'codable.dart';
-import 'static_key.dart';
 
 /// Top-level encoding context providing access to specialized encoding
 /// containers.
@@ -18,7 +17,10 @@ abstract interface class Encoder {
   Map<Object, Object?> get userInfo;
 
   /// Opens a keyed container for writing object key-value pairs.
-  KeyedEncoder keyed({KeyOptions? options, int? length});
+  ///
+  /// When [length] is provided, it must equal the exact number of entries
+  /// written to the returned container.
+  KeyedEncoder keyed({int? length});
 
   /// Opens an unkeyed container for writing sequential elements into an array.
   UnkeyedEncoder unkeyed({int? length});
@@ -40,35 +42,46 @@ abstract interface class MapEncoder {
 }
 
 /// Keyed encoder for writing object key-value pairs.
+///
+/// **Null Handling**: `encodeNullable*` methods **omit the key** when
+/// `value == null` (sparse object encoding). To emit an explicit `null` entry
+/// for a key, call [encodeNull] directly. By contrast, [UnkeyedEncoder] and
+/// [SingleValueEncoder] `encodeNullable*` methods always write an explicit
+/// `null`.
 abstract interface class KeyedEncoder {
   /// Encodes a non-nullable integer value for [key].
   void encodeInt(String key, int value);
 
-  /// Encodes a nullable integer value for [key].
+  /// Encodes a nullable integer value for [key], omitting [key] if [value] is
+  /// `null`.
   void encodeNullableInt(String key, int? value);
 
   /// Encodes a non-nullable double value for [key].
   void encodeDouble(String key, double value);
 
-  /// Encodes a nullable double value for [key].
+  /// Encodes a nullable double value for [key], omitting [key] if [value] is
+  /// `null`.
   void encodeNullableDouble(String key, double? value);
 
   /// Encodes a non-nullable String value for [key].
   void encodeString(String key, String value);
 
-  /// Encodes a nullable String value for [key].
+  /// Encodes a nullable String value for [key], omitting [key] if [value] is
+  /// `null`.
   void encodeNullableString(String key, String? value);
 
   /// Encodes a non-nullable boolean value for [key].
   void encodeBool(String key, bool value);
 
-  /// Encodes a nullable boolean value for [key].
+  /// Encodes a nullable boolean value for [key], omitting [key] if [value] is
+  /// `null`.
   void encodeNullableBool(String key, bool? value);
 
   /// Encodes a non-nullable binary byte sequence for [key].
   void encodeBytes(String key, Uint8List value);
 
-  /// Encodes a nullable binary byte sequence for [key].
+  /// Encodes a nullable binary byte sequence for [key], omitting [key] if
+  /// [value] is `null`.
   void encodeNullableBytes(String key, Uint8List? value);
 
   /// Encodes an explicit null value for [key].
@@ -81,7 +94,8 @@ abstract interface class KeyedEncoder {
   /// Encodes a nested value [value] for [key] using [encodable].
   void encodeValue<T>(String key, T value, Encodable<T> encodable);
 
-  /// Encodes a nullable nested value [value] for [key] using [encodable].
+  /// Encodes a nullable nested value [value] for [key] using [encodable],
+  /// omitting [key] if [value] is `null`.
   void encodeNullableValue<T>(String key, T? value, Encodable<T> encodable);
 
   /// Encodes an iterable of [elements] for [key] using [encodable].
@@ -101,35 +115,45 @@ abstract interface class KeyedEncoder {
 }
 
 /// Unkeyed encoder for writing sequential elements into an array.
+///
+/// **Null Handling**: `encodeNullable*` methods write an explicit `null`
+/// element (via [encodeNull]) when `value == null` to preserve positional
+/// indices. Contrast with [KeyedEncoder], whose `encodeNullable*` methods omit
+/// the key on `null`.
 abstract interface class UnkeyedEncoder {
   /// Encodes a non-nullable integer element.
   void encodeInt(int value);
 
-  /// Encodes a nullable integer element.
+  /// Encodes a nullable integer element, writing an explicit `null` when
+  /// [value] is `null`.
   void encodeNullableInt(int? value);
 
   /// Encodes a non-nullable double element.
   void encodeDouble(double value);
 
-  /// Encodes a nullable double element.
+  /// Encodes a nullable double element, writing an explicit `null` when
+  /// [value] is `null`.
   void encodeNullableDouble(double? value);
 
   /// Encodes a non-nullable String element.
   void encodeString(String value);
 
-  /// Encodes a nullable String element.
+  /// Encodes a nullable String element, writing an explicit `null` when
+  /// [value] is `null`.
   void encodeNullableString(String? value);
 
   /// Encodes a non-nullable boolean element.
   void encodeBool(bool value);
 
-  /// Encodes a nullable boolean element.
+  /// Encodes a nullable boolean element, writing an explicit `null` when
+  /// [value] is `null`.
   void encodeNullableBool(bool? value);
 
   /// Encodes a non-nullable binary byte sequence element.
   void encodeBytes(Uint8List value);
 
-  /// Encodes a nullable binary byte sequence element.
+  /// Encodes a nullable binary byte sequence element, writing an explicit
+  /// `null` when [value] is `null`.
   void encodeNullableBytes(Uint8List? value);
 
   /// Encodes an explicit null element.
@@ -142,7 +166,8 @@ abstract interface class UnkeyedEncoder {
   /// Encodes a custom element [value] using [encodable].
   void encodeElement<T>(T value, Encodable<T> encodable);
 
-  /// Encodes a nullable custom element [value] using [encodable].
+  /// Encodes a nullable custom element [value] using [encodable], writing an
+  /// explicit `null` when [value] is `null`.
   void encodeNullableElement<T>(T? value, Encodable<T> encodable);
 
   /// Encodes [elements] sequentially into this array using [encodable].
@@ -154,35 +179,44 @@ abstract interface class UnkeyedEncoder {
 }
 
 /// Single-value encoder for writing a standalone scalar value.
+///
+/// **Null Handling**: `encodeNullable*` methods write an explicit `null` scalar
+/// (via [encodeNull]) when `value == null`. Contrast with [KeyedEncoder], whose
+/// `encodeNullable*` methods omit the key on `null`.
 abstract interface class SingleValueEncoder {
   /// Encodes a non-nullable integer scalar value.
   void encodeInt(int value);
 
-  /// Encodes a nullable integer scalar value.
+  /// Encodes a nullable integer scalar value, writing an explicit `null` when
+  /// [value] is `null`.
   void encodeNullableInt(int? value);
 
   /// Encodes a non-nullable double scalar value.
   void encodeDouble(double value);
 
-  /// Encodes a nullable double scalar value.
+  /// Encodes a nullable double scalar value, writing an explicit `null` when
+  /// [value] is `null`.
   void encodeNullableDouble(double? value);
 
   /// Encodes a non-nullable String scalar value.
   void encodeString(String value);
 
-  /// Encodes a nullable String scalar value.
+  /// Encodes a nullable String scalar value, writing an explicit `null` when
+  /// [value] is `null`.
   void encodeNullableString(String? value);
 
   /// Encodes a non-nullable boolean scalar value.
   void encodeBool(bool value);
 
-  /// Encodes a nullable boolean scalar value.
+  /// Encodes a nullable boolean scalar value, writing an explicit `null` when
+  /// [value] is `null`.
   void encodeNullableBool(bool? value);
 
   /// Encodes a non-nullable binary byte sequence scalar value.
   void encodeBytes(Uint8List value);
 
-  /// Encodes a nullable binary byte sequence scalar value.
+  /// Encodes a nullable binary byte sequence scalar value, writing an explicit
+  /// `null` when [value] is `null`.
   void encodeNullableBytes(Uint8List? value);
 
   /// Encodes an explicit null scalar value.
@@ -191,6 +225,7 @@ abstract interface class SingleValueEncoder {
   /// Encodes a custom scalar value [value] using [encodable].
   void encode<T>(T value, Encodable<T> encodable);
 
-  /// Encodes a nullable custom scalar value [value] using [encodable].
+  /// Encodes a nullable custom scalar value [value] using [encodable], writing
+  /// an explicit `null` when [value] is `null`.
   void encodeNullable<T>(T? value, Encodable<T> encodable);
 }

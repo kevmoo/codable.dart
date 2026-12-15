@@ -13,7 +13,7 @@ import 'package:codable_toml/codable_toml.dart';
 import 'package:codable_yaml/codable_yaml.dart';
 import 'package:test/test.dart';
 
-final _rootKeys = KeyOptions.of(const [
+final _rootKeys = KeyOptions(const [
   'title',
   'stage',
   'stages',
@@ -25,8 +25,8 @@ final _rootKeys = KeyOptions.of(const [
   'strMap',
   'stageQuotas',
 ]);
-final _serverKeys = KeyOptions.of(const ['host', 'port', 'ports']);
-final _stageValues = KeyOptions.of(const ['dev', 'staging', 'prod']);
+final _serverKeys = KeyOptions(const ['host', 'port', 'ports']);
+final _stageValues = KeyOptions(const ['dev', 'staging', 'prod']);
 
 void _writeTree(Object? value, Encoder encoder) {
   switch (value) {
@@ -79,10 +79,10 @@ final class _HttpPluginDecodable implements Decodable<_HttpPlugin> {
 
   @override
   _HttpPlugin decode(Decoder decoder) {
-    final k = decoder.keyed(options: KeyOptions.of(const ['timeoutMs']));
+    final k = decoder.keyed(options: KeyOptions(const ['timeoutMs']));
     int? timeoutMs;
     while (k.moveNextKey()) {
-      if (k.selectKeyIndex(KeyOptions.of(const ['timeoutMs'])) == 0) {
+      if (k.selectKeyIndex(KeyOptions(const ['timeoutMs'])) == 0) {
         timeoutMs = k.readInt();
       } else {
         k.skipValue();
@@ -247,7 +247,7 @@ void _assertFiveDriverParity<T>(
   List<Object> expectedPath,
   String expectedFormatted,
 ) {
-  final jsonBytes = JsonCodableEncoder.toBytes(document, _treeEncodable);
+  final jsonBytes = JsonCodableEncoder.encodeBytes(document, _treeEncodable);
   final yamlText = YamlCodableEncoder.encode(document, _treeEncodable);
   final tomlText = TomlCodableEncoder.encode(document, _treeEncodable);
   final cborBytes = CborCodableEncoder.encode(document, _treeEncodable);

@@ -68,9 +68,6 @@ final class _TestDecoder implements Decoder {
   @override
   bool get isHumanReadable => true;
 
-  @override
-  Uint8List? get payload => null;
-
   _TestDecoder(this._data, {this.userInfo = const {}});
 
   @override
@@ -137,10 +134,6 @@ final class _TestDecoder implements Decoder {
     }
     return _TestSingleValueDecoder(_data, this);
   }
-
-  @override
-  Float64List? decodeUniformDoubleList(List<List<String>> propertyAliases) =>
-      null;
 }
 
 mixin _TestSequentialDecoderMixin {
@@ -261,9 +254,6 @@ final class _TestKeyedDecoder
     _currentIndex++;
     return _entries[_currentIndex].key;
   }
-
-  @override
-  String? peekKey() => moveNextKey() ? _entries[_currentIndex + 1].key : null;
 
   @override
   void skipValue() {}
@@ -396,9 +386,6 @@ final class _TestMapKeyDecoder
   bool get isHumanReadable => true;
 
   @override
-  Uint8List? get payload => null;
-
-  @override
   ValueKind peekKind() => ValueKind.string;
 
   @override
@@ -419,10 +406,6 @@ final class _TestMapKeyDecoder
   @override
   UnkeyedDecoder unkeyed() =>
       throw const CodableException('JSON map keys cannot be arrays');
-
-  @override
-  Float64List? decodeUniformDoubleList(List<List<String>> propertyAliases) =>
-      null;
 
   @override
   bool isNull() => false;
@@ -542,7 +525,7 @@ final class _TestEncoder implements Encoder {
   }
 
   @override
-  KeyedEncoder keyed({KeyOptions? options, int? length}) {
+  KeyedEncoder keyed({int? length}) {
     final enc = _TestKeyedEncoder(this);
     _setOutput(enc._map);
     return enc;
@@ -644,7 +627,7 @@ final class _TestMapKeyEncoder
   SingleValueEncoder singleValue() => this;
 
   @override
-  KeyedEncoder keyed({KeyOptions? options, int? length}) =>
+  KeyedEncoder keyed({int? length}) =>
       throw const CodableException('JSON map keys cannot be keyed objects');
 
   @override
@@ -823,7 +806,7 @@ abstract final class TestJsonDriver {
 // ============================================================================
 
 /// Model 1: High-Throughput Primitive Model with Float Streaming and Key Aliasing.
-@Codable()
+@codable
 class Coordinate {
   @CodableKey(aliases: ['lat'])
   final double latitude;
@@ -884,7 +867,7 @@ class ZipCodeDecoder implements Codable<String> {
 }
 
 /// Model 2: Complex Domain Model with Enum, Codable & Golden Mask validation.
-@Codable()
+@codable
 class UserProfile {
   final String id;
   final String email;
@@ -962,7 +945,7 @@ final class VehicleCodable implements Codable<Vehicle> {
 }
 
 /// Concrete Subtype 1: Car.
-@Codable()
+@codable
 class Car extends Vehicle {
   final int doors;
 
@@ -982,7 +965,7 @@ class Car extends Vehicle {
 }
 
 /// Concrete Subtype 2: Bicycle.
-@Codable()
+@codable
 class Bicycle extends Vehicle {
   final bool hasBell;
 
@@ -1045,7 +1028,7 @@ final class UpperCodeEncoder implements Encodable<String> {
 
 /// Domain model exercising `num`, `List<num>`, `codable:`, `customDecoder:`,
 /// `customEncoder:`, and `SuperDecodable<Vehicle>` on real `JsonCodableDecoder`.
-@Codable()
+@codable
 class TelemetryPacket {
   @CodableKey(customDecoder: FlexibleIdDecoder())
   final String packetId;
@@ -1083,7 +1066,7 @@ class TelemetryPacket {
 }
 
 /// Nested location model for pairwise testing.
-@Codable()
+@codable
 class UserWithLocation {
   final UserProfile profile;
   final Coordinate location;
@@ -2205,7 +2188,7 @@ void main() {
     test(
       'KeyOptions descriptors with Coordinate and UserProfile key lookups',
       () {
-        final options = KeyOptions.of(const [
+        final options = KeyOptions(const [
           'lat',
           'latitude',
           'lon',
@@ -2603,7 +2586,7 @@ void main() {
                 .equals(const Car(maxSpeed: 180, doors: 4));
 
             // Encode via JsonCodableEncoder and verify wire types & customEncoder
-            final outBytes = JsonCodableEncoder.toBytes(
+            final outBytes = JsonCodableEncoder.encodeBytes(
               decoded,
               const TelemetryPacketCodable(),
             );
@@ -2923,7 +2906,7 @@ void _verifyScalarKeyMapsRoundtrip({required bool useJsDom}) {
       : const <Object, Object?>{};
 
   final statusMap = <int, String>{200: 'ok', 404: 'not found', -1: 'err'};
-  final statusBytes = JsonCodableEncoder.toBytes(
+  final statusBytes = JsonCodableEncoder.encodeBytes(
     statusMap,
     const Encodable.fromFunction(_encodeIntStringMap),
   );
@@ -3221,7 +3204,7 @@ final class _FakeDriverCompiledC {
 }
 
 void _verifyKeyOptionsMultiTypeCompiledCache() {
-  final options = KeyOptions.of(['alpha', 'beta', 'gamma']);
+  final options = KeyOptions(['alpha', 'beta', 'gamma']);
   var countA = 0;
   var countB = 0;
   var countC = 0;
@@ -3265,7 +3248,7 @@ void _verifyKeyOptionsMultiTypeCompiledCache() {
   check(keyed.readInt()).equals(42);
   check(keyed.moveNextKey()).isTrue;
   check(keyed.selectKeyIndex(options)).equals(2);
-  check(keyed.selectStringIndex(KeyOptions.of(['no', 'ok']))).equals(1);
+  check(keyed.selectStringIndex(KeyOptions(['no', 'ok']))).equals(1);
   check(keyed.moveNextKey()).isFalse;
 
   // All previously cached representations remain intact and identical.
@@ -3305,9 +3288,6 @@ final class _MinimalDriverDecoder implements Decoder {
   bool get isHumanReadable => true;
 
   @override
-  Uint8List? get payload => null;
-
-  @override
   ValueKind peekKind() => _testValueKind(_node);
 
   @override
@@ -3337,10 +3317,6 @@ final class _MinimalDriverDecoder implements Decoder {
   @override
   SingleValueDecoder singleValue() =>
       _MinimalSingleValueDecoder(_node, reportUnkeyedLength, userInfo);
-
-  @override
-  Float64List? decodeUniformDoubleList(List<List<String>> propertyAliases) =>
-      null;
 }
 
 final class _MinimalKeyedDecoder with BaseKeyedDecoderMixin {
@@ -3552,7 +3528,7 @@ final class _MinimalDriverEncoder implements Encoder {
   }
 
   @override
-  KeyedEncoder keyed({KeyOptions? options, int? length}) {
+  KeyedEncoder keyed({int? length}) {
     final map = <String, Object?>{};
     _emit(map);
     return _MinimalKeyedEncoder(map, recordedUnkeyedLengths, userInfo);
@@ -3735,7 +3711,7 @@ void _verifyMinimalKeyedAndMappedDecode(
   Map<String, Object?> source, {
   required bool reportLength,
 }) {
-  final options = KeyOptions.of([
+  final options = KeyOptions([
     'pi',
     'pd',
     'ps',
@@ -3751,21 +3727,18 @@ void _verifyMinimalKeyedAndMappedDecode(
     'nullField',
     'rawByteList',
   ]);
-  final roleOpts = KeyOptions.of(['other', 'role_a']);
+  final roleOpts = KeyOptions(['other', 'role_a']);
 
   final kd = _MinimalDriverDecoder(
     source,
     reportUnkeyedLength: reportLength,
   ).keyed(options: options);
-  check(kd.peekKey()).isNull;
 
   check(kd.selectKeyIndex(options)).equals(0);
   check(kd.readNullableInt()).equals(7);
   check(kd.selectKeyIndex(options)).equals(1);
   check(kd.readNullableDouble()).equals(3.5);
   check(kd.selectKeyIndex(options)).equals(2);
-  check(kd.readStringSpan).throws<UnsupportedError>();
-  check(kd.readNullableStringSpan).throws<UnsupportedError>();
   check(kd.selectStringIndex(roleOpts)).equals(1);
   check(kd.selectKeyIndex(options)).equals(3);
   check(kd.readNullableBool()).equals(true);
@@ -3790,13 +3763,12 @@ void _verifyMinimalKeyedAndMappedDecode(
   check(kd.selectKeyIndex(options)).equals(11);
   check(kd.decodeBoolList()).deepEquals([true, false]);
   check(kd.selectKeyIndex(options)).equals(12);
-  check(kd.readNullableStringSpan()).isNull;
   check(kd.readNullableNum()).isNull;
   check(kd.decodeNullableValue(const CoordinateCodable())).isNull;
   check(kd.decodeNullableList(const CoordinateCodable())).isNull;
   check(kd.selectKeyIndex(options)).equals(13);
   check(kd.readBytes()).deepEquals([0, 128, 255]);
-  check(kd.selectKeyIndex(options)).equals(-1);
+  check(kd.moveNextKey()).isFalse;
 
   final md = _MinimalDriverDecoder(
     source,
@@ -3868,9 +3840,6 @@ void _verifyMinimalUnkeyedAndSingleValueMixins() {
   svEnc.singleValue().encodeNullableInt(null);
   check(_MinimalDriverDecoder(svEnc.output).singleValue().readNullableInt())
       .isNull;
-  check(
-    _MinimalDriverDecoder(svEnc.output).singleValue().readNullableStringSpan(),
-  ).isNull;
 
   svEnc.singleValue().encodeBytes(Uint8List.fromList([7, 8]));
   check(_MinimalDriverDecoder(svEnc.output).singleValue().readBytes())

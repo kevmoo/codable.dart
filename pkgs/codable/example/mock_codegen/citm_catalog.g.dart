@@ -42,7 +42,7 @@ extension type const _$CitmCatalogSchema(int _value) {
   static const int _$key$VenueNames = 10;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CitmCatalogSchema._$name$AreaNames,
     _$CitmCatalogSchema._$name$AudienceSubCategoryNames,
     _$CitmCatalogSchema._$name$BlockNames,
@@ -330,7 +330,7 @@ extension type const _$CitmEventSchema(int _value) {
   static const int _$key$TopicIds = 7;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CitmEventSchema._$name$Description,
     _$CitmEventSchema._$name$Id,
     _$CitmEventSchema._$name$Logo,
@@ -366,6 +366,7 @@ extension type const _$CitmEventSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for CitmEvent: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -401,7 +402,10 @@ final class CitmEventCodable implements KeyedCodable<CitmEvent> {
           }
         case _$CitmEventSchema._$key$Id:
           if ((_$seen0 & _$CitmEventSchema._$bit$Id) != 0) {
-            throw const CodableException('Duplicate field "id"');
+            throw const CodableException(
+              'Duplicate field "id"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Id = _$keyed.readInt();
           _$seen0 |= _$CitmEventSchema._$bit$Id;
@@ -414,7 +418,10 @@ final class CitmEventCodable implements KeyedCodable<CitmEvent> {
           }
         case _$CitmEventSchema._$key$Name:
           if ((_$seen0 & _$CitmEventSchema._$bit$Name) != 0) {
-            throw const CodableException('Duplicate field "name"');
+            throw const CodableException(
+              'Duplicate field "name"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Name = _$keyed.readString();
           _$seen0 |= _$CitmEventSchema._$bit$Name;
@@ -564,7 +571,7 @@ extension type const _$CitmPerformanceSchema(int _value) {
   static const int _$key$VenueCode = 7;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CitmPerformanceSchema._$name$EventId,
     _$CitmPerformanceSchema._$name$Id,
     _$CitmPerformanceSchema._$name$Logo,
@@ -609,6 +616,7 @@ extension type const _$CitmPerformanceSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for CitmPerformance: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -639,13 +647,19 @@ final class CitmPerformanceCodable implements KeyedCodable<CitmPerformance> {
       switch (_$keyed.selectKeyIndex(_$CitmPerformanceSchema._$keyOptions)) {
         case _$CitmPerformanceSchema._$key$EventId:
           if ((_$seen0 & _$CitmPerformanceSchema._$bit$EventId) != 0) {
-            throw const CodableException('Duplicate field "eventId"');
+            throw const CodableException(
+              'Duplicate field "eventId"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$EventId = _$keyed.readInt();
           _$seen0 |= _$CitmPerformanceSchema._$bit$EventId;
         case _$CitmPerformanceSchema._$key$Id:
           if ((_$seen0 & _$CitmPerformanceSchema._$bit$Id) != 0) {
-            throw const CodableException('Duplicate field "id"');
+            throw const CodableException(
+              'Duplicate field "id"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Id = _$keyed.readInt();
           _$seen0 |= _$CitmPerformanceSchema._$bit$Id;
@@ -673,13 +687,19 @@ final class CitmPerformanceCodable implements KeyedCodable<CitmPerformance> {
           );
         case _$CitmPerformanceSchema._$key$Start:
           if ((_$seen0 & _$CitmPerformanceSchema._$bit$Start) != 0) {
-            throw const CodableException('Duplicate field "start"');
+            throw const CodableException(
+              'Duplicate field "start"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Start = _$keyed.readInt();
           _$seen0 |= _$CitmPerformanceSchema._$bit$Start;
         case _$CitmPerformanceSchema._$key$VenueCode:
           if ((_$seen0 & _$CitmPerformanceSchema._$bit$VenueCode) != 0) {
-            throw const CodableException('Duplicate field "venueCode"');
+            throw const CodableException(
+              'Duplicate field "venueCode"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$VenueCode = _$keyed.readString();
           _$seen0 |= _$CitmPerformanceSchema._$bit$VenueCode;
@@ -795,7 +815,7 @@ extension type const _$CitmPriceSchema(int _value) {
   static const int _$key$SeatCategoryId = 2;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CitmPriceSchema._$name$Amount,
     _$CitmPriceSchema._$name$AudienceSubCategoryId,
     _$CitmPriceSchema._$name$SeatCategoryId,
@@ -831,6 +851,7 @@ extension type const _$CitmPriceSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for CitmPrice: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -854,7 +875,10 @@ final class CitmPriceCodable implements KeyedCodable<CitmPrice> {
       switch (_$keyed.selectKeyIndex(_$CitmPriceSchema._$keyOptions)) {
         case _$CitmPriceSchema._$key$Amount:
           if ((_$seen0 & _$CitmPriceSchema._$bit$Amount) != 0) {
-            throw const CodableException('Duplicate field "amount"');
+            throw const CodableException(
+              'Duplicate field "amount"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Amount = _$keyed.readInt();
           _$seen0 |= _$CitmPriceSchema._$bit$Amount;
@@ -862,13 +886,17 @@ final class CitmPriceCodable implements KeyedCodable<CitmPrice> {
           if ((_$seen0 & _$CitmPriceSchema._$bit$AudienceSubCategoryId) != 0) {
             throw const CodableException(
               'Duplicate field "audienceSubCategoryId"',
+              kind: CodableErrorKind.duplicateKey,
             );
           }
           _$v$AudienceSubCategoryId = _$keyed.readInt();
           _$seen0 |= _$CitmPriceSchema._$bit$AudienceSubCategoryId;
         case _$CitmPriceSchema._$key$SeatCategoryId:
           if ((_$seen0 & _$CitmPriceSchema._$bit$SeatCategoryId) != 0) {
-            throw const CodableException('Duplicate field "seatCategoryId"');
+            throw const CodableException(
+              'Duplicate field "seatCategoryId"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$SeatCategoryId = _$keyed.readInt();
           _$seen0 |= _$CitmPriceSchema._$bit$SeatCategoryId;
@@ -922,7 +950,7 @@ extension type const _$CitmSeatCategorySchema(int _value) {
   static const int _$key$SeatCategoryId = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CitmSeatCategorySchema._$name$Areas,
     _$CitmSeatCategorySchema._$name$SeatCategoryId,
   ]);
@@ -948,6 +976,7 @@ extension type const _$CitmSeatCategorySchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for CitmSeatCategory: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -976,7 +1005,10 @@ final class CitmSeatCategoryCodable implements KeyedCodable<CitmSeatCategory> {
           );
         case _$CitmSeatCategorySchema._$key$SeatCategoryId:
           if ((_$seen0 & _$CitmSeatCategorySchema._$bit$SeatCategoryId) != 0) {
-            throw const CodableException('Duplicate field "seatCategoryId"');
+            throw const CodableException(
+              'Duplicate field "seatCategoryId"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$SeatCategoryId = _$keyed.readInt();
           _$seen0 |= _$CitmSeatCategorySchema._$bit$SeatCategoryId;
@@ -1029,7 +1061,7 @@ extension type const _$CitmAreaSchema(int _value) {
   static const int _$key$BlockIds = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CitmAreaSchema._$name$AreaId,
     _$CitmAreaSchema._$name$BlockIds,
   ]);
@@ -1055,6 +1087,7 @@ extension type const _$CitmAreaSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for CitmArea: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -1077,7 +1110,10 @@ final class CitmAreaCodable implements KeyedCodable<CitmArea> {
       switch (_$keyed.selectKeyIndex(_$CitmAreaSchema._$keyOptions)) {
         case _$CitmAreaSchema._$key$AreaId:
           if ((_$seen0 & _$CitmAreaSchema._$bit$AreaId) != 0) {
-            throw const CodableException('Duplicate field "areaId"');
+            throw const CodableException(
+              'Duplicate field "areaId"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$AreaId = _$keyed.readInt();
           _$seen0 |= _$CitmAreaSchema._$bit$AreaId;

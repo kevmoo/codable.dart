@@ -6,7 +6,7 @@ import 'package:codable/codable.dart';
 
 part 'small.g.dart';
 
-@Codable()
+@codable
 class SmallLocation {
   final double latitude;
   final double longitude;
@@ -21,7 +21,7 @@ class SmallLocation {
   });
 }
 
-@Codable()
+@codable
 class SmallMetadata {
   final int loginCount;
   final String lastLogin;
@@ -34,7 +34,7 @@ class SmallMetadata {
   });
 }
 
-@Codable()
+@codable
 class SmallDocument {
   final int id;
   final String uuid;

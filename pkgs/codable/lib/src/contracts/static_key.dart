@@ -13,19 +13,35 @@ final class KeyOptions {
   Object? _primaryCompiled;
   List<Object>? _secondaryCompiled;
 
-  /// Creates a [KeyOptions] table from an ordered list of [keys].
+  /// Creates a [KeyOptions] table from an ordered list of unique [keys].
+  ///
+  /// Throws [ArgumentError] if [keys] contains duplicate entries.
   KeyOptions(List<String> keys)
     : keys = List.unmodifiable(keys),
-      _indexMap = {for (var i = 0; i < keys.length; i++) keys[i]: i};
+      _indexMap = _buildIndexMap(keys);
 
-  /// Constructs a [KeyOptions] table from a list of key names.
-  factory KeyOptions.of(List<String> keys) => KeyOptions(keys);
+  static Map<String, int> _buildIndexMap(List<String> keys) {
+    final map = <String, int>{};
+    for (var i = 0; i < keys.length; i++) {
+      final key = keys[i];
+      if (map.containsKey(key)) {
+        throw ArgumentError.value(keys, 'keys', 'Duplicate key "$key"');
+      }
+      map[key] = i;
+    }
+    return map;
+  }
 
   /// Returns the cached compiled representation of type [T] for this table,
   /// computing and caching it via [compile] on first access.
   ///
-  /// Multiple format drivers can safely cache distinct compiled types [T] on
-  /// the same shared [KeyOptions] instance without colliding.
+  /// **Nominal Type Requirement**: Drivers **must** use a private nominal
+  /// wrapper type for [T] (never shared built-in or standard-library types such
+  /// as `Map<String, int>` or `List<int>`) so independent drivers sharing the
+  /// same [KeyOptions] instance cannot collide in the cache.
+  ///
+  /// Cache slots are stored inline on [KeyOptions] rather than in an `Expando`
+  /// to avoid per-object hash lookup overhead in hot WasmGC decoding loops.
   @pragma('vm:prefer-inline')
   @pragma('wasm:prefer-inline')
   @pragma('dart2js:prefer-inline')

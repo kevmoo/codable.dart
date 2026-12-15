@@ -52,7 +52,7 @@ void main() {
     final element = findClass(className);
     final annotation = codableTypeChecker.firstAnnotationOf(element);
     if (annotation == null) {
-      throw StateError('No @Codable annotation on $className');
+      throw StateError('No @GenerateCodable annotation on $className');
     }
     final model = const ModelVisitor().visitClass(
       element,

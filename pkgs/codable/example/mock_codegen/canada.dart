@@ -53,14 +53,14 @@ final class CanadaCoordinatesDecoder
   }
 }
 
-@Codable()
+@codable
 class CanadaProperties {
   final String name;
 
   const CanadaProperties({required this.name});
 }
 
-@Codable()
+@codable
 class CanadaGeometry {
   final String type;
   @CodableKey(customDecoder: CanadaCoordinatesDecoder())
@@ -69,7 +69,7 @@ class CanadaGeometry {
   const CanadaGeometry({required this.type, this.coordinates = const []});
 }
 
-@Codable()
+@codable
 class CanadaFeature {
   final String type;
   final CanadaProperties properties;
@@ -82,7 +82,7 @@ class CanadaFeature {
   });
 }
 
-@Codable()
+@codable
 class CanadaFeatureCollection {
   final String type;
   final List<CanadaFeature> features;

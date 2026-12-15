@@ -2,7 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-/// Demonstrates single-pass polymorphic `@Codable()` decoding and encoding over
+/// Demonstrates single-pass polymorphic `@codable` decoding and encoding over
 /// a `sealed` class hierarchy with default and explicit discriminator values.
 library;
 
@@ -12,11 +12,11 @@ part 'polymorphic_example.g.dart';
 
 /// Sealed base class dispatched on wire key `'type'`.
 ///
-/// `codable_builder` discovers all concrete `@Codable()` subtypes in this
+/// `codable_builder` discovers all concrete `@codable` subtypes in this
 /// library and generates `const VehicleCodable()` with single-pass
 /// `[discriminatorKey, ...subtypeFields]` encoding and exhaustive `switch`
 /// dispatch.
-@Codable(discriminatorKey: 'type')
+@GenerateCodable(discriminatorKey: 'type')
 sealed class Vehicle {
   final int maxSpeed;
 
@@ -24,7 +24,7 @@ sealed class Vehicle {
 }
 
 /// Uses the default discriminator value `'car'` (derived from class name).
-@Codable()
+@codable
 class Car extends Vehicle {
   final int doors;
 
@@ -32,7 +32,7 @@ class Car extends Vehicle {
 }
 
 /// Uses the default discriminator value `'bicycle'`.
-@Codable()
+@codable
 class Bicycle extends Vehicle {
   final bool hasBell;
 
@@ -40,7 +40,7 @@ class Bicycle extends Vehicle {
 }
 
 /// Overrides the wire discriminator value explicitly with `'cargo_van'`.
-@Codable(discriminatorValue: 'cargo_van')
+@GenerateCodable(discriminatorValue: 'cargo_van')
 class CargoVan extends Vehicle {
   final double payloadTons;
 

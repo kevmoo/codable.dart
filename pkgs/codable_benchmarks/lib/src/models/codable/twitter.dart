@@ -6,7 +6,7 @@ import 'package:codable/codable.dart';
 
 part 'twitter.g.dart';
 
-@Codable(fieldRename: FieldRename.snake)
+@GenerateCodable(fieldRename: FieldRename.snake)
 class TwitterMetadata {
   final String resultType;
   final String isoLanguageCode;
@@ -14,7 +14,7 @@ class TwitterMetadata {
   const TwitterMetadata({this.resultType = '', this.isoLanguageCode = ''});
 }
 
-@Codable(fieldRename: FieldRename.snake)
+@GenerateCodable(fieldRename: FieldRename.snake)
 class TwitterUserMention {
   final String screenName;
   final String name;
@@ -31,7 +31,7 @@ class TwitterUserMention {
   });
 }
 
-@Codable(fieldRename: FieldRename.snake)
+@GenerateCodable(fieldRename: FieldRename.snake)
 class TwitterUrl {
   final String url;
   final String expandedUrl;
@@ -46,14 +46,14 @@ class TwitterUrl {
   });
 }
 
-@Codable(fieldRename: FieldRename.snake)
+@GenerateCodable(fieldRename: FieldRename.snake)
 class TwitterEntitiesUrls {
   final List<TwitterUrl> urls;
 
   const TwitterEntitiesUrls({this.urls = const []});
 }
 
-@Codable(fieldRename: FieldRename.snake)
+@GenerateCodable(fieldRename: FieldRename.snake)
 class TwitterUserEntities {
   final TwitterEntitiesUrls? url;
   final TwitterEntitiesUrls? description;
@@ -61,7 +61,7 @@ class TwitterUserEntities {
   const TwitterUserEntities({this.url, this.description});
 }
 
-@Codable(fieldRename: FieldRename.snake)
+@GenerateCodable(fieldRename: FieldRename.snake)
 class TwitterEntities {
   final List<TwitterUrl> urls;
   final List<TwitterUserMention> userMentions;
@@ -69,7 +69,7 @@ class TwitterEntities {
   const TwitterEntities({this.urls = const [], this.userMentions = const []});
 }
 
-@Codable(fieldRename: FieldRename.snake)
+@GenerateCodable(fieldRename: FieldRename.snake)
 class TwitterUser {
   final int id;
   final String idStr;
@@ -156,7 +156,7 @@ class TwitterUser {
   });
 }
 
-@Codable(fieldRename: FieldRename.snake)
+@GenerateCodable(fieldRename: FieldRename.snake)
 class TwitterStatus {
   final TwitterMetadata? metadata;
   final String createdAt;
@@ -205,7 +205,7 @@ class TwitterStatus {
   });
 }
 
-@Codable(fieldRename: FieldRename.snake)
+@GenerateCodable(fieldRename: FieldRename.snake)
 class TwitterSearchMetadata {
   final double completedIn;
   final int maxId;
@@ -230,7 +230,7 @@ class TwitterSearchMetadata {
   });
 }
 
-@Codable(fieldRename: FieldRename.snake)
+@GenerateCodable(fieldRename: FieldRename.snake)
 class TwitterResponse {
   final List<TwitterStatus> statuses;
   final TwitterSearchMetadata searchMetadata;

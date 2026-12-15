@@ -68,7 +68,7 @@ class StreamEncData {
         jsModel = (jsonAst as List)
             .map((e) => js_coord.Coordinate.fromJson(e as Map<String, dynamic>))
             .toList();
-        final list = const codable_coord.CoordinateCodable().decodeList(
+        final list = const codable_coord.CoordinateCodable().list.decode(
           decoder,
         );
         final listEncodable =

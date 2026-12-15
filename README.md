@@ -3,15 +3,15 @@ format drivers (JSON, YAML, CBOR, MessagePack, and TOML) for Dart.
 
 ## Packages
 
-| Package                                                                     | Description                                                                                                                                                                                            |
-| :-------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`package:codable`](pkgs/codable/README.md)                                 | Core serialization contracts (`Codable<T>`, `Decodable<T>`, `Encodable<T>`, `Decoder`, `Encoder`), target-aware JSON drivers (`JsonCodableDecoder`, `JsonCodableEncoder`), and UTF-8 streaming tokens. |
-| [`package:codable_builder`](pkgs/codable_builder/README.md)                 | `build_runner` code generator synthesizing single-pass streaming companion `*Codable` classes and pre-compiled `KeyOptions` schemas for `@Codable()` classes.                                          |
-| [`package:codable_yaml`](pkgs/codable_yaml/README.md)                       | `SourceSpan`-preserving YAML serialization driver (`YamlCodableDecoder`, `YamlCodableEncoder`, `YamlCodableException`) with `checked_yaml`-grade diagnostics.                                          |
-| [`package:codable_cbor`](pkgs/codable_cbor/README.md)                       | Zero-dependency definite-length RFC 8949 CBOR serialization driver (`CborCodableDecoder`, `CborCodableEncoder`) with zero-copy `Uint8List` slices and typed map keys.                                  |
-| [`package:codable_msgpack`](pkgs/codable_msgpack/README.md)                 | Zero-dependency single-pass MessagePack serialization driver (`MsgPackCodableDecoder`, `MsgPackCodableEncoder`) with zero-copy `Uint8List` slices and typed map keys.                                  |
-| [`package:codable_toml`](pkgs/codable_toml/README.md)                       | Zero-dependency TOML v1.0 serialization driver (`TomlCodableDecoder`, `TomlCodableEncoder`, `TomlDateTimeCodec`, `TomlCodableException`) with line-and-column diagnostics and table reordering.        |
-| [`package:codable_benchmarks`](pkgs/codable_benchmarks/BENCHMARK_REPORT.md) | Multi-runtime benchmark suite (`AOT`, `JS`, `Wasm`) comparing `package:codable` and `json_serializable` across canonical JSON datasets.                                                                |
+| Package                                                                     | Description                                                                                                                                                                                     |
+| :-------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`package:codable`](pkgs/codable/README.md)                                 | Core serialization contracts (`Codable<T>`, `Decodable<T>`, `Encodable<T>`, `Decoder`, `Encoder`) and target-aware JSON drivers (`JsonCodableDecoder`, `JsonCodableEncoder`).                   |
+| [`package:codable_builder`](pkgs/codable_builder/README.md)                 | `build_runner` code generator synthesizing single-pass streaming companion `*Codable` classes and pre-compiled `KeyOptions` schemas for `@codable` classes.                                     |
+| [`package:codable_yaml`](pkgs/codable_yaml/README.md)                       | `SourceSpan`-preserving YAML serialization driver (`YamlCodableDecoder`, `YamlCodableEncoder`, `YamlCodableException`) with `checked_yaml`-grade diagnostics.                                   |
+| [`package:codable_cbor`](pkgs/codable_cbor/README.md)                       | Zero-dependency definite-length RFC 8949 CBOR serialization driver (`CborCodableDecoder`, `CborCodableEncoder`) with zero-copy `Uint8List` slices and typed map keys.                           |
+| [`package:codable_msgpack`](pkgs/codable_msgpack/README.md)                 | Zero-dependency single-pass MessagePack serialization driver (`MsgPackCodableDecoder`, `MsgPackCodableEncoder`) with zero-copy `Uint8List` slices and typed map keys.                           |
+| [`package:codable_toml`](pkgs/codable_toml/README.md)                       | Zero-dependency TOML v1.0 serialization driver (`TomlCodableDecoder`, `TomlCodableEncoder`, `TomlDateTimeCodec`, `TomlCodableException`) with line-and-column diagnostics and table reordering. |
+| [`package:codable_benchmarks`](pkgs/codable_benchmarks/BENCHMARK_REPORT.md) | Multi-runtime benchmark suite (`AOT`, `JS`, `Wasm`) comparing `package:codable` and `json_serializable` across canonical JSON datasets.                                                         |
 
 ## Quick Links
 
@@ -20,7 +20,7 @@ format drivers (JSON, YAML, CBOR, MessagePack, and TOML) for Dart.
      (`Codable<T>` companion classes, `Decoder` / `Encoder` containers: `keyed`,
      `mapped`, `unkeyed`, `singleValue`, and VM/Wasm vs. Web JS routing)
   2. [Using `JsonCodableDecoder` and `JsonCodableEncoder`](pkgs/codable/README.md#2-using-jsoncodabledecoder-and-jsoncodableencoder)
-     (bytes, strings, chunked streams, and `@Codable()` annotations)
+     (bytes, strings, chunked streams, and `@codable` annotations)
   3. [Implementing Your Own `Codable`](pkgs/codable/README.md#3-implementing-your-own-codable)
      (manual `Codable<T>` / `Decodable<T>` / `Encodable<T>` companions, custom
      field converters, and polymorphic hierarchies)
@@ -37,7 +37,7 @@ import 'package:codable/codable_json.dart';
 
 part 'user.g.dart';
 
-@Codable()
+@codable
 class User {
   final int id;
   final String name;
@@ -57,7 +57,7 @@ void main() {
   );
 
   // Encode directly back to UTF-8 bytes:
-  final outputBytes = JsonCodableEncoder.toBytes(user, const UserCodable());
+  final outputBytes = JsonCodableEncoder.encodeBytes(user, const UserCodable());
   print(utf8.decode(outputBytes)); // {"id":42,"name":"Ada"}
 }
 ```

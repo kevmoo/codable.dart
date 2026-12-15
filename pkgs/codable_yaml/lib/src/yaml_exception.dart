@@ -10,6 +10,9 @@ import 'package:source_span/source_span.dart';
 final class YamlCodableException extends SourceSpanFormatException
     implements CodableException {
   @override
+  final CodableErrorKind kind;
+
+  @override
   final List<Object> path;
 
   @override
@@ -19,16 +22,28 @@ final class YamlCodableException extends SourceSpanFormatException
   final Object? underlyingError;
 
   /// Creates a [YamlCodableException] with a [message], optional [span],
-  /// structured [path], offending [actualValue], [underlyingError], and
-  /// original [source].
+  /// programmatic [kind], structured [path], offending [actualValue],
+  /// [underlyingError], and original [source].
   YamlCodableException(
     String message,
     SourceSpan? span, {
+    this.kind = CodableErrorKind.other,
     this.path = const [],
     this.actualValue,
     this.underlyingError,
     Object? source,
   }) : super(message, span, source);
+
+  @override
+  YamlCodableException copyWithPath(List<Object> path) => YamlCodableException(
+    message,
+    span,
+    kind: kind,
+    path: path,
+    actualValue: actualValue,
+    underlyingError: underlyingError,
+    source: source,
+  );
 
   @override
   String get formattedPath => _formatYamlPath(path);

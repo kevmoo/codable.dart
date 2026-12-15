@@ -9,7 +9,7 @@ import 'package:codable_yaml/codable_yaml.dart';
 
 part 'codable_yaml_example.g.dart';
 
-@Codable()
+@codable
 final class EndpointConfig {
   final String host;
   final int port;
@@ -22,7 +22,7 @@ final class EndpointConfig {
   });
 }
 
-@Codable()
+@codable
 final class GatewayManifest {
   final String service;
   final EndpointConfig primary;

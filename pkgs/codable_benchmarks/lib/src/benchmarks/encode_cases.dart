@@ -52,7 +52,7 @@ class EncData {
         jsModel = (jsonAst as List)
             .map((e) => js_coord.Coordinate.fromJson(e as Map<String, dynamic>))
             .toList();
-        final list = const codable_coord.CoordinateCodable().decodeList(
+        final list = const codable_coord.CoordinateCodable().list.decode(
           decoder,
         );
         final listEncodable =
@@ -68,7 +68,8 @@ class EncData {
                 );
               }
             });
-        codableToBytes = () => JsonCodableEncoder.toBytes(list, listEncodable);
+        codableToBytes = () =>
+            JsonCodableEncoder.encodeBytes(list, listEncodable);
         break;
       case 'canada':
         jsModel = js_canada.CanadaFeatureCollection.fromJson(
@@ -76,7 +77,7 @@ class EncData {
         );
         final model = const codable_canada.CanadaFeatureCollectionCodable()
             .decode(decoder);
-        codableToBytes = () => JsonCodableEncoder.toBytes(
+        codableToBytes = () => JsonCodableEncoder.encodeBytes(
           model,
           const codable_canada.CanadaFeatureCollectionCodable(),
         );
@@ -84,7 +85,7 @@ class EncData {
       case 'citm_catalog':
         jsModel = js_citm.CitmCatalog.fromJson(jsonAst as Map<String, dynamic>);
         final model = const codable_citm.CitmCatalogCodable().decode(decoder);
-        codableToBytes = () => JsonCodableEncoder.toBytes(
+        codableToBytes = () => JsonCodableEncoder.encodeBytes(
           model,
           const codable_citm.CitmCatalogCodable(),
         );
@@ -96,7 +97,7 @@ class EncData {
         final model = const codable_small.SmallDocumentCodable().decode(
           decoder,
         );
-        codableToBytes = () => JsonCodableEncoder.toBytes(
+        codableToBytes = () => JsonCodableEncoder.encodeBytes(
           model,
           const codable_small.SmallDocumentCodable(),
         );
@@ -108,7 +109,7 @@ class EncData {
         final model = const codable_twitter.TwitterResponseCodable().decode(
           decoder,
         );
-        codableToBytes = () => JsonCodableEncoder.toBytes(
+        codableToBytes = () => JsonCodableEncoder.encodeBytes(
           model,
           const codable_twitter.TwitterResponseCodable(),
         );

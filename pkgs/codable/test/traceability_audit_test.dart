@@ -279,8 +279,8 @@ void main() {
           .equals('{"flag":false,"raw":[1,2,3],"literal":"direct"}');
     });
 
-    test('JsonCodableEncoder.toBytes with capacityHint', () {
-      final bytes = JsonCodableEncoder.toBytes(
+    test('JsonCodableEncoder.encodeBytes with capacityHint', () {
+      final bytes = JsonCodableEncoder.encodeBytes(
         42,
         Encodable<int>.fromFunction((value, encoder) {
           final k = encoder.keyed();

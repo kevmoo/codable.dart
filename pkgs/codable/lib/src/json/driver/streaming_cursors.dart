@@ -111,6 +111,7 @@ Never rethrowStreamingMismatch(
   throwStreamingError(
     tracker,
     'Expected $expected, found $found',
+    kind: CodableErrorKind.typeMismatch,
     extraSegment: extraSegment,
     actualValue: scalar,
     underlyingError: error,
@@ -137,6 +138,7 @@ Never rethrowStreamingMismatch(
 Never throwStreamingError(
   StreamingPathTracker? tracker,
   String message, {
+  CodableErrorKind kind = CodableErrorKind.other,
   List<Object>? explicitPath,
   Object? extraSegment,
   Object? actualValue,
@@ -149,6 +151,7 @@ Never throwStreamingError(
           : (extraSegment != null ? <Object>[extraSegment] : const <Object>[]));
   final ex = CodableException(
     message,
+    kind: kind,
     path: List<Object>.unmodifiable(path),
     actualValue: actualValue,
     underlyingError: underlyingError,
@@ -192,6 +195,7 @@ Uint8List _readByteListFromReader(
       throwStreamingError(
         tracker,
         'Byte value out of range 0..255: $b',
+        kind: CodableErrorKind.invalidValue,
         extraSegment: builder.length,
         actualValue: b,
       );
@@ -216,8 +220,17 @@ ValueKind streamingTokenTypeToValueKind(
     JsonTokenType.string => ValueKind.string,
     JsonTokenType.beginArray => ValueKind.list,
     JsonTokenType.beginObject => ValueKind.map,
-    _ => throwStreamingError(tracker, 'Unexpected JSON token type: $type'),
+    _ => throwStreamingError(
+      tracker,
+      'Unexpected JSON token type: $type',
+      kind: CodableErrorKind.formatError,
+    ),
   };
+}
+
+/// Package-internal open-container depth counter for streaming JSON cursors.
+base class StreamingDepthState {
+  int openDepth = 0;
 }
 
 int _activeMappedHandoffCount = 0;
@@ -227,7 +240,7 @@ int _activeMappedHandoffCount = 0;
 /// Cursors (`StreamingKeyedDecoder`, `StreamingUnkeyedDecoder`) never store
 /// `this` into [StreamingPathTracker], preserving Dart VM AOT scalar
 /// replacement (`AllocationSinking`) of short-lived cursor instances.
-final class StreamingPathTracker {
+final class StreamingPathTracker extends StreamingDepthState {
   static const int _stride = 6;
   static const int _objStride = 2;
   static const int _flagStarted = 1;
@@ -244,9 +257,6 @@ final class StreamingPathTracker {
   int activePrimKind = 0;
   FormatException? activePrimError;
   bool atSyntaxBoundary = false;
-  JsonKeyOptions? uniformOptions;
-  List<List<String>>? uniformAliases;
-  FormatException? uniformError;
   DartObjectErrorState? mappedErrorState;
   CodableException? attributedError;
 
@@ -266,16 +276,6 @@ final class StreamingPathTracker {
 
   @pragma('vm:prefer-inline')
   @pragma('wasm:prefer-inline')
-  void clearPendingReadErrors() {
-    activePrimKind = 0;
-    activePrimError = null;
-    uniformOptions = null;
-    uniformAliases = null;
-    uniformError = null;
-  }
-
-  @pragma('vm:prefer-inline')
-  @pragma('wasm:prefer-inline')
   void release() {
     sourceBytes = null;
     final clearCount = _highWaterDepth * _objStride;
@@ -285,7 +285,9 @@ final class StreamingPathTracker {
     }
     _depth = 0;
     _highWaterDepth = 0;
-    clearPendingReadErrors();
+    openDepth = 0;
+    activePrimKind = 0;
+    activePrimError = null;
     atSyntaxBoundary = false;
     if (mappedErrorState != null) clearMappedHandoff();
     attributedError = null;
@@ -297,18 +299,6 @@ final class StreamingPathTracker {
   void recordPrimitiveListError(int kind, FormatException error) {
     activePrimKind = kind;
     activePrimError = error;
-  }
-
-  @pragma('vm:never-inline')
-  @pragma('wasm:never-inline')
-  void recordUniformError(
-    JsonKeyOptions options,
-    List<List<String>> aliases,
-    FormatException error,
-  ) {
-    uniformOptions = options;
-    uniformAliases = aliases;
-    uniformError = error;
   }
 
   CodableException record(CodableException error) {
@@ -460,13 +450,7 @@ final class StreamingPathTracker {
 
   int get topDepth => _depth;
 
-  int get startedFrameCount {
-    var count = 0;
-    for (var f = 0; f < _depth; f++) {
-      if ((_ints[f * _stride + 5] & _flagStarted) != 0) count++;
-    }
-    return count;
-  }
+  bool get hasCompletedContainer => _highWaterDepth > 0 && _depth == 0;
 
   bool get isTopStarted =>
       _depth > 0 && (_ints[(_depth - 1) * _stride + 5] & _flagStarted) != 0;
@@ -630,6 +614,7 @@ Never _rethrowPrimElementAt(
   throwStreamingError(
     tracker,
     'Invalid list element: found $found',
+    kind: CodableErrorKind.typeMismatch,
     extraSegment: elemIdx,
     actualValue: scalar,
     underlyingError: error,
@@ -647,6 +632,7 @@ Never _rethrowPrimitiveListFormatException(
     throwStreamingError(
       tracker,
       'Expected List, found $found',
+      kind: CodableErrorKind.typeMismatch,
       actualValue: scalar,
       underlyingError: error,
     );
@@ -683,6 +669,7 @@ Never rethrowStreamingFormatException(
     throwStreamingError(
       tracker,
       'Unexpected $found',
+      kind: CodableErrorKind.typeMismatch,
       actualValue: scalar,
       underlyingError: error,
     );
@@ -694,6 +681,7 @@ Never rethrowStreamingFormatException(
     throwStreamingError(
       tracker,
       'Expected container, found $found',
+      kind: CodableErrorKind.typeMismatch,
       explicitPath: tracker.buildParentLeafPath(),
       actualValue: scalar,
       underlyingError: error,
@@ -709,6 +697,7 @@ Never rethrowStreamingFormatException(
   throwStreamingError(
     tracker,
     'Unexpected $found',
+    kind: CodableErrorKind.typeMismatch,
     actualValue: scalar,
     underlyingError: error,
   );
@@ -724,6 +713,20 @@ bool _hasNonWhitespace(Uint8List bytes) {
   return false;
 }
 
+/// Drains all unclosed child containers in [reader] down to [targetDepth].
+@pragma('vm:never-inline')
+@pragma('wasm:never-inline')
+void drainOpenStreamingChildren(
+  JsonTokenReader reader,
+  StreamingDepthState depthState,
+  int targetDepth,
+) {
+  while (depthState.openDepth > targetDepth) {
+    _drainSingleContainer(reader);
+    depthState.openDepth--;
+  }
+}
+
 /// Verifies that no trailing non-whitespace tokens remain after a root
 /// streaming decode, draining any unread root value or early-exited container
 /// first so valid partial or no-op decodes match `JSON.parse`.
@@ -734,8 +737,10 @@ void verifyStreamingEndOfDocument(
   StreamingPathTracker tracker,
 ) {
   final token = reader.peek();
-  if (token == JsonTokenType.endOfDocument && tracker.topDepth == 0) {
-    if (tracker._highWaterDepth > 0 || _hasNonWhitespace(reader.bytes)) return;
+  if (token == JsonTokenType.endOfDocument && tracker.openDepth == 0) {
+    if (tracker.hasCompletedContainer || _hasNonWhitespace(reader.bytes)) {
+      return;
+    }
     throw const FormatException('Unexpected end of input');
   }
   _drainAndVerifyEndOfDocument(reader, tracker, token);
@@ -778,12 +783,8 @@ void _drainAndVerifyEndOfDocument(
   StreamingPathTracker tracker,
   JsonTokenType initialToken,
 ) {
-  var remainingContainers = tracker.startedFrameCount;
-  if (remainingContainers > 0) {
-    while (remainingContainers > 0) {
-      _drainSingleContainer(reader);
-      remainingContainers--;
-    }
+  if (tracker.openDepth > 0) {
+    drainOpenStreamingChildren(reader, tracker, 0);
     _requireEndOfDocument(reader);
     return;
   }
@@ -990,24 +991,6 @@ mixin _JsonPrimitiveDecoderMixin {
 
   @pragma('vm:prefer-inline')
   @pragma('wasm:prefer-inline')
-  (int start, int end) readStringSpan() {
-    _ensureStarted();
-    return _reader.readStringSpan();
-  }
-
-  @pragma('vm:prefer-inline')
-  @pragma('wasm:prefer-inline')
-  (int start, int end)? readNullableStringSpan() {
-    _ensureStarted();
-    if (isNextNull()) {
-      readNull();
-      return null;
-    }
-    return readStringSpan();
-  }
-
-  @pragma('vm:prefer-inline')
-  @pragma('wasm:prefer-inline')
   bool readBool() {
     _ensureStarted();
     return _reader.readBool();
@@ -1049,6 +1032,7 @@ mixin _JsonPrimitiveDecoderMixin {
       throwStreamingError(
         _pathTracker,
         e.message,
+        kind: e.kind,
         actualValue: e.actualValue,
         underlyingError: e.underlyingError,
       );
@@ -1170,10 +1154,12 @@ final class StreamingKeyedDecoder
   @override
   final JsonTokenReader _reader;
   final Decoder _rootDecoder;
+  final StreamingDepthState _depthState;
   final KeyOptions? _options;
   final JsonKeyOptions? _compiledOptions;
   final StreamingPathTracker? _tracker;
   final int _frame;
+  int _containerDepth = 0;
   bool _started = false;
   bool _ended = false;
 
@@ -1181,7 +1167,8 @@ final class StreamingKeyedDecoder
   @pragma('wasm:prefer-inline')
   StreamingKeyedDecoder(
     this._reader,
-    this._rootDecoder, {
+    this._rootDecoder,
+    this._depthState, {
     KeyOptions? options,
     StreamingPathTracker? tracker,
   }) : _options = options,
@@ -1206,6 +1193,7 @@ final class StreamingKeyedDecoder
     if (!_started) {
       _reader.beginObject();
       _started = true;
+      _containerDepth = ++_depthState.openDepth;
       _tracker?.markStarted(_frame);
     }
   }
@@ -1219,10 +1207,14 @@ final class StreamingKeyedDecoder
     clearStreamingBufferedObject(_rootDecoder, _tracker);
     final t = _tracker;
     t?.beforeMoveNextKey(_frame);
+    if (_depthState.openDepth > _containerDepth) {
+      drainOpenStreamingChildren(_reader, _depthState, _containerDepth);
+    }
     final has = _reader.moveNext();
     if (!has) {
       _reader.endObject();
       _ended = true;
+      _depthState.openDepth--;
       t?.popFrame(_frame);
     } else {
       t?.afterMoveNextKey(_frame);
@@ -1238,12 +1230,6 @@ final class StreamingKeyedDecoder
     final name = _reader.nextName();
     _tracker?.recordKeyName(_frame, name);
     return name;
-  }
-
-  @override
-  String? peekKey() {
-    _ensureStarted();
-    return null;
   }
 
   @pragma('vm:prefer-inline')
@@ -1325,6 +1311,7 @@ final class StreamingKeyedDecoder
     final t = _tracker;
     t?.setListElem(_frame, -2);
     _reader.beginArray();
+    final listDepth = ++_depthState.openDepth;
     final list = <T>[];
     t?.setListElem(_frame, -3);
     while (_reader.moveNext()) {
@@ -1332,8 +1319,12 @@ final class StreamingKeyedDecoder
       t?.setListElem(_frame, list.length);
       list.add(decodable.decode(_rootDecoder));
       t?.setListElem(_frame, -3);
+      if (_depthState.openDepth > listDepth) {
+        drainOpenStreamingChildren(_reader, _depthState, listDepth);
+      }
     }
     _reader.endArray();
+    _depthState.openDepth--;
     t?.setListElem(_frame, -1);
     return list;
   }
@@ -1352,6 +1343,7 @@ final class StreamingKeyedDecoder
 final class StreamingMapDecoder implements MapDecoder {
   final JsonTokenReader _reader;
   final Decoder _rootDecoder;
+  final StreamingDepthState _depthState;
   final StreamingPathTracker? _tracker;
   final int _frame;
   late final StringMapKeyDecoder _keyDecoder = StringMapKeyDecoder(
@@ -1360,13 +1352,15 @@ final class StreamingMapDecoder implements MapDecoder {
   );
   late final _StreamingMapValueDecoder _valueDecoder =
       _StreamingMapValueDecoder(_reader, _rootDecoder, _tracker);
+  int _containerDepth = 0;
   bool _started = false;
   bool _ended = false;
   bool _hasActiveEntry = false;
 
   StreamingMapDecoder(
     this._reader,
-    this._rootDecoder, [
+    this._rootDecoder,
+    this._depthState, [
     StreamingPathTracker? tracker,
   ]) : _tracker = tracker,
        _frame = tracker != null ? tracker.pushFrame(3) : -1;
@@ -1378,12 +1372,7 @@ final class StreamingMapDecoder implements MapDecoder {
     final path = List<Object>.unmodifiable(
       _tracker != null ? _tracker.buildLeafPath() : const <Object>[],
     );
-    final enriched = CodableException(
-      e.message,
-      path: path,
-      actualValue: e.actualValue,
-      underlyingError: e.underlyingError,
-    );
+    final enriched = e.copyWithPath(path);
     _tracker?.record(enriched);
     return enriched;
   }
@@ -1394,6 +1383,7 @@ final class StreamingMapDecoder implements MapDecoder {
     try {
       _reader.beginObject();
       _started = true;
+      _containerDepth = ++_depthState.openDepth;
       _tracker?.markStarted(_frame);
     } on FormatException catch (e) {
       _ended = true;
@@ -1412,6 +1402,7 @@ final class StreamingMapDecoder implements MapDecoder {
     _reader.endObject();
     _ended = true;
     _hasActiveEntry = false;
+    _depthState.openDepth--;
     _tracker?.popFrame(_frame);
   }
 
@@ -1430,6 +1421,9 @@ final class StreamingMapDecoder implements MapDecoder {
     clearStreamingBufferedObject(_rootDecoder, _tracker);
     _hasActiveEntry = false;
     _tracker?.beginMoveNextMapEntry(_frame);
+    if (_depthState.openDepth > _containerDepth) {
+      drainOpenStreamingChildren(_reader, _depthState, _containerDepth);
+    }
     if (!_reader.moveNext()) {
       _endObject();
       return false;
@@ -1478,15 +1472,16 @@ final class _StreamingMapValueDecoder
   Map<Object, Object?> get userInfo => _rootDecoder.userInfo;
 
   @override
-  Uint8List? get payload => _rootDecoder.payload;
-
-  @override
   @pragma('vm:prefer-inline')
   @pragma('wasm:prefer-inline')
   void _ensureStarted() {
     if (hasStreamingBufferedObject(_rootDecoder)) {
       clearStreamingBufferedObject(_rootDecoder, _pathTracker);
-      throwStreamingError(_pathTracker, 'Expected scalar value, found object');
+      throwStreamingError(
+        _pathTracker,
+        'Expected scalar value, found object',
+        kind: CodableErrorKind.typeMismatch,
+      );
     }
   }
 
@@ -1528,10 +1523,6 @@ final class _StreamingMapValueDecoder
   UnkeyedDecoder unkeyed() => _rootDecoder.unkeyed();
 
   @override
-  Float64List? decodeUniformDoubleList(List<List<String>> propertyAliases) =>
-      _rootDecoder.decodeUniformDoubleList(propertyAliases);
-
-  @override
   @pragma('vm:prefer-inline')
   @pragma('wasm:prefer-inline')
   bool isNull() => !hasStreamingBufferedObject(_rootDecoder) && isNextNull();
@@ -1565,8 +1556,10 @@ final class StreamingUnkeyedDecoder
   @override
   final JsonTokenReader _reader;
   final Decoder _rootDecoder;
+  final StreamingDepthState _depthState;
   final StreamingPathTracker? _tracker;
   final int _frame;
+  int _containerDepth = 0;
   int _index = -1;
   bool _started = false;
   bool _ended = false;
@@ -1576,7 +1569,8 @@ final class StreamingUnkeyedDecoder
   @pragma('wasm:prefer-inline')
   StreamingUnkeyedDecoder(
     this._reader,
-    this._rootDecoder, [
+    this._rootDecoder,
+    this._depthState, [
     StreamingPathTracker? tracker,
   ]) : _tracker = tracker,
        _frame = tracker != null ? tracker.pushFrame(2) : -1;
@@ -1599,6 +1593,7 @@ final class StreamingUnkeyedDecoder
     if (!_started) {
       _reader.beginArray();
       _started = true;
+      _containerDepth = ++_depthState.openDepth;
       _tracker?.markStarted(_frame);
     }
   }
@@ -1615,10 +1610,14 @@ final class StreamingUnkeyedDecoder
       t.beforeMoveNextElem(_frame, _hadChild);
       _hadChild = false;
     }
+    if (_depthState.openDepth > _containerDepth) {
+      drainOpenStreamingChildren(_reader, _depthState, _containerDepth);
+    }
     final has = _reader.moveNext();
     if (!has) {
       _reader.endArray();
       _ended = true;
+      _depthState.openDepth--;
       t?.popFrame(_frame);
     } else {
       final ord = ++_index;
@@ -1670,6 +1669,7 @@ final class StreamingUnkeyedDecoder
     final t = _tracker;
     t?.setListElem(_frame, -2);
     _reader.beginArray();
+    final listDepth = ++_depthState.openDepth;
     final list = <T>[];
     t?.setListElem(_frame, -3);
     while (_reader.moveNext()) {
@@ -1677,8 +1677,12 @@ final class StreamingUnkeyedDecoder
       t?.setListElem(_frame, list.length);
       list.add(decodable.decode(_rootDecoder));
       t?.setListElem(_frame, -3);
+      if (_depthState.openDepth > listDepth) {
+        drainOpenStreamingChildren(_reader, _depthState, listDepth);
+      }
     }
     _reader.endArray();
+    _depthState.openDepth--;
     t?.setListElem(_frame, -1);
     return list;
   }

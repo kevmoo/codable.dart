@@ -332,7 +332,7 @@ void _finalizeContainerHeader(
 }
 
 /// Single-pass MessagePack [Encoder] (`isHumanReadable => false`).
-final class MsgPackCodableEncoder implements Encoder {
+final class MsgPackCodableEncoder with BaseEncoderMixin implements Encoder {
   final _MsgPackWriter _writer;
   final int _depth;
 
@@ -404,7 +404,7 @@ final class MsgPackCodableEncoder implements Encoder {
   bool get isHumanReadable => false;
 
   @override
-  KeyedEncoder keyed({KeyOptions? options, int? length}) {
+  KeyedEncoder keyed({int? length}) {
     _ensureNotConsumed();
     checkMsgPackDepth(_depth);
     final container = _MsgPackKeyedEncoder(this, _writer, length: length);

@@ -21,7 +21,7 @@ extension type const _$CanadaPropertiesSchema(int _value) {
   static const int _$key$Name = 0;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CanadaPropertiesSchema._$name$Name,
   ]);
 }
@@ -78,7 +78,7 @@ extension type const _$CanadaGeometrySchema(int _value) {
   static const int _$key$Coordinates = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CanadaGeometrySchema._$name$Type,
     _$CanadaGeometrySchema._$name$Coordinates,
   ]);
@@ -104,6 +104,7 @@ extension type const _$CanadaGeometrySchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for CanadaGeometry: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -128,7 +129,10 @@ final class CanadaGeometryCodable implements KeyedCodable<CanadaGeometry> {
       switch (_$keyed.selectKeyIndex(_$CanadaGeometrySchema._$keyOptions)) {
         case _$CanadaGeometrySchema._$key$Type:
           if ((_$seen0 & _$CanadaGeometrySchema._$bit$Type) != 0) {
-            throw const CodableException('Duplicate field "type"');
+            throw const CodableException(
+              'Duplicate field "type"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Type = _$keyed.readString();
           _$seen0 |= _$CanadaGeometrySchema._$bit$Type;
@@ -181,7 +185,7 @@ extension type const _$CanadaFeatureSchema(int _value) {
   static const int _$key$Geometry = 2;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CanadaFeatureSchema._$name$Type,
     _$CanadaFeatureSchema._$name$Properties,
     _$CanadaFeatureSchema._$name$Geometry,
@@ -216,6 +220,7 @@ extension type const _$CanadaFeatureSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for CanadaFeature: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -241,13 +246,19 @@ final class CanadaFeatureCodable implements KeyedCodable<CanadaFeature> {
       switch (_$keyed.selectKeyIndex(_$CanadaFeatureSchema._$keyOptions)) {
         case _$CanadaFeatureSchema._$key$Type:
           if ((_$seen0 & _$CanadaFeatureSchema._$bit$Type) != 0) {
-            throw const CodableException('Duplicate field "type"');
+            throw const CodableException(
+              'Duplicate field "type"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Type = _$keyed.readString();
           _$seen0 |= _$CanadaFeatureSchema._$bit$Type;
         case _$CanadaFeatureSchema._$key$Properties:
           if ((_$seen0 & _$CanadaFeatureSchema._$bit$Properties) != 0) {
-            throw const CodableException('Duplicate field "properties"');
+            throw const CodableException(
+              'Duplicate field "properties"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Properties = const CanadaPropertiesCodable().decode(
             _$keyed.nestedDecoder(),
@@ -255,7 +266,10 @@ final class CanadaFeatureCodable implements KeyedCodable<CanadaFeature> {
           _$seen0 |= _$CanadaFeatureSchema._$bit$Properties;
         case _$CanadaFeatureSchema._$key$Geometry:
           if ((_$seen0 & _$CanadaFeatureSchema._$bit$Geometry) != 0) {
-            throw const CodableException('Duplicate field "geometry"');
+            throw const CodableException(
+              'Duplicate field "geometry"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Geometry = const CanadaGeometryCodable().decode(
             _$keyed.nestedDecoder(),
@@ -313,7 +327,7 @@ extension type const _$CanadaFeatureCollectionSchema(int _value) {
   static const int _$key$Features = 1;
 
   // KeyOptions Table
-  static final KeyOptions _$keyOptions = KeyOptions.of(const [
+  static final KeyOptions _$keyOptions = KeyOptions(const [
     _$CanadaFeatureCollectionSchema._$name$Type,
     _$CanadaFeatureCollectionSchema._$name$Features,
   ]);
@@ -339,6 +353,7 @@ extension type const _$CanadaFeatureCollectionSchema(int _value) {
     }
     throw CodableException(
       'Missing required fields for CanadaFeatureCollection: ${_$missing.join(", ")}',
+      kind: CodableErrorKind.missingKey,
     );
   }
 }
@@ -366,7 +381,10 @@ final class CanadaFeatureCollectionCodable
       )) {
         case _$CanadaFeatureCollectionSchema._$key$Type:
           if ((_$seen0 & _$CanadaFeatureCollectionSchema._$bit$Type) != 0) {
-            throw const CodableException('Duplicate field "type"');
+            throw const CodableException(
+              'Duplicate field "type"',
+              kind: CodableErrorKind.duplicateKey,
+            );
           }
           _$v$Type = _$keyed.readString();
           _$seen0 |= _$CanadaFeatureCollectionSchema._$bit$Type;

@@ -2,7 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-/// Demonstrates generic `@Codable()` companion synthesis (`BaseResponse<T>` ->
+/// Demonstrates generic `@codable` companion synthesis (`BaseResponse<T>` ->
 /// `BaseResponseCodable<T>`) across concrete models, `.list` collections, and
 /// `.nullable` payloads.
 library;
@@ -16,7 +16,7 @@ part 'generic_response_example.g.dart';
 ///
 /// When [T] is instantiated with a nullable type (such as `Article?`), null
 /// [data] values are omitted on encode and optional on decode.
-@Codable()
+@codable
 class BaseResponse<T> {
   final int status;
   final String message;
@@ -30,7 +30,7 @@ class BaseResponse<T> {
 }
 
 /// Nested domain model carrying an optional [author].
-@Codable()
+@codable
 class Article {
   final int id;
   final String title;
@@ -40,7 +40,7 @@ class Article {
 }
 
 /// Author metadata nested inside [Article] or `BaseResponse<List<User>>`.
-@Codable()
+@codable
 class User {
   final int id;
   final String email;
@@ -49,7 +49,7 @@ class User {
 }
 
 void main() {
-  // 1. Zero-allocation `const` companion for a concrete `@Codable()` payload.
+  // 1. Zero-allocation `const` companion for a concrete `@codable` payload.
   const articleCodec = BaseResponseCodable<Article>(ArticleCodable());
   const articleJson = '''
   {

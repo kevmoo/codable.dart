@@ -59,7 +59,7 @@ void main(List<String> arguments) async {
       'force-reader',
       defaultsTo: false,
       negatable: false,
-      help: 'Force using JsonCodableDecoder.fromReader (now default on Wasm).',
+      help: 'Force streaming byte reader path (now default on Wasm and VM).',
     )
     ..addFlag(
       'force-js',

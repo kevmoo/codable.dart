@@ -50,7 +50,7 @@ void main() {
       check(person.orders.first.isRushed).equals(true);
       check(person.orders.first.item?.itemNumber).equals(101);
 
-      final outputBytes = JsonCodableEncoder.toBytes(
+      final outputBytes = JsonCodableEncoder.encodeBytes(
         person,
         const PersonCodable(),
       );
@@ -165,13 +165,26 @@ void main() {
       ''';
 
       final bytes = Uint8List.fromList(utf8.encode(json));
-      final reader = JsonTokenReader.fromBytes(bytes);
-      final example = NestedValueExample.fromReader(reader);
+      final example = JsonCodableDecoder.decodeBytes(
+        bytes,
+        const NestedValueExampleCodable(),
+      );
 
       check(example.nestedValues.length).equals(3);
       check(example.nestedValues[0]).equals('apple');
       check(example.nestedValues[1]).equals('banana');
       check(example.nestedValues[2]).equals('cherry');
+
+      final encoded = JsonCodableEncoder.encodeBytes(
+        example,
+        const NestedValueExampleCodable(),
+      );
+      final roundtripped = JsonCodableDecoder.decodeBytes(
+        encoded,
+        const NestedValueExampleCodable(),
+      );
+      check(roundtripped.nestedValues)
+          .deepEquals(['apple', 'banana', 'cherry']);
     });
 
     test('TupleExample: CoordinatePair decoding and encoding', () {
@@ -186,7 +199,7 @@ void main() {
       check(pair.location![1]).equals(-122.4194);
 
       final encoded = utf8.decode(
-        JsonCodableEncoder.toBytes(pair, const CoordinatePairCodable()),
+        JsonCodableEncoder.encodeBytes(pair, const CoordinatePairCodable()),
       );
       check(encoded).equals('{"location":[37.7749,-122.4194]}');
     });

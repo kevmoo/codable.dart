@@ -118,7 +118,7 @@ BenchmarkGroup createDecodeBenchmarkGroup(String dataset) {
     switch (d.name) {
       case 'coordinates':
         Blackhole.consume(
-          const codable_coord.CoordinateCodable().decodeList(decoder),
+          const codable_coord.CoordinateCodable().list.decode(decoder),
         );
         break;
       case 'canada':
@@ -152,7 +152,7 @@ BenchmarkGroup createDecodeBenchmarkGroup(String dataset) {
     switch (d.name) {
       case 'coordinates':
         Blackhole.consume(
-          const codable_coord.CoordinateCodable().decodeList(decoder),
+          const codable_coord.CoordinateCodable().list.decode(decoder),
         );
         break;
       case 'canada':
