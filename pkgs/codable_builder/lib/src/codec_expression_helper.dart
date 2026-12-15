@@ -39,6 +39,11 @@ final class CodecExpr {
   /// Whether `const $body` is a valid compile-time constant expression.
   final bool isConst;
 
+  /// Whether standalone [code] requires a leading `const ` keyword when
+  /// [isConst] is `true` (`false` for top-level `const` singletons like
+  /// `dateTimeCodable`).
+  final bool needsConstPrefix;
+
   /// Whether [body] references enclosing companion codec fields (`_\$t`).
   final bool usesTypeParams;
 
@@ -49,12 +54,14 @@ final class CodecExpr {
     required this.body,
     required this.staticTypeCode,
     required this.isConst,
+    this.needsConstPrefix = true,
     this.usesTypeParams = false,
     this.isBidirectional = false,
   });
 
-  /// Complete standalone Dart expression (prefixed with `const ` if [isConst]).
-  String get code => isConst ? 'const $body' : body;
+  /// Complete standalone Dart expression (prefixed with `const ` when
+  /// [isConst] and [needsConstPrefix] are both `true`).
+  String get code => (isConst && needsConstPrefix) ? 'const $body' : body;
 }
 
 /// Callback that renders inline statements decoding from `decoderExpr` into
@@ -106,9 +113,14 @@ final class CodecExpressionHelper {
 
   /// Returns a [CodecExpr] implementing [mode] for [type].
   CodecExpr buildExpr(DartType type, CodecMode mode) {
+    if (isNullableObjectOrDynamic(type)) {
+      return _jsonValueCodecExpr;
+    }
     if (type.nullabilitySuffix == NullabilitySuffix.question) {
       return _buildNullableExpr(type, mode);
     }
+    final stdExpr = _tryNonNullStdlibCodecExpr(type);
+    if (stdExpr != null) return stdExpr;
     if (type is TypeParameterType) {
       return _buildTypeParamExpr(type, mode);
     }
@@ -120,26 +132,29 @@ final class CodecExpressionHelper {
           : const <DartType>[];
       return buildClassCodecExpr(element, typeArgs, mode);
     }
-    if (type.isDartCoreList &&
-        mode != CodecMode.encodable &&
-        type is InterfaceType &&
-        type.typeArguments.length == 1) {
-      final directElem = _tryDirectCodecExpr(type.typeArguments.first, mode);
-      if (directElem != null) {
-        final listTypeStr = renderTypeSource(type, _library);
-        final effectiveMode = directElem.isBidirectional
-            ? CodecMode.codable
-            : mode;
-        return CodecExpr(
-          body: '${directElem.code}.list',
-          staticTypeCode: effectiveMode.typeFor(listTypeStr),
-          isConst: false,
-          usesTypeParams: directElem.usesTypeParams,
-          isBidirectional: directElem.isBidirectional,
-        );
-      }
-    }
+    final listExpr = _tryDirectListCodecExpr(type, mode);
+    if (listExpr != null) return listExpr;
     return _buildClosureCodecExpr(type, mode);
+  }
+
+  CodecExpr? _tryDirectListCodecExpr(DartType type, CodecMode mode) {
+    if (!type.isDartCoreList ||
+        mode == CodecMode.encodable ||
+        type is! InterfaceType ||
+        type.typeArguments.length != 1) {
+      return null;
+    }
+    final directElem = _tryDirectCodecExpr(type.typeArguments.first, mode);
+    if (directElem == null) return null;
+    final listTypeStr = renderTypeSource(type, _library);
+    final effectiveMode = directElem.isBidirectional ? CodecMode.codable : mode;
+    return CodecExpr(
+      body: '${directElem.code}.list',
+      staticTypeCode: effectiveMode.typeFor(listTypeStr),
+      isConst: false,
+      usesTypeParams: directElem.usesTypeParams,
+      isBidirectional: directElem.isBidirectional,
+    );
   }
 
   /// Builds a codec expression for [targetClass] applied to [typeArguments].
@@ -197,7 +212,40 @@ final class CodecExpressionHelper {
     );
   }
 
+  static const _dateTimeCodecExpr = CodecExpr(
+    body: 'dateTimeCodable',
+    staticTypeCode: 'DateTimeCodable',
+    isConst: true,
+    needsConstPrefix: false,
+    isBidirectional: true,
+  );
+
+  static const _uriCodecExpr = CodecExpr(
+    body: 'uriCodable',
+    staticTypeCode: 'UriCodable',
+    isConst: true,
+    needsConstPrefix: false,
+    isBidirectional: true,
+  );
+
+  static const _jsonValueCodecExpr = CodecExpr(
+    body: 'jsonValueCodable',
+    staticTypeCode: 'JsonValueCodable',
+    isConst: true,
+    needsConstPrefix: false,
+    isBidirectional: true,
+  );
+
+  static CodecExpr? _tryNonNullStdlibCodecExpr(DartType type) {
+    if (isDartCoreDateTime(type)) return _dateTimeCodecExpr;
+    if (isDartCoreUri(type)) return _uriCodecExpr;
+    return null;
+  }
+
   CodecExpr? _tryDirectCodecExpr(DartType type, CodecMode mode) {
+    if (isNullableObjectOrDynamic(type)) {
+      return _jsonValueCodecExpr;
+    }
     if (type.nullabilitySuffix == NullabilitySuffix.question) {
       final nonNull = model.element.library.typeSystem.promoteToNonNull(type);
       final inner = _tryDirectCodecExpr(nonNull, mode);
@@ -211,6 +259,8 @@ final class CodecExpressionHelper {
         isBidirectional: inner.isBidirectional,
       );
     }
+    final stdExpr = _tryNonNullStdlibCodecExpr(type);
+    if (stdExpr != null) return stdExpr;
     if (type is TypeParameterType) {
       return _buildTypeParamExpr(type, mode);
     }

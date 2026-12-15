@@ -29,6 +29,40 @@ bool isStringMapKey(DartType? keyType) =>
     keyType.isDartCoreString &&
     keyType.nullabilitySuffix == NullabilitySuffix.none;
 
+/// Whether [type] is `dart:core.DateTime` (nullable or non-nullable).
+bool isDartCoreDateTime(DartType type) =>
+    type is InterfaceType &&
+    type.element.name == 'DateTime' &&
+    type.element.library.isDartCore;
+
+/// Whether [type] is `dart:core.Uri` (nullable or non-nullable).
+bool isDartCoreUri(DartType type) =>
+    type is InterfaceType &&
+    type.element.name == 'Uri' &&
+    type.element.library.isDartCore;
+
+/// Whether [type] is `dart:core.Object` (nullable or non-nullable) or
+/// `dynamic`.
+bool isDartCoreObjectOrDynamic(DartType type) =>
+    type is DynamicType || type.isDartCoreObject;
+
+/// Whether [type] is nullable `Object?` or `dynamic` (handled directly by
+/// `jsonValueCodable` without a non-null rejection check).
+bool isNullableObjectOrDynamic(DartType type) =>
+    type is DynamicType ||
+    (type.isDartCoreObject &&
+        type.nullabilitySuffix == NullabilitySuffix.question);
+
+/// Built-in top-level `Codable` singleton identifier for natively supported
+/// stdlib types (`DateTime`, `Uri`, `Object`/`Object?`/`dynamic`), or `null`
+/// for other types.
+String? stdlibCodableSingleton(DartType type) {
+  if (isDartCoreDateTime(type)) return 'dateTimeCodable';
+  if (isDartCoreUri(type)) return 'uriCodable';
+  if (isDartCoreObjectOrDynamic(type)) return 'jsonValueCodable';
+  return null;
+}
+
 /// Returns the [index]-th type argument of [type] when it is an [InterfaceType]
 /// with sufficient arguments, or `null` otherwise.
 DartType? typeArgAt(DartType type, int index) =>
@@ -189,6 +223,11 @@ final class TypeClassifier {
       return _emptyClassification(primitive);
     }
 
+    final stdlib = _classifyStdlib(type);
+    if (stdlib != null) {
+      return _emptyClassification(stdlib);
+    }
+
     final enumClassification = _classifyEnum(type);
     if (enumClassification != null) return enumClassification;
 
@@ -221,6 +260,13 @@ final class TypeClassifier {
     if (type.isDartCoreNum) return TypeCategory.primitiveNum;
     if (type.isDartCoreString) return TypeCategory.primitiveString;
     if (type.isDartCoreBool) return TypeCategory.primitiveBool;
+    return null;
+  }
+
+  static TypeCategory? _classifyStdlib(DartType type) {
+    if (isDartCoreDateTime(type)) return TypeCategory.dateTime;
+    if (isDartCoreUri(type)) return TypeCategory.uri;
+    if (isDartCoreObjectOrDynamic(type)) return TypeCategory.jsonValue;
     return null;
   }
 

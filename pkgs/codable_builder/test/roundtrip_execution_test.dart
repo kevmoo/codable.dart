@@ -10,6 +10,7 @@ import 'dart:typed_data';
 import 'package:checks/checks.dart';
 import 'package:codable/codable_driver.dart';
 import 'package:codable/codable_json.dart';
+import 'package:codable/codable_object.dart';
 import 'package:test/test.dart';
 
 import 'fixtures/test_models.dart';
@@ -1308,6 +1309,7 @@ void main() {
     });
 
     _registerGenericAndPolymorphicRoundtripTests();
+    _registerPrBRoundtripTests();
   });
 }
 
@@ -1639,6 +1641,255 @@ void _registerGenericAndPolymorphicRoundtripTests() {
       );
     });
   });
+}
+
+void _registerPrBRoundtripTests() {
+  group('PR B: Native Stdlib Types, Dynamic JSON, & includeIfNull', () {
+    test(
+      'roundtrips StdlibNativeModel across JSON and strict length spy',
+      _verifyStdlibNativeRoundtrip,
+    );
+    test(
+      'enforces includeIfNull class/field/non-null-default/generic/polymorphic semantics',
+      _verifyIncludeIfNullRoundtrips,
+    );
+    test(
+      'roundtrips MutableNullableModel with single-read hoisting & explicit null',
+      _verifyMutableNullableRoundtrip,
+    );
+  });
+}
+
+void _verifyStdlibNativeRoundtrip() {
+  final t1 = DateTime.utc(2026, 6, 15, 12, 30, 45, 123);
+  final t2 = DateTime.utc(2026, 12, 31, 23, 59, 59);
+  final model = StdlibNativeModel(
+    createdAt: t1,
+    updatedAt: t2,
+    homepage: Uri.parse('https://dart.dev/docs?v=3#top'),
+    callback: Uri.parse('https://example.com/hook'),
+    requiredValue: const {
+      'nested': [1, true, null, 'ok'],
+    },
+    optionalValue: const [1, 'two', false, null],
+    rawDynamic: const {'k': 42, 'empty': null},
+    milestones: [t1, t2],
+    links: [Uri.parse('https://a.test'), null, Uri.parse('https://b.test')],
+    uniqueDates: {t1},
+    dynamicList: const [
+      1,
+      'a',
+      null,
+      {'x': true},
+    ],
+    nonNullObjectList: const [1, 'a', true],
+    untypedList: const ['u', null, 3.5],
+    jsonMeta: const {
+      'a': 1,
+      'b': null,
+      'c': [true, 'z'],
+    },
+    rawMap: const {'r': null, 'n': 9},
+    nonNullObjectMap: const {'k': 'v', 'n': 2},
+    eventTimes: {'start': t1, 'end': null},
+    indexedLinks: {1: Uri.parse('https://one.test')},
+    wrappedTime: Envelope<DateTime>(status: 200, data: t1),
+    wrappedAny: const Envelope<Object?>(status: 204, data: null),
+    wrappedNonNull: const Envelope<Object>(status: 200, data: 'alive'),
+    timeout: const Duration(seconds: 3, milliseconds: 250),
+    retryDelay: const Duration(milliseconds: 500),
+    totalSupply: BigInt.parse('123456789012345678901234567890'),
+    maxSupply: BigInt.parse('-987654321098765432109876543210'),
+  );
+
+  final spy = _StrictKnownLengthSpyEncoder();
+  const StdlibNativeModelCodable().encode(model, spy);
+  spy.verifyAllCountsMatch();
+
+  final jsonStr = const StdlibNativeModelCodable().encodeJson(model);
+  final fromJson = const StdlibNativeModelCodable().decodeJson(jsonStr);
+  final encodedObj = const StdlibNativeModelCodable().encodeObject(model);
+  check(encodedObj).isA<Map<String, Object?>>();
+  final fromObj = const StdlibNativeModelCodable().decodeObject(encodedObj);
+  for (final decoded in [fromJson, fromObj]) {
+    check(decoded.createdAt).equals(t1);
+    check(decoded.updatedAt).equals(t2);
+    check(decoded.homepage).equals(model.homepage);
+    check(decoded.callback).equals(model.callback);
+    check(decoded.requiredValue).isA<Map<String, Object?>>().deepEquals({
+      'nested': [1, true, null, 'ok'],
+    });
+    check(decoded.optionalValue)
+        .isA<List<Object?>>()
+        .deepEquals([1, 'two', false, null]);
+    check(decoded.rawDynamic)
+        .isA<Map<String, Object?>>()
+        .deepEquals({'k': 42, 'empty': null});
+    check(decoded.milestones).deepEquals([t1, t2]);
+    check(decoded.links).deepEquals(model.links);
+    check(decoded.uniqueDates).deepEquals({t1});
+    check(decoded.dynamicList).deepEquals([
+      1,
+      'a',
+      null,
+      {'x': true},
+    ]);
+    check(decoded.nonNullObjectList).deepEquals([1, 'a', true]);
+    check(decoded.untypedList).deepEquals(['u', null, 3.5]);
+    check(decoded.jsonMeta).deepEquals({
+      'a': 1,
+      'b': null,
+      'c': [true, 'z'],
+    });
+    check(decoded.rawMap).deepEquals({'r': null, 'n': 9});
+    check(decoded.nonNullObjectMap).deepEquals({'k': 'v', 'n': 2});
+    check(decoded.eventTimes).deepEquals({'start': t1, 'end': null});
+    check(decoded.indexedLinks).deepEquals({1: Uri.parse('https://one.test')});
+    check(decoded.wrappedTime.data).equals(t1);
+    check(decoded.wrappedAny.data).isNull;
+    check(decoded.wrappedNonNull.data).equals('alive');
+    check(decoded.timeout).equals(model.timeout);
+    check(decoded.retryDelay).equals(model.retryDelay);
+    check(decoded.totalSupply).equals(model.totalSupply);
+    check(decoded.maxSupply).equals(model.maxSupply);
+  }
+}
+
+void _verifyIncludeIfNullRoundtrips() {
+  const clsNull = IncludeIfNullClassModel(id: 'u1');
+  final clsSpy = _StrictKnownLengthSpyEncoder();
+  const IncludeIfNullClassModelCodable().encode(clsNull, clsSpy);
+  clsSpy.verifyAllCountsMatch();
+  final clsJson = const IncludeIfNullClassModelCodable().encodeJson(clsNull);
+  final clsMap = jsonDecode(clsJson) as Map<String, Object?>;
+  check(clsMap.containsKey('nickname')).isTrue;
+  check(clsMap['nickname']).isNull;
+  check(clsMap.containsKey('deletedAt')).isTrue;
+  check(clsMap.containsKey('metadata')).isTrue;
+  check(clsMap.containsKey('omittedWhenNull')).isFalse;
+
+  // Nullable fields with non-null defaults preserve explicit `null` on roundtrip
+  const explicitNulls = IncludeIfNullDefaultsModel(
+    label: null,
+    optOutLabel: null,
+    plainNullable: null,
+    explicitInclude: null,
+    annDefaultNullable: null,
+    nullOverrideDefault: null,
+  );
+  final defSpy = _StrictKnownLengthSpyEncoder();
+  const IncludeIfNullDefaultsModelCodable().encode(explicitNulls, defSpy);
+  defSpy.verifyAllCountsMatch();
+  final defJson = const IncludeIfNullDefaultsModelCodable().encodeJson(
+    explicitNulls,
+  );
+  final defMap = jsonDecode(defJson) as Map<String, Object?>;
+  check(defMap.keys.toSet())
+      .deepEquals({'label', 'explicitInclude', 'annDefaultNullable'});
+  check(defMap['label']).isNull;
+  check(defMap['explicitInclude']).isNull;
+  check(defMap['annDefaultNullable']).isNull;
+  final roundtripped = const IncludeIfNullDefaultsModelCodable().decodeJson(
+    defJson,
+  );
+  check(roundtripped.label).isNull;
+  check(roundtripped.annDefaultNullable).isNull;
+  // Opt-out field was omitted, so default resurrects on decode
+  check(roundtripped.optOutLabel).equals('fallback');
+  check(roundtripped.nullOverrideDefault).isNull;
+
+  // Absent keys still populate defaults
+  final fromEmpty = const IncludeIfNullDefaultsModelCodable().decodeJson('{}');
+  check(fromEmpty.label).equals('fallback');
+  check(fromEmpty.annDefaultNullable).equals('ann_default');
+
+  // Unbounded generic T with includeIfNull: true emits `"data":null`
+  final genCodec = IncludeIfNullGenericCodable<String?>(stringCodable.nullable);
+  const genVal = IncludeIfNullGeneric<String?>(id: 5, data: null);
+  final genSpy = _StrictKnownLengthSpyEncoder();
+  genCodec.encode(genVal, genSpy);
+  genSpy.verifyAllCountsMatch();
+  check(genCodec.encodeJson(genVal)).equals('{"id":5,"data":null}');
+  check(genCodec.decodeJson('{"id":5,"data":null}').data).isNull;
+
+  // Polymorphic subtype with includeIfNull: true matches 1 + encodedFieldCount
+  const polyLeaf = IncludeIfNullPolyLeaf(id: 'p1', note: null);
+  final polySpy = _StrictKnownLengthSpyEncoder();
+  const IncludeIfNullPolyBaseCodable().encode(polyLeaf, polySpy);
+  polySpy.verifyAllCountsMatch();
+  final polyJson = const IncludeIfNullPolyBaseCodable().encodeJson(polyLeaf);
+  check(polyJson).equals('{"kind":"leaf","id":"p1","note":null}');
+  final decodedPoly = const IncludeIfNullPolyBaseCodable().decodeJson(polyJson);
+  check(decodedPoly)
+      .isA<IncludeIfNullPolyLeaf>()
+      .has('note', (l) => l.note)
+      .isNull;
+
+  _verifyIncludeIfNullObjectRoundtrips(
+    clsNull: clsNull,
+    explicitNulls: explicitNulls,
+    genCodec: genCodec,
+    genVal: genVal,
+    polyLeaf: polyLeaf,
+  );
+}
+
+void _verifyIncludeIfNullObjectRoundtrips({
+  required IncludeIfNullClassModel clsNull,
+  required IncludeIfNullDefaultsModel explicitNulls,
+  required IncludeIfNullGenericCodable<String?> genCodec,
+  required IncludeIfNullGeneric<String?> genVal,
+  required IncludeIfNullPolyLeaf polyLeaf,
+}) {
+  final clsObj = const IncludeIfNullClassModelCodable().encodeObject(
+    clsNull,
+  ) as Map<String, Object?>;
+  check(clsObj.keys.toSet())
+      .deepEquals({'id', 'nickname', 'deletedAt', 'metadata'});
+  check(clsObj['nickname']).isNull;
+  check(const IncludeIfNullClassModelCodable().decodeObject(clsObj).nickname)
+      .isNull;
+
+  final defObj = const IncludeIfNullDefaultsModelCodable().encodeObject(
+    explicitNulls,
+  ) as Map<String, Object?>;
+  check(defObj.keys.toSet())
+      .deepEquals({'label', 'explicitInclude', 'annDefaultNullable'});
+  final defDecoded = const IncludeIfNullDefaultsModelCodable().decodeObject(
+    defObj,
+  );
+  check(defDecoded.label).isNull;
+  check(defDecoded.annDefaultNullable).isNull;
+  check(defDecoded.optOutLabel).equals('fallback');
+
+  final genObj = genCodec.encodeObject(genVal) as Map<String, Object?>;
+  check(genObj).deepEquals({'id': 5, 'data': null});
+  check(genCodec.decodeObject(genObj).data).isNull;
+
+  final polyObj = const IncludeIfNullPolyBaseCodable().encodeObject(
+    polyLeaf,
+  ) as Map<String, Object?>;
+  check(polyObj).deepEquals({'kind': 'leaf', 'id': 'p1', 'note': null});
+  check(const IncludeIfNullPolyBaseCodable().decodeObject(polyObj))
+      .isA<IncludeIfNullPolyLeaf>()
+      .has('note', (l) => l.note)
+      .isNull;
+}
+
+void _verifyMutableNullableRoundtrip() {
+  final m = MutableNullableModel(note: null, alwaysEmit: null);
+  final spy = _StrictKnownLengthSpyEncoder();
+  const MutableNullableModelCodable().encode(m, spy);
+  spy.verifyAllCountsMatch();
+  check(const MutableNullableModelCodable().encodeJson(m))
+      .equals('{"alwaysEmit":null}');
+
+  m.note = 'hello';
+  final spy2 = _StrictKnownLengthSpyEncoder();
+  const MutableNullableModelCodable().encode(m, spy2);
+  spy2.verifyAllCountsMatch();
+  check(const MutableNullableModelCodable().encodeJson(m))
+      .equals('{"note":"hello","alwaysEmit":null}');
 }
 
 final class _KeyedLengthSpyEncoder implements Encoder {

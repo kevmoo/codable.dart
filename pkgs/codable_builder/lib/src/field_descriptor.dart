@@ -16,6 +16,9 @@ enum TypeCategory {
   primitiveNum,
   primitiveString,
   primitiveBool,
+  dateTime,
+  uri,
+  jsonValue,
   enumType,
   list,
   set,
@@ -73,6 +76,21 @@ final class FieldDescriptor {
   /// Whether this field is ignored during serialization/deserialization.
   final bool ignore;
 
+  /// Effective `includeIfNull` policy for encoding `null` values on this field.
+  ///
+  /// Resolved in priority order:
+  /// 1. Explicit `@CodableKey(includeIfNull: ...)`.
+  /// 2. `true` when nullable with a non-null default value (preserving `null`
+  ///    on roundtrip instead of resurrecting the default).
+  /// 3. Class-level `@GenerateCodable(includeIfNull: ...)` (default `false`).
+  final bool includeIfNull;
+
+  /// Whether this field is backed by a stored `final` instance field (not a
+  /// mutable `var`, `late`, `external`, `abstract`, or computed getter),
+  /// allowing `encode` to delegate to `encodedFieldCount` + `encodeFields`
+  /// without double-invoking side-effecting or mutating getters.
+  final bool isStoredFinalField;
+
   /// Revived custom decoder expression (e.g. `const ZipCodeDecoder()`).
   final String? customDecoderCode;
 
@@ -122,6 +140,8 @@ final class FieldDescriptor {
     required this.hasDefaultValue,
     this.defaultValueCode,
     required this.ignore,
+    this.includeIfNull = false,
+    this.isStoredFinalField = false,
     this.customDecoderCode,
     this.customEncoderCode,
     this.elementType,
@@ -241,6 +261,10 @@ final class ModelDescriptor {
   /// Field renaming convention.
   final FieldRename fieldRename;
 
+  /// Class-level default for encoding nullable fields with explicit `null`
+  /// entries instead of omitting them.
+  final bool includeIfNull;
+
   /// Descriptors for all constructor parameters.
   final List<FieldDescriptor> fields;
 
@@ -297,6 +321,7 @@ final class ModelDescriptor {
     required this.createEncoder,
     required this.createDecoder,
     required this.fieldRename,
+    this.includeIfNull = false,
     required this.fields,
     required this.requiredFields,
     required this.allOptionsKeys,

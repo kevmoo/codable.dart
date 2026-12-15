@@ -31,6 +31,7 @@ final class ModelVisitor {
   ModelDescriptor visitClass(ClassElement element, ConstantReader annotation) {
     final createEncoder = annotation.peek('createEncoder')?.boolValue ?? true;
     final createDecoder = annotation.peek('createDecoder')?.boolValue ?? true;
+    final includeIfNull = annotation.peek('includeIfNull')?.boolValue ?? false;
     final fieldRename = _extractFieldRename(annotation);
     final typeParameters = _extractTypeParameters(element);
 
@@ -74,6 +75,7 @@ final class ModelVisitor {
           param,
           createEncoder: createEncoder,
           createDecoder: createDecoder,
+          classIncludeIfNull: includeIfNull,
           fieldRename: fieldRename,
           enclosingTypeParams: enclosingTypeParams,
         ),
@@ -111,6 +113,7 @@ final class ModelVisitor {
       createEncoder: createEncoder,
       createDecoder: createDecoder,
       fieldRename: fieldRename,
+      includeIfNull: includeIfNull,
       fields: processedFields,
       requiredFields: processedRequiredFields,
       allOptionsKeys: allOptionsKeys,
@@ -170,6 +173,7 @@ final class ModelVisitor {
     FormalParameterElement param, {
     required bool createEncoder,
     required bool createDecoder,
+    required bool classIncludeIfNull,
     required FieldRename fieldRename,
     required Set<Element> enclosingTypeParams,
   }) {
@@ -192,6 +196,7 @@ final class ModelVisitor {
     final customName = keyReader?.peek('name')?.stringValue;
     final aliases = _extractAliases(keyReader);
     final ignore = keyReader?.peek('ignore')?.boolValue ?? false;
+    final fieldIncludeIfNull = keyReader?.peek('includeIfNull')?.boolValue;
     final codableSpec = _extractCodecSpec(
       keyReader,
       'codable',
@@ -276,6 +281,16 @@ final class ModelVisitor {
     final isPotentiallyNullable =
         isNullable ||
         element.library.typeSystem.isPotentiallyNullable(param.type);
+    final hasNonNullDefault = _hasNonNullDefault(
+      keyReader: keyReader,
+      customDefaultValue: customDefaultValue,
+      param: param,
+    );
+    final effectiveIncludeIfNull =
+        fieldIncludeIfNull ??
+        (isNullable && hasNonNullDefault ? true : classIncludeIfNull);
+    final isStoredFinalField =
+        !ignore && _isStoredFinalField(element, paramName);
 
     return _RawFieldData(
       param: param,
@@ -293,6 +308,8 @@ final class ModelVisitor {
       hasDefaultValue: hasDefaultValue,
       defaultValueCode: defaultValueCode,
       ignore: ignore,
+      includeIfNull: effectiveIncludeIfNull,
+      isStoredFinalField: isStoredFinalField,
       customDecoderCode: customDecoderCode,
       customEncoderCode: customEncoderCode,
       elementType: classified.elementType,
@@ -628,7 +645,6 @@ final class ModelVisitor {
       type.isDartCoreList || type.isDartCoreSet;
 
   static bool _isUnsupportedSpecialType(DartType type) =>
-      type is DynamicType ||
       type is VoidType ||
       type is NeverType ||
       type is InvalidType ||
@@ -641,10 +657,40 @@ final class ModelVisitor {
         type.isDartCoreNum ||
         type.isDartCoreString ||
         type.isDartCoreBool ||
+        isDartCoreDateTime(type) ||
+        isDartCoreUri(type) ||
+        isDartCoreObjectOrDynamic(type) ||
         type.isEnum) {
       return true;
     }
     return classifyTypedDataKind(type) != null;
+  }
+
+  static bool _hasNonNullDefault({
+    required ConstantReader? keyReader,
+    required String? customDefaultValue,
+    required FormalParameterElement param,
+  }) {
+    if (customDefaultValue != null) {
+      return keyReader?.peek('defaultValue') != null;
+    }
+    if (!param.hasDefaultValue) return false;
+    final value = param.computeConstantValue();
+    if (value != null) return !value.isNull;
+    final code = param.defaultValueCode;
+    return code != null && code != 'null';
+  }
+
+  static bool _isStoredFinalField(ClassElement element, String paramName) {
+    final getter = element.thisType.lookUpGetter(paramName, element.library);
+    if (getter == null || !getter.isOriginVariable) return false;
+    final variable = getter.variable;
+    return variable is FieldElement &&
+        !variable.isOriginGetterSetter &&
+        variable.isFinal &&
+        !variable.isLate &&
+        !variable.isExternal &&
+        !variable.isAbstract;
   }
 
   void _validateLinearCollectionType(DartType type, _TypeValidationCtx ctx) {
@@ -774,6 +820,8 @@ final class ModelVisitor {
           hasDefaultValue: raw.hasDefaultValue,
           defaultValueCode: raw.defaultValueCode,
           ignore: raw.ignore,
+          includeIfNull: raw.includeIfNull,
+          isStoredFinalField: raw.isStoredFinalField,
           customDecoderCode: raw.customDecoderCode,
           customEncoderCode: raw.customEncoderCode,
           elementType: raw.elementType,
@@ -1309,6 +1357,8 @@ final class _RawFieldData {
   final bool hasDefaultValue;
   final String? defaultValueCode;
   final bool ignore;
+  final bool includeIfNull;
+  final bool isStoredFinalField;
   final String? customDecoderCode;
   final String? customEncoderCode;
   final DartType? elementType;
@@ -1332,6 +1382,8 @@ final class _RawFieldData {
     required this.hasDefaultValue,
     this.defaultValueCode,
     required this.ignore,
+    required this.includeIfNull,
+    required this.isStoredFinalField,
     this.customDecoderCode,
     this.customEncoderCode,
     this.elementType,
