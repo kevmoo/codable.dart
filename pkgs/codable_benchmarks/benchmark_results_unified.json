@@ -1,374 +1,221 @@
 {
   "aot": {
     "coordinates_decode": {
-      "codable": 1199.2380952380952,
-      "codable_js": 1197.2168674698796,
-      "json_serializable": 2146.695652173913,
-      "json_serializable_literal": 2342.186046511628,
-      "stock_codable": 1697.4406779661017,
-      "stock_codable_js": 1695.9661016949153,
-      "stock_json_serializable": 2165.4130434782605,
-      "stock_json_serializable_literal": 2333.06976744186
+      "stock_codable": 4701.952380952381,
+      "stock_codable_js": 4745.045454545454,
+      "stock_json_serializable": 3879.423076923077,
+      "stock_json_serializable_literal": 4299.75
     },
     "canada_decode": {
-      "codable": 6356.5625,
-      "codable_js": 6334.4375,
-      "json_serializable": 21388.8,
-      "json_serializable_literal": 33377.33333333333,
-      "stock_codable": 10373.7,
-      "stock_codable_js": 10348.3,
-      "stock_json_serializable": 30513.75,
-      "stock_json_serializable_literal": 32590.666666666668
+      "stock_codable": 21851.5,
+      "stock_codable_js": 21597.8,
+      "stock_json_serializable": 37416.666666666664,
+      "stock_json_serializable_literal": 44327.5
     },
     "citm_catalog_decode": {
-      "codable": 2414.6341463414637,
-      "codable_js": 2417.7073170731705,
-      "json_serializable": 4539.173913043479,
-      "json_serializable_literal": 5761.333333333333,
-      "stock_codable": 2389.9268292682927,
-      "stock_codable_js": 2386.560975609756,
-      "stock_json_serializable": 4404.565217391305,
-      "stock_json_serializable_literal": 5672.21052631579
+      "stock_codable": 5779.529411764705,
+      "stock_codable_js": 5800.411764705882,
+      "stock_json_serializable": 7110.4,
+      "stock_json_serializable_literal": 9836.0
     },
     "small_decode": {
-      "codable": 1.5216020851960175,
-      "codable_js": 1.5260678679228026,
-      "json_serializable": 1.5510464955106191,
-      "json_serializable_literal": 1.8594264481356806,
-      "stock_codable": 1.6758140315542127,
-      "stock_codable_js": 1.6731901512110263,
-      "stock_json_serializable": 1.5347926267281107,
-      "stock_json_serializable_literal": 1.7848356992169343
+      "stock_codable": 3.6856183589138136,
+      "stock_codable_js": 3.681682346430548,
+      "stock_json_serializable": 3.0142539635501557,
+      "stock_json_serializable_literal": 3.428468480834563
     },
     "twitter_decode": {
-      "codable": 1594.8360655737706,
-      "codable_js": 1598.4833333333333,
-      "json_serializable": 1538.5538461538463,
-      "json_serializable_literal": 2230.977777777778,
-      "stock_codable": 2053.625,
-      "stock_codable_js": 2056.625,
-      "stock_json_serializable": 1536.4461538461537,
-      "stock_json_serializable_literal": 2252.0
+      "stock_codable": 3979.72,
+      "stock_codable_js": 3971.92,
+      "stock_json_serializable": 2886.828571428571,
+      "stock_json_serializable_literal": 4400.739130434782
     },
     "coordinates_encode": {
-      "codable": 1489.55223880597,
-      "json_serializable": 2645.972972972973,
-      "stock_codable": 1628.3870967741934,
-      "stock_json_serializable": 5428.777777777778,
-      "stock_utf8_encode_control": 1152.4204545454545,
-      "utf8_encode_control": 1180.3977272727273
+      "stock_codable": 2629.8684210526317,
+      "stock_json_serializable": 9030.636363636364,
+      "stock_utf8_encode_control": 2042.9375
     },
     "canada_encode": {
-      "codable": 13909.57142857143,
-      "json_serializable": 10596.0,
-      "stock_codable": 13823.714285714286,
-      "stock_json_serializable": 28090.75,
-      "stock_utf8_encode_control": 6962.2,
-      "utf8_encode_control": 7168.642857142857
+      "stock_codable": 26061.0,
+      "stock_json_serializable": 47101.5,
+      "stock_utf8_encode_control": 9883.7
     },
     "citm_catalog_encode": {
-      "codable": 1511.7575757575758,
-      "json_serializable": 3323.5714285714284,
-      "stock_codable": 1556.265625,
-      "stock_json_serializable": 4811.909090909091,
-      "stock_utf8_encode_control": 4379.652173913044,
-      "utf8_encode_control": 4562.318181818182
+      "stock_codable": 2451.951219512195,
+      "stock_json_serializable": 8920.909090909092,
+      "stock_utf8_encode_control": 6487.266666666667
     },
     "small_encode": {
-      "codable": 0.801366390652536,
-      "json_serializable": 1.6665999399459512,
-      "stock_codable": 0.8216809238307872,
-      "stock_json_serializable": 2.76589587333389,
-      "stock_utf8_encode_control": 0.9179681758047921,
-      "utf8_encode_control": 0.9175147147807909
+      "stock_codable": 1.404788131457494,
+      "stock_json_serializable": 4.834389584868583,
+      "stock_utf8_encode_control": 1.5525080577025379
     },
     "twitter_encode": {
-      "codable": 887.1681415929204,
-      "json_serializable": 1645.9833333333333,
-      "stock_codable": 883.5803571428571,
-      "stock_json_serializable": 2990.3030303030305,
-      "stock_utf8_encode_control": 1548.2307692307693,
-      "utf8_encode_control": 1546.1538461538462
+      "stock_codable": 1648.3709677419356,
+      "stock_json_serializable": 5323.15,
+      "stock_utf8_encode_control": 2747.888888888889
     },
     "coordinates_decode_stream": {
-      "codable": 1197.5714285714287,
-      "codable_js": 1195.8095238095239,
-      "json_serializable": 2167.7608695652175,
-      "json_serializable_literal": 2392.8571428571427,
-      "stock_codable": 1695.2203389830509,
-      "stock_codable_js": 1697.050847457627,
-      "stock_json_serializable": 2220.7333333333336,
-      "stock_json_serializable_literal": 2373.8333333333335
+      "stock_codable": 4810.142857142857,
+      "stock_codable_js": 4785.142857142857,
+      "stock_json_serializable": 3709.8518518518517,
+      "stock_json_serializable_literal": 4123.208333333334
     },
     "canada_decode_stream": {
-      "codable": 6881.533333333333,
-      "codable_js": 6912.214285714285,
-      "json_serializable": 21018.8,
-      "json_serializable_literal": 33891.666666666664,
-      "stock_codable": 10685.111111111111,
-      "stock_codable_js": 10670.777777777777,
-      "stock_json_serializable": 28252.25,
-      "stock_json_serializable_literal": 33822.666666666664
+      "stock_codable": 21207.0,
+      "stock_codable_js": 21110.4,
+      "stock_json_serializable": 37837.666666666664,
+      "stock_json_serializable_literal": 46160.0
     },
     "coordinates_encode_stream": {
-      "codable": 1064.159574468085,
-      "json_serializable": 2046.6938775510203,
-      "stock_codable": 1049.1473684210525,
-      "stock_json_serializable": 4878.65
+      "stock_codable": 1890.4528301886792,
+      "stock_json_serializable": 8027.666666666667
     },
     "canada_encode_stream": {
-      "codable": 10969.0,
-      "json_serializable": 8481.75,
-      "stock_codable": 11081.111111111111,
-      "stock_json_serializable": 23905.75
+      "stock_codable": 18470.4,
+      "stock_json_serializable": 41460.5
     }
   },
   "js": {
     "coordinates_decode": {
-      "codable": 1507.4626865671642,
-      "codable_js": 1507.4626865671642,
-      "json_serializable": 2564.102564102564,
-      "json_serializable_literal": 2325.5813953488373,
-      "stock_codable": 1507.4626865671642,
-      "stock_codable_js": 1500.0,
-      "stock_json_serializable": 2564.102564102564,
-      "stock_json_serializable_literal": 2333.3333333333335
+      "stock_codable": 5000.0,
+      "stock_codable_js": 4952.380952380952,
+      "stock_json_serializable": 4619.047619047619,
+      "stock_json_serializable_literal": 4260.869565217392
     },
     "canada_decode": {
-      "codable": 8666.666666666666,
-      "codable_js": 8666.666666666666,
-      "json_serializable": 24333.333333333332,
-      "json_serializable_literal": 27500.0,
-      "stock_codable": 8615.384615384615,
-      "stock_codable_js": 8666.666666666666,
-      "stock_json_serializable": 24333.333333333332,
-      "stock_json_serializable_literal": 27750.0
+      "stock_codable": 14857.142857142857,
+      "stock_codable_js": 14285.714285714286,
+      "stock_json_serializable": 33000.0,
+      "stock_json_serializable_literal": 33000.0
     },
     "citm_catalog_decode": {
-      "codable": 3344.8275862068967,
-      "codable_js": 3379.3103448275865,
-      "json_serializable": 6588.235294117647,
-      "json_serializable_literal": 5300.0,
-      "stock_codable": 3718.75,
-      "stock_codable_js": 3571.4285714285716,
-      "stock_json_serializable": 6800.0,
-      "stock_json_serializable_literal": 5363.636363636363
+      "stock_codable": 8000.0,
+      "stock_codable_js": 8250.0,
+      "stock_json_serializable": 9800.0,
+      "stock_json_serializable_literal": 8769.23076923077
     },
     "small_decode": {
-      "codable": 2.02,
-      "codable_js": 2.0160477400104835,
-      "json_serializable": 2.6135163674762407,
-      "json_serializable_literal": 2.475,
-      "stock_codable": 2.02,
-      "stock_codable_js": 2.0195838433292534,
-      "stock_json_serializable": 2.6259684883781396,
-      "stock_json_serializable_literal": 2.4479804161566707
-    },
-    "twitter_decode": {
-      "codable": 1728.813559322034,
-      "codable_js": 1716.6666666666667,
-      "json_serializable": 2102.5641025641025,
-      "json_serializable_literal": 1520.0,
-      "stock_codable": 1737.7049180327867,
-      "stock_codable_js": 1737.7049180327867,
-      "stock_json_serializable": 2148.9361702127662,
-      "stock_json_serializable_literal": 1507.6923076923078
+      "stock_codable": 3.84,
+      "stock_codable_js": 3.8599606284015904,
+      "stock_json_serializable": 4.586511910890626,
+      "stock_json_serializable_literal": 4.276827371695179
     },
     "coordinates_encode": {
-      "codable": 1666.6666666666667,
-      "json_serializable": 3642.8571428571427,
-      "stock_codable": 1603.1746031746031,
-      "stock_json_serializable": 4666.666666666667,
-      "stock_utf8_encode_control": 1436.619718309859,
-      "utf8_encode_control": 1053.763440860215
+      "stock_codable": 2970.5882352941176,
+      "stock_json_serializable": 8818.181818181818,
+      "stock_utf8_encode_control": 2348.837209302326
     },
     "canada_encode": {
-      "codable": 12625.0,
-      "json_serializable": 12750.0,
-      "stock_codable": 12625.0,
-      "stock_json_serializable": 18800.0,
-      "stock_utf8_encode_control": 8900.0,
-      "utf8_encode_control": 9100.0
+      "stock_codable": 20200.0,
+      "stock_json_serializable": 36666.666666666664,
+      "stock_utf8_encode_control": 17166.666666666668
     },
     "citm_catalog_encode": {
-      "codable": 2463.4146341463415,
-      "json_serializable": 4000.0,
-      "stock_codable": 2414.6341463414637,
-      "stock_json_serializable": 5833.333333333333,
-      "stock_utf8_encode_control": 6352.941176470588,
-      "utf8_encode_control": 6176.470588235295
+      "stock_codable": 4080.0,
+      "stock_json_serializable": 11444.444444444443,
+      "stock_utf8_encode_control": 10300.0
     },
     "small_encode": {
-      "codable": 1.3291572353529504,
-      "json_serializable": 3.290049350740261,
-      "stock_codable": 1.3464102327177687,
-      "stock_json_serializable": 3.92552310296395,
-      "stock_utf8_encode_control": 1.9034594914251923,
-      "utf8_encode_control": 1.9089019089019088
-    },
-    "twitter_encode": {
-      "codable": 1724.1379310344828,
-      "json_serializable": 1807.0175438596493,
-      "stock_codable": 1736.842105263158,
-      "stock_json_serializable": 3030.3030303030305,
-      "stock_utf8_encode_control": 1833.3333333333333,
-      "utf8_encode_control": 2148.9361702127662
+      "stock_codable": 2.5197802751600062,
+      "stock_json_serializable": 6.626809767341353,
+      "stock_utf8_encode_control": 3.6983110075713452
     },
     "coordinates_decode_stream": {
-      "codable": 1523.076923076923,
-      "codable_js": 1530.3030303030303,
-      "json_serializable": 3961.5384615384614,
-      "json_serializable_literal": 2550.0,
-      "stock_codable": 1587.3015873015872,
-      "stock_codable_js": 1587.3015873015872,
-      "stock_json_serializable": 3884.6153846153843,
-      "stock_json_serializable_literal": 2512.820512820513
+      "stock_codable": 4681.818181818182,
+      "stock_codable_js": 4681.818181818182,
+      "stock_json_serializable": 6666.666666666667,
+      "stock_json_serializable_literal": 4428.571428571428
     },
     "canada_decode_stream": {
-      "codable": 8727.272727272726,
-      "codable_js": 8727.272727272726,
-      "json_serializable": 32666.666666666668,
-      "json_serializable_literal": 26250.0,
-      "stock_codable": 8636.363636363636,
-      "stock_codable_js": 8583.333333333334,
-      "stock_json_serializable": 32666.666666666668,
-      "stock_json_serializable_literal": 26250.0
+      "stock_codable": 14333.333333333334,
+      "stock_codable_js": 15000.0,
+      "stock_json_serializable": 51500.0,
+      "stock_json_serializable_literal": 39333.333333333336
     },
     "coordinates_encode_stream": {
-      "codable": 2657.894736842105,
-      "json_serializable": 3653.846153846154,
-      "stock_codable": 2675.675675675676,
-      "stock_json_serializable": 4950.0
+      "stock_codable": 4947.368421052632,
+      "stock_json_serializable": 9700.0
     },
     "canada_encode_stream": {
-      "codable": 20800.0,
-      "json_serializable": 12000.0,
-      "stock_codable": 20600.0,
-      "stock_json_serializable": 17000.0
+      "stock_codable": 39666.666666666664,
+      "stock_json_serializable": 39333.333333333336
     }
   },
   "wasm": {
     "coordinates_decode": {
-      "codable": 1625.2857142857142,
-      "codable_js": 1906.4423076923078,
-      "json_serializable": 2275.3181818181815,
-      "json_serializable_literal": 2760.222222222222,
-      "stock_codable": 2660.2820512820513,
-      "stock_codable_js": 1920.6415094339623,
-      "stock_json_serializable": 2373.5714285714284,
-      "stock_json_serializable_literal": 2799.2571428571428
+      "stock_codable": 5703.277777777778,
+      "stock_codable_js": 15556.166666666666,
+      "stock_json_serializable": 4266.217391304348,
+      "stock_json_serializable_literal": 4936.6
     },
     "canada_decode": {
-      "codable": 9324.818181818182,
-      "codable_js": 18289.4,
-      "json_serializable": 29511.6,
-      "json_serializable_literal": 35980.0,
-      "stock_codable": 17548.166666666668,
-      "stock_codable_js": 18366.8,
-      "stock_json_serializable": 39692.0,
-      "stock_json_serializable_literal": 38809.0
+      "stock_codable": 26550.25,
+      "stock_codable_js": 32118.333333333332,
+      "stock_json_serializable": 84381.5,
+      "stock_json_serializable_literal": 81417.0
     },
     "citm_catalog_decode": {
-      "codable": 2965.151515151515,
-      "codable_js": 6811.714285714285,
-      "json_serializable": 4767.380952380952,
-      "json_serializable_literal": 6437.133333333333,
-      "stock_codable": 3880.576923076923,
-      "stock_codable_js": 6717.866666666667,
-      "stock_json_serializable": 4721.666666666667,
-      "stock_json_serializable_literal": 6342.8
+      "stock_codable": 7984.666666666667,
+      "stock_codable_js": 19737.8,
+      "stock_json_serializable": 7606.142857142857,
+      "stock_json_serializable_literal": 9622.7
     },
     "small_decode": {
-      "codable": 1.9310847387049759,
-      "codable_js": 4.147030947377097,
-      "json_serializable": 1.8073406405905155,
-      "json_serializable_literal": 2.211085633653761,
-      "stock_codable": 2.0029911538216765,
-      "stock_codable_js": 4.098296576695194,
-      "stock_json_serializable": 1.8533081914480618,
-      "stock_json_serializable_literal": 2.2398822007050105
+      "stock_codable": 4.438635087062348,
+      "stock_codable_js": 9.899000309182728,
+      "stock_json_serializable": 3.3470751900108575,
+      "stock_json_serializable_literal": 4.094742299218042
     },
     "twitter_decode": {
-      "codable": 1795.2545454545455,
-      "codable_js": 2895.5428571428574,
-      "json_serializable": 1726.9655172413793,
-      "json_serializable_literal": 2080.607843137255,
-      "stock_codable": 2163.7021276595747,
-      "stock_codable_js": 2943.029411764706,
-      "stock_json_serializable": 1792.75,
-      "stock_json_serializable_literal": 2106.625
+      "stock_codable": 4231.478260869565,
+      "stock_json_serializable": 3160.65625,
+      "stock_json_serializable_literal": 3571.6333333333337
     },
     "coordinates_encode": {
-      "codable": 1960.0,
-      "json_serializable": 2870.9714285714285,
-      "stock_codable": 2018.88,
-      "stock_json_serializable": 5365.5,
-      "stock_utf8_encode_control": 1660.8793103448277,
-      "utf8_encode_control": 1670.2203389830509
+      "stock_codable": 3575.777777777778,
+      "stock_json_serializable": 9998.2,
+      "stock_utf8_encode_control": 2760.4571428571426
     },
     "canada_encode": {
-      "codable": 16964.166666666668,
-      "json_serializable": 12621.625,
-      "stock_codable": 17151.333333333332,
-      "stock_json_serializable": 25721.0,
-      "stock_utf8_encode_control": 8837.727272727274,
-      "utf8_encode_control": 8996.818181818182
+      "stock_codable": 28245.5,
+      "stock_json_serializable": 49661.5,
+      "stock_utf8_encode_control": 13497.714285714286
     },
     "citm_catalog_encode": {
-      "codable": 3092.375,
-      "json_serializable": 2976.3030303030305,
-      "stock_codable": 3036.09375,
-      "stock_json_serializable": 4575.363636363637,
-      "stock_utf8_encode_control": 5482.333333333333,
-      "utf8_encode_control": 5468.111111111111
+      "stock_codable": 3659.703703703704,
+      "stock_json_serializable": 8651.636363636364,
+      "stock_utf8_encode_control": 7421.153846153846
     },
     "small_encode": {
-      "codable": 1.7447313054951326,
-      "json_serializable": 1.8338996124814047,
-      "stock_codable": 1.74370514751484,
-      "stock_json_serializable": 2.844061313618588,
-      "stock_utf8_encode_control": 0.9037695064892423,
-      "utf8_encode_control": 0.9537997426910961
+      "stock_codable": 2.225570070702814,
+      "stock_json_serializable": 5.24289433140307,
+      "stock_utf8_encode_control": 1.5957858140819443
     },
     "twitter_encode": {
-      "codable": 1902.1923076923078,
-      "json_serializable": 1923.22,
-      "stock_codable": 1901.0,
-      "stock_json_serializable": 2976.3529411764703,
-      "stock_utf8_encode_control": 1759.4642857142858,
-      "utf8_encode_control": 1794.5272727272727
+      "stock_codable": 2332.9024390243903,
+      "stock_json_serializable": 5395.684210526316,
+      "stock_utf8_encode_control": 2987.787878787879
     },
     "coordinates_decode_stream": {
-      "codable": 1618.5806451612905,
-      "codable_js": 1939.0188679245282,
-      "json_serializable": 2330.5714285714284,
-      "json_serializable_literal": 2351.7209302325577,
-      "stock_codable": 2592.4102564102564,
-      "stock_codable_js": 1914.0961538461538,
-      "stock_json_serializable": 2452.690476190476,
-      "stock_json_serializable_literal": 2389.3333333333335
+      "stock_codable": 16750.5,
+      "stock_codable_js": 15561.833333333334,
+      "stock_json_serializable": 4040.88,
+      "stock_json_serializable_literal": 4069.76
     },
     "canada_decode_stream": {
-      "codable": 9787.8,
-      "codable_js": 18523.2,
-      "json_serializable": 29203.8,
-      "json_serializable_literal": 42504.666666666664,
-      "stock_codable": 17811.0,
-      "stock_codable_js": 18719.166666666668,
-      "stock_json_serializable": 39292.5,
-      "stock_json_serializable_literal": 40446.333333333336
+      "stock_codable": 124297.0,
+      "stock_codable_js": 36369.666666666664,
+      "stock_json_serializable": 58531.5,
+      "stock_json_serializable_literal": 60665.5
     },
     "coordinates_encode_stream": {
-      "codable": 1649.7666666666667,
-      "json_serializable": 2611.5526315789475,
-      "stock_codable": 1654.0333333333333,
-      "stock_json_serializable": 4961.9
+      "stock_codable": 3032.060606060606,
+      "stock_json_serializable": 9807.454545454544
     },
     "canada_encode_stream": {
-      "codable": 13819.0,
-      "json_serializable": 10812.666666666666,
-      "stock_codable": 14024.714285714286,
-      "stock_json_serializable": 24404.0
+      "stock_codable": 29783.75,
+      "stock_json_serializable": 50040.5
     }
   }
 }

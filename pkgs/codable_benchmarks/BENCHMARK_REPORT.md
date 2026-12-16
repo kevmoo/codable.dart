@@ -1,57 +1,56 @@
 ### 📝 Provenance
 
 <!-- prettier-ignore-start -->
-- **Run Timestamp**: <span data-live="timestamp">2026-10-02T04:23:46.670Z</span>
-- **Stock Dart SDK (Tier 0 & Tier 2)**:
-  <span data-live="stock_dart_version">3.14.0-271.0.dev (dev) (Fri Sep 25 05:03:10 2026 -0700) on "linux_x64"</span>
-- **New Dart SDK (Tier 1 & Tier 3)**:
-  <span data-live="dart_version">3.14.0-271.0.dev.json-next.b1e2a8de06b07a0f94b642773c585784a8e8a911 (dev) (Thu Oct 1 20:53:39 2026 -0700) on "linux_x64"</span>
-- **Repo Commit**:
-  <span data-live="commit">1927fe6d60f802d44798756449b2a8a56fe3f484</span>
-- **Host OS**: <span data-live="os">linux</span>, Hostname:
-  <span data-live="host">bluefin</span>
-- **Trials**: <span data-live="trial_count">15</span> (reporting `median`
-  latency)
+- **Run Timestamp**: <span data-live="timestamp">2026-12-16T18:48:57.352Z</span>
+- **Stock Dart SDK (Tier 0 & Tier 2)**: <span data-live="stock_dart_version">3.15.0-223.0.dev (dev) (Mon Dec 7 00:03:35 2026 -0800) on "linux_x64"</span>
+- **Substrate**: `mock` (pure Dart on unmodified Stock Dart; Tier 1 & Tier 3 require the private `dart-sdk-json-utf8-kernels` fork)
+- **Repo Commit**: <span data-live="commit">b8610e8e78ad6f50cd4af320de65962184f49176</span>
+- **Host OS**: <span data-live="os">linux</span>, Hostname: <span data-live="host">linux-x64</span>
+- **Trials**: <span data-live="trial_count">15</span> (reporting `median` latency)
 <!-- prettier-ignore-end -->
 
-### 🏛️ The 4 Dart Serialization Tiers
+### 🏛️ Stock Dart Serialization Tiers (Tier 0 vs Tier 2)
 
 - **Tier 0 (`Stock Dart + json_serializable`)**: Out-of-the-box status-quo
-  baseline compiled & executed on unmodified Stock Dart (`dart:convert` DOM +
-  `json_serializable`).
-- **Tier 1 (`New Dart + json_serializable`)**: Unmodified `json_serializable`
-  running on the upgraded `dart-sdk-json-next` SDK (15->16 digit double
-  fast-path, 32 KB stringifier buffers, and Eisel-Lemire float parser). Measures
-  the zero-public-API-change speedup for existing `json_serializable` users.
+  baseline compiled & executed on unmodified Stock Dart (`dart:convert` UTF-8 +
+  DOM + `json_serializable`).
 - **Tier 2 (`Stock Dart + Codable [Mock Substrate]`)**: `package:codable`
   running on unmodified Stock Dart using the pure-Dart mock substrate
-  (`_MockJsonTokenReader` + 64-bit Eisel-Lemire + `AdaptiveJsonTokenWriter`).
-  Measures what `package:codable` delivers if published on Stock Dart today with
-  zero SDK changes.
-- **Tier 3 (`New Dart + Codable [Native Substrate]`)**: Full end-to-end stack
-  (`package:codable` + `dart:convert` Layer 1 native `JsonTokenReader` /
-  `JsonUtf8TokenWriter` substrate).
+  (`JsonCodableDecoder.decodeBytes` / `JsonCodableEncoder.encodeBytes`).
+  Measures what `package:codable` delivers on Stock Dart today with zero SDK
+  changes.
+- **Omitted Native Tiers (Tier 1 & Tier 3)**: Native SDK kernel tiers
+  (`New Dart + json_serializable` and `New Dart + Codable [Native]`) require the
+  private `dart-sdk-json-utf8-kernels` SDK fork and are omitted from
+  Stock-SDK-only runs.
+- **Stock-SDK Trade-offs**: Even without native SDK kernels, `package:codable`
+  avoids intermediate DOM `Map`/`List` allocations (lower AOT peak RSS), speeds
+  up AOT/JS encoding and Web JS decoding, and provides a format-agnostic
+  `Codable` abstraction across JSON, CBOR, MessagePack, TOML, and YAML.
+  Key-heavy flat payloads like `twitter.json` can still incur pure-Dart
+  pull-dispatch overhead compared to C++-backed `dart:convert` decoding.
 
-### 📊 3-Runtime Summary (4-Tier Relative Efficiency & GeoMean Speedups)
+### 📊 3-Runtime Summary (Stock Dart: Tier 0 vs Tier 2)
 
 <!-- bench:runtime-summary:start src="benchmark_results.json#benchmarks" -->
 
-| Target Runtime                        | Tier / Configuration                 | 📥 Decode Efficiency<br/>[ Worst / GeoMean / Best ] | 📥 Decode GeoMean<br/>(vs Tier 0 / vs Tier 1) | 📤 Encode Efficiency<br/>[ Worst / GeoMean / Best ] | 📤 Encode GeoMean<br/>(vs Tier 0 / vs Tier 1) |
-| :------------------------------------ | :----------------------------------- | :-------------------------------------------------: | :-------------------------------------------: | :-------------------------------------------------: | :-------------------------------------------: |
-| **AOT (`dart compile exe`)**          | **Tier 0: `Stock + json_serial`**    |               🔴 `[ 21 / 57 / 100 ]`                |             **1.00x** / **0.94x**             |                🔴 `[ 27 / 31 / 38 ]`                |             **1.00x** / **0.53x**             |
-| **AOT (`dart compile exe`)**          | **Tier 1: `New + json_serial`**      |               🔴 `[ 30 / 61 / 100 ]`                |             **1.07x** / **1.00x**             |               🔴 `[ 45 / 58 / 100 ]`                |             **1.88x** / **1.00x**             |
-| **AOT (`dart compile exe`)**          | **Tier 2: `Stock + Codable [Mock]`** |               🟡 `[ 61 / 78 / 100 ]`                |             **1.36x** / **1.28x**             |               🟢 `[ 77 / 92 / 100 ]`                |             **2.99x** / **1.59x**             |
-| **AOT (`dart compile exe`)**          | **Tier 3: `New + Codable [Native]`** |               🟢 `[ 96 / 99 / 100 ]`                |             **1.73x** / **1.62x**             |               🟢 `[ 76 / 95 / 100 ]`                |             **3.07x** / **1.63x**             |
-| **JS (`dart2js` / Node 24 / V8)**     | **Tier 0: `Stock + json_serial`**    |                🔴 `[ 35 / 58 / 80 ]`                |             **1.00x** / **0.99x**             |                🔴 `[ 34 / 45 / 67 ]`                |             **1.00x** / **0.71x**             |
-| **JS (`dart2js` / Node 24 / V8)**     | **Tier 1: `New + json_serial`**      |                🔴 `[ 35 / 58 / 82 ]`                |             **1.01x** / **1.00x**             |                🔴 `[ 40 / 63 / 99 ]`                |             **1.41x** / **1.00x**             |
-| **JS (`dart2js` / Node 24 / V8)**     | **Tier 2: `Stock + Codable [Mock]`** |               🟢 `[ 90 / 98 / 100 ]`                |             **1.70x** / **1.68x**             |               🟢 `[ 99 / 100 / 100 ]`               |             **2.21x** / **1.57x**             |
-| **JS (`dart2js` / Node 24 / V8)**     | **Tier 3: `New + Codable [Native]`** |               🟢 `[ 99 / 100 / 100 ]`               |             **1.73x** / **1.71x**             |               🟢 `[ 96 / 99 / 100 ]`                |             **2.20x** / **1.56x**             |
-| **WASM (`dart2wasm` / Node 24 / V8)** | **Tier 0: `Stock + json_serial`**    |                🔴 `[ 23 / 62 / 98 ]`                |             **1.00x** / **0.92x**             |                🔴 `[ 37 / 54 / 65 ]`                |             **1.00x** / **0.59x**             |
-| **WASM (`dart2wasm` / Node 24 / V8)** | **Tier 1: `New + json_serial`**      |               🔴 `[ 32 / 68 / 100 ]`                |             **1.08x** / **1.00x**             |               🟢 `[ 68 / 92 / 100 ]`                |             **1.70x** / **1.00x**             |
-| **WASM (`dart2wasm` / Node 24 / V8)** | **Tier 2: `Stock + Codable [Mock]`** |                🟡 `[ 53 / 71 / 90 ]`                |             **1.13x** / **1.05x**             |               🟢 `[ 74 / 93 / 100 ]`                |             **1.73x** / **1.02x**             |
-| **WASM (`dart2wasm` / Node 24 / V8)** | **Tier 3: `New + Codable [Native]`** |               🟢 `[ 94 / 98 / 100 ]`                |             **1.57x** / **1.45x**             |               🟢 `[ 74 / 94 / 100 ]`                |             **1.73x** / **1.02x**             |
+| Target Runtime                        | Tier / Configuration                 | 📥 Decode Efficiency<br/>[ Worst / GeoMean / Best ] | 📥 Decode GeoMean<br/>(vs Tier 0) | 📤 Encode Efficiency<br/>[ Worst / GeoMean / Best ] | 📤 Encode GeoMean<br/>(vs Tier 0) |
+| :------------------------------------ | :----------------------------------- | :-------------------------------------------------: | :-------------------------------: | :-------------------------------------------------: | :-------------------------------: |
+| **AOT (`dart compile exe`)**          | **Tier 0: `Stock + json_serial`**    |               🟡 `[ 58 / 86 / 100 ]`                |             **1.00x**             |                🔴 `[ 27 / 33 / 55 ]`                |             **1.00x**             |
+| **AOT (`dart compile exe`)**          | **Tier 2: `Stock + Codable [Mock]`** |               🟡 `[ 73 / 87 / 100 ]`                |             **1.01x**             |              🟢 `[ 100 / 100 / 100 ]`               |             **3.02x**             |
+| **JS (`dart2js` / Node 24 / V8)**     | **Tier 0: `Stock + json_serial`**    |               🟡 `[ 45 / 74 / 100 ]`                |             **1.00x**             |                🔴 `[ 34 / 40 / 55 ]`                |             **1.00x**             |
+| **JS (`dart2js` / Node 24 / V8)**     | **Tier 2: `Stock + Codable [Mock]`** |               🟢 `[ 92 / 98 / 100 ]`                |             **1.32x**             |              🟢 `[ 100 / 100 / 100 ]`               |             **2.51x**             |
+| **WASM (`dart2wasm` / Node 24 / V8)** | **Tier 0: `Stock + json_serial`**    |               🟡 `[ 31 / 79 / 100 ]`                |             **1.00x**             |                🔴 `[ 36 / 44 / 57 ]`                |             **1.00x**             |
+| **WASM (`dart2wasm` / Node 24 / V8)** | **Tier 2: `Stock + Codable [Mock]`** |               🟡 `[ 75 / 83 / 100 ]`                |             **1.05x**             |              🟢 `[ 100 / 100 / 100 ]`               |             **2.29x**             |
 
 <!-- bench:runtime-summary:end -->
+
+> **JS (`dart2js`) Scope (`4/5` datasets)**: `twitter.json` is excluded on
+> `dart2js` because its 64-bit Snowflake IDs (e.g.
+> `505874924095815700 > 2^53 - 1`, already rounded by IEEE-754 from
+> `id_str: "505874924095815681"`) intentionally throw `CodableException` in JS
+> DOM `readInt()`'s 53-bit safe-integer guard. AOT and `dart2wasm` streaming
+> UTF-8 decode all `5/5` datasets with lossless 64-bit `int` precision.
 
 > **Scoring Metric**: **Relative Throughput Efficiency** (`100` = Peak Speed
 > across all measured tiers). Calculated as
@@ -67,71 +66,21 @@
 
 ---
 
-### 🎛️ Measurement Controls & Resolution Floor
+### 🎛️ Measurement Stability & Resolution Floor
 
-These diagnostics bound how much of the tables above is signal. Read them before
-crediting any ratio.
-
-<!-- bench:decode-control:start src="benchmark_results.json#benchmarks" -->
-
-| Target Runtime | Decode Control Drift (Tier 1 / Tier 0) | Per-Dataset Control Ratios            |
-| :------------- | :------------------------------------: | :------------------------------------ |
-| **AOT**        |               **0.985x**               | `[0.996, 0.976, 0.985, 0.960, 1.009]` |
-| **JS**         |               **1.001x**               | `[1.003, 1.009, 1.012, 0.989, 0.992]` |
-| **WASM**       |               **1.020x**               | `[1.014, 1.079, 0.985, 1.013, 1.013]` |
-
-<!-- bench:decode-control:end -->
-
-<!-- bench:encode-control:start src="benchmark_results.json#benchmarks" -->
-
-| Target Runtime | Encode Control Drift (Tier 1 / Tier 0) | Per-Dataset Control Ratios            |
-| :------------- | :------------------------------------: | :------------------------------------ |
-| **AOT**        |               **0.982x**               | `[0.976, 0.971, 0.960, 1.000, 1.001]` |
-| **JS**         |               **1.031x**               | `[1.363, 0.978, 1.029, 0.997, 0.853]` |
-| **WASM**       |               **0.981x**               | `[0.994, 0.982, 1.003, 0.948, 0.980]` |
-
-<!-- bench:encode-control:end -->
-
-> **Decode control**: `json_serializable_literal` calls `jsonDecode(String)`
-> plus `.fromJson()` hydration. On AOT and JS the fork alters only the UTF-8
-> _byte_ parser (`_JsonUtf8Parser`), leaving this String path source-identical.
+> **Same-pass comparison (no cross-SDK build drift).** Tier 0
+> (`Stock + json_serializable`) and Tier 2 (`Stock + Codable [Mock]`) compile
+> and execute in the same unmodified Stock Dart pass. Cross-SDK Tier 1 / Tier 0
+> control drift tables do not apply and are omitted.
 >
-> **Encode control**: `utf8_encode_control` calls `utf8.encode(String)`. There
-> is no JSON encode path that is source-identical across the two SDKs — the fork
-> relocates `JsonEncoder`, `_JsonEncoderSink` and `_JsonStringStringifier` out
-> of `json.dart` — so the encode control must be a non-JSON codec.
-> `sdk/lib/convert/utf8.dart` is untouched and no `convert_patch.dart`
-> references `_Utf8Encoder`.
+> **Sample stability**: <span data-live="unstable_cells">20</span> of
+> <span data-live="total_cells">97</span> measured cells
+> (<span data-live="unstable_pct">21%</span>) are flagged
+> `is_robust_stable: false` by the harness. Ratios involving flagged cells are
+> marked ⚠️ in the breakdowns below.
 >
-> **Codebase Layout Collateral**: The source on those paths is identical in both
-> SDKs. However, because SDK forks often relocate hundreds of lines across
-> libraries (e.g., into `dart:_internal`), measurements may drift due to
-> snapshot alignment and cross-library code layout shifts underneath the
-> control. A moving control is NOT by itself proof of a contaminated run —
-> rather, its ratio bounds **layout collateral + environmental noise**.
->
-> ⚠️ **Actionable Rule: Compare each cell against its own runtime's control
-> band, never a pooled band.** Control spread is not a fixed property of a
-> backend, and it does not necessarily track how much of that backend the fork
-> edited — a run in which the least-edited backend shows the widest spread and
-> the most-edited the narrowest is evidence of apparatus noise rather than of
-> the patch. Re-derive the band per runtime from the current run instead of
-> carrying numbers forward from a previous one, and treat per-tier maxima from
-> small samples as weak statistics.
->
-> **Which comparisons the control actually bounds.** Tier 0 and Tier 2 run on
-> the stock `dart` binary; Tier 1 and Tier 3 run on the fork binary. Two
-> binaries cannot share a process, so per-build and per-process bias falls
-> entirely on the **cross-pass** ratios — _Tier 1 vs Tier 0_, _Tier 3 vs Tier
-> 0_, and any Tier 2 vs Tier 1/3 comparison. It **cancels** in the **same-pass**
-> ratios: _Tier 3 vs Tier 1_ (both fork) and _Tier 2 vs Tier 0_ (both stock). Do
-> not discount same-pass figures on control-drift grounds.
->
-> **Sample stability**: <span data-live="unstable_cells">32</span> of
-> <span data-live="total_cells">210</span> measured cells
-> (<span data-live="unstable_pct">15%</span>) are flagged
-> `is_robust_stable: false` by the harness. Ratios involving them are marked ⚠️
-> in the breakdowns below and must not be quoted as measurements.
+> **Resolution floor**: Treat latency ratios between `0.90x` and `1.10x` at
+> 10–15 trials as within measurement noise.
 
 ### 🎯 AOT Target Detailed Breakdown
 
@@ -139,38 +88,33 @@ crediting any ratio.
 
 <!-- bench:aot-decode:start src="benchmark_results.json#benchmarks" -->
 
-| Workload / Dataset              | Tier 0: Stock + json_serial | Tier 1: New + json_serial | Tier 2: Stock + Codable [Mock] | Tier 3: New + Codable [Native] | Tier 1 vs Tier 0 (SDK + Substrate Build) | Tier 2 vs Tier 0 (Codable on Stock) | Speedup vs Tier 0 (Stock json_serial) | Speedup vs Tier 1 (New json_serial) |
-| :------------------------------ | :-------------------------: | :-----------------------: | :----------------------------: | :----------------------------: | :--------------------------------------: | :---------------------------------: | :-----------------------------------: | :---------------------------------: |
-| **10k Coordinates (0.39 MB)**   |           2.17 ms           |          2.15 ms          |            1.70 ms             |          **1.20 ms**           |                **1.01x**                 |              **1.28x**              |               **1.81x**               |              **1.79x**              |
-| **canada.json (2.25 MB)**       |          30.51 ms           |         21.39 ms          |            10.37 ms            |          **6.36 ms**           |               **1.43x** ⚠️               |            **2.94x** ⚠️             |             **4.80x** ⚠️              |            **3.36x** ⚠️             |
-| **citm_catalog.json (1.73 MB)** |           4.40 ms           |          4.54 ms          |            2.39 ms             |          **2.41 ms**           |                **0.97x**                 |              **1.84x**              |               **1.82x**               |              **1.88x**              |
-| **small.json (0.55 KB)**        |           1.5 µs            |          1.6 µs           |             1.7 µs             |           **1.5 µs**           |                **0.99x**                 |            **0.92x** ⚠️             |               **1.01x**               |              **1.02x**              |
-| **twitter.json (0.62 MB)**      |           1.54 ms           |          1.54 ms          |            2.05 ms             |          **1.59 ms**           |                **1.00x**                 |              **0.75x**              |               **0.96x**               |              **0.96x**              |
-| **Geometric Mean**              |              —              |             —             |               —                |               —                |                **1.07x**                 |              **1.36x**              |               **1.73x**               |              **1.62x**              |
+| Workload / Dataset              | Tier 0: Stock + json_serial | Tier 2: Stock + Codable [Mock] | Tier 2 vs Tier 0 (Codable on Stock) |
+| :------------------------------ | :-------------------------: | :----------------------------: | :---------------------------------: |
+| **10k Coordinates (0.39 MB)**   |           3.88 ms           |          **4.70 ms**           |              **0.83x**              |
+| **canada.json (2.25 MB)**       |          37.42 ms           |          **21.85 ms**          |              **1.71x**              |
+| **citm_catalog.json (1.73 MB)** |           7.11 ms           |          **5.78 ms**           |              **1.23x**              |
+| **small.json (0.55 KB)**        |           3.0 µs            |           **3.7 µs**           |              **0.82x**              |
+| **twitter.json (0.62 MB)**      |           2.89 ms           |          **3.98 ms**           |              **0.73x**              |
+| **Geometric Mean**              |              —              |               —                |              **1.01x**              |
 
 <!-- bench:aot-decode:end -->
-
-> ⚠️ <span data-live="aot-decode-unstable">2</span> of
-> <span data-live="aot-decode-datasets">5</span> workloads in this table draw on
-> samples flagged `is_robust_stable: false`. The Geometric Mean includes them
-> and inherits their uncertainty.
 
 #### Detailed Breakdown: AOT Encode
 
 <!-- bench:aot-encode:start src="benchmark_results.json#benchmarks" -->
 
-| Workload / Dataset              | Tier 0: Stock + json_serial | Tier 1: New + json_serial | Tier 2: Stock + Codable [Mock] | Tier 3: New + Codable [Native] | Tier 1 vs Tier 0 (SDK + Substrate Build) | Tier 2 vs Tier 0 (Codable on Stock) | Speedup vs Tier 0 (Stock json_serial) | Speedup vs Tier 1 (New json_serial) |
-| :------------------------------ | :-------------------------: | :-----------------------: | :----------------------------: | :----------------------------: | :--------------------------------------: | :---------------------------------: | :-----------------------------------: | :---------------------------------: |
-| **10k Coordinates (0.39 MB)**   |           5.43 ms           |          2.65 ms          |            1.63 ms             |          **1.49 ms**           |                **2.05x**                 |              **3.33x**              |               **3.64x**               |              **1.78x**              |
-| **canada.json (2.25 MB)**       |          28.09 ms           |         10.60 ms          |            13.82 ms            |          **13.91 ms**          |               **2.65x** ⚠️               |            **2.03x** ⚠️             |             **2.02x** ⚠️              |            **0.76x** ⚠️             |
-| **citm_catalog.json (1.73 MB)** |           4.81 ms           |          3.32 ms          |            1.56 ms             |          **1.51 ms**           |               **1.45x** ⚠️               |            **3.09x** ⚠️             |             **3.18x** ⚠️              |              **2.20x**              |
-| **small.json (0.55 KB)**        |           2.8 µs            |          1.7 µs           |             0.8 µs             |           **0.8 µs**           |                **1.66x**                 |              **3.37x**              |               **3.45x**               |              **2.08x**              |
-| **twitter.json (0.62 MB)**      |           2.99 ms           |          1.65 ms          |            883.6 µs            |          **887.2 µs**          |               **1.82x** ⚠️               |              **3.38x**              |               **3.37x**               |            **1.86x** ⚠️             |
-| **Geometric Mean**              |              —              |             —             |               —                |               —                |                **1.88x**                 |              **2.99x**              |               **3.07x**               |              **1.63x**              |
+| Workload / Dataset              | Tier 0: Stock + json_serial | Tier 2: Stock + Codable [Mock] | Tier 2 vs Tier 0 (Codable on Stock) |
+| :------------------------------ | :-------------------------: | :----------------------------: | :---------------------------------: |
+| **10k Coordinates (0.39 MB)**   |           9.03 ms           |          **2.63 ms**           |              **3.43x**              |
+| **canada.json (2.25 MB)**       |          47.10 ms           |          **26.06 ms**          |              **1.81x**              |
+| **citm_catalog.json (1.73 MB)** |           8.92 ms           |          **2.45 ms**           |            **3.64x** ⚠️             |
+| **small.json (0.55 KB)**        |           4.8 µs            |           **1.4 µs**           |              **3.44x**              |
+| **twitter.json (0.62 MB)**      |           5.32 ms           |          **1.65 ms**           |              **3.23x**              |
+| **Geometric Mean**              |              —              |               —                |              **3.02x**              |
 
 <!-- bench:aot-encode:end -->
 
-> ⚠️ <span data-live="aot-encode-unstable">3</span> of
+> ⚠️ <span data-live="aot-encode-unstable">1</span> of
 > <span data-live="aot-encode-datasets">5</span> workloads in this table draw on
 > samples flagged `is_robust_stable: false`. The Geometric Mean includes them
 > and inherits their uncertainty.
@@ -179,23 +123,27 @@ crediting any ratio.
 
 ### 🎯 JS Target Detailed Breakdown
 
+> **Note (`4/5` datasets)**: `twitter.json` is `N/A` on `dart2js` because 64-bit
+> Snowflake IDs (`> 2^53 - 1`) trigger `CodableException` in JS DOM `readInt()`.
+> JS Geometric Mean aggregates the 4 valid datasets.
+
 #### Detailed Breakdown: JS Decode
 
 <!-- bench:js-decode:start src="benchmark_results.json#benchmarks" -->
 
-| Workload / Dataset              | Tier 0: Stock + json_serial | Tier 1: New + json_serial | Tier 2: Stock + Codable [Mock] | Tier 3: New + Codable [Native] | Tier 1 vs Tier 0 (SDK + Substrate Build) | Tier 2 vs Tier 0 (Codable on Stock) | Speedup vs Tier 0 (Stock json_serial) | Speedup vs Tier 1 (New json_serial) |
-| :------------------------------ | :-------------------------: | :-----------------------: | :----------------------------: | :----------------------------: | :--------------------------------------: | :---------------------------------: | :-----------------------------------: | :---------------------------------: |
-| **10k Coordinates (0.39 MB)**   |           2.56 ms           |          2.56 ms          |            1.51 ms             |          **1.51 ms**           |                **1.00x**                 |              **1.70x**              |               **1.70x**               |              **1.70x**              |
-| **canada.json (2.25 MB)**       |          24.33 ms           |         24.33 ms          |            8.62 ms             |          **8.67 ms**           |               **1.00x** ⚠️               |            **2.82x** ⚠️             |             **2.81x** ⚠️              |            **2.81x** ⚠️             |
-| **citm_catalog.json (1.73 MB)** |           6.80 ms           |          6.59 ms          |            3.72 ms             |          **3.34 ms**           |               **1.03x** ⚠️               |            **1.83x** ⚠️             |             **2.03x** ⚠️              |            **1.97x** ⚠️             |
-| **small.json (0.55 KB)**        |           2.6 µs            |          2.6 µs           |             2.0 µs             |           **2.0 µs**           |                **1.00x**                 |              **1.30x**              |               **1.30x**               |              **1.29x**              |
-| **twitter.json (0.62 MB)**      |           2.15 ms           |          2.10 ms          |            1.74 ms             |          **1.73 ms**           |                **1.02x**                 |              **1.24x**              |               **1.24x**               |              **1.22x**              |
-| **Geometric Mean**              |              —              |             —             |               —                |               —                |                **1.01x**                 |              **1.70x**              |               **1.73x**               |              **1.71x**              |
+| Workload / Dataset              | Tier 0: Stock + json_serial | Tier 2: Stock + Codable [Mock] | Tier 2 vs Tier 0 (Codable on Stock) |
+| :------------------------------ | :-------------------------: | :----------------------------: | :---------------------------------: |
+| **10k Coordinates (0.39 MB)**   |           4.62 ms           |          **5.00 ms**           |              **0.92x**              |
+| **canada.json (2.25 MB)**       |          33.00 ms           |          **14.86 ms**          |            **2.22x** ⚠️             |
+| **citm_catalog.json (1.73 MB)** |           9.80 ms           |          **8.00 ms**           |            **1.23x** ⚠️             |
+| **small.json (0.55 KB)**        |           4.6 µs            |           **3.8 µs**           |              **1.19x**              |
+| **twitter.json (0.62 MB)**      |             N/A             |              N/A               |                 N/A                 |
+| **Geometric Mean (4/5)**        |              —              |               —                |              **1.32x**              |
 
 <!-- bench:js-decode:end -->
 
 > ⚠️ <span data-live="js-decode-unstable">2</span> of
-> <span data-live="js-decode-datasets">5</span> workloads in this table draw on
+> <span data-live="js-decode-datasets">4</span> workloads in this table draw on
 > samples flagged `is_robust_stable: false`. The Geometric Mean includes them
 > and inherits their uncertainty.
 
@@ -203,16 +151,21 @@ crediting any ratio.
 
 <!-- bench:js-encode:start src="benchmark_results.json#benchmarks" -->
 
-| Workload / Dataset              | Tier 0: Stock + json_serial | Tier 1: New + json_serial | Tier 2: Stock + Codable [Mock] | Tier 3: New + Codable [Native] | Tier 1 vs Tier 0 (SDK + Substrate Build) | Tier 2 vs Tier 0 (Codable on Stock) | Speedup vs Tier 0 (Stock json_serial) | Speedup vs Tier 1 (New json_serial) |
-| :------------------------------ | :-------------------------: | :-----------------------: | :----------------------------: | :----------------------------: | :--------------------------------------: | :---------------------------------: | :-----------------------------------: | :---------------------------------: |
-| **10k Coordinates (0.39 MB)**   |           4.67 ms           |          3.64 ms          |            1.60 ms             |          **1.67 ms**           |                **1.28x**                 |              **2.91x**              |               **2.80x**               |              **2.19x**              |
-| **canada.json (2.25 MB)**       |          18.80 ms           |         12.75 ms          |            12.63 ms            |          **12.63 ms**          |                **1.47x**                 |              **1.49x**              |               **1.49x**               |              **1.01x**              |
-| **citm_catalog.json (1.73 MB)** |           5.83 ms           |          4.00 ms          |            2.41 ms             |          **2.46 ms**           |                **1.46x**                 |              **2.42x**              |               **2.37x**               |              **1.62x**              |
-| **small.json (0.55 KB)**        |           3.9 µs            |          3.3 µs           |             1.3 µs             |           **1.3 µs**           |                **1.19x**                 |              **2.92x**              |               **2.95x**               |              **2.48x**              |
-| **twitter.json (0.62 MB)**      |           3.03 ms           |          1.81 ms          |            1.74 ms             |          **1.72 ms**           |                **1.68x**                 |              **1.74x**              |               **1.76x**               |              **1.05x**              |
-| **Geometric Mean**              |              —              |             —             |               —                |               —                |                **1.41x**                 |              **2.21x**              |               **2.20x**               |              **1.56x**              |
+| Workload / Dataset              | Tier 0: Stock + json_serial | Tier 2: Stock + Codable [Mock] | Tier 2 vs Tier 0 (Codable on Stock) |
+| :------------------------------ | :-------------------------: | :----------------------------: | :---------------------------------: |
+| **10k Coordinates (0.39 MB)**   |           8.82 ms           |          **2.97 ms**           |              **2.97x**              |
+| **canada.json (2.25 MB)**       |          36.67 ms           |          **20.20 ms**          |            **1.82x** ⚠️             |
+| **citm_catalog.json (1.73 MB)** |          11.44 ms           |          **4.08 ms**           |            **2.81x** ⚠️             |
+| **small.json (0.55 KB)**        |           6.6 µs            |           **2.5 µs**           |              **2.63x**              |
+| **twitter.json (0.62 MB)**      |             N/A             |              N/A               |                 N/A                 |
+| **Geometric Mean (4/5)**        |              —              |               —                |              **2.51x**              |
 
 <!-- bench:js-encode:end -->
+
+> ⚠️ <span data-live="js-encode-unstable">2</span> of
+> <span data-live="js-encode-datasets">4</span> workloads in this table draw on
+> samples flagged `is_robust_stable: false`. The Geometric Mean includes them
+> and inherits their uncertainty.
 
 ---
 
@@ -222,18 +175,18 @@ crediting any ratio.
 
 <!-- bench:wasm-decode:start src="benchmark_results.json#benchmarks" -->
 
-| Workload / Dataset              | Tier 0: Stock + json_serial | Tier 1: New + json_serial | Tier 2: Stock + Codable [Mock] | Tier 3: New + Codable [Native] | Tier 1 vs Tier 0 (SDK + Substrate Build) | Tier 2 vs Tier 0 (Codable on Stock) | Speedup vs Tier 0 (Stock json_serial) | Speedup vs Tier 1 (New json_serial) |
-| :------------------------------ | :-------------------------: | :-----------------------: | :----------------------------: | :----------------------------: | :--------------------------------------: | :---------------------------------: | :-----------------------------------: | :---------------------------------: |
-| **10k Coordinates (0.39 MB)**   |           2.37 ms           |          2.28 ms          |            2.66 ms             |          **1.63 ms**           |                **1.04x**                 |              **0.89x**              |               **1.46x**               |              **1.40x**              |
-| **canada.json (2.25 MB)**       |          39.69 ms           |         29.51 ms          |            17.55 ms            |          **9.32 ms**           |               **1.34x** ⚠️               |            **2.26x** ⚠️             |             **4.26x** ⚠️              |            **3.16x** ⚠️             |
-| **citm_catalog.json (1.73 MB)** |           4.72 ms           |          4.77 ms          |            3.88 ms             |          **2.97 ms**           |                **0.99x**                 |              **1.22x**              |               **1.59x**               |              **1.61x**              |
-| **small.json (0.55 KB)**        |           1.9 µs            |          1.8 µs           |             2.0 µs             |           **1.9 µs**           |                **1.03x**                 |              **0.93x**              |               **0.96x**               |              **0.94x**              |
-| **twitter.json (0.62 MB)**      |           1.79 ms           |          1.73 ms          |            2.16 ms             |          **1.80 ms**           |                **1.04x**                 |              **0.83x**              |               **1.00x**               |              **0.96x**              |
-| **Geometric Mean**              |              —              |             —             |               —                |               —                |                **1.08x**                 |              **1.13x**              |               **1.57x**               |              **1.45x**              |
+| Workload / Dataset              | Tier 0: Stock + json_serial | Tier 2: Stock + Codable [Mock] | Tier 2 vs Tier 0 (Codable on Stock) |
+| :------------------------------ | :-------------------------: | :----------------------------: | :---------------------------------: |
+| **10k Coordinates (0.39 MB)**   |           4.27 ms           |          **5.70 ms**           |              **0.75x**              |
+| **canada.json (2.25 MB)**       |          84.38 ms           |          **26.55 ms**          |            **3.18x** ⚠️             |
+| **citm_catalog.json (1.73 MB)** |           7.61 ms           |          **7.98 ms**           |            **0.95x** ⚠️             |
+| **small.json (0.55 KB)**        |           3.3 µs            |           **4.4 µs**           |              **0.75x**              |
+| **twitter.json (0.62 MB)**      |           3.16 ms           |          **4.23 ms**           |              **0.75x**              |
+| **Geometric Mean**              |              —              |               —                |              **1.05x**              |
 
 <!-- bench:wasm-decode:end -->
 
-> ⚠️ <span data-live="wasm-decode-unstable">1</span> of
+> ⚠️ <span data-live="wasm-decode-unstable">2</span> of
 > <span data-live="wasm-decode-datasets">5</span> workloads in this table draw
 > on samples flagged `is_robust_stable: false`. The Geometric Mean includes them
 > and inherits their uncertainty.
@@ -242,53 +195,107 @@ crediting any ratio.
 
 <!-- bench:wasm-encode:start src="benchmark_results.json#benchmarks" -->
 
-| Workload / Dataset              | Tier 0: Stock + json_serial | Tier 1: New + json_serial | Tier 2: Stock + Codable [Mock] | Tier 3: New + Codable [Native] | Tier 1 vs Tier 0 (SDK + Substrate Build) | Tier 2 vs Tier 0 (Codable on Stock) | Speedup vs Tier 0 (Stock json_serial) | Speedup vs Tier 1 (New json_serial) |
-| :------------------------------ | :-------------------------: | :-----------------------: | :----------------------------: | :----------------------------: | :--------------------------------------: | :---------------------------------: | :-----------------------------------: | :---------------------------------: |
-| **10k Coordinates (0.39 MB)**   |           5.37 ms           |          2.87 ms          |            2.02 ms             |          **1.96 ms**           |                **1.87x**                 |              **2.66x**              |               **2.74x**               |              **1.46x**              |
-| **canada.json (2.25 MB)**       |          25.72 ms           |         12.62 ms          |            17.15 ms            |          **16.96 ms**          |                **2.04x**                 |              **1.50x**              |               **1.52x**               |              **0.74x**              |
-| **citm_catalog.json (1.73 MB)** |           4.58 ms           |          2.98 ms          |            3.04 ms             |          **3.09 ms**           |                **1.54x**                 |              **1.51x**              |               **1.48x**               |              **0.96x**              |
-| **small.json (0.55 KB)**        |           2.8 µs            |          1.8 µs           |             1.7 µs             |           **1.7 µs**           |                **1.55x**                 |              **1.63x**              |               **1.63x**               |              **1.05x**              |
-| **twitter.json (0.62 MB)**      |           2.98 ms           |          1.92 ms          |            1.90 ms             |          **1.90 ms**           |                **1.55x**                 |              **1.57x**              |               **1.56x**               |              **1.01x**              |
-| **Geometric Mean**              |              —              |             —             |               —                |               —                |                **1.70x**                 |              **1.73x**              |               **1.73x**               |              **1.02x**              |
+| Workload / Dataset              | Tier 0: Stock + json_serial | Tier 2: Stock + Codable [Mock] | Tier 2 vs Tier 0 (Codable on Stock) |
+| :------------------------------ | :-------------------------: | :----------------------------: | :---------------------------------: |
+| **10k Coordinates (0.39 MB)**   |          10.00 ms           |          **3.58 ms**           |              **2.80x**              |
+| **canada.json (2.25 MB)**       |          49.66 ms           |          **28.25 ms**          |              **1.76x**              |
+| **citm_catalog.json (1.73 MB)** |           8.65 ms           |          **3.66 ms**           |              **2.36x**              |
+| **small.json (0.55 KB)**        |           5.2 µs            |           **2.2 µs**           |              **2.36x**              |
+| **twitter.json (0.62 MB)**      |           5.40 ms           |          **2.33 ms**           |              **2.31x**              |
+| **Geometric Mean**              |              —              |               —                |              **2.29x**              |
 
 <!-- bench:wasm-encode:end -->
 
 ---
 
-### 🔬 Methodology & Caveats
+<!-- codable-supplementary-start -->
+
+### 🧠 Peak RSS Memory Comparison (AOT Isolated Processes)
+
+- **Dart SDK**:
+  `3.15.0-223.0.dev (dev) (Mon Dec 7 00:03:35 2026 -0800) on "linux_x64"`
+- **Measurement**: `/usr/bin/time -f %M (OS ru_maxrss)` — median of `5` isolated
+  AOT process launches × `5` iterations each
+- **Entrypoints**: `JsonCodableDecoder.decodeBytes` /
+  `JsonCodableEncoder.encodeBytes` (mock substrate) vs `dart:convert` +
+  `json_serializable`
+- **Reproduce**: `dart run tool/measure_rss.dart --trials 5 --iterations 5`
+
+#### 📥 Decode Peak RSS
+
+| Workload / Dataset              | Pre-Change (`json_serializable`) | Post-Change (`package:codable`) | Absolute Delta | Delta (%) | RSS Ratio |
+| :------------------------------ | :------------------------------: | :-----------------------------: | :------------: | :-------: | :-------: |
+| **10k Coordinates (0.39 MB)**   |            33.06 MiB             |          **20.86 MiB**          |   -12.20 MiB   |  -36.9%   | **0.63x** |
+| **canada.json (2.25 MB)**       |            81.76 MiB             |          **61.81 MiB**          |   -19.95 MiB   |  -24.4%   | **0.76x** |
+| **citm_catalog.json (1.73 MB)** |            36.25 MiB             |          **19.82 MiB**          |   -16.43 MiB   |  -45.3%   | **0.55x** |
+| **small.json (0.55 KB)**        |            10.29 MiB             |          **10.20 MiB**          |   -0.09 MiB    |   -0.9%   | **0.99x** |
+| **twitter.json (0.62 MB)**      |            19.14 MiB             |          **18.86 MiB**          |   -0.28 MiB    |   -1.5%   | **0.99x** |
+| **Geometric Mean**              |                —                 |                —                |       —        |  -23.9%   | **0.76x** |
+
+#### 📤 Encode Peak RSS
+
+| Workload / Dataset              | Pre-Change (`json_serializable`) | Post-Change (`package:codable`) | Absolute Delta | Delta (%) | RSS Ratio |
+| :------------------------------ | :------------------------------: | :-----------------------------: | :------------: | :-------: | :-------: |
+| **10k Coordinates (0.39 MB)**   |            35.01 MiB             |          **20.92 MiB**          |   -14.09 MiB   |  -40.2%   | **0.60x** |
+| **canada.json (2.25 MB)**       |            66.90 MiB             |          **62.43 MiB**          |   -4.47 MiB    |   -6.7%   | **0.93x** |
+| **citm_catalog.json (1.73 MB)** |            35.77 MiB             |          **20.11 MiB**          |   -15.66 MiB   |  -43.8%   | **0.56x** |
+| **small.json (0.55 KB)**        |            10.30 MiB             |          **10.48 MiB**          |   +0.18 MiB    |   +1.7%   | **1.02x** |
+| **twitter.json (0.62 MB)**      |            20.85 MiB             |          **17.00 MiB**          |   -3.84 MiB    |  -18.4%   | **0.82x** |
+| **Geometric Mean**              |                —                 |                —                |       —        |  -23.6%   | **0.76x** |
+
+> **Reading this table**: Lower RSS is better (`RSS Ratio < 1.00x` and negative
+> delta mean `package:codable` uses less peak resident memory than
+> `json_serializable`). Encode peak RSS captures the full process high-water
+> mark, including one-time model hydration via each library's decoder followed
+> by `5` encode iterations.
+
+### 📦 Compiled Binary Size Highlights
+
+Full per-model measurements and root-cause analysis live in
+[`BINARY_SIZE_REPORT.md`](BINARY_SIZE_REPORT.md) (reproduce with
+`dart run tool/measure_binary_size.dart --write`; deterministic
+`GZipCodec(level: 9)` on Stock Dart `3.15.0-223.0.dev`, mock substrate):
+
+- **`dart compile js -O2` (`all_5_models` / 24 classes)**: `27,949 B` ->
+  `31,989 B` gzip (`+4,040 B` / `+14.5%` / `1.14x`); smaller single-model apps
+  are **smaller** than `json_serializable` (`coordinate` `-5.5%` / `0.94x`,
+  `small` `-2.3%` / `0.98x`, `canada` `-0.2%` / `1.00x`) because `dart2js`
+  tree-shakes the streaming engine and `dart:convert` UTF-8/JSON runtime.
+- **`dart compile js -O4` (`all_5_models`)**: `27,031 B` -> `30,836 B` gzip
+  (`+3,805 B` / `+14.1%` / `1.14x`; `coordinate` `-4.0%` / `0.96x`).
+- **`dart compile wasm -O2` (`all_5_models`)**: `27,416 B` -> `71,736 B` `.wasm`
+  gzip (`+44,320 B` / `+161.7%` / `2.62x`; `.mjs` `6,280 B` -> `9,999 B`),
+  driven primarily by the fixed pure-Dart mock substrate floor
+  (`eisel_lemire.dart` power-of-10 tables, `StreamingPathTracker`,
+  `DartObjectDecoder`, and JS-interop DOM fallback).
+- **`dart compile exe` AOT (`all_5_models`)**: `6,919,400 B` -> `7,259,184 B`
+  raw (`+339,784 B` / `+4.9%` / `1.05x`).
+- **Source-to-binary compression**: `6.53x` generated `.g.dart` LOC (`661` ->
+  `4,318`) compresses down to `1.14x` JS gzip, `2.62x` Wasm gzip, and `1.05x`
+  AOT raw.
+
+<!-- codable-supplementary-end -->
+
+---
+
+### 🔬 Methodology & Caveats (Stock Dart SDK)
 
 - Every cell is the **median** of the trial count listed in the provenance
   header.
   - **Tier 0 (`Stock Dart + json_serializable`)** and **Tier 2
-    (`Stock Dart + Codable [Mock]`)** are compiled and executed in a dedicated
-    Stock Dart pass with `substrate.dart` switched to `mock`.
+    (`Stock Dart + Codable [Mock]`)** are compiled and executed in the same
+    unmodified Stock Dart pass with `substrate.dart` switched to `mock`.
   - **Tier 1 (`New Dart + json_serializable`)** and **Tier 3
-    (`New Dart + Codable [Native]`)** are compiled and executed in the
-    `native_kernels` pass with `substrate.dart` switched to `native`.
+    (`New Dart + Codable [Native]`)** require the private
+    `dart-sdk-json-utf8-kernels` fork and are omitted from Stock-SDK-only runs.
+- **Canonical entrypoints**: Codable decode benchmarks measure
+  `JsonCodableDecoder.decodeBytes` (including `StreamingPathTracker` and EOF
+  validation), and encode benchmarks measure `JsonCodableEncoder.encodeBytes`.
 - **Use `median`, not `min`.** `min` reports whichever configuration drew the
-  single luckiest trial. On multimodal workloads that is enough to flip the sign
-  of a comparison, so `--metric median` is the default. Regenerating this report
-  with `--metric min` is a diagnostic, not a publication.
-- **`Tier 1 vs Tier 0` is not an SDK-only comparison.** The two passes differ by
-  SDK _and_ by substrate build (`mock` vs `native`), because the native
-  substrate re-exports symbols that only exist in the forked SDK and cannot be
-  compiled by stock Dart. The binaries therefore differ in retained code and
-  layout even for candidates that never call the substrate. Read that column as
-  _SDK + build configuration_, never as an isolated SDK delta.
+  single luckiest trial; `--metric median` is the default.
 - **Stability gate**: cells the harness flagged `is_robust_stable: false` have
-  their derived ratios marked ⚠️. A marked ratio is not a measurement. See the
-  _Measurement Controls & Resolution Floor_ section for the run-wide count and
-  the unchanged-code control drift.
-- **Dual Speedup Baselines**:
-  - **Speedup vs Tier 0 (`Stock Dart + json_serializable`)**: Measures total
-    end-to-end speedup over out-of-the-box Stock Dart.
-  - **Speedup vs Tier 1 (`New Dart + json_serializable`)**: Measures the
-    isolated streaming vs. DOM mapping speedup on the identical upgraded SDK.
+  their derived ratios marked ⚠️.
 - **Resolution limit**: at 10–15 trials this harness cannot reliably resolve
-  latency deltas below roughly **10%**. Run-to-run drift is large enough to flip
-  the sign of small effects. Treat any speedup between `0.90x` and `1.10x` as
-  _no measured difference_.
-- **Single invocation**: every cell comes from one process launch. Workloads
-  whose launch-to-launch distribution is multimodal cannot be resolved at any
-  estimator from a single invocation; they need repeated launches with a
-  median-of-medians aggregate.
+  latency deltas below roughly **10%**. Treat any ratio between `0.90x` and
+  `1.10x` as _no measured difference_.
+- **Single invocation**: every cell comes from one process launch per target.
