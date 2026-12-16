@@ -87,7 +87,7 @@ void main() {
             'stock_dart_version': '3.14.0-241.0.dev (stock)',
             'commit': 'c1c5507',
             'os': 'linux',
-            'host': 'kevmoo.c.googlers.com',
+            'host': 'linux-x64',
           },
           'benchmarks': benchmarks,
         };
@@ -191,7 +191,7 @@ void main() {
           'stock_dart_version': '3.14.0-241.0.dev (stock)',
           'commit': 'c1c5507',
           'os': 'linux',
-          'host': 'kevmoo.c.googlers.com',
+          'host': 'linux-x64',
         },
         'benchmarks': benchmarks,
       };
@@ -211,6 +211,8 @@ void main() {
           .contains('Streaming vs. Monolithic Single-Buffer Overhead');
       check(streamReport).contains('`1.10x`');
     });
+
+    _registerStockOnlyReportTests();
   });
 
   group('collectSdkMismatchProblems', () {
@@ -367,5 +369,130 @@ void main() {
         check(problems).isEmpty;
       },
     );
+  });
+}
+
+List<Map<String, Object?>> _buildStockOnlyBenchmarks({
+  required List<String> datasets,
+  required double jsNs,
+  required double codableNs,
+  int trials = 15,
+}) => [
+  for (final target in canonicalTargets)
+    for (final ds in datasets)
+      for (final mode in ['decode', 'encode']) ...[
+        {
+          'name': 'json_serializable',
+          'target': target,
+          'coordinates': {
+            'group': '${ds}_$mode',
+            'sdk': 'stock',
+            'runtime': target,
+          },
+          'metrics': {'min_ns': jsNs, 'median_ns': jsNs},
+          'raw_trials_ns': List.filled(trials, jsNs),
+        },
+        {
+          'name': 'codable',
+          'target': target,
+          'coordinates': {
+            'group': '${ds}_$mode',
+            'sdk': 'stock',
+            'runtime': target,
+          },
+          'metrics': {'min_ns': codableNs, 'median_ns': codableNs},
+          'raw_trials_ns': List.filled(trials, codableNs),
+        },
+      ],
+];
+
+Map<String, Object?> _stockOnlyJsonRoot(
+  List<Map<String, Object?>> benchmarks,
+) => {
+  'timestamp': '2026-12-16T18:00:00Z',
+  'environment': {
+    'dart_version': '3.15.0-223.0.dev (dev)',
+    'stock_dart_version': '3.15.0-223.0.dev (dev)',
+    'commit': 'b8610e8',
+    'os': 'linux',
+    'host': 'test-host',
+  },
+  'benchmarks': benchmarks,
+};
+
+void _registerStockOnlyReportTests() {
+  test('auto-detects stock-only results and renders clean Tier 0 vs Tier 2 '
+      'tables without Tier 1/3 rows or 0.00x/NaN', () {
+    final benchmarks = _buildStockOnlyBenchmarks(
+      datasets: canonicalDatasets,
+      jsNs: 4000000.0,
+      codableNs: 2500000.0,
+    );
+    final unified = extractUnifiedResults(benchmarks, metric: 'median');
+    final report = generateMarkdownReport(
+      unified,
+      _stockOnlyJsonRoot(benchmarks),
+      'median',
+      benchmarksList: benchmarks,
+    );
+    check(report).contains('Stock Dart Serialization Tiers (Tier 0 vs Tier 2)');
+    check(report).contains('Tier 0: `Stock + json_serial`');
+    check(report).contains('Tier 2: `Stock + Codable [Mock]`');
+    check(report).contains('dart-sdk-json-utf8-kernels');
+    check(report).contains('**1.60x**');
+    check(report.contains('Tier 1: `New + json_serial`')).isFalse;
+    check(report.contains('Tier 3: `New + Codable [Native]`')).isFalse;
+    check(report.contains('0.00x')).isFalse;
+    check(report.contains('NaN')).isFalse;
+    check(report.contains('Decode Control Drift')).isFalse;
+  });
+
+  test('single-dataset stock-only run renders only active dataset with no N/A '
+      'placeholder rows', () {
+    final benchmarks = _buildStockOnlyBenchmarks(
+      datasets: const ['small'],
+      jsNs: 20000.0,
+      codableNs: 10000.0,
+      trials: 1,
+    );
+    final unified = extractUnifiedResults(benchmarks, metric: 'median');
+    final report = generateMarkdownReport(
+      unified,
+      _stockOnlyJsonRoot(benchmarks),
+      'median',
+      benchmarksList: benchmarks,
+      stockOnly: true,
+    );
+    check(report).contains('small.json (0.55 KB)');
+    check(report).contains('**2.00x**');
+    check(report.contains('canada.json')).isFalse;
+    check(report.contains('| N/A |')).isFalse;
+  });
+
+  test('renders N/A and 4/5 footnote when JS twitter is excluded', () {
+    final benchmarks =
+        _buildStockOnlyBenchmarks(
+          datasets: canonicalDatasets,
+          jsNs: 4000000.0,
+          codableNs: 2500000.0,
+        ).where((b) {
+          final target = b['target'];
+          final group =
+              (b['coordinates'] as Map<String, Object?>)['group']! as String;
+          return !(target == 'js' && group.startsWith('twitter_'));
+        }).toList();
+    final unified = extractUnifiedResults(benchmarks, metric: 'median');
+    final report = generateMarkdownReport(
+      unified,
+      _stockOnlyJsonRoot(benchmarks),
+      'median',
+      benchmarksList: benchmarks,
+      stockOnly: true,
+    );
+    check(report).contains('JS (`dart2js`) Scope (`4/5` datasets)');
+    check(report).contains('**Geometric Mean (4/5)**');
+    check(report).contains('| **twitter.json (0.62 MB)** | N/A | N/A | N/A |');
+    check(report.contains('0.00x')).isFalse;
+    check(report.contains('NaN')).isFalse;
   });
 }

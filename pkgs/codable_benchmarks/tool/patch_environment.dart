@@ -6,12 +6,24 @@ import 'package:args/args.dart';
 void main(List<String> args) {
   final parser = ArgParser()
     ..addOption(
+      'input',
+      abbr: 'i',
+      defaultsTo: 'benchmark_results.json',
+      help: 'Path to bench_press output JSON file.',
+    )
+    ..addOption(
       'stock-sdk',
       help: 'Optional path to Stock Dart binary to record stock_dart_version.',
+    )
+    ..addOption(
+      'host',
+      help:
+          'Optional host label to record (defaults to sanitized '
+          'Platform.localHostname; FQDNs fall back to <os>-<arch>).',
     );
   final results = parser.parse(args);
 
-  final file = File('benchmark_results.json');
+  final file = File(results.option('input')!);
   if (!file.existsSync()) return;
 
   final data = jsonDecode(file.readAsStringSync());
@@ -22,16 +34,27 @@ void main(List<String> args) {
   final stockVersion =
       _readSdkVersion(results.option('stock-sdk')) ??
       existingEnv?['stock_dart_version'] as String?;
+  final arch = _detectArch(Platform.version);
+  final host =
+      results.option('host') ?? _sanitizeHostname(Platform.localHostname, arch);
 
   data['environment'] = <String, Object?>{
     'dart_version': Platform.version,
     'stock_dart_version': ?stockVersion,
     'os': Platform.operatingSystem,
-    'arch': _detectArch(Platform.version),
+    'arch': arch,
     'commit': res.stdout.toString().trim(),
-    'host': Platform.localHostname,
+    'host': host,
   };
   file.writeAsStringSync(const JsonEncoder.withIndent('  ').convert(data));
+}
+
+String _sanitizeHostname(String hostname, String arch) {
+  final trimmed = hostname.trim();
+  if (trimmed.isEmpty || trimmed.contains('.')) {
+    return '${Platform.operatingSystem}-$arch';
+  }
+  return trimmed;
 }
 
 String? _readSdkVersion(String? stockSdkBin) {

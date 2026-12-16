@@ -114,65 +114,95 @@ BenchmarkGroup createDecodeBenchmarkGroup(String dataset) {
   }
 
   void runCodable() {
-    final decoder = JsonCodableDecoder.fromBytes(d.bytes);
     switch (d.name) {
       case 'coordinates':
         Blackhole.consume(
-          const codable_coord.CoordinateCodable().list.decode(decoder),
+          JsonCodableDecoder.decodeBytes(
+            d.bytes,
+            const codable_coord.CoordinateCodable().list,
+          ),
         );
         break;
       case 'canada':
         Blackhole.consume(
-          const codable_canada.CanadaFeatureCollectionCodable().decode(decoder),
+          JsonCodableDecoder.decodeBytes(
+            d.bytes,
+            const codable_canada.CanadaFeatureCollectionCodable(),
+          ),
         );
         break;
       case 'citm_catalog':
         Blackhole.consume(
-          const codable_citm.CitmCatalogCodable().decode(decoder),
+          JsonCodableDecoder.decodeBytes(
+            d.bytes,
+            const codable_citm.CitmCatalogCodable(),
+          ),
         );
         break;
       case 'small':
         Blackhole.consume(
-          const codable_small.SmallDocumentCodable().decode(decoder),
+          JsonCodableDecoder.decodeBytes(
+            d.bytes,
+            const codable_small.SmallDocumentCodable(),
+          ),
         );
         break;
       case 'twitter':
         Blackhole.consume(
-          const codable_twitter.TwitterResponseCodable().decode(decoder),
+          JsonCodableDecoder.decodeBytes(
+            d.bytes,
+            const codable_twitter.TwitterResponseCodable(),
+          ),
         );
         break;
     }
   }
 
   void runCodableJs() {
-    final decoder = JsonCodableDecoder.fromBytes(
-      d.bytes,
-      userInfo: const {#forceJsDom: true},
-    );
     switch (d.name) {
       case 'coordinates':
         Blackhole.consume(
-          const codable_coord.CoordinateCodable().list.decode(decoder),
+          JsonCodableDecoder.decodeBytes(
+            d.bytes,
+            const codable_coord.CoordinateCodable().list,
+            userInfo: const {#forceJsDom: true},
+          ),
         );
         break;
       case 'canada':
         Blackhole.consume(
-          const codable_canada.CanadaFeatureCollectionCodable().decode(decoder),
+          JsonCodableDecoder.decodeBytes(
+            d.bytes,
+            const codable_canada.CanadaFeatureCollectionCodable(),
+            userInfo: const {#forceJsDom: true},
+          ),
         );
         break;
       case 'citm_catalog':
         Blackhole.consume(
-          const codable_citm.CitmCatalogCodable().decode(decoder),
+          JsonCodableDecoder.decodeBytes(
+            d.bytes,
+            const codable_citm.CitmCatalogCodable(),
+            userInfo: const {#forceJsDom: true},
+          ),
         );
         break;
       case 'small':
         Blackhole.consume(
-          const codable_small.SmallDocumentCodable().decode(decoder),
+          JsonCodableDecoder.decodeBytes(
+            d.bytes,
+            const codable_small.SmallDocumentCodable(),
+            userInfo: const {#forceJsDom: true},
+          ),
         );
         break;
       case 'twitter':
         Blackhole.consume(
-          const codable_twitter.TwitterResponseCodable().decode(decoder),
+          JsonCodableDecoder.decodeBytes(
+            d.bytes,
+            const codable_twitter.TwitterResponseCodable(),
+            userInfo: const {#forceJsDom: true},
+          ),
         );
         break;
     }
@@ -180,6 +210,11 @@ BenchmarkGroup createDecodeBenchmarkGroup(String dataset) {
 
   // Order candidates so zero-copy/streaming runs on a clean heap first,
   // followed by literal decode, and the heap-allocating DOM parser last.
+  //
+  // Omit the diagnostic `codable_js` (`#forceJsDom: true`) variant on
+  // `twitter`: `twitter.json` contains 64-bit Snowflake IDs (> 2^53 - 1) that
+  // intentionally throw `CodableException` in JS DOM `readInt()`, whereas AOT
+  // and Wasm streaming decode full 64-bit `int`s losslessly.
   return BenchmarkGroup(groupName, [
     BenchmarkVariant(
       'codable',
@@ -188,13 +223,14 @@ BenchmarkGroup createDecodeBenchmarkGroup(String dataset) {
       isBaseline: false,
       throughput: throughput,
     ),
-    BenchmarkVariant(
-      'codable_js',
-      runCodableJs,
-      group: groupName,
-      isBaseline: false,
-      throughput: throughput,
-    ),
+    if (d.name != 'twitter')
+      BenchmarkVariant(
+        'codable_js',
+        runCodableJs,
+        group: groupName,
+        isBaseline: false,
+        throughput: throughput,
+      ),
     BenchmarkVariant(
       'json_serializable_literal',
       runJsonSerializableLiteral,

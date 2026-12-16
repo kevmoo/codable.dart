@@ -28,53 +28,90 @@ const Map<String, String> datasetNames = {
   'twitter': 'twitter.json (0.62 MB)',
 };
 
-void main(List<String> args) {
-  final parser = ArgParser()
-    ..addOption(
-      'input',
-      abbr: 'i',
-      defaultsTo: 'benchmark_results.json',
-      help: 'Path to bench_press output JSON file.',
-    )
-    ..addOption(
-      'expect-sdk',
-      help:
-          'Path to the Dart SDK the caller intends these results to '
-          'describe. The report is refused if it disagrees with '
-          'environment.dart_version.',
-    )
-    ..addOption(
-      'expect-stock-sdk',
-      help:
-          'Path to the Stock Dart SDK the caller intends these results to '
-          'describe, checked against environment.stock_dart_version.',
-    )
-    ..addOption(
-      'output-report',
-      abbr: 'r',
-      defaultsTo: 'BENCHMARK_REPORT.md',
-      help: 'Path to write formatted Markdown report.',
-    )
-    ..addOption(
-      'output-unified',
-      abbr: 'u',
-      defaultsTo: 'benchmark_results_unified.json',
-      help: 'Path to write unified simplified telemetry JSON.',
-    )
-    ..addOption(
-      'metric',
-      abbr: 'm',
-      allowed: ['min', 'median'],
-      defaultsTo: 'median',
-      help: 'Metric to extract for reporting (min or median).',
-    )
-    ..addFlag(
-      'streaming',
-      negatable: false,
-      help: 'Generate streaming benchmark report (decode_stream / encode_stream).',
-    )
-    ..addFlag('help', abbr: 'h', negatable: false, help: 'Print usage.');
+enum ReportTierMode { fourTier, stockOnly, nativeOnly }
 
+ArgParser _buildReportArgParser() => ArgParser()
+  ..addOption(
+    'input',
+    abbr: 'i',
+    defaultsTo: 'benchmark_results.json',
+    help: 'Path to bench_press output JSON file.',
+  )
+  ..addOption(
+    'expect-sdk',
+    help:
+        'Path to the Dart SDK the caller intends these results to '
+        'describe. The report is refused if it disagrees with '
+        'environment.dart_version.',
+  )
+  ..addOption(
+    'expect-stock-sdk',
+    help:
+        'Path to the Stock Dart SDK the caller intends these results to '
+        'describe, checked against environment.stock_dart_version.',
+  )
+  ..addOption(
+    'output-report',
+    abbr: 'r',
+    defaultsTo: 'BENCHMARK_REPORT.md',
+    help: 'Path to write formatted Markdown report.',
+  )
+  ..addOption(
+    'output-unified',
+    abbr: 'u',
+    defaultsTo: 'benchmark_results_unified.json',
+    help: 'Path to write unified simplified telemetry JSON.',
+  )
+  ..addOption(
+    'metric',
+    abbr: 'm',
+    allowed: ['min', 'median'],
+    defaultsTo: 'median',
+    help: 'Metric to extract for reporting (min or median).',
+  )
+  ..addFlag(
+    'streaming',
+    negatable: false,
+    help:
+        'Generate streaming benchmark report (decode_stream / encode_stream).',
+  )
+  ..addFlag(
+    'stock-only',
+    negatable: false,
+    help:
+        'Generate a Stock-SDK-only report (Tier 0 vs Tier 2) without native '
+        'Tier 1/3 rows or columns.',
+  )
+  ..addFlag('help', abbr: 'h', negatable: false, help: 'Print usage.');
+
+({File inputFile, File unifiedFile, File reportFile}) _resolveReportFiles(
+  ArgResults argResults, {
+  required bool streaming,
+}) {
+  final defaultInputPath =
+      streaming && File('streaming_benchmark_results.json').existsSync()
+      ? 'streaming_benchmark_results.json'
+      : 'benchmark_results.json';
+  final inputPath = argResults.wasParsed('input')
+      ? argResults.option('input')!
+      : defaultInputPath;
+  final unifiedPath = argResults.wasParsed('output-unified')
+      ? argResults.option('output-unified')!
+      : (streaming
+            ? 'streaming_benchmark_results_unified.json'
+            : 'benchmark_results_unified.json');
+  final reportPath = argResults.wasParsed('output-report')
+      ? argResults.option('output-report')!
+      : (streaming ? 'STREAMING_BENCHMARK_REPORT.md' : 'BENCHMARK_REPORT.md');
+  return (
+    inputFile: File(inputPath),
+    unifiedFile: File(unifiedPath),
+    reportFile: File(reportPath),
+  );
+}
+
+void main(List<String> args) {
+  final parser = _buildReportArgParser();
   final argResults = parser.parse(args);
   if (argResults.flag('help')) {
     print('Usage: dart run tool/generate_report.dart [options]');
@@ -83,21 +120,17 @@ void main(List<String> args) {
   }
 
   final streaming = argResults.flag('streaming');
-  final defaultInputPath =
-      streaming && File('streaming_benchmark_results.json').existsSync()
-      ? 'streaming_benchmark_results.json'
-      : 'benchmark_results.json';
-  final inputPath = argResults.wasParsed('input')
-      ? argResults.option('input')!
-      : defaultInputPath;
-  final inputFile = File(inputPath);
+  final stockOnly = argResults.flag('stock-only');
+  final (:inputFile, :unifiedFile, :reportFile) = _resolveReportFiles(
+    argResults,
+    streaming: streaming,
+  );
   if (!inputFile.existsSync()) {
     stderr.writeln('Error: Input file ${inputFile.path} does not exist.');
     exit(1);
   }
 
   final dynamic jsonRoot = jsonDecode(inputFile.readAsStringSync());
-
   _assertMeasuredSdkMatchesReported(
     jsonRoot,
     expectSdk: argResults.option('expect-sdk'),
@@ -106,24 +139,14 @@ void main(List<String> args) {
   final benchmarksList = _extractBenchmarksList(jsonRoot, inputFile.path);
   final metricFlag = argResults.option('metric')!;
 
-  final unifiedPath = argResults.wasParsed('output-unified')
-      ? argResults.option('output-unified')!
-      : (streaming
-            ? 'streaming_benchmark_results_unified.json'
-            : 'benchmark_results_unified.json');
-  final unifiedFile = File(unifiedPath);
   final results = extractUnifiedResults(
     benchmarksList,
     metric: metricFlag,
-    existingUnifiedFile: !streaming && unifiedFile.existsSync()
+    existingUnifiedFile: !streaming && !stockOnly && unifiedFile.existsSync()
         ? unifiedFile
         : null,
   );
 
-  final reportPath = argResults.wasParsed('output-report')
-      ? argResults.option('output-report')!
-      : (streaming ? 'STREAMING_BENCHMARK_REPORT.md' : 'BENCHMARK_REPORT.md');
-  final reportFile = File(reportPath);
   final report = _renderOrProjectReportFile(
     reportFile: reportFile,
     inputFile: inputFile,
@@ -132,6 +155,7 @@ void main(List<String> args) {
     metric: metricFlag,
     benchmarksList: benchmarksList,
     streaming: streaming,
+    stockOnly: stockOnly,
   );
   print(report);
 
@@ -365,35 +389,58 @@ Map<String, Map<String, Map<String, double>>> _sortUnifiedResults(
   return sorted;
 }
 
-bool _hasFourTierData(
+Set<String> _collectCandidateKeys(
   Map<String, Map<String, Map<String, double>>> results, {
   required bool streaming,
 }) {
-  final suffix = streaming ? '_stream' : '';
+  final keys = <String>{};
   for (final target in canonicalTargets) {
     final targetMap = results[target];
     if (targetMap == null) continue;
     for (final entry in targetMap.entries) {
-      final isStreamGroup = entry.key.endsWith('_stream');
-      if (streaming != isStreamGroup) continue;
-      final groupMap = entry.value;
-      if (groupMap.containsKey('stock_json_serializable') &&
-          groupMap.containsKey('stock_codable')) {
-        return true;
+      if (entry.key.endsWith('_stream') == streaming) {
+        keys.addAll(entry.value.keys);
       }
     }
   }
-  // Fallback if suffix check found nothing
-  if (suffix.isEmpty) {
-    for (final target in canonicalTargets) {
-      final targetMap = results[target];
-      if (targetMap == null) continue;
-      for (final groupMap in targetMap.values) {
-        if (groupMap.containsKey('stock_json_serializable') &&
-            groupMap.containsKey('stock_codable')) {
-          return true;
-        }
-      }
+  if (keys.isNotEmpty || streaming) return keys;
+  for (final target in canonicalTargets) {
+    final targetMap = results[target];
+    if (targetMap == null) continue;
+    for (final groupMap in targetMap.values) {
+      keys.addAll(groupMap.keys);
+    }
+  }
+  return keys;
+}
+
+ReportTierMode _detectReportTierMode(
+  Map<String, Map<String, Map<String, double>>> results, {
+  required bool streaming,
+  bool stockOnly = false,
+}) {
+  if (stockOnly) return ReportTierMode.stockOnly;
+  final keys = _collectCandidateKeys(results, streaming: streaming);
+  final hasStock =
+      keys.contains('stock_json_serializable') &&
+      keys.contains('stock_codable');
+  final hasNative =
+      keys.contains('json_serializable') && keys.contains('codable');
+  if (hasStock && hasNative) return ReportTierMode.fourTier;
+  if (hasStock) return ReportTierMode.stockOnly;
+  return ReportTierMode.nativeOnly;
+}
+
+bool _isDatasetPresent(
+  Map<String, Map<String, Map<String, double>>> results,
+  String ds,
+  List<String> suffixes,
+) {
+  for (final target in canonicalTargets) {
+    final tMap = results[target];
+    if (tMap == null) continue;
+    for (final suffix in suffixes) {
+      if (tMap['$ds$suffix']?.isNotEmpty ?? false) return true;
     }
   }
   return false;
@@ -403,22 +450,49 @@ List<String> _resolveActiveDatasets(
   Map<String, Map<String, Map<String, double>>> results, {
   required bool streaming,
 }) {
-  if (!streaming) return canonicalDatasets;
-  final found = <String>[];
-  for (final ds in canonicalDatasets) {
-    var present = false;
-    for (final target in canonicalTargets) {
-      final tMap = results[target];
-      if (tMap == null) continue;
-      if ((tMap['${ds}_decode_stream']?.isNotEmpty ?? false) ||
-          (tMap['${ds}_encode_stream']?.isNotEmpty ?? false)) {
-        present = true;
-        break;
-      }
-    }
-    if (present) found.add(ds);
-  }
-  return found.isEmpty ? const ['coordinates', 'canada'] : found;
+  final suffixes = streaming
+      ? const ['_decode_stream', '_encode_stream']
+      : const ['_decode', '_encode'];
+  final found = [
+    for (final ds in canonicalDatasets)
+      if (_isDatasetPresent(results, ds, suffixes)) ds,
+  ];
+  if (found.isNotEmpty) return found;
+  return streaming ? const ['coordinates', 'canada'] : canonicalDatasets;
+}
+
+bool _existingReportMatchesMode(String existingMd, ReportTierMode tierMode) {
+  final isExistingFourTier =
+      existingMd.contains('The 4 Dart Serialization Tiers') ||
+      existingMd.contains('Tier 1: New + json_serial');
+  final isExistingStockOnly = existingMd.contains(
+    'Stock Dart Serialization Tiers',
+  );
+  return switch (tierMode) {
+    ReportTierMode.fourTier => isExistingFourTier && !isExistingStockOnly,
+    ReportTierMode.stockOnly => isExistingStockOnly && !isExistingFourTier,
+    ReportTierMode.nativeOnly => !isExistingFourTier && !isExistingStockOnly,
+  };
+}
+
+const _supplementaryStartMarker = '<!-- codable-supplementary-start -->';
+const _supplementaryEndMarker = '<!-- codable-supplementary-end -->';
+
+String? _extractSupplementaryBlock(String markdown) {
+  final start = markdown.indexOf(_supplementaryStartMarker);
+  if (start == -1) return null;
+  final end = markdown.indexOf(_supplementaryEndMarker, start);
+  if (end == -1) return null;
+  return markdown.substring(start, end + _supplementaryEndMarker.length);
+}
+
+String _insertSupplementaryBlock(String report, String block) {
+  final footerIdx = report.indexOf('### 🔬 Methodology');
+  if (footerIdx == -1) return '$report\n$block\n';
+  return '${report.substring(0, footerIdx)}'
+      '$block\n\n'
+      '${'-' * 72}\n\n'
+      '${report.substring(footerIdx)}';
 }
 
 String _renderOrProjectReportFile({
@@ -429,18 +503,27 @@ String _renderOrProjectReportFile({
   required String metric,
   required List<dynamic> benchmarksList,
   required bool streaming,
+  bool stockOnly = false,
 }) {
   final srcFilePath = p.relative(inputFile.path, from: reportFile.parent.path);
+  final tierMode = _detectReportTierMode(
+    results,
+    streaming: streaming,
+    stockOnly: stockOnly,
+  );
+  String? preservedSupplementary;
   if (reportFile.existsSync()) {
     final existingMd = reportFile.readAsStringSync();
     final namespaces = extractSentinelNamespaces(existingMd);
-    if (namespaces.isNotEmpty) {
+    if (namespaces.isNotEmpty &&
+        _existingReportMatchesMode(existingMd, tierMode)) {
       final (:customTableRows, :inlineValues) = buildReportMdLiveProjection(
         results,
         jsonRoot,
         metric,
         benchmarksList: benchmarksList,
         streaming: streaming,
+        stockOnly: stockOnly,
       );
       final jsonByPath = jsonRoot is Map<String, dynamic>
           ? <String, Map<String, dynamic>>{srcFilePath: jsonRoot}
@@ -453,15 +536,20 @@ String _renderOrProjectReportFile({
         inlineValues: inlineValues,
       );
     }
+    preservedSupplementary = _extractSupplementaryBlock(existingMd);
   }
-  return generateMarkdownReport(
+  final rendered = generateMarkdownReport(
     results,
     jsonRoot,
     metric,
     benchmarksList: benchmarksList,
     streaming: streaming,
+    stockOnly: stockOnly,
     srcFilePath: srcFilePath,
   );
+  return preservedSupplementary == null
+      ? rendered
+      : _insertSupplementaryBlock(rendered, preservedSupplementary);
 }
 
 List<Map<String, dynamic>> _filterActiveBenchmarks(
@@ -477,6 +565,87 @@ List<Map<String, dynamic>> _filterActiveBenchmarks(
       raw,
 ];
 
+List<List<String>> _buildSummaryRowsForMode(
+  ReportTierMode tierMode,
+  Map<String, Map<String, Map<String, double>>> results, {
+  required String decodeMode,
+  required String encodeMode,
+  required List<String> datasets,
+}) => switch (tierMode) {
+  ReportTierMode.fourTier => _buildFourTierSummaryRows(
+    results,
+    decodeMode: decodeMode,
+    encodeMode: encodeMode,
+    datasets: datasets,
+  ),
+  ReportTierMode.stockOnly => _buildStockOnlySummaryRows(
+    results,
+    decodeMode: decodeMode,
+    encodeMode: encodeMode,
+    datasets: datasets,
+  ),
+  ReportTierMode.nativeOnly => _buildTwoTierSummaryRows(
+    results,
+    decodeMode: decodeMode,
+    encodeMode: encodeMode,
+    datasets: datasets,
+  ),
+};
+
+void _populateTargetModeTables(
+  ReportTierMode tierMode, {
+  required String decodeMode,
+  required String encodeMode,
+  required List<String> activeDatasets,
+  required Map<String, Map<String, Map<String, double>>> results,
+  required Set<String> unstable,
+  required Map<String, List<List<String>>> customTableRows,
+  required Map<String, Object> inlineValues,
+}) {
+  for (final target in canonicalTargets) {
+    for (final mode in [decodeMode, encodeMode]) {
+      final tableId = '$target-${mode.replaceAll('_', '-')}';
+      switch (tierMode) {
+        case ReportTierMode.fourTier:
+          final (:rows, :flagged) = _buildFourTierModeTableData(
+            target,
+            mode,
+            results,
+            unstable,
+            datasets: activeDatasets,
+          );
+          customTableRows[tableId] = rows;
+          inlineValues['$tableId-unstable'] = flagged;
+          inlineValues['$tableId-datasets'] = activeDatasets.length;
+        case ReportTierMode.stockOnly:
+          final (
+            :rows,
+            :flagged,
+            :measuredCount,
+          ) = _buildStockOnlyModeTableData(
+            target,
+            mode,
+            results,
+            unstable,
+            datasets: activeDatasets,
+          );
+          customTableRows[tableId] = rows;
+          inlineValues['$tableId-unstable'] = flagged;
+          inlineValues['$tableId-datasets'] = measuredCount > 0
+              ? measuredCount
+              : activeDatasets.length;
+        case ReportTierMode.nativeOnly:
+          customTableRows[tableId] = _buildTwoTierModeRows(
+            target,
+            mode,
+            results,
+            datasets: activeDatasets,
+          );
+      }
+    }
+  }
+}
+
 /// Computes `customTableRows` and `inlineValues` for either
 /// `BENCHMARK_REPORT.md` (`streaming: false`) or
 /// `STREAMING_BENCHMARK_REPORT.md` (`streaming: true`).
@@ -490,8 +659,13 @@ buildReportMdLiveProjection(
   String metric, {
   List<dynamic> benchmarksList = const [],
   bool streaming = false,
+  bool stockOnly = false,
 }) {
-  final hasFourTiers = _hasFourTierData(results, streaming: streaming);
+  final tierMode = _detectReportTierMode(
+    results,
+    streaming: streaming,
+    stockOnly: stockOnly,
+  );
   final activeDatasets = _resolveActiveDatasets(results, streaming: streaming);
   final (decodeMode, encodeMode, prefix, inlinePrefix) = streaming
       ? ('decode_stream', 'encode_stream', 'stream-', 'stream_')
@@ -503,30 +677,26 @@ buildReportMdLiveProjection(
   final unstable = collectUnstableCells(activeBenchmarks);
 
   final customTableRows = <String, List<List<String>>>{
-    '${prefix}runtime-summary': hasFourTiers
-        ? _buildFourTierSummaryRows(
-            results,
-            decodeMode: decodeMode,
-            encodeMode: encodeMode,
-            datasets: activeDatasets,
-          )
-        : _buildTwoTierSummaryRows(
-            results,
-            decodeMode: decodeMode,
-            encodeMode: encodeMode,
-            datasets: activeDatasets,
-          ),
-    '${prefix}decode-control': _buildControlRows(
-      extractControlRatios(benchmarksList, metric, mode: decodeMode),
+    '${prefix}runtime-summary': _buildSummaryRowsForMode(
+      tierMode,
+      results,
+      decodeMode: decodeMode,
+      encodeMode: encodeMode,
+      datasets: activeDatasets,
     ),
-    '${prefix}encode-control': _buildControlRows(
-      extractControlRatios(
-        benchmarksList,
-        metric,
-        mode: encodeMode,
-        candidate: _encodeControlCandidate,
+    if (tierMode != ReportTierMode.stockOnly) ...{
+      '${prefix}decode-control': _buildControlRows(
+        extractControlRatios(benchmarksList, metric, mode: decodeMode),
       ),
-    ),
+      '${prefix}encode-control': _buildControlRows(
+        extractControlRatios(
+          benchmarksList,
+          metric,
+          mode: encodeMode,
+          candidate: _encodeControlCandidate,
+        ),
+      ),
+    },
   };
 
   final inlineValues = _extractProvenanceInlineValues(jsonRoot);
@@ -536,36 +706,21 @@ buildReportMdLiveProjection(
   inlineValues['${inlinePrefix}total_cells'] = totalCells;
   inlineValues['${inlinePrefix}unstable_pct'] = '$pct%';
 
-  for (final target in canonicalTargets) {
-    for (final mode in [decodeMode, encodeMode]) {
-      final tableId = '$target-${mode.replaceAll('_', '-')}';
-      if (hasFourTiers) {
-        final (:rows, :flagged) = _buildFourTierModeTableData(
-          target,
-          mode,
-          results,
-          unstable,
-          datasets: activeDatasets,
-        );
-        customTableRows[tableId] = rows;
-        inlineValues['$tableId-unstable'] = flagged;
-        inlineValues['$tableId-datasets'] = activeDatasets.length;
-      } else {
-        customTableRows[tableId] = _buildTwoTierModeRows(
-          target,
-          mode,
-          results,
-          datasets: activeDatasets,
-        );
-      }
-    }
-  }
+  _populateTargetModeTables(
+    tierMode,
+    decodeMode: decodeMode,
+    encodeMode: encodeMode,
+    activeDatasets: activeDatasets,
+    results: results,
+    unstable: unstable,
+    customTableRows: customTableRows,
+    inlineValues: inlineValues,
+  );
 
   if (streaming) {
-    final streamVsMono = _buildStreamingVsMonolithicRows(
-      results,
-      activeDatasets,
-    );
+    final streamVsMono = tierMode == ReportTierMode.stockOnly
+        ? _buildStockOnlyStreamingVsMonolithicRows(results, activeDatasets)
+        : _buildStreamingVsMonolithicRows(results, activeDatasets);
     if (streamVsMono.isNotEmpty) {
       customTableRows['stream-vs-mono'] = streamVsMono;
     }
@@ -588,20 +743,146 @@ Map<String, Object> _extractProvenanceInlineValues(dynamic jsonRoot) {
   };
 }
 
+bool _isJsTwitterExcluded(
+  Map<String, Map<String, Map<String, double>>> results, {
+  required List<String> activeDatasets,
+  required String decodeMode,
+  required String encodeMode,
+}) {
+  if (!activeDatasets.contains('twitter')) return false;
+  final jsMap = results['js'];
+  return jsMap?['twitter_$decodeMode'] == null ||
+      jsMap?['twitter_$encodeMode'] == null;
+}
+
+const String _jsTwitterSummaryFootnote =
+    '> **JS (`dart2js`) Scope (`4/5` datasets)**: `twitter.json` is excluded '
+    'on `dart2js` because its 64-bit Snowflake IDs (e.g. '
+    '`505874924095815700 > 2^53 - 1`, already rounded by IEEE-754 from '
+    '`id_str: "505874924095815681"`) intentionally throw `CodableException` in '
+    'JS DOM `readInt()`\'s 53-bit safe-integer guard. AOT and `dart2wasm` '
+    'streaming UTF-8 decode all `5/5` datasets with lossless 64-bit `int` '
+    'precision.\n';
+
+const String _jsTwitterTargetFootnote =
+    '> **Note (`4/5` datasets)**: `twitter.json` is `N/A` on `dart2js` '
+    'because 64-bit Snowflake IDs (`> 2^53 - 1`) trigger `CodableException` '
+    'in JS DOM `readInt()`. JS Geometric Mean aggregates the 4 valid '
+    'datasets.\n';
+
+void _writeSummarySection(
+  StringBuffer buf,
+  ReportTierMode tierMode, {
+  required bool streaming,
+  required String namespace,
+  required String prefix,
+  required String src,
+  required List<List<String>> rows,
+  bool jsTwitterExcluded = false,
+}) {
+  switch (tierMode) {
+    case ReportTierMode.fourTier:
+      _writeFourTierLegendSection(buf, streaming: streaming);
+      buf.writeln(
+        '### 📊 3-Runtime Summary '
+        '(4-Tier Relative Efficiency & GeoMean Speedups)\n',
+      );
+      _writeSentinelTable(
+        buf,
+        namespace: namespace,
+        sentinelId: '${prefix}runtime-summary',
+        src: src,
+        headers: _fourTierSummaryHeaders,
+        alignments: _fourTierSummaryAlignments,
+        rows: rows,
+      );
+    case ReportTierMode.stockOnly:
+      _writeStockOnlyLegendSection(buf, streaming: streaming);
+      buf.writeln(
+        '### 📊 3-Runtime Summary '
+        '(Stock Dart: Tier 0 vs Tier 2)\n',
+      );
+      _writeSentinelTable(
+        buf,
+        namespace: namespace,
+        sentinelId: '${prefix}runtime-summary',
+        src: src,
+        headers: _stockOnlySummaryHeaders,
+        alignments: _stockOnlySummaryAlignments,
+        rows: rows,
+      );
+    case ReportTierMode.nativeOnly:
+      buf.writeln('### 📊 3-Runtime Summary (Relative Efficiency Index)\n');
+      _writeSentinelTable(
+        buf,
+        namespace: namespace,
+        sentinelId: '${prefix}runtime-summary',
+        src: src,
+        headers: _twoTierSummaryHeaders,
+        alignments: _twoTierSummaryAlignments,
+        rows: rows,
+      );
+  }
+  if (jsTwitterExcluded) {
+    buf.writeln(_jsTwitterSummaryFootnote);
+  }
+}
+
+void _writeDiagnosticsSection(
+  StringBuffer buf,
+  ReportTierMode tierMode, {
+  required String namespace,
+  required String src,
+  required String prefix,
+  required String inlinePrefix,
+  required Map<String, List<List<String>>> customTableRows,
+  required Map<String, Object> inlineValues,
+}) {
+  if (tierMode == ReportTierMode.stockOnly) {
+    _writeStockOnlyStabilitySection(
+      buf,
+      inlinePrefix: inlinePrefix,
+      inlineValues: inlineValues,
+    );
+    return;
+  }
+  _writeControlAndStabilitySection(
+    buf,
+    namespace: namespace,
+    src: src,
+    prefix: prefix,
+    inlinePrefix: inlinePrefix,
+    customTableRows: customTableRows,
+    inlineValues: inlineValues,
+  );
+}
+
 String generateMarkdownReport(
   Map<String, Map<String, Map<String, double>>> results,
   dynamic jsonRoot,
   String metric, {
   List<dynamic> benchmarksList = const [],
   bool streaming = false,
+  bool stockOnly = false,
   String srcFilePath = 'benchmark_results.json',
 }) {
   final buf = StringBuffer();
   final namespace = streaming ? 'bench-stream' : 'bench';
   final src = '$srcFilePath#benchmarks';
-  final hasFourTiers = _hasFourTierData(results, streaming: streaming);
+  final tierMode = _detectReportTierMode(
+    results,
+    streaming: streaming,
+    stockOnly: stockOnly,
+  );
   final decodeMode = streaming ? 'decode_stream' : 'decode';
   final encodeMode = streaming ? 'encode_stream' : 'encode';
+  final activeDatasets = _resolveActiveDatasets(results, streaming: streaming);
+  final jsTwitterExcluded = _isJsTwitterExcluded(
+    results,
+    activeDatasets: activeDatasets,
+    decodeMode: decodeMode,
+    encodeMode: encodeMode,
+  );
   final activeBenchmarks = _filterActiveBenchmarks(
     benchmarksList,
     streaming: streaming,
@@ -612,6 +893,7 @@ String generateMarkdownReport(
     metric,
     benchmarksList: benchmarksList,
     streaming: streaming,
+    stockOnly: stockOnly,
   );
   final prefix = streaming ? 'stream-' : '';
 
@@ -622,41 +904,25 @@ String generateMarkdownReport(
     );
   }
 
-  _writeProvenanceSection(buf, jsonRoot, metric, hasFourTiers, inlineValues);
-  if (hasFourTiers) {
-    _writeFourTierLegendSection(buf, streaming: streaming);
-    buf.writeln(
-      '### 📊 3-Runtime Summary '
-      '(4-Tier Relative Efficiency & GeoMean Speedups)\n',
-    );
-    _writeSentinelTable(
-      buf,
-      namespace: namespace,
-      sentinelId: '${prefix}runtime-summary',
-      src: src,
-      headers: _fourTierSummaryHeaders,
-      alignments: _fourTierSummaryAlignments,
-      rows: customTableRows['${prefix}runtime-summary']!,
-    );
-  } else {
-    buf.writeln('### 📊 3-Runtime Summary (Relative Efficiency Index)\n');
-    _writeSentinelTable(
-      buf,
-      namespace: namespace,
-      sentinelId: '${prefix}runtime-summary',
-      src: src,
-      headers: _twoTierSummaryHeaders,
-      alignments: _twoTierSummaryAlignments,
-      rows: customTableRows['${prefix}runtime-summary']!,
-    );
-  }
+  _writeProvenanceSection(buf, jsonRoot, metric, tierMode, inlineValues);
+  _writeSummarySection(
+    buf,
+    tierMode,
+    streaming: streaming,
+    namespace: namespace,
+    prefix: prefix,
+    src: src,
+    rows: customTableRows['${prefix}runtime-summary']!,
+    jsTwitterExcluded: jsTwitterExcluded,
+  );
   buf
     ..writeln(_efficiencyIndexCallout())
     ..writeln('${'-' * 72}\n');
 
   if (activeBenchmarks.isNotEmpty) {
-    _writeControlAndStabilitySection(
+    _writeDiagnosticsSection(
       buf,
+      tierMode,
       namespace: namespace,
       src: src,
       prefix: prefix,
@@ -672,11 +938,12 @@ String generateMarkdownReport(
       target,
       namespace: namespace,
       src: src,
-      hasFourTiers: hasFourTiers,
+      tierMode: tierMode,
       decodeMode: decodeMode,
       encodeMode: encodeMode,
       customTableRows: customTableRows,
       inlineValues: inlineValues,
+      jsTwitterExcluded: jsTwitterExcluded,
     );
   }
 
@@ -685,11 +952,16 @@ String generateMarkdownReport(
       buf,
       namespace: namespace,
       src: src,
+      tierMode: tierMode,
       rows: customTableRows['stream-vs-mono']!,
     );
   }
 
-  buf.writeln(_methodologyFooter(metric));
+  buf.writeln(
+    tierMode == ReportTierMode.stockOnly
+        ? _stockOnlyMethodologyFooter(metric)
+        : _methodologyFooter(metric),
+  );
   return buf.toString();
 }
 
@@ -842,11 +1114,42 @@ List<List<String>> _buildControlRows(Map<String, List<double>> ratios) => [
       ['**${target.toUpperCase()}**', 'N/A', 'N/A'],
 ];
 
+void _writeStockOnlyStabilitySection(
+  StringBuffer buf, {
+  required String inlinePrefix,
+  required Map<String, Object> inlineValues,
+}) {
+  buf.writeln('### 🎛️ Measurement Stability & Resolution Floor\n');
+  final unstableCount = inlineValues['${inlinePrefix}unstable_cells'] as int;
+  final uSpan = renderLiveSpan('${inlinePrefix}unstable_cells', unstableCount);
+  final tSpan = renderLiveSpan(
+    '${inlinePrefix}total_cells',
+    inlineValues['${inlinePrefix}total_cells']!,
+  );
+  final pSpan = renderLiveSpan(
+    '${inlinePrefix}unstable_pct',
+    inlineValues['${inlinePrefix}unstable_pct']!,
+  );
+  buf.writeln(
+    '> **Same-pass comparison (no cross-SDK build drift).** Tier 0 '
+    '(`Stock + json_serializable`) and Tier 2 (`Stock + Codable [Mock]`) '
+    'compile and execute in the same unmodified Stock Dart pass. Cross-SDK '
+    'Tier 1 / Tier 0 control drift tables do not apply and are omitted.\n'
+    '>\n'
+    '> **Sample stability**: $uSpan of $tSpan measured cells ($pSpan) are '
+    'flagged `is_robust_stable: false` by the harness. Ratios involving '
+    'flagged cells are marked ⚠️ in the breakdowns below.\n'
+    '>\n'
+    '> **Resolution floor**: Treat latency ratios between `0.90x` and `1.10x` '
+    'at 10–15 trials as within measurement noise.\n',
+  );
+}
+
 void _writeProvenanceSection(
   StringBuffer buf,
   dynamic jsonRoot,
   String metric,
-  bool hasFourTiers,
+  ReportTierMode tierMode,
   Map<String, Object> inlineValues,
 ) {
   buf.writeln('### 📝 Provenance\n');
@@ -864,23 +1167,38 @@ void _writeProvenanceSection(
     );
   }
 
+  buf.writeln('<!-- prettier-ignore-start -->');
   buf.writeln(
     '- **Run Timestamp**: '
     '${renderLiveSpan('timestamp', inlineValues['timestamp']!)}',
   );
-  if (hasFourTiers && stockDartVersion != null) {
-    buf.writeln(
-      '- **Stock Dart SDK (Tier 0 & Tier 2)**: '
-      '${renderLiveSpan('stock_dart_version', stockDartVersion)}',
-    );
-    buf.writeln(
-      '- **New Dart SDK (Tier 1 & Tier 3)**: '
-      '${renderLiveSpan('dart_version', dartVersion)}',
-    );
-  } else {
-    buf.writeln(
-      '- **SDK Version**: ${renderLiveSpan('dart_version', dartVersion)}',
-    );
+  switch (tierMode) {
+    case ReportTierMode.fourTier when stockDartVersion != null:
+      buf.writeln(
+        '- **Stock Dart SDK (Tier 0 & Tier 2)**: '
+        '${renderLiveSpan('stock_dart_version', stockDartVersion)}',
+      );
+      buf.writeln(
+        '- **New Dart SDK (Tier 1 & Tier 3)**: '
+        '${renderLiveSpan('dart_version', dartVersion)}',
+      );
+    case ReportTierMode.stockOnly:
+      final reportedStock = stockDartVersion ?? dartVersion;
+      final spanKey = stockDartVersion != null
+          ? 'stock_dart_version'
+          : 'dart_version';
+      buf.writeln(
+        '- **Stock Dart SDK (Tier 0 & Tier 2)**: '
+        '${renderLiveSpan(spanKey, reportedStock)}',
+      );
+      buf.writeln(
+        '- **Substrate**: `mock` (pure Dart on unmodified Stock Dart; Tier 1 '
+        '& Tier 3 require the private `dart-sdk-json-utf8-kernels` fork)',
+      );
+    case _:
+      buf.writeln(
+        '- **SDK Version**: ${renderLiveSpan('dart_version', dartVersion)}',
+      );
   }
   buf.writeln('- **Repo Commit**: ${renderLiveSpan('commit', commit)}');
   buf.writeln(
@@ -890,8 +1208,9 @@ void _writeProvenanceSection(
   buf.writeln(
     '- **Trials**: '
     '${renderLiveSpan('trial_count', inlineValues['trial_count']!)} '
-    '(reporting `$metric` latency)\n',
+    '(reporting `$metric` latency)',
   );
+  buf.writeln('<!-- prettier-ignore-end -->\n');
 }
 
 int _extractTrialCount(dynamic benchmarks) {
@@ -944,6 +1263,136 @@ void _writeFourTierLegendSection(StringBuffer buf, {bool streaming = false}) {
     'stack (`package:codable` + `dart:convert` Layer 1 native '
     '`JsonTokenReader` / `JsonUtf8TokenWriter` substrate).\n',
   );
+}
+
+void _writeStockOnlyLegendSection(StringBuffer buf, {bool streaming = false}) {
+  buf.writeln('### 🏛️ Stock Dart Serialization Tiers (Tier 0 vs Tier 2)\n');
+  if (streaming) {
+    buf.writeln(
+      '- **Tier 0 (`Stock Dart + json_serializable [Chunked Sink]`)**: '
+      'Status-quo baseline on unmodified Stock Dart '
+      '(`utf8.decoder.fuse(json.decoder).startChunkedConversion` on 32 KB '
+      'input chunks, and `json.encoder.fuse(utf8.encoder)'
+      '.startChunkedConversion` for output).\n'
+      '- **Tier 2 (`Stock Dart + Codable [Mock Substrate]`)**: '
+      '`package:codable` on unmodified Stock Dart '
+      '(`JsonCodableDecoder.startChunkedConversion` and '
+      '`JsonCodableEncoder.startChunkedConversion`).\n'
+      '- **Omitted Native Tiers (Tier 1 & Tier 3)**: Require the private '
+      '`dart-sdk-json-utf8-kernels` SDK fork and are not measured in '
+      '`--stock-only` runs.\n',
+    );
+    return;
+  }
+  buf.writeln(
+    '- **Tier 0 (`Stock Dart + json_serializable`)**: Out-of-the-box '
+    'status-quo baseline compiled & executed on unmodified Stock Dart '
+    '(`dart:convert` UTF-8 + DOM + `json_serializable`).\n'
+    '- **Tier 2 (`Stock Dart + Codable [Mock Substrate]`)**: '
+    '`package:codable` running on unmodified Stock Dart using the pure-Dart '
+    'mock substrate (`JsonCodableDecoder.decodeBytes` / '
+    '`JsonCodableEncoder.encodeBytes`). Measures what `package:codable` '
+    'delivers on Stock Dart today with zero SDK changes.\n'
+    '- **Omitted Native Tiers (Tier 1 & Tier 3)**: Native SDK kernel tiers '
+    '(`New Dart + json_serializable` and `New Dart + Codable [Native]`) '
+    'require the private `dart-sdk-json-utf8-kernels` SDK fork and are '
+    'omitted from Stock-SDK-only runs.\n'
+    '- **Stock-SDK Trade-offs**: Even without native SDK kernels, '
+    '`package:codable` avoids intermediate DOM `Map`/`List` allocations '
+    '(lower AOT peak RSS), speeds up AOT/JS encoding and Web JS decoding, and '
+    'provides a format-agnostic `Codable` abstraction across JSON, CBOR, '
+    'MessagePack, TOML, and YAML. Key-heavy flat payloads like `twitter.json` '
+    'can still incur pure-Dart pull-dispatch overhead compared to C++-backed '
+    '`dart:convert` decoding.\n',
+  );
+}
+
+const List<String> _stockOnlySummaryHeaders = [
+  'Target Runtime',
+  'Tier / Configuration',
+  '📥 Decode Efficiency<br/>[ Worst / GeoMean / Best ]',
+  '📥 Decode GeoMean<br/>(vs Tier 0)',
+  '📤 Encode Efficiency<br/>[ Worst / GeoMean / Best ]',
+  '📤 Encode GeoMean<br/>(vs Tier 0)',
+];
+
+const List<String> _stockOnlySummaryAlignments = [
+  ':---',
+  ':---',
+  ':---:',
+  ':---:',
+  ':---:',
+  ':---:',
+];
+
+const List<String> _stockOnlyTierKeys = [
+  'stock_json_serializable',
+  'stock_codable',
+];
+
+String _formatGeoMeanSpeedupCell(double? ratio) =>
+    ratio == null ? 'N/A' : '**${ratio.toStringAsFixed(2)}x**';
+
+List<List<String>> _buildStockOnlySummaryRows(
+  Map<String, Map<String, Map<String, double>>> results, {
+  String decodeMode = 'decode',
+  String encodeMode = 'encode',
+  List<String> datasets = canonicalDatasets,
+}) {
+  const tierSpecs = [
+    (
+      key: 'stock_json_serializable',
+      label: '**Tier 0: `Stock + json_serial`**',
+    ),
+    (key: 'stock_codable', label: '**Tier 2: `Stock + Codable [Mock]`**'),
+  ];
+  final rows = <List<String>>[];
+  for (final target in canonicalTargets) {
+    final targetLabel = _formatTargetLabel(target);
+    for (final tier in tierSpecs) {
+      final decEff = _computeEfficiencyScores(
+        results,
+        target,
+        decodeMode,
+        tier.key,
+        datasets: datasets,
+        tierKeys: _stockOnlyTierKeys,
+      );
+      final encEff = _computeEfficiencyScores(
+        results,
+        target,
+        encodeMode,
+        tier.key,
+        datasets: datasets,
+        tierKeys: _stockOnlyTierKeys,
+      );
+      final decVsT0 = _computeModeSpeedupGeoMeanOrNull(
+        results,
+        target,
+        decodeMode,
+        'stock_json_serializable',
+        tier.key,
+        datasets: datasets,
+      );
+      final encVsT0 = _computeModeSpeedupGeoMeanOrNull(
+        results,
+        target,
+        encodeMode,
+        'stock_json_serializable',
+        tier.key,
+        datasets: datasets,
+      );
+      rows.add([
+        targetLabel,
+        tier.label,
+        _formatEfficiencyTriplet(decEff),
+        _formatGeoMeanSpeedupCell(decVsT0),
+        _formatEfficiencyTriplet(encEff),
+        _formatGeoMeanSpeedupCell(encVsT0),
+      ]);
+    }
+  }
+  return rows;
 }
 
 const List<String> _fourTierSummaryHeaders = [
@@ -1044,26 +1493,28 @@ List<List<String>> _buildFourTierSummaryRows(
   return rows;
 }
 
+const List<String> _allFourTierKeys = [
+  'stock_json_serializable',
+  'json_serializable',
+  'stock_codable',
+  'codable',
+];
+
 List<double> _computeEfficiencyScores(
   Map<String, Map<String, Map<String, double>>> results,
   String target,
   String mode,
   String tierKey, {
   List<String> datasets = canonicalDatasets,
+  List<String> tierKeys = _allFourTierKeys,
 }) {
-  const allTierKeys = [
-    'stock_json_serializable',
-    'json_serializable',
-    'stock_codable',
-    'codable',
-  ];
   final scores = <double>[];
   for (final ds in datasets) {
     final group = results[target]?['${ds}_$mode'];
     final val = group?[tierKey];
     if (group == null || val == null) continue;
     final available = [
-      for (final k in allTierKeys)
+      for (final k in tierKeys)
         if (group[k] != null) group[k]!,
     ];
     if (available.isEmpty) continue;
@@ -1073,7 +1524,7 @@ List<double> _computeEfficiencyScores(
   return scores;
 }
 
-double _computeModeSpeedupGeoMean(
+double? _computeModeSpeedupGeoMeanOrNull(
   Map<String, Map<String, Map<String, double>>> results,
   String target,
   String mode,
@@ -1090,8 +1541,26 @@ double _computeModeSpeedupGeoMean(
       ratios.add(baseVal / candVal);
     }
   }
-  return _geomean(ratios);
+  return ratios.isEmpty ? null : _geomean(ratios);
 }
+
+double _computeModeSpeedupGeoMean(
+  Map<String, Map<String, Map<String, double>>> results,
+  String target,
+  String mode,
+  String baseKey,
+  String candKey, {
+  List<String> datasets = canonicalDatasets,
+}) =>
+    _computeModeSpeedupGeoMeanOrNull(
+      results,
+      target,
+      mode,
+      baseKey,
+      candKey,
+      datasets: datasets,
+    ) ??
+    0.0;
 
 const List<String> _twoTierSummaryHeaders = [
   'Target Runtime',
@@ -1196,6 +1665,20 @@ const List<String> _fourTierModeAlignments = [
   ':---:',
 ];
 
+const List<String> _stockOnlyModeHeaders = [
+  'Workload / Dataset',
+  'Tier 0: Stock + json_serial',
+  'Tier 2: Stock + Codable [Mock]',
+  'Tier 2 vs Tier 0 (Codable on Stock)',
+];
+
+const List<String> _stockOnlyModeAlignments = [
+  ':---',
+  ':---:',
+  ':---:',
+  ':---:',
+];
+
 const List<String> _twoTierModeHeaders = [
   'Workload / Dataset',
   'json_serializable',
@@ -1205,19 +1688,36 @@ const List<String> _twoTierModeHeaders = [
 
 const List<String> _twoTierModeAlignments = [':---', ':---:', ':---:', ':---:'];
 
+List<String> _modeHeadersFor(ReportTierMode tierMode) => switch (tierMode) {
+  ReportTierMode.fourTier => _fourTierModeHeaders,
+  ReportTierMode.stockOnly => _stockOnlyModeHeaders,
+  ReportTierMode.nativeOnly => _twoTierModeHeaders,
+};
+
+List<String> _modeAlignmentsFor(ReportTierMode tierMode) => switch (tierMode) {
+  ReportTierMode.fourTier => _fourTierModeAlignments,
+  ReportTierMode.stockOnly => _stockOnlyModeAlignments,
+  ReportTierMode.nativeOnly => _twoTierModeAlignments,
+};
+
 void _writeTargetSection(
   StringBuffer buf,
   String target, {
   required String namespace,
   required String src,
-  required bool hasFourTiers,
+  required ReportTierMode tierMode,
   required String decodeMode,
   required String encodeMode,
   required Map<String, List<List<String>>> customTableRows,
   required Map<String, Object> inlineValues,
+  bool jsTwitterExcluded = false,
 }) {
   final upper = target.toUpperCase();
+  final showStability = tierMode != ReportTierMode.nativeOnly;
   buf.writeln('### 🎯 $upper Target Detailed Breakdown\n');
+  if (target == 'js' && jsTwitterExcluded) {
+    buf.writeln(_jsTwitterTargetFootnote);
+  }
 
   for (final mode in [decodeMode, encodeMode]) {
     final modeCap = switch (mode) {
@@ -1232,13 +1732,11 @@ void _writeTargetSection(
       namespace: namespace,
       sentinelId: tableId,
       src: src,
-      headers: hasFourTiers ? _fourTierModeHeaders : _twoTierModeHeaders,
-      alignments: hasFourTiers
-          ? _fourTierModeAlignments
-          : _twoTierModeAlignments,
+      headers: _modeHeadersFor(tierMode),
+      alignments: _modeAlignmentsFor(tierMode),
       rows: customTableRows[tableId]!,
     );
-    if (hasFourTiers) {
+    if (showStability) {
       final flagged = inlineValues['$tableId-unstable'] as int? ?? 0;
       if (flagged > 0) {
         final fSpan = renderLiveSpan('$tableId-unstable', flagged);
@@ -1347,6 +1845,46 @@ _evaluateFourTierDatasetRow(
   return (rows: rows, flagged: flagged);
 }
 
+String _formatBoldNullableTime(double? us) =>
+    us == null ? 'N/A' : '**${_formatTime(us)}**';
+
+({List<List<String>> rows, int flagged, int measuredCount})
+_buildStockOnlyModeTableData(
+  String target,
+  String mode,
+  Map<String, Map<String, Map<String, double>>> results,
+  Set<String> unstable, {
+  List<String> datasets = canonicalDatasets,
+}) {
+  final rows = <List<String>>[];
+  final t2VsT0Ratios = <double>[];
+  var flagged = 0;
+
+  for (final ds in datasets) {
+    final groupKey = '${ds}_$mode';
+    final group = results[target]?[groupKey];
+    final t0 = group?['stock_json_serializable'];
+    final t2 = group?['stock_codable'];
+    final u0 = unstable.contains('$target|$groupKey|stock_json_serializable');
+    final u2 = unstable.contains('$target|$groupKey|stock_codable');
+    rows.add([
+      '**${datasetNames[ds]}**',
+      _formatNullableTime(t0),
+      _formatBoldNullableTime(t2),
+      formatSpeedupRatio(t0, t2, unstable: u0 || u2),
+    ]);
+    if (u0 || u2) flagged++;
+    if (t0 != null && t2 != null && t2 > 0) t2VsT0Ratios.add(t0 / t2);
+  }
+
+  final geoLabel =
+      t2VsT0Ratios.isNotEmpty && t2VsT0Ratios.length < datasets.length
+      ? '**Geometric Mean (${t2VsT0Ratios.length}/${datasets.length})**'
+      : '**Geometric Mean**';
+  rows.add([geoLabel, '—', '—', _formatRatioGeoMean(t2VsT0Ratios)]);
+  return (rows: rows, flagged: flagged, measuredCount: t2VsT0Ratios.length);
+}
+
 List<List<String>> _buildTwoTierModeRows(
   String target,
   String mode,
@@ -1412,10 +1950,40 @@ List<List<String>> _buildStreamingVsMonolithicRows(
   return rows;
 }
 
+List<List<String>> _buildStockOnlyStreamingVsMonolithicRows(
+  Map<String, Map<String, Map<String, double>>> results,
+  List<String> datasets,
+) {
+  final rows = <List<String>>[];
+  for (final target in canonicalTargets) {
+    final upper = target.toUpperCase();
+    for (final baseMode in ['decode', 'encode']) {
+      final modeLabel = baseMode == 'decode' ? '📥 Decode' : '📤 Encode';
+      for (final ds in datasets) {
+        final monoGroup = results[target]?['${ds}_$baseMode'];
+        final streamGroup = results[target]?['${ds}_${baseMode}_stream'];
+        if (monoGroup == null || streamGroup == null) continue;
+        rows.add([
+          '**$upper**',
+          '$modeLabel `${datasetNames[ds]}`',
+          _formatStreamVsMonoRatio(
+            monoGroup,
+            streamGroup,
+            'stock_json_serializable',
+          ),
+          '**${_formatStreamVsMonoRatio(monoGroup, streamGroup, 'stock_codable')}**',
+        ]);
+      }
+    }
+  }
+  return rows;
+}
+
 void _writeStreamingVsMonolithicSection(
   StringBuffer buf, {
   required String namespace,
   required String src,
+  required ReportTierMode tierMode,
   required List<List<String>> rows,
 }) {
   buf.writeln(
@@ -1428,24 +1996,49 @@ void _writeStreamingVsMonolithicSection(
     '`1.00x` = zero streaming overhead, `< 1.00x` = streaming is faster than '
     'monolithic allocation).\n',
   );
+  final isStockOnly = tierMode == ReportTierMode.stockOnly;
   _writeSentinelTable(
     buf,
     namespace: namespace,
     sentinelId: 'stream-vs-mono',
     src: src,
-    headers: const [
-      'Target',
-      'Mode & Dataset',
-      'Tier 0 Ratio (Stream / Mono)',
-      'Tier 1 Ratio (Stream / Mono)',
-      'Tier 2 Ratio (Stream / Mono)',
-      'Tier 3 Ratio (Stream / Mono)',
-    ],
-    alignments: const [':---', ':---', ':---:', ':---:', ':---:', ':---:'],
+    headers: isStockOnly
+        ? const [
+            'Target',
+            'Mode & Dataset',
+            'Tier 0 Ratio (Stream / Mono)',
+            'Tier 2 Ratio (Stream / Mono)',
+          ]
+        : const [
+            'Target',
+            'Mode & Dataset',
+            'Tier 0 Ratio (Stream / Mono)',
+            'Tier 1 Ratio (Stream / Mono)',
+            'Tier 2 Ratio (Stream / Mono)',
+            'Tier 3 Ratio (Stream / Mono)',
+          ],
+    alignments: isStockOnly
+        ? const [':---', ':---', ':---:', ':---:']
+        : const [':---', ':---', ':---:', ':---:', ':---:', ':---:'],
     rows: rows,
   );
   buf.writeln('${'-' * 72}\n');
 }
+
+String _stockOnlyMethodologyFooter(String metric) =>
+    '''
+### 🔬 Methodology & Caveats (Stock Dart SDK)
+
+- Every cell is the **$metric** of the trial count listed in the provenance
+  header.
+  - **Tier 0 (`Stock Dart + json_serializable`)** and **Tier 2 (`Stock Dart + Codable [Mock]`)** are compiled and executed in the same unmodified Stock Dart pass with `substrate.dart` switched to `mock`.
+  - **Tier 1 (`New Dart + json_serializable`)** and **Tier 3 (`New Dart + Codable [Native]`)** require the private `dart-sdk-json-utf8-kernels` fork and are omitted from Stock-SDK-only runs.
+- **Canonical entrypoints**: Codable decode benchmarks measure `JsonCodableDecoder.decodeBytes` (including `StreamingPathTracker` and EOF validation), and encode benchmarks measure `JsonCodableEncoder.encodeBytes`.
+- **Use `median`, not `min`.** `min` reports whichever configuration drew the single luckiest trial; `--metric median` is the default.
+- **Stability gate**: cells the harness flagged `is_robust_stable: false` have their derived ratios marked ⚠️.
+- **Resolution limit**: at 10–15 trials this harness cannot reliably resolve latency deltas below roughly **10%**. Treat any ratio between `0.90x` and `1.10x` as *no measured difference*.
+- **Single invocation**: every cell comes from one process launch per target.
+''';
 
 String _methodologyFooter(String metric) =>
     '''
