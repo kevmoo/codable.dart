@@ -16,6 +16,7 @@ part 'generic_response_example.g.dart';
 ///
 /// When [T] is instantiated with a nullable type (such as `Article?`), null
 /// [data] values are omitted on encode and optional on decode.
+// #region generic_model
 @codable
 class BaseResponse<T> {
   final int status;
@@ -28,6 +29,7 @@ class BaseResponse<T> {
     required this.data,
   });
 }
+// #endregion generic_model
 
 /// Nested domain model carrying an optional [author].
 @codable
@@ -40,6 +42,7 @@ class Article {
 }
 
 /// Author metadata nested inside [Article] or `BaseResponse<List<User>>`.
+// #region user_model
 @codable
 class User {
   final int id;
@@ -47,6 +50,7 @@ class User {
 
   const User({required this.id, required this.email});
 }
+// #endregion user_model
 
 void main() {
   // 1. Zero-allocation `const` companion for a concrete `@codable` payload.

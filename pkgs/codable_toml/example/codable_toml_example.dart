@@ -4,6 +4,7 @@
 
 // ignore_for_file: unreachable_from_main
 
+// #region quickstart
 import 'package:codable/codable.dart';
 import 'package:codable_toml/codable_toml.dart';
 
@@ -74,3 +75,4 @@ void main() {
     '(${decoded.endpoints.length} endpoints)',
   );
 }
+// #endregion quickstart

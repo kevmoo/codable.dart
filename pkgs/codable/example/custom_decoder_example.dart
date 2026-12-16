@@ -9,6 +9,7 @@ import 'package:codable/codable_json.dart';
 
 part 'custom_decoder_example.g.dart';
 
+// #region custom_codec
 /// Custom field decoder normalizing timestamp representations (integer epoch
 /// milliseconds or ISO 8601 strings) into a standard [DateTime].
 final class DateTimeEpochDecoder implements Codable<DateTime> {
@@ -44,6 +45,7 @@ class DateTimeExample {
 
   const DateTimeExample(this.when);
 }
+// #endregion custom_codec
 
 void main() {
   // Parsing integer epoch timestamp

@@ -16,6 +16,7 @@ part 'polymorphic_example.g.dart';
 /// library and generates `const VehicleCodable()` with single-pass
 /// `[discriminatorKey, ...subtypeFields]` encoding and exhaustive `switch`
 /// dispatch.
+// #region polymorphic_models
 @GenerateCodable(discriminatorKey: 'type')
 sealed class Vehicle {
   final int maxSpeed;
@@ -46,6 +47,7 @@ class CargoVan extends Vehicle {
 
   const CargoVan({required super.maxSpeed, required this.payloadTons});
 }
+// #endregion polymorphic_models
 
 void main() {
   const jsonArray = '''

@@ -4,6 +4,7 @@
 
 // ignore_for_file: unreachable_from_main
 
+// #region quickstart
 import 'dart:typed_data';
 
 import 'package:codable/codable.dart';
@@ -67,3 +68,4 @@ void main() {
     'batchId=${decoded.batchId}, sample=${decoded.rawSample}',
   );
 }
+// #endregion quickstart
