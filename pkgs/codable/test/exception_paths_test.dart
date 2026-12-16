@@ -6,9 +6,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:checks/checks.dart';
-import 'package:codable/codable_driver.dart';
 import 'package:codable/codable_json.dart';
-import 'package:codable/src/json/driver/dart_object_decoder.dart';
+import 'package:codable/codable_object.dart';
 import 'package:codable/src/json/driver/driver_streaming.dart' as streaming;
 import 'package:test/test.dart';
 
@@ -165,23 +164,8 @@ T _decodeChunked<T>(String json, Decodable<T> decodable) {
   return results.single;
 }
 
-T _decodeDartObjectTree<T>(String json, Decodable<T> decodable) {
-  final parsed = jsonDecode(json);
-  final state = DartObjectErrorState();
-  final decoder = DartObjectDecoder(parsed, errorState: state);
-  try {
-    return decodable.decode(decoder);
-  } on CodableException catch (e) {
-    final enriched = enrichCodableException(
-      e,
-      alreadyAttributed: state.attributedError,
-      containerPath: () => state.containerPath,
-      leafPath: state.buildLeafPath,
-    );
-    if (identical(enriched, e)) rethrow;
-    throw enriched;
-  }
-}
+T _decodeDartObjectTree<T>(String json, Decodable<T> decodable) =>
+    DartObjectDecoder.decode(jsonDecode(json), decodable);
 
 final _allRunners = <(String, _JsonRunner)>[
   ('decode', _decodeDefault),

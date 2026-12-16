@@ -8,7 +8,7 @@ import 'dart:typed_data';
 import 'package:checks/checks.dart';
 import 'package:codable/codable.dart';
 import 'package:codable/codable_json.dart';
-import 'package:codable/src/json/driver/dart_object_decoder.dart';
+import 'package:codable/codable_object.dart';
 import 'package:codable/src/json/driver/driver_streaming.dart' as streaming;
 import 'package:codable/src/json/substrate/substrate.dart';
 import 'package:test/test.dart';
@@ -728,12 +728,17 @@ void _testDartObject() {
   }
   check(fromMap).deepEquals(const {1: 'one', 2: 'two'});
 
-  final nullMap = DartObjectDecoder(<Object?, Object?>{
-    null: 'bad_int',
-  }, errorState: DartObjectErrorState()).map();
-  check(nullMap.moveNextEntry()).isTrue;
-  check(nullMap.keyDecoder().singleValue().isNull()).isTrue;
-  _expectPathError(() => nullMap.valueDecoder().singleValue().readInt(), const [
-    'null',
-  ], 'bad_int');
+  _expectPathError(
+    () => DartObjectDecoder.decode<int>(
+      <Object?, Object?>{null: 'bad_int'},
+      Decodable.fromFunction((d) {
+        final nullMap = d.map();
+        check(nullMap.moveNextEntry()).isTrue;
+        check(nullMap.keyDecoder().singleValue().isNull()).isTrue;
+        return nullMap.valueDecoder().singleValue().readInt();
+      }),
+    ),
+    const ['null'],
+    'bad_int',
+  );
 }

@@ -108,10 +108,10 @@ For each `@codable` / `@GenerateCodable` class `Model`, `codable_builder` emits:
 
 ## Annotations Reference
 
-| Annotation                      | Target                     | Options                                                                                                                                                                                    |
-| :------------------------------ | :------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@codable` / `@GenerateCodable` | Class                      | `createDecoder` (`true`), `createEncoder` (`true`), `fieldRename` (`FieldRename.none`, `snake`, `kebab`, `pascal`, `screamingSnake`), `discriminatorKey`, `discriminatorValue`, `subtypes` |
-| `@CodableKey()`                 | Field / Parameter / Getter | `name`, `aliases`, `ignore` (`false`), `codable` / `customDecoder` / `customEncoder` (`Codable<T>` / `Decodable<T>` / `Encodable<T>` instance or type), `defaultValue`                     |
+| Annotation                      | Target                     | Options                                                                                                                                                                                                               |
+| :------------------------------ | :------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@codable` / `@GenerateCodable` | Class                      | `createDecoder` (`true`), `createEncoder` (`true`), `fieldRename` (`FieldRename.none`, `snake`, `kebab`, `pascal`, `screamingSnake`), `includeIfNull` (`false`), `discriminatorKey`, `discriminatorValue`, `subtypes` |
+| `@CodableKey()`                 | Field / Parameter / Getter | `name`, `aliases`, `ignore` (`false`), `codable` / `customDecoder` / `customEncoder` (`Codable<T>` / `Decodable<T>` / `Encodable<T>` instance or type), `defaultValue`, `includeIfNull`                               |
 
 See the [`package:codable` documentation](https://pub.dev/packages/codable) for
 full details on `JsonCodableDecoder`, `JsonCodableEncoder`, and implementing

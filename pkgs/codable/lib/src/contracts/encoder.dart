@@ -44,10 +44,12 @@ abstract interface class MapEncoder {
 /// Keyed encoder for writing object key-value pairs.
 ///
 /// **Null Handling**: `encodeNullable*` methods **omit the key** when
-/// `value == null` (sparse object encoding). To emit an explicit `null` entry
-/// for a key, call [encodeNull] directly. By contrast, [UnkeyedEncoder] and
-/// [SingleValueEncoder] `encodeNullable*` methods always write an explicit
-/// `null`.
+/// `value == null` (sparse object encoding, matching
+/// `GenerateCodable.includeIfNull: false`). To emit an explicit `null` entry
+/// for a key (for example when `includeIfNull` is `true` or a nullable field
+/// declares a non-null default value), call [encodeNull] directly. By contrast,
+/// [UnkeyedEncoder] and [SingleValueEncoder] `encodeNullable*` methods always
+/// write an explicit `null`.
 abstract interface class KeyedEncoder {
   /// Encodes a non-nullable integer value for [key].
   void encodeInt(String key, int value);
@@ -92,6 +94,10 @@ abstract interface class KeyedEncoder {
   Encoder nestedEncoder(String key);
 
   /// Encodes a nested value [value] for [key] using [encodable].
+  ///
+  /// Unlike [encodeNullableValue], this unconditionally delegates to
+  /// [encodable] (so passing a nullable [encodable] such as `NullableCodable`
+  /// writes an explicit `null` entry when [value] is `null`).
   void encodeValue<T>(String key, T value, Encodable<T> encodable);
 
   /// Encodes a nullable nested value [value] for [key] using [encodable],

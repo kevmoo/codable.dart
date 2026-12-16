@@ -252,15 +252,17 @@ void main() {
       'rejects unsupported top-level, nested collection, and Map key types',
       () {
         for (final (className, expectedTypeSnippet) in [
-          ('InvalidUnknownDateTimeField', 'DateTime'),
-          ('InvalidUnknownUriField', 'Uri'),
-          ('InvalidUnknownDynamicField', 'dynamic'),
-          ('InvalidUnknownObjectField', 'Object?'),
+          ('InvalidUnknownDurationField', 'Duration'),
+          ('InvalidUnknownBigIntField', 'BigInt'),
+          ('InvalidUnknownRegExpField', 'RegExp'),
+          ('InvalidUnknownSymbolField', 'Symbol'),
           ('InvalidUnknownRecordField', '(int, String)'),
-          ('InvalidNestedListDateTime', 'DateTime'),
-          ('InvalidNestedSetUri', 'Uri'),
+          ('InvalidNestedListDuration', 'Duration'),
+          ('InvalidNestedSetRegExp', 'RegExp'),
           ('InvalidNestedMapValueBigInt', 'BigInt'),
           ('InvalidMapKeyDateTime', 'DateTime'),
+          ('InvalidMapKeyObject', 'Object'),
+          ('InvalidMapKeyDynamic', 'dynamic'),
           ('InvalidMapKeyList', 'List<int>'),
           ('InvalidMapKeyNullable', 'String?'),
         ]) {
@@ -410,7 +412,7 @@ void main() {
 
     test('rejects invalid generic type arguments and invalid polymorphic hierarchies', () {
       for (final (className, expectedSnippet) in [
-        ('InvalidGenericNestedUnsupportedType', 'DateTime'),
+        ('InvalidGenericNestedUnsupportedType', 'BigInt'),
         ('InvalidUnboundedGenericMapKey', 'Map keys must be non-nullable'),
         ('InvalidSealedMissingSubtypeAnnotation', 'UnannotatedSealedLeaf'),
         (
@@ -444,6 +446,60 @@ void main() {
 
     _registerCodecRevivalTests(visit);
     _registerConstructorAndGuardTests(visit);
+    _registerPrBMetadataTests(visit);
+  });
+}
+
+void _registerPrBMetadataTests(ModelDescriptor Function(String) visit) {
+  test('classifies DateTime, Uri, Object/Object?/dynamic, includeIfNull, and '
+      'stored final fields', () {
+    final std = visit('StdlibNativeModel');
+    final stdFields = {for (final f in std.fields) f.name: f};
+    check(stdFields['createdAt']!.category).equals(TypeCategory.dateTime);
+    check(stdFields['updatedAt']!.category).equals(TypeCategory.dateTime);
+    check(stdFields['homepage']!.category).equals(TypeCategory.uri);
+    check(stdFields['callback']!.category).equals(TypeCategory.uri);
+    check(stdFields['requiredValue']!.category).equals(TypeCategory.jsonValue);
+    check(stdFields['requiredValue']!.isNullable).isFalse;
+    check(stdFields['requiredValue']!.participatesInGoldenMask).isTrue;
+    check(stdFields['optionalValue']!.category).equals(TypeCategory.jsonValue);
+    check(stdFields['optionalValue']!.isNullable).isTrue;
+    check(stdFields['rawDynamic']!.category).equals(TypeCategory.jsonValue);
+    check(stdFields['rawDynamic']!.isNullable).isTrue;
+    check(stdFields['timeout']!.customDecoderCode).equals('durationCodable');
+    check(stdFields['retryDelay']!.customDecoderCode)
+        .equals('const DurationCodable()');
+    check(stdFields['totalSupply']!.customDecoderCode).equals('bigIntCodable');
+    check(stdFields['maxSupply']!.customDecoderCode)
+        .equals('const BigIntCodable()');
+
+    final incClass = visit('IncludeIfNullClassModel');
+    check(incClass.includeIfNull).isTrue;
+    final incClassFields = {for (final f in incClass.fields) f.name: f};
+    check(incClassFields['nickname']!.includeIfNull).isTrue;
+    check(incClassFields['omittedWhenNull']!.includeIfNull).isFalse;
+    check(incClassFields['deletedAt']!.includeIfNull).isTrue;
+    check(incClassFields['metadata']!.includeIfNull).isTrue;
+
+    final incDef = visit('IncludeIfNullDefaultsModel');
+    check(incDef.includeIfNull).isFalse;
+    final incDefFields = {for (final f in incDef.fields) f.name: f};
+    check(incDefFields['label']!.includeIfNull).isTrue;
+    check(incDefFields['optOutLabel']!.includeIfNull).isFalse;
+    check(incDefFields['plainNullable']!.includeIfNull).isFalse;
+    check(incDefFields['explicitInclude']!.includeIfNull).isTrue;
+    check(incDefFields['annDefaultNullable']!.includeIfNull).isTrue;
+    check(incDefFields['nullOverrideDefault']!.includeIfNull).isFalse;
+
+    final mutable = visit('MutableNullableModel');
+    final mutableFields = {for (final f in mutable.fields) f.name: f};
+    check(mutableFields['note']!.isStoredFinalField).isFalse;
+    check(mutableFields['alwaysEmit']!.isStoredFinalField).isTrue;
+
+    final telemetry = visit('NullableGetterTelemetry');
+    final telemetryFields = {for (final f in telemetry.fields) f.name: f};
+    check(telemetryFields['id']!.isStoredFinalField).isTrue;
+    check(telemetryFields['tag']!.isStoredFinalField).isFalse;
   });
 }
 

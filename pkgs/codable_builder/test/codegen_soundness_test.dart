@@ -555,5 +555,42 @@ void _registerConstantRevivalAndZeroArgTests() {
         utf8.decode(JsonCodableEncoder.encodeBytes(emptyGen, emptyGenCodec)),
       ).equals('{}');
     });
+
+    test(
+      'non-nullable Object fields/collections reject null with typeMismatch',
+      () {
+        final base = {
+          'createdAt': '2026-01-01T00:00:00.000Z',
+          'homepage': 'https://dart.dev',
+          'requiredValue': 'ok',
+          'wrappedTime': {'status': 200, 'data': '2026-01-01T00:00:00.000Z'},
+          'wrappedAny': {'status': 200, 'data': null},
+          'wrappedNonNull': {'status': 200, 'data': 1},
+          'timeout': 1000,
+          'totalSupply': '42',
+        };
+        for (final badPatch in [
+          {'requiredValue': null},
+          {
+            'nonNullObjectList': [1, null],
+          },
+          {
+            'nonNullObjectMap': {'a': null},
+          },
+          {
+            'wrappedNonNull': {'status': 200, 'data': null},
+          },
+        ]) {
+          final payload = jsonEncode({...base, ...badPatch});
+          check(
+            () => const StdlibNativeModelCodable().decodeJson(payload),
+          ).throws<CodableException>().which(
+            .it()
+              ..has('kind', (e) => e.kind).equals(CodableErrorKind.typeMismatch)
+              ..has('actualValue', (e) => e.actualValue).isNull,
+          );
+        }
+      },
+    );
   });
 }

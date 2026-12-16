@@ -75,8 +75,11 @@ final class EncoderGeneratorHelper {
     return indentLines(raw.toString(), '  ');
   }
 
-  static bool _isDynamicallyOmittedField(FieldDescriptor f) =>
+  static bool _isDynamicallyNullableField(FieldDescriptor f) =>
       f.isNullable || f.isUnboundedTypeParameter;
+
+  static bool _isDynamicallyOmittedField(FieldDescriptor f) =>
+      _isDynamicallyNullableField(f) && !f.includeIfNull;
 
   void _writeEncodedFieldCountMethod(
     StringBuffer raw,
@@ -115,11 +118,8 @@ final class EncoderGeneratorHelper {
     for (final field in nonIgnoredFields) {
       final suffix = field.schemaSuffix;
       final keyExpr = '$schemaName._\$name\$$suffix';
-      if (_isDynamicallyOmittedField(field)) {
-        raw.writeln('  final _\$v\$$suffix = _\$instance.${field.name};');
-        raw.writeln('  if (_\$v\$$suffix != null) {');
-        _writeFieldEncode(raw, field, keyExpr, '_\$v\$$suffix', indent: '    ');
-        raw.writeln('  }');
+      if (_isDynamicallyNullableField(field)) {
+        _writeNullableFieldEncode(raw, field, keyExpr, alreadyHoisted: false);
       } else {
         _writeFieldEncode(
           raw,
@@ -131,6 +131,25 @@ final class EncoderGeneratorHelper {
       }
     }
     raw.writeln('}');
+  }
+
+  void _writeNullableFieldEncode(
+    StringBuffer raw,
+    FieldDescriptor field,
+    String keyExpr, {
+    required bool alreadyHoisted,
+  }) {
+    final suffix = field.schemaSuffix;
+    if (!alreadyHoisted) {
+      raw.writeln('  final _\$v\$$suffix = _\$instance.${field.name};');
+    }
+    raw.writeln('  if (_\$v\$$suffix != null) {');
+    _writeFieldEncode(raw, field, keyExpr, '_\$v\$$suffix', indent: '    ');
+    if (field.includeIfNull) {
+      raw.writeln('  } else {');
+      raw.writeln('    _\$keyed.encodeNull($keyExpr);');
+    }
+    raw.writeln('  }');
   }
 
   void _writeEncodeMethod(
@@ -154,6 +173,14 @@ final class EncoderGeneratorHelper {
       raw.writeln('}');
       return;
     }
+    if (dynamicCountFields.every((f) => f.isStoredFinalField)) {
+      raw.writeln(
+        '  encodeFields(_\$instance, '
+        '_\$encoder.keyed(length: encodedFieldCount(_\$instance)));',
+      );
+      raw.writeln('}');
+      return;
+    }
 
     final schemaName = '_\$${model.className}Schema';
     final fixedNonNullCount =
@@ -169,11 +196,13 @@ final class EncoderGeneratorHelper {
     for (final field in nonIgnoredFields) {
       final suffix = field.schemaSuffix;
       final keyExpr = '$schemaName._\$name\$$suffix';
-
-      if (_isDynamicallyOmittedField(field)) {
-        raw.writeln('  if (_\$v\$$suffix != null) {');
-        _writeFieldEncode(raw, field, keyExpr, '_\$v\$$suffix', indent: '    ');
-        raw.writeln('  }');
+      if (_isDynamicallyNullableField(field)) {
+        _writeNullableFieldEncode(
+          raw,
+          field,
+          keyExpr,
+          alreadyHoisted: _isDynamicallyOmittedField(field),
+        );
       } else {
         _writeFieldEncode(
           raw,
@@ -214,6 +243,18 @@ final class EncoderGeneratorHelper {
         buffer.writeln('${indent}_\$keyed.encodeString($keyExpr, $access);');
       case TypeCategory.primitiveBool:
         buffer.writeln('${indent}_\$keyed.encodeBool($keyExpr, $access);');
+      case TypeCategory.dateTime:
+        buffer.writeln(
+          '${indent}_\$keyed.encodeValue($keyExpr, $access, dateTimeCodable);',
+        );
+      case TypeCategory.uri:
+        buffer.writeln(
+          '${indent}_\$keyed.encodeValue($keyExpr, $access, uriCodable);',
+        );
+      case TypeCategory.jsonValue:
+        buffer.writeln(
+          '${indent}_\$keyed.encodeValue($keyExpr, $access, jsonValueCodable);',
+        );
       case TypeCategory.enumType:
         buffer.writeln(
           '${indent}_\$keyed.encodeString($keyExpr, $access.name);',
@@ -277,7 +318,11 @@ final class EncoderGeneratorHelper {
   }
 
   String? _directNonNullElementCodecExpr(DartType? elemType) {
-    if (elemType == null || elemType.isNullableType) return null;
+    if (elemType == null) return null;
+    if (isDartCoreObjectOrDynamic(elemType)) return 'jsonValueCodable';
+    if (elemType.isNullableType) return null;
+    final stdSingleton = stdlibCodableSingleton(elemType);
+    if (stdSingleton != null) return stdSingleton;
     if (elemType is TypeParameterType) {
       if (model.element.library.typeSystem.isPotentiallyNullable(elemType)) {
         return null;
@@ -596,6 +641,10 @@ final class EncoderGeneratorHelper {
     if (type == null) {
       throw StateError('Missing nested value type.');
     }
+    if (isDartCoreObjectOrDynamic(type)) {
+      return '${slot.indent}jsonValueCodable.encode('
+          '${slot.itemAccess}, ${slot.encoderExpr});\n';
+    }
     final scalarMethod = _scalarEncodeMethod(type);
     if (scalarMethod != null) {
       return '${slot.indent}${slot.encoderExpr}.singleValue().$scalarMethod('
@@ -679,6 +728,11 @@ final class EncoderGeneratorHelper {
     final typedMethod = _typedUnkeyedElementMethod(nonNull);
     if (typedMethod != null) {
       return _inlineTypedUnkeyedEncodeCode(typedMethod, slot);
+    }
+    final stdSingleton = stdlibCodableSingleton(nonNull);
+    if (stdSingleton != null) {
+      return '${slot.indent}$stdSingleton.encode('
+          '${slot.itemAccess}, ${slot.encoderExpr});\n';
     }
     if (nonNull is TypeParameterType ||
         (nonNull.element != null &&

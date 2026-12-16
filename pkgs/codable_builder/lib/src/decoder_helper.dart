@@ -497,6 +497,14 @@ final class DecoderGeneratorHelper {
         buffer.writeln('$indent$localVar = _\$keyed.readString();');
       case TypeCategory.primitiveBool:
         buffer.writeln('$indent$localVar = _\$keyed.readBool();');
+      case TypeCategory.dateTime:
+        buffer.writeln(
+          '$indent$localVar = _\$keyed.decodeValue(dateTimeCodable);',
+        );
+      case TypeCategory.uri:
+        buffer.writeln('$indent$localVar = _\$keyed.decodeValue(uriCodable);');
+      case TypeCategory.jsonValue:
+        _writeKeyedJsonValueRead(buffer, field, indent: indent);
       case TypeCategory.enumType:
         _writeKeyedEnumFieldRead(buffer, field, indent: indent);
       case TypeCategory.custom:
@@ -545,6 +553,32 @@ final class DecoderGeneratorHelper {
           '"${field.type.getDisplayString()}" for "${field.name}".',
         );
     }
+  }
+
+  void _writeKeyedJsonValueRead(
+    StringBuffer buffer,
+    FieldDescriptor field, {
+    required String indent,
+  }) {
+    final localVar = _fieldLocalVar(field);
+    if (field.isNullable) {
+      buffer.writeln(
+        '$indent$localVar = _\$keyed.decodeValue(jsonValueCodable);',
+      );
+      return;
+    }
+    final rawVar = '_\$raw\$${field.schemaSuffix}';
+    buffer
+      ..writeln(
+        '${indent}final $rawVar = _\$keyed.decodeValue(jsonValueCodable);',
+      )
+      ..writeln('${indent}if ($rawVar == null) {')
+      ..writeln('$indent  throw CodableException.typeMismatch(')
+      ..writeln('$indent    expectedType: Object,')
+      ..writeln('$indent    actualValue: null,')
+      ..writeln('$indent  );')
+      ..writeln('$indent}')
+      ..writeln('$indent$localVar = $rawVar;');
   }
 
   void _writeKeyedEnumFieldRead(
@@ -615,9 +649,7 @@ final class DecoderGeneratorHelper {
       _writeEnumListRead(buffer, field, elemType, indent: indent);
       return;
     }
-    if (elemType is TypeParameterType ||
-        (elemType.element != null &&
-            const TypeClassifier().isCodableElement(elemType.element!))) {
+    if (_isDecodableElementType(elemType)) {
       _writeDecodableCollectionRead(
         buffer,
         field,
@@ -848,6 +880,14 @@ final class DecoderGeneratorHelper {
         'return $enumCode.values[_\$idx]; })';
   }
 
+  static bool _isDecodableElementType(DartType elemType) =>
+      elemType is TypeParameterType ||
+      isDartCoreDateTime(elemType) ||
+      isDartCoreUri(elemType) ||
+      isDartCoreObjectOrDynamic(elemType) ||
+      (elemType.element != null &&
+          const TypeClassifier().isCodableElement(elemType.element!));
+
   void _writeDecodableCollectionRead(
     StringBuffer buffer,
     FieldDescriptor field,
@@ -856,6 +896,21 @@ final class DecoderGeneratorHelper {
     required bool isSet,
   }) {
     final localVar = _fieldLocalVar(field);
+    if (isNullableObjectOrDynamic(elemType)) {
+      final suffix = isSet ? '.toSet()' : '';
+      if (elemType is DynamicType) {
+        buffer.writeln(
+          '$indent$localVar = '
+          '_\$keyed.decodeList<dynamic>(jsonValueCodable)$suffix;',
+        );
+      } else {
+        buffer.writeln(
+          '$indent$localVar = '
+          'jsonValueCodable.decodeList(_\$keyed.nestedDecoder())$suffix;',
+        );
+      }
+      return;
+    }
     final typeSystem = model.element.library.typeSystem;
     final elemDisplay = renderTypeSource(elemType, _library);
     if (elemType.isNullableType) {
@@ -953,9 +1008,10 @@ final class DecoderGeneratorHelper {
       ));
       return 'Decodable.fromFunction((_\$d) {\n$body  return _\$res;\n})';
     }
-    if (type is TypeParameterType ||
-        (type.element != null &&
-            const TypeClassifier().isCodableElement(type.element!))) {
+    if (isNullableObjectOrDynamic(type)) {
+      return 'jsonValueCodable';
+    }
+    if (_isDecodableElementType(type)) {
       return _unkeyedDecodableElementExpr(type);
     }
     if (type.element is EnumElement) {
@@ -969,16 +1025,17 @@ final class DecoderGeneratorHelper {
     if (type.isNullableType) {
       final nonNull = typeSystem.promoteToNonNull(type);
       final codecExpr = _codecHelper.forType(nonNull, CodecMode.decodable);
-      return 'Decodable.fromFunction((_\$d) { final _\$sv = _\$d.singleValue(); '
-          'if (_\$sv.isNull()) { _\$sv.readNull(); return null; } '
+      return 'Decodable.fromFunction((_\$d) { '
+          'if (_\$d.peekKind() == ValueKind.nullValue) { '
+          '_\$d.singleValue().readNull(); return null; } '
           'return $codecExpr.decode(_\$d); })';
     }
     final codecExpr = _codecHelper.forType(type, CodecMode.decodable);
     if (type is TypeParameterType && typeSystem.isPotentiallyNullable(type)) {
       final typeStr = renderTypeSource(type, _library);
       return 'Decodable.fromFunction((_\$d) { '
-          'if (null is $typeStr) { final _\$sv = _\$d.singleValue(); '
-          'if (_\$sv.isNull()) { _\$sv.readNull(); return null as $typeStr; } } '
+          'if (null is $typeStr && _\$d.peekKind() == ValueKind.nullValue) { '
+          '_\$d.singleValue().readNull(); return null as $typeStr; } '
           'return $codecExpr.decode(_\$d); })';
     }
     return codecExpr;
@@ -995,7 +1052,10 @@ final class DecoderGeneratorHelper {
     }
     final innerExpr = _generateUnkeyedElementExpr(inner);
     if (type.isNullableType) {
-      return 'Decodable.fromFunction((_\$d) { final _\$sv = _\$d.singleValue(); if (_\$sv.isNull()) { _\$sv.readNull(); return null; } return ($innerExpr).decodeList(_\$d); })';
+      return 'Decodable.fromFunction((_\$d) { '
+          'if (_\$d.peekKind() == ValueKind.nullValue) { '
+          '_\$d.singleValue().readNull(); return null; } '
+          'return ($innerExpr).decodeList(_\$d); })';
     }
     return '($innerExpr).list';
   }
@@ -1066,9 +1126,7 @@ final class DecoderGeneratorHelper {
       );
       return;
     }
-    if (elemType is TypeParameterType ||
-        (elemType.element != null &&
-            const TypeClassifier().isCodableElement(elemType.element!))) {
+    if (_isDecodableElementType(elemType)) {
       _writeDecodableCollectionRead(
         buffer,
         field,
@@ -1343,6 +1401,10 @@ final class DecoderGeneratorHelper {
     if (type == null) {
       throw StateError('Missing nested value type.');
     }
+    if (isNullableObjectOrDynamic(type)) {
+      return '${slot.indent}$assignLhs = '
+          'jsonValueCodable.decode(${slot.decoderExpr});\n';
+    }
     final scalarMethod = _primitiveSingleValueReadMethod(type);
     if (scalarMethod != null) {
       return '${slot.indent}$assignLhs = '
@@ -1360,7 +1422,6 @@ final class DecoderGeneratorHelper {
     }
     final sfx = _slotSuffix(slot);
     final decVar = '_\$dec$sfx';
-    final svVar = '_\$sv$sfx';
     final indent = slot.indent;
     final out = StringBuffer();
     if (slot.declareType != null) {
@@ -1368,9 +1429,8 @@ final class DecoderGeneratorHelper {
     }
     out
       ..writeln('${indent}final $decVar = ${slot.decoderExpr};')
-      ..writeln('${indent}final $svVar = $decVar.singleValue();')
-      ..writeln('${indent}if ($svVar.isNull()) {')
-      ..writeln('$indent  $svVar.readNull();')
+      ..writeln('${indent}if ($decVar.peekKind() == ValueKind.nullValue) {')
+      ..writeln('$indent  $decVar.singleValue().readNull();')
       ..writeln('$indent  ${slot.target} = null;')
       ..writeln('$indent} else {')
       ..write(
@@ -1393,7 +1453,6 @@ final class DecoderGeneratorHelper {
   ) {
     final sfx = _slotSuffix(slot);
     final decVar = '_\$dec$sfx';
-    final svVar = '_\$sv$sfx';
     final indent = slot.indent;
     final typeStr = renderTypeSource(type, _library);
     final codecExpr = _codecHelper.forType(type, CodecMode.decodable);
@@ -1403,14 +1462,12 @@ final class DecoderGeneratorHelper {
     }
     out
       ..writeln('${indent}final $decVar = ${slot.decoderExpr};')
-      ..writeln('${indent}if (null is $typeStr) {')
-      ..writeln('$indent  final $svVar = $decVar.singleValue();')
-      ..writeln('$indent  if ($svVar.isNull()) {')
-      ..writeln('$indent    $svVar.readNull();')
-      ..writeln('$indent    ${slot.target} = null as $typeStr;')
-      ..writeln('$indent  } else {')
-      ..writeln('$indent    ${slot.target} = $codecExpr.decode($decVar);')
-      ..writeln('$indent  }')
+      ..writeln(
+        '${indent}if (null is $typeStr && '
+        '$decVar.peekKind() == ValueKind.nullValue) {',
+      )
+      ..writeln('$indent  $decVar.singleValue().readNull();')
+      ..writeln('$indent  ${slot.target} = null as $typeStr;')
       ..writeln('$indent} else {')
       ..writeln('$indent  ${slot.target} = $codecExpr.decode($decVar);')
       ..writeln('$indent}');
@@ -1460,10 +1517,13 @@ final class DecoderGeneratorHelper {
   }
 
   String _nonNullComplexDecoderValueCode(DartType type, _DecoderSlot slot) {
-    final singleExpr = _nonNullComplexSingleExpr(type, slot.decoderExpr);
     final assignLhs = slot.declareType != null
         ? 'final ${slot.target}'
         : slot.target;
+    if (isDartCoreObjectOrDynamic(type) && !type.isNullableType) {
+      return _nonNullObjectDecodeCode(slot, assignLhs);
+    }
+    final singleExpr = _nonNullComplexSingleExpr(type, slot.decoderExpr);
     if (singleExpr != null) {
       return '${slot.indent}$assignLhs = $singleExpr;\n';
     }
@@ -1485,8 +1545,32 @@ final class DecoderGeneratorHelper {
     );
   }
 
+  static String _nonNullObjectDecodeCode(_DecoderSlot slot, String assignLhs) {
+    final sfx = _slotSuffix(slot);
+    final rawVar = '_\$rawObj$sfx';
+    final indent = slot.indent;
+    return '${indent}final $rawVar = '
+        'jsonValueCodable.decode(${slot.decoderExpr});\n'
+        '${indent}if ($rawVar == null) {\n'
+        '$indent  throw CodableException.typeMismatch(\n'
+        '$indent    expectedType: Object,\n'
+        '$indent    actualValue: null,\n'
+        '$indent  );\n'
+        '$indent}\n'
+        '$indent$assignLhs = $rawVar;\n';
+  }
+
   String? _nonNullComplexSingleExpr(DartType type, String decExpr) {
+    if (isNullableObjectOrDynamic(type)) {
+      return 'jsonValueCodable.decode($decExpr)';
+    }
     final nonNullType = model.element.library.typeSystem.promoteToNonNull(type);
+    if (isDartCoreDateTime(nonNullType)) {
+      return 'dateTimeCodable.decode($decExpr)';
+    }
+    if (isDartCoreUri(nonNullType)) {
+      return 'uriCodable.decode($decExpr)';
+    }
     if (_isDirectSingleDecodable(nonNullType)) {
       final codecExpr = _codecHelper.forType(nonNullType, CodecMode.decodable);
       return '$codecExpr.decode($decExpr)';
@@ -1508,6 +1592,11 @@ final class DecoderGeneratorHelper {
 
   bool _isNonNullListDecodable(DartType inner) {
     if (inner.isNullableType) return false;
+    if (isDartCoreDateTime(inner) ||
+        isDartCoreUri(inner) ||
+        isDartCoreObjectOrDynamic(inner)) {
+      return true;
+    }
     if (inner is TypeParameterType) {
       return !model.element.library.typeSystem.isPotentiallyNullable(inner);
     }

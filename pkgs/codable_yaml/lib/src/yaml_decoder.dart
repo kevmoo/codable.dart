@@ -433,7 +433,12 @@ final class YamlCodableDecoder with BaseDecoderMixin implements Decoder {
 
   @override
   ValueKind peekKind() {
-    _trace.setContainer(_node, _path);
+    if (_isMapKey) {
+      _trace.node = _node;
+      _trace.path = _path;
+    } else {
+      _trace.setContainer(_node, _path);
+    }
     return _yamlNodeKind(_node);
   }
 

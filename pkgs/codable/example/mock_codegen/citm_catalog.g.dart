@@ -508,40 +508,9 @@ final class CitmEventCodable implements KeyedCodable<CitmEvent> {
 
   @override
   void encode(CitmEvent _$instance, Encoder _$encoder) {
-    var _$count = 4;
-    final _$v$Description = _$instance.description;
-    if (_$v$Description != null) _$count++;
-    final _$v$Logo = _$instance.logo;
-    if (_$v$Logo != null) _$count++;
-    final _$v$SubjectCode = _$instance.subjectCode;
-    if (_$v$SubjectCode != null) _$count++;
-    final _$v$Subtitle = _$instance.subtitle;
-    if (_$v$Subtitle != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    if (_$v$Description != null) {
-      _$keyed.encodeString(
-        _$CitmEventSchema._$name$Description,
-        _$v$Description,
-      );
-    }
-    _$keyed.encodeInt(_$CitmEventSchema._$name$Id, _$instance.id);
-    if (_$v$Logo != null) {
-      _$keyed.encodeString(_$CitmEventSchema._$name$Logo, _$v$Logo);
-    }
-    _$keyed.encodeString(_$CitmEventSchema._$name$Name, _$instance.name);
-    _$keyed.encodeIntList(
-      _$CitmEventSchema._$name$SubTopicIds,
-      _$instance.subTopicIds,
-    );
-    if (_$v$SubjectCode != null) {
-      _$keyed.encodeInt(_$CitmEventSchema._$name$SubjectCode, _$v$SubjectCode);
-    }
-    if (_$v$Subtitle != null) {
-      _$keyed.encodeString(_$CitmEventSchema._$name$Subtitle, _$v$Subtitle);
-    }
-    _$keyed.encodeIntList(
-      _$CitmEventSchema._$name$TopicIds,
-      _$instance.topicIds,
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
     );
   }
 }
@@ -765,37 +734,9 @@ final class CitmPerformanceCodable implements KeyedCodable<CitmPerformance> {
 
   @override
   void encode(CitmPerformance _$instance, Encoder _$encoder) {
-    var _$count = 6;
-    final _$v$Logo = _$instance.logo;
-    if (_$v$Logo != null) _$count++;
-    final _$v$Name = _$instance.name;
-    if (_$v$Name != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeInt(
-      _$CitmPerformanceSchema._$name$EventId,
-      _$instance.eventId,
-    );
-    _$keyed.encodeInt(_$CitmPerformanceSchema._$name$Id, _$instance.id);
-    if (_$v$Logo != null) {
-      _$keyed.encodeString(_$CitmPerformanceSchema._$name$Logo, _$v$Logo);
-    }
-    if (_$v$Name != null) {
-      _$keyed.encodeString(_$CitmPerformanceSchema._$name$Name, _$v$Name);
-    }
-    _$keyed.encodeList(
-      _$CitmPerformanceSchema._$name$Prices,
-      _$instance.prices,
-      const CitmPriceCodable(),
-    );
-    _$keyed.encodeList(
-      _$CitmPerformanceSchema._$name$SeatCategories,
-      _$instance.seatCategories,
-      const CitmSeatCategoryCodable(),
-    );
-    _$keyed.encodeInt(_$CitmPerformanceSchema._$name$Start, _$instance.start);
-    _$keyed.encodeString(
-      _$CitmPerformanceSchema._$name$VenueCode,
-      _$instance.venueCode,
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
     );
   }
 }

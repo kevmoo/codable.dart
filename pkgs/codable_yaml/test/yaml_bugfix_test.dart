@@ -14,6 +14,7 @@ void main() {
   _registerFloatFormattingTests();
   _registerMapEncoderAndSurrogateTests();
   _registerSecurityAndDiagnosticTests();
+  _registerStdlibAndNullableTests();
 }
 
 void _registerJsIntFidelityTests() {
@@ -803,4 +804,128 @@ void _testYamlEnrichPreservesSpanAndKind() {
       ..has('kind', (e) => e.kind).equals(CodableErrorKind.typeMismatch)
       ..has('path', (e) => e.path).deepEquals(const <Object>['server', 'port']),
   );
+}
+
+void _registerStdlibAndNullableTests() {
+  group('YAML stdlib codecs, NullableCodable, and JsonValueCodable', () {
+    test(
+      'roundtrips NullableCodable across root/empty null, lists, and maps',
+      _testYamlNullableAndMapKeyTrace,
+    );
+    test(
+      'roundtrips stdlib codecs and JsonValueCodable in block and flow YAML',
+      _testYamlStdlibAndDynamicRoundtrip,
+    );
+  });
+}
+
+void _testYamlNullableAndMapKeyTrace() {
+  final nullableInt = intCodable.nullable;
+  check(YamlCodableDecoder.decode('null\n', nullableInt)).isNull;
+  check(YamlCodableDecoder.decode('', nullableInt)).isNull;
+  check(YamlCodableDecoder.decode('42\n', nullableInt)).equals(42);
+
+  final listOfNullable = nullableInt.list;
+  final encodedList = YamlCodableEncoder.encode([1, null, 3], listOfNullable);
+  check(YamlCodableDecoder.decode(encodedList, listOfNullable))
+      .deepEquals([1, null, 3]);
+
+  const nullableNestedMap = MapCodable<String, List<int>?>(
+    stringCodable,
+    NullableCodable(ListCodable(intCodable)),
+  );
+  final mapYaml = YamlCodableEncoder.encode({
+    'nums': [7, 8],
+    'empty': null,
+  }, nullableNestedMap);
+  check(YamlCodableDecoder.decode(mapYaml, nullableNestedMap)).deepEquals({
+    'nums': [7, 8],
+    'empty': null,
+  });
+
+  const nullableKeyMap = MapCodable<int?, String?>(
+    NullableCodable(intCodable),
+    NullableCodable(stringCodable),
+  );
+  final nullKeyYaml = YamlCodableEncoder.encode({
+    null: 'missing',
+    1: null,
+  }, nullableKeyMap);
+  check(YamlCodableDecoder.decode(nullKeyYaml, nullableKeyMap))
+      .deepEquals({null: 'missing', 1: null});
+
+  // Nullable map key calling peekKind() before failing must preserve container
+  // path, SourceSpan, and CodableErrorKind.invalidValue.
+  const badKeyCodec = MapCodable<DateTime?, int>(
+    NullableCodable(dateTimeCodable),
+    intCodable,
+  );
+  check(
+    () => YamlCodableDecoder.decode(
+      'events:\n  not-a-date: 1\n',
+      const MapCodable(stringCodable, badKeyCodec),
+    ),
+  ).throws<YamlCodableException>().which(
+    .it()
+      ..has('kind', (e) => e.kind).equals(CodableErrorKind.invalidValue)
+      ..has('formattedPath', (e) => e.formattedPath).equals('events.not-a-date')
+      ..has('span', (e) => e.span).isNotNull(),
+  );
+}
+
+void _testYamlStdlibAndDynamicRoundtrip() {
+  final dt = DateTime.utc(2026, 11, 14, 2, 30, 45, 125);
+  final uri = Uri.parse('https://example.com/v1?ok=true#frag');
+  const dur = Duration(milliseconds: 1500);
+  final big = BigInt.parse('-123456789012345678901234567890');
+  const setCodec = SetCodable(stringCodable);
+  const intMapCodec = MapCodable(intCodable, stringCodable);
+
+  for (final flow in const [false, true]) {
+    final dtYaml = YamlCodableEncoder.encode(dt, dateTimeCodable, flow: flow);
+    check(YamlCodableDecoder.decode(dtYaml, dateTimeCodable)).equals(dt);
+
+    final uriYaml = YamlCodableEncoder.encode(uri, uriCodable, flow: flow);
+    check(YamlCodableDecoder.decode(uriYaml, uriCodable)).equals(uri);
+
+    final durYaml = YamlCodableEncoder.encode(dur, durationCodable, flow: flow);
+    check(YamlCodableDecoder.decode(durYaml, durationCodable)).equals(dur);
+
+    final bigYaml = YamlCodableEncoder.encode(big, bigIntCodable, flow: flow);
+    check(YamlCodableDecoder.decode(bigYaml, bigIntCodable)).equals(big);
+
+    final setYaml = YamlCodableEncoder.encode(
+      {'a', 'true'},
+      setCodec,
+      flow: flow,
+    );
+    check(YamlCodableDecoder.decode(setYaml, setCodec))
+        .deepEquals({'a', 'true'});
+
+    final mapYaml = YamlCodableEncoder.encode(
+      {200: 'ok', -1: 'err'},
+      intMapCodec,
+      flow: flow,
+    );
+    check(YamlCodableDecoder.decode(mapYaml, intMapCodec))
+        .deepEquals({200: 'ok', -1: 'err'});
+
+    final tree = <String, Object?>{
+      'nil': null,
+      'flag': true,
+      'count': 7,
+      'ratio': 1.5,
+      'text': 'hello',
+      'list': <Object?>[1, null, 'x'],
+      'sub': <String, Object?>{'k': 'v'},
+    };
+    final dynYaml = YamlCodableEncoder.encode(
+      tree,
+      jsonValueCodable,
+      flow: flow,
+    );
+    check(YamlCodableDecoder.decode(dynYaml, jsonValueCodable))
+        .isA<Map<String, Object?>>()
+        .deepEquals(tree);
+  }
 }

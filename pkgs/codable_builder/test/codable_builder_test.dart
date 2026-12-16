@@ -389,13 +389,13 @@ void main() {
       () {
         final output = runGeneratorFor('BinaryPayloadModel');
 
-        // Nullable field present (`signature`), so pre-count into `_$count`
+        // Stored final nullable field delegates encode -> encodedFieldCount + encodeFields
         check(output).contains('var _\$count = 4;');
         check(output)
-            .contains('final _\$v\$Signature = _\$instance.signature;');
-        check(output).contains('if (_\$v\$Signature != null) _\$count++;');
-        check(output)
-            .contains('final _\$keyed = _\$encoder.keyed(length: _\$count);');
+            .contains('if (_\$instance.signature != null) _\$count++;');
+        check(output).contains(
+          'encodeFields(_\$instance, _\$encoder.keyed(length: encodedFieldCount(_\$instance)));',
+        );
         // Top-level Uint8List decode & encode
         check(output).contains('_\$v\$Payload = _\$keyed.readBytes();');
         check(output).contains(
@@ -528,12 +528,14 @@ void main() {
       check(emptyOutput).contains('_\$encoder.keyed(length: 0);');
       check(emptyOutput).contains('return const EmptyRecord();');
 
-      // UserAccount has 4 fixed fields + nullable `location` (+ 1 ignored)
+      // UserAccount has 4 fixed fields + stored final nullable `location` (+ 1 ignored)
       final userOutput = runGeneratorFor('UserAccount');
       check(userOutput).contains('var _\$count = 4;');
-      check(userOutput).contains('if (_\$v\$Location != null) _\$count++;');
       check(userOutput)
-          .contains('final _\$keyed = _\$encoder.keyed(length: _\$count);');
+          .contains('if (_\$instance.location != null) _\$count++;');
+      check(userOutput).contains(
+        'encodeFields(_\$instance, _\$encoder.keyed(length: encodedFieldCount(_\$instance)));',
+      );
     });
 
     test('pre-counts nullable fields with single-read promoted locals and zero ! in encode', () {
@@ -563,14 +565,28 @@ void main() {
       check(encodeSection).not(.it()..contains('!,'));
       check(encodeSection).not(.it()..contains('!)'));
 
-      // All-nullable model starts fixedNonNullCount at 0
+      // All-nullable stored final model delegates encode to encodeFields
       final allNullOutput = runGeneratorFor('AllNullableModel');
+      check(allNullOutput).contains('var _\$count = 0;');
       final allNullEncode = allNullOutput.substring(
         allNullOutput.indexOf('void encode('),
       );
-      check(allNullEncode).contains('var _\$count = 0;');
-      check(allNullEncode)
-          .contains('final _\$keyed = _\$encoder.keyed(length: _\$count);');
+      check(allNullEncode).contains(
+        'encodeFields(_\$instance, _\$encoder.keyed(length: encodedFieldCount(_\$instance)));',
+      );
+      check(allNullEncode).not(.it()..contains('final _\$v\$'));
+
+      // Mutable nullable `var` keeps single-read hoisting in encode
+      final mutableOutput = runGeneratorFor('MutableNullableModel');
+      final mutableEncode = mutableOutput.substring(
+        mutableOutput.indexOf('void encode('),
+      );
+      check(mutableEncode).contains('final _\$v\$Note = _\$instance.note;');
+      check(mutableEncode).contains(
+        '_\$keyed.encodeNull(_\$MutableNullableModelSchema._\$name\$AlwaysEmit);',
+      );
+      check(mutableEncode)
+          .not(.it()..contains('encodedFieldCount(_\$instance)'));
     });
 
     test('emits UnkeyedDecoder.decodeList and decodeNullableList for 2D/3D @GenerateCodable lists', () {
@@ -782,5 +798,77 @@ void main() {
       check(content).contains('// ignore_for_file: type=lint');
       check(content).not(.it()..contains('break;'));
     });
+
+    _registerPrBCodegenTests(runGeneratorFor);
+  });
+}
+
+void _registerPrBCodegenTests(String Function(String) runGeneratorFor) {
+  test('emits native DateTime, Uri, Object?/dynamic/Object, and includeIfNull codegen', () {
+    final std = runGeneratorFor('StdlibNativeModel');
+    check(std).contains('_\$keyed.decodeValue(dateTimeCodable)');
+    check(std).contains('_\$keyed.decodeValue(uriCodable)');
+    check(std).contains('_\$keyed.decodeValue(jsonValueCodable)');
+    check(std).contains('expectedType: Object,');
+    check(std).contains('dateTimeCodable.decodeList(_\$keyed.nestedDecoder())');
+    check(std)
+        .contains('jsonValueCodable.decodeList(_\$keyed.nestedDecoder())');
+    check(std).contains('_\$keyed.decodeList<dynamic>(jsonValueCodable)');
+    check(std).contains('const EnvelopeCodable<DateTime>(dateTimeCodable)');
+    check(std).contains('const EnvelopeCodable<Object?>(jsonValueCodable)');
+    check(std).contains('_\$keyed.decodeValue(durationCodable)');
+    check(std).contains('_\$keyed.decodeValue(const DurationCodable())');
+    check(std).contains('_\$keyed.decodeValue(bigIntCodable)');
+    check(std).contains('_\$keyed.decodeValue(const BigIntCodable())');
+    check(std).contains(
+      'encodeFields(_\$instance, _\$encoder.keyed(length: encodedFieldCount(_\$instance)));',
+    );
+
+    final incClass = runGeneratorFor('IncludeIfNullClassModel');
+    check(incClass).contains('var _\$count = 4;');
+    check(incClass).contains(
+      '_\$keyed.encodeNull(_\$IncludeIfNullClassModelSchema._\$name\$Nickname);',
+    );
+    check(incClass).contains(
+      '_\$keyed.encodeNull(_\$IncludeIfNullClassModelSchema._\$name\$DeletedAt);',
+    );
+    check(incClass).contains(
+      '_\$keyed.encodeNull(_\$IncludeIfNullClassModelSchema._\$name\$Metadata);',
+    );
+    check(incClass).not(
+      .it()..contains(
+        '_\$keyed.encodeNull(_\$IncludeIfNullClassModelSchema._\$name\$OmittedWhenNull);',
+      ),
+    );
+
+    final incDef = runGeneratorFor('IncludeIfNullDefaultsModel');
+    check(incDef).contains('var _\$count = 3;');
+    check(incDef).contains(
+      '_\$keyed.encodeNull(_\$IncludeIfNullDefaultsModelSchema._\$name\$Label);',
+    );
+    check(incDef).contains(
+      '_\$keyed.encodeNull(_\$IncludeIfNullDefaultsModelSchema._\$name\$ExplicitInclude);',
+    );
+    check(incDef).contains(
+      '_\$keyed.encodeNull(_\$IncludeIfNullDefaultsModelSchema._\$name\$AnnDefaultNullable);',
+    );
+    check(incDef).not(
+      .it()..contains(
+        '_\$keyed.encodeNull(_\$IncludeIfNullDefaultsModelSchema._\$name\$OptOutLabel);',
+      ),
+    );
+    check(incDef).not(
+      .it()..contains(
+        '_\$keyed.encodeNull(_\$IncludeIfNullDefaultsModelSchema._\$name\$NullOverrideDefault);',
+      ),
+    );
+
+    final incGen = runGeneratorFor('IncludeIfNullGeneric');
+    check(incGen).contains(
+      'int encodedFieldCount(IncludeIfNullGeneric<T> _\$instance) => 2;',
+    );
+    check(incGen).contains(
+      '_\$keyed.encodeNull(_\$IncludeIfNullGenericSchema._\$name\$Data);',
+    );
   });
 }

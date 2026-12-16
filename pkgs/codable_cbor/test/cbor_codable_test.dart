@@ -44,6 +44,7 @@ void main() {
   _registerCursorDrainAndEncoderErrorTests();
   _registerDepthLimitAndSiblingTests();
   _registerMalformedAndFuzzSmokeTests();
+  _registerStdlibAndNullableTests();
 }
 
 void _registerGeneratedModelTests() {
@@ -1199,3 +1200,152 @@ Object? _decodeAnyMalformedProbe(Decoder d) => switch (d.peekKind()) {
     return null;
   }(),
 };
+
+void _registerStdlibAndNullableTests() {
+  group('CBOR stdlib codecs, NullableCodable, and JsonValueCodable', () {
+    test(
+      'roundtrips NullableCodable, collections, and stdlib value codecs',
+      _testCborStdlibAndNullable,
+    );
+    test(
+      'roundtrips JsonValueCodable preserving native CBOR bytes and nulls',
+      _testCborJsonValueCodable,
+    );
+  });
+}
+
+void _testCborStdlibAndNullable() {
+  final nullableEnv = const CborEnvelopeCodable().nullable;
+  final nullBytes = CborCodableEncoder.encode(null, nullableEnv);
+  check(CborCodableDecoder.decode(nullBytes, nullableEnv)).isNull;
+
+  final env = CborEnvelope(
+    id: 7,
+    body: Uint8List.fromList([1, 2, 3]),
+    headers: const {1: 'ok'},
+  );
+  final envBytes = CborCodableEncoder.encode(env, nullableEnv);
+  final decodedEnv = CborCodableDecoder.decode(envBytes, nullableEnv);
+  check(decodedEnv).isNotNull().has('id', (e) => e.id).equals(7);
+
+  final dt = DateTime.utc(2026, 11, 14, 2, 30, 45, 125);
+  final uri = Uri.parse('https://example.com/cbor?a=1');
+  const dur = Duration(milliseconds: 2500);
+  final big = BigInt.parse('987654321098765432109876543210');
+
+  check(
+    CborCodableDecoder.decode(
+      CborCodableEncoder.encode(dt, dateTimeCodable),
+      dateTimeCodable,
+    ),
+  ).equals(dt);
+  check(
+    CborCodableDecoder.decode(
+      CborCodableEncoder.encode(uri, uriCodable),
+      uriCodable,
+    ),
+  ).equals(uri);
+  check(
+    CborCodableDecoder.decode(
+      CborCodableEncoder.encode(dur, durationCodable),
+      durationCodable,
+    ),
+  ).equals(dur);
+  check(
+    CborCodableDecoder.decode(
+      CborCodableEncoder.encode(big, bigIntCodable),
+      bigIntCodable,
+    ),
+  ).equals(big);
+
+  const setCodec = SetCodable(intCodable);
+  check(
+    CborCodableDecoder.decode(
+      CborCodableEncoder.encode({1, 2, 3}, setCodec),
+      setCodec,
+    ),
+  ).deepEquals({1, 2, 3});
+
+  const strMapCodec = MapCodable<String, int?>(
+    stringCodable,
+    NullableCodable(intCodable),
+  );
+  check(
+    CborCodableDecoder.decode(
+      CborCodableEncoder.encode({'a': 1, 'b': null}, strMapCodec),
+      strMapCodec,
+    ),
+  ).deepEquals({'a': 1, 'b': null});
+
+  const intMapCodec = MapCodable<int, List<int>?>(
+    intCodable,
+    NullableCodable(ListCodable(intCodable)),
+  );
+  check(
+    CborCodableDecoder.decode(
+      CborCodableEncoder.encode({
+        1: [10, 20],
+        2: null,
+      }, intMapCodec),
+      intMapCodec,
+    ),
+  ).deepEquals({
+    1: [10, 20],
+    2: null,
+  });
+
+  final badDateBytes = CborCodableEncoder.encode({
+    'ts': 'not-a-date',
+  }, const MapCodable(stringCodable, stringCodable));
+  check(
+    () => CborCodableDecoder.decode(
+      badDateBytes,
+      const MapCodable(stringCodable, dateTimeCodable),
+    ),
+  ).throws<CodableException>().which(
+    .it()
+      ..has('kind', (e) => e.kind).equals(CodableErrorKind.invalidValue)
+      ..has('formattedPath', (e) => e.formattedPath).equals('ts'),
+  );
+}
+
+void _testCborJsonValueCodable() {
+  final raw = Uint8List.fromList([0xde, 0xad, 0xbe, 0xef]);
+  final tree = <String, Object?>{
+    'nil': null,
+    'flag': false,
+    'num': -42,
+    'dbl': 1.5,
+    'str': 'cbor',
+    'bin': raw,
+    'arr': <Object?>[
+      1,
+      null,
+      'two',
+      <String, Object?>{'nested': true},
+    ],
+  };
+  final bytes = CborCodableEncoder.encode(tree, jsonValueCodable);
+  final decoded = CborCodableDecoder.decode(bytes, jsonValueCodable);
+  check(decoded).isA<Map<String, Object?>>();
+  final map = decoded! as Map<String, Object?>;
+  check(map['nil']).isNull;
+  check(map['flag']).equals(false);
+  check(map['num']).equals(-42);
+  check(map['dbl']).equals(1.5);
+  check(map['str']).equals('cbor');
+  check(map['bin']).isA<Uint8List>().deepEquals(raw);
+  check(map['arr']).isA<List<Object?>>().deepEquals(<Object?>[
+    1,
+    null,
+    'two',
+    <String, Object?>{'nested': true},
+  ]);
+
+  check(
+    CborCodableDecoder.decode(
+      CborCodableEncoder.encode(null, jsonValueCodable),
+      jsonValueCodable,
+    ),
+  ).isNull;
+}

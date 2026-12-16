@@ -16,6 +16,15 @@ final class GenerateCodable {
   /// Field naming convention for wire keys.
   final FieldRename fieldRename;
 
+  /// Whether nullable fields with a `null` value are encoded as explicit `null`
+  /// entries instead of being omitted (defaults to `false`).
+  ///
+  /// Individual fields can override this default via
+  /// [CodableKey.includeIfNull]. Nullable fields with a non-null default value
+  /// emit an explicit `null` by default unless `@CodableKey(includeIfNull: false)`
+  /// explicitly overrides it.
+  final bool includeIfNull;
+
   /// Wire property name used as the subtype discriminator when annotating a
   /// polymorphic `sealed` or `abstract` base class (defaults to `'type'` on
   /// `sealed` classes or whenever [subtypes] is provided).
@@ -34,6 +43,7 @@ final class GenerateCodable {
     this.createEncoder = true,
     this.createDecoder = true,
     this.fieldRename = FieldRename.none,
+    this.includeIfNull = false,
     this.discriminatorKey,
     this.discriminatorValue,
     this.subtypes,
@@ -70,6 +80,14 @@ final class CodableKey {
   /// Default value expression / constant if missing from payload.
   final Object? defaultValue;
 
+  /// Whether this field encodes an explicit `null` entry when its value is
+  /// `null`, overriding [GenerateCodable.includeIfNull].
+  ///
+  /// When `null` (the default), inherits [GenerateCodable.includeIfNull].
+  /// Nullable fields with a non-null default value encode explicit `null` by
+  /// default unless `@CodableKey(includeIfNull: false)` explicitly overrides it.
+  final bool? includeIfNull;
+
   /// Creates a [CodableKey] annotation instance.
   const CodableKey({
     this.name,
@@ -79,6 +97,7 @@ final class CodableKey {
     this.customDecoder,
     this.customEncoder,
     this.defaultValue,
+    this.includeIfNull,
   });
 }
 

@@ -13,3 +13,4 @@ export 'src/contracts/decoder.dart';
 export 'src/contracts/encoder.dart';
 export 'src/contracts/exceptions.dart';
 export 'src/contracts/static_key.dart' show KeyOptions;
+export 'src/contracts/std_codables.dart';

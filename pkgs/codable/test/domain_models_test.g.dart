@@ -814,79 +814,10 @@ final class TelemetryPacketCodable implements KeyedCodable<TelemetryPacket> {
 
   @override
   void encode(TelemetryPacket _$instance, Encoder _$encoder) {
-    var _$count = 7;
-    final _$v$Delta = _$instance.delta;
-    if (_$v$Delta != null) _$count++;
-    final _$v$Notes = _$instance.notes;
-    if (_$v$Notes != null) _$count++;
-    final _$keyed = _$encoder.keyed(length: _$count);
-    _$keyed.encodeString(
-      _$TelemetryPacketSchema._$name$PacketId,
-      _$instance.packetId,
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
     );
-    _$keyed.encodeValue(
-      _$TelemetryPacketSchema._$name$RegionZip,
-      _$instance.regionZip,
-      const ZipCodeDecoder(),
-    );
-    _$keyed.encodeValue(
-      _$TelemetryPacketSchema._$name$StatusCode,
-      _$instance.statusCode,
-      const UpperCodeEncoder(),
-    );
-    switch (_$instance.reading) {
-      case final int _$v:
-        _$keyed.encodeInt(_$TelemetryPacketSchema._$name$Reading, _$v);
-      case final _$v:
-        _$keyed.encodeDouble(
-          _$TelemetryPacketSchema._$name$Reading,
-          _$v.toDouble(),
-        );
-    }
-    if (_$v$Delta != null) {
-      switch (_$v$Delta) {
-        case final int _$v:
-          _$keyed.encodeInt(_$TelemetryPacketSchema._$name$Delta, _$v);
-        case final _$v:
-          _$keyed.encodeDouble(
-            _$TelemetryPacketSchema._$name$Delta,
-            _$v.toDouble(),
-          );
-      }
-    }
-    _$keyed.encodeList(
-      _$TelemetryPacketSchema._$name$History,
-      _$instance.history,
-      Encodable.fromFunction((num _$item, _$e) {
-        switch (_$item) {
-          case final int _$v:
-            _$e.singleValue().encodeInt(_$v);
-          case final _$v:
-            _$e.singleValue().encodeDouble(_$v.toDouble());
-        }
-      }),
-    );
-    {
-      final _$k = _$keyed
-          .nestedEncoder(_$TelemetryPacketSchema._$name$Counters)
-          .keyed(length: _$instance.counters.length);
-      for (final _$entry in _$instance.counters.entries) {
-        switch (_$entry.value) {
-          case final int _$v:
-            _$k.encodeInt(_$entry.key, _$v);
-          case final _$v:
-            _$k.encodeDouble(_$entry.key, _$v.toDouble());
-        }
-      }
-    }
-    _$keyed.encodeValue(
-      _$TelemetryPacketSchema._$name$Vehicle,
-      _$instance.vehicle,
-      const VehicleCodable(),
-    );
-    if (_$v$Notes != null) {
-      _$keyed.encodeString(_$TelemetryPacketSchema._$name$Notes, _$v$Notes);
-    }
   }
 }
 

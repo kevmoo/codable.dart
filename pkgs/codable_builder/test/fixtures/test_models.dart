@@ -224,12 +224,20 @@ final class InvalidCustomEncoderNotEncodable {
   const InvalidCustomEncoderNotEncodable({required this.zip});
 }
 
+final class MicrosDurationDecoder implements Decodable<Duration> {
+  const MicrosDurationDecoder();
+
+  @override
+  Duration decode(Decoder decoder) =>
+      Duration(microseconds: decoder.singleValue().readInt());
+}
+
 @codable
 final class InvalidDecodeOnlyNonNativeType {
-  @CodableKey(customDecoder: EpochMsDateTimeDecoder())
-  final DateTime createdAt;
+  @CodableKey(customDecoder: MicrosDurationDecoder())
+  final Duration elapsed;
 
-  const InvalidDecodeOnlyNonNativeType({required this.createdAt});
+  const InvalidDecodeOnlyNonNativeType({required this.elapsed});
 }
 
 @codable
@@ -680,31 +688,31 @@ final class EnumCollectionsAndAliasesModel {
 }
 
 @codable
-final class InvalidUnknownDateTimeField {
-  final DateTime at;
+final class InvalidUnknownDurationField {
+  final Duration elapsed;
 
-  const InvalidUnknownDateTimeField({required this.at});
+  const InvalidUnknownDurationField({required this.elapsed});
 }
 
 @codable
-final class InvalidUnknownUriField {
-  final Uri link;
+final class InvalidUnknownBigIntField {
+  final BigInt amount;
 
-  const InvalidUnknownUriField({required this.link});
+  const InvalidUnknownBigIntField({required this.amount});
 }
 
 @codable
-final class InvalidUnknownDynamicField {
-  final dynamic anything;
+final class InvalidUnknownRegExpField {
+  final RegExp pattern;
 
-  const InvalidUnknownDynamicField({this.anything});
+  const InvalidUnknownRegExpField({required this.pattern});
 }
 
 @codable
-final class InvalidUnknownObjectField {
-  final Object? payload;
+final class InvalidUnknownSymbolField {
+  final Symbol tag;
 
-  const InvalidUnknownObjectField({this.payload});
+  const InvalidUnknownSymbolField({required this.tag});
 }
 
 @codable
@@ -715,17 +723,17 @@ final class InvalidUnknownRecordField {
 }
 
 @codable
-final class InvalidNestedListDateTime {
-  final List<DateTime> timestamps;
+final class InvalidNestedListDuration {
+  final List<Duration> durations;
 
-  const InvalidNestedListDateTime({this.timestamps = const []});
+  const InvalidNestedListDuration({this.durations = const []});
 }
 
 @codable
-final class InvalidNestedSetUri {
-  final Set<Uri> urls;
+final class InvalidNestedSetRegExp {
+  final Set<RegExp> patterns;
 
-  const InvalidNestedSetUri({this.urls = const {}});
+  const InvalidNestedSetRegExp({this.patterns = const {}});
 }
 
 @codable
@@ -740,6 +748,20 @@ final class InvalidMapKeyDateTime {
   final Map<DateTime, int> byDate;
 
   const InvalidMapKeyDateTime({this.byDate = const {}});
+}
+
+@codable
+final class InvalidMapKeyObject {
+  final Map<Object, int> byObj;
+
+  const InvalidMapKeyObject({this.byObj = const {}});
+}
+
+@codable
+final class InvalidMapKeyDynamic {
+  final Map<dynamic, int> byDyn;
+
+  const InvalidMapKeyDynamic({this.byDyn = const {}});
 }
 
 @codable
@@ -1080,7 +1102,7 @@ final class UnregisteredSecretAction extends PluginAction {
 
 @codable
 final class InvalidGenericNestedUnsupportedType {
-  final Envelope<DateTime> bad;
+  final Envelope<BigInt> bad;
 
   const InvalidGenericNestedUnsupportedType({required this.bad});
 }
@@ -1759,4 +1781,142 @@ final class InvalidIncompatibleGetterTypeModel {
   int? get x => null;
 
   const InvalidIncompatibleGetterTypeModel(int x);
+}
+
+// =============================================================================
+// PR B Fixtures: Stdlib Types, Dynamic JSON, includeIfNull, encodeFields Dedupe
+// =============================================================================
+
+@codable
+final class StdlibNativeModel {
+  final DateTime createdAt;
+  final DateTime? updatedAt;
+  final Uri homepage;
+  final Uri? callback;
+  final Object requiredValue;
+  final Object? optionalValue;
+  final dynamic rawDynamic;
+  final List<DateTime> milestones;
+  final List<Uri?> links;
+  final Set<DateTime> uniqueDates;
+  final List<Object?> dynamicList;
+  final List<Object> nonNullObjectList;
+  final List<dynamic> untypedList;
+  final Map<String, Object?> jsonMeta;
+  final Map<String, dynamic> rawMap;
+  final Map<String, Object> nonNullObjectMap;
+  final Map<String, DateTime?> eventTimes;
+  final Map<int, Uri> indexedLinks;
+  final Envelope<DateTime> wrappedTime;
+  final Envelope<Object?> wrappedAny;
+  final Envelope<Object> wrappedNonNull;
+  @CodableKey(codable: durationCodable)
+  final Duration timeout;
+  @CodableKey(codable: DurationCodable)
+  final Duration? retryDelay;
+  @CodableKey(codable: bigIntCodable)
+  final BigInt totalSupply;
+  @CodableKey(codable: BigIntCodable)
+  final BigInt? maxSupply;
+
+  const StdlibNativeModel({
+    required this.createdAt,
+    this.updatedAt,
+    required this.homepage,
+    this.callback,
+    required this.requiredValue,
+    this.optionalValue,
+    this.rawDynamic,
+    this.milestones = const [],
+    this.links = const [],
+    this.uniqueDates = const {},
+    this.dynamicList = const [],
+    this.nonNullObjectList = const [],
+    this.untypedList = const [],
+    this.jsonMeta = const {},
+    this.rawMap = const {},
+    this.nonNullObjectMap = const {},
+    this.eventTimes = const {},
+    this.indexedLinks = const {},
+    required this.wrappedTime,
+    required this.wrappedAny,
+    required this.wrappedNonNull,
+    required this.timeout,
+    this.retryDelay,
+    required this.totalSupply,
+    this.maxSupply,
+  });
+}
+
+@GenerateCodable(includeIfNull: true)
+final class IncludeIfNullClassModel {
+  final String id;
+  final String? nickname;
+  @CodableKey(includeIfNull: false)
+  final String? omittedWhenNull;
+  final DateTime? deletedAt;
+  final Object? metadata;
+
+  const IncludeIfNullClassModel({
+    required this.id,
+    this.nickname,
+    this.omittedWhenNull,
+    this.deletedAt,
+    this.metadata,
+  });
+}
+
+@codable
+final class IncludeIfNullDefaultsModel {
+  final String? label;
+  @CodableKey(includeIfNull: false)
+  final String? optOutLabel;
+  final String? plainNullable;
+  @CodableKey(includeIfNull: true)
+  final String? explicitInclude;
+  @CodableKey(defaultValue: 'ann_default')
+  final String? annDefaultNullable;
+  @CodableKey(defaultValue: null)
+  final String? nullOverrideDefault;
+
+  const IncludeIfNullDefaultsModel({
+    this.label = 'fallback',
+    this.optOutLabel = 'fallback',
+    this.plainNullable,
+    this.explicitInclude,
+    this.annDefaultNullable,
+    this.nullOverrideDefault = 'shadowed',
+  });
+}
+
+@GenerateCodable(includeIfNull: true)
+final class IncludeIfNullGeneric<T> {
+  final int id;
+  final T data;
+
+  const IncludeIfNullGeneric({required this.id, required this.data});
+}
+
+@GenerateCodable(discriminatorKey: 'kind')
+sealed class IncludeIfNullPolyBase {
+  const IncludeIfNullPolyBase();
+}
+
+@GenerateCodable(includeIfNull: true, discriminatorValue: 'leaf')
+final class IncludeIfNullPolyLeaf extends IncludeIfNullPolyBase {
+  final String id;
+  final String? note;
+  @CodableKey(includeIfNull: false)
+  final String? optionalTag;
+
+  const IncludeIfNullPolyLeaf({required this.id, this.note, this.optionalTag});
+}
+
+@codable
+final class MutableNullableModel {
+  String? note;
+  @CodableKey(includeIfNull: true)
+  final String? alwaysEmit;
+
+  MutableNullableModel({this.note, this.alwaysEmit});
 }
