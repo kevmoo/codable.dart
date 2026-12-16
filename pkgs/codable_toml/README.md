@@ -1,3 +1,9 @@
+> [!NOTE]
+>
+> `package:codable_toml` is an in-repo exploratory proof-of-extensibility
+> prototype validating that `package:codable`'s Layer 2 contracts generalize
+> beyond JSON. It is not part of the initial Dart Labs publish scope.
+
 Zero-dependency TOML v1.0 serialization driver for `package:codable`, pairing a
 line-and-column diagnostic TOML v1.0 parser with a declaration-order-independent
 TOML v1.0 table serializer.
@@ -55,11 +61,11 @@ AOT, `dart2wasm`, and `dart2js`.
 
 ## Quickstart
 
-```dart
+```dart @example example/codable_toml_example.dart#quickstart
 import 'package:codable/codable.dart';
 import 'package:codable_toml/codable_toml.dart';
 
-part 'service_manifest.g.dart';
+part 'codable_toml_example.g.dart';
 
 @codable
 final class DatabaseConfig {
@@ -70,25 +76,44 @@ final class DatabaseConfig {
 }
 
 @codable
+final class EndpointRule {
+  final String path;
+  final int rateLimit;
+
+  const EndpointRule({required this.path, required this.rateLimit});
+}
+
+@codable
 final class ServiceManifest {
+  // Declared before scalar fields to demonstrate TOML table reordering.
   final DatabaseConfig database;
-  final String name;
+  final List<EndpointRule> endpoints;
+  final String service;
 
   @CodableKey(codable: TomlDateTimeCodec())
   final DateTime deployedAt;
 
+  final Map<int, String> statusLabels;
+
   const ServiceManifest({
     required this.database,
-    required this.name,
+    this.endpoints = const [],
+    required this.service,
     required this.deployedAt,
+    this.statusLabels = const {},
   });
 }
 
 void main() {
   final manifest = ServiceManifest(
-    database: const DatabaseConfig(host: 'db.internal'),
-    name: 'billing-api',
+    database: const DatabaseConfig(host: 'pg-primary.internal'),
+    endpoints: const [
+      EndpointRule(path: '/v1/charges', rateLimit: 500),
+      EndpointRule(path: '/v1/refunds', rateLimit: 100),
+    ],
+    service: 'payments-edge',
     deployedAt: DateTime.utc(2026, 11, 14, 2, 30),
+    statusLabels: const {200: 'ok', 429: 'throttled'},
   );
 
   final toml = TomlCodableEncoder.encode(
@@ -101,6 +126,10 @@ void main() {
     toml,
     const ServiceManifestCodable(),
   );
-  print('Loaded ${decoded.name} (${decoded.database.host})');
+  print(
+    'Decoded ${decoded.service} -> '
+    '${decoded.database.host}:${decoded.database.port} '
+    '(${decoded.endpoints.length} endpoints)',
+  );
 }
 ```

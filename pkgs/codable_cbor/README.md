@@ -1,3 +1,9 @@
+> [!NOTE]
+>
+> `package:codable_cbor` is an in-repo exploratory proof-of-extensibility
+> prototype validating that `package:codable`'s Layer 2 contracts generalize
+> beyond JSON. It is not part of the initial Dart Labs publish scope.
+
 Zero-dependency definite-length RFC 8949 CBOR serialization driver for
 `package:codable`, streaming directly between `Uint8List` buffers and `@codable`
 companions without intermediate `Map` or AST allocations.
@@ -38,43 +44,67 @@ AOT, `dart2wasm`, and `dart2js`.
 
 ## Quickstart
 
-```dart
+```dart @example example/codable_cbor_example.dart#quickstart
 import 'dart:typed_data';
 
 import 'package:codable/codable.dart';
 import 'package:codable_cbor/codable_cbor.dart';
 
-part 'packet.g.dart';
+part 'codable_cbor_example.g.dart';
 
 @codable
-final class TelemetryPacket {
-  final int sequence;
-  final Uint8List payload;
-  final Map<int, String> channelNames;
+final class SensorCoordinate {
+  final int rack;
+  final int slot;
 
-  const TelemetryPacket({
-    required this.sequence,
-    required this.payload,
-    this.channelNames = const {},
+  const SensorCoordinate(this.rack, this.slot);
+
+  @override
+  bool operator ==(Object other) =>
+      other is SensorCoordinate && other.rack == rack && other.slot == slot;
+
+  @override
+  int get hashCode => Object.hash(rack, slot);
+}
+
+@codable
+final class SensorBatch {
+  final int batchId;
+  final Uint8List rawSample;
+  final Float64List readings;
+  final Map<SensorCoordinate, double> calibrationOffsets;
+
+  const SensorBatch({
+    required this.batchId,
+    required this.rawSample,
+    required this.readings,
+    this.calibrationOffsets = const {},
   });
 }
 
 void main() {
-  final packet = TelemetryPacket(
-    sequence: 42,
-    payload: Uint8List.fromList([0xde, 0xad, 0xbe, 0xef]),
-    channelNames: const {1: 'imu', 2: 'lidar'},
+  final batch = SensorBatch(
+    batchId: 1001,
+    rawSample: Uint8List.fromList([0xca, 0xfe, 0xba, 0xbe]),
+    readings: Float64List.fromList([21.5, 22.0, 21.875]),
+    calibrationOffsets: {
+      const SensorCoordinate(1, 0): -0.125,
+      const SensorCoordinate(1, 1): 0.25,
+    },
   );
 
-  final bytes = CborCodableEncoder.encode(
-    packet,
-    const TelemetryPacketCodable(),
+  final cborBytes = CborCodableEncoder.encode(
+    batch,
+    const SensorBatchCodable(),
   );
-
   final decoded = CborCodableDecoder.decode(
-    bytes,
-    const TelemetryPacketCodable(),
+    cborBytes,
+    const SensorBatchCodable(),
   );
-  print('Seq ${decoded.sequence}: ${decoded.payload.length} bytes');
+
+  print(
+    'Encoded CBOR (${cborBytes.length} bytes) -> '
+    'batchId=${decoded.batchId}, sample=${decoded.rawSample}',
+  );
 }
 ```
