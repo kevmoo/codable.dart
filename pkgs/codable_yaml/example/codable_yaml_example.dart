@@ -4,6 +4,7 @@
 
 // ignore_for_file: unreachable_from_main
 
+// #region quickstart
 import 'package:codable/codable.dart';
 import 'package:codable_yaml/codable_yaml.dart';
 
@@ -70,3 +71,4 @@ allowedOrigins:
   );
   print(emitted);
 }
+// #endregion quickstart

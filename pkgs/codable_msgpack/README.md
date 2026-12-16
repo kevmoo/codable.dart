@@ -1,3 +1,9 @@
+> [!NOTE]
+>
+> `package:codable_msgpack` is an in-repo exploratory proof-of-extensibility
+> prototype validating that `package:codable`'s Layer 2 contracts generalize
+> beyond JSON. It is not part of the initial Dart Labs publish scope.
+
 Zero-dependency single-pass MessagePack serialization driver for
 `package:codable`, streaming directly between `Uint8List` buffers and `@codable`
 companions without intermediate `Map` or AST allocations.
@@ -40,44 +46,68 @@ VM, AOT, `dart2wasm`, and `dart2js`.
 
 ## Quickstart
 
-```dart
+```dart @example example/codable_msgpack_example.dart#quickstart
 import 'dart:typed_data';
 
 import 'package:codable/codable.dart';
 import 'package:codable_msgpack/codable_msgpack.dart';
 
-part 'packet.g.dart';
+part 'codable_msgpack_example.g.dart';
 
 @codable
-final class TelemetryPacket {
-  final int sequence;
-  final Uint8List payload;
-  final Map<int, String> channelNames;
+final class TelemetryCoordinate {
+  final int rack;
+  final int slot;
 
-  const TelemetryPacket({
-    required this.sequence,
-    required this.payload,
-    this.channelNames = const {},
+  const TelemetryCoordinate(this.rack, this.slot);
+
+  @override
+  bool operator ==(Object other) =>
+      other is TelemetryCoordinate && other.rack == rack && other.slot == slot;
+
+  @override
+  int get hashCode => Object.hash(rack, slot);
+}
+
+@codable
+final class TelemetryBatch {
+  final int batchId;
+  final Uint8List rawSample;
+  final Float64List readings;
+  final Map<TelemetryCoordinate, double> calibrationOffsets;
+
+  const TelemetryBatch({
+    required this.batchId,
+    required this.rawSample,
+    required this.readings,
+    this.calibrationOffsets = const {},
   });
 }
 
 void main() {
-  final packet = TelemetryPacket(
-    sequence: 42,
-    payload: Uint8List.fromList([0xde, 0xad, 0xbe, 0xef]),
-    channelNames: const {1: 'imu', 2: 'lidar'},
+  final batch = TelemetryBatch(
+    batchId: 1001,
+    rawSample: Uint8List.fromList([0xca, 0xfe, 0xba, 0xbe]),
+    readings: Float64List.fromList([21.5, 22.0, 21.875]),
+    calibrationOffsets: {
+      const TelemetryCoordinate(1, 0): -0.125,
+      const TelemetryCoordinate(1, 1): 0.25,
+    },
   );
 
-  final bytes = MsgPackCodableEncoder.encode(
-    packet,
-    const TelemetryPacketCodable(),
+  final msgpackBytes = MsgPackCodableEncoder.encode(
+    batch,
+    const TelemetryBatchCodable(),
     requireKnownLength: true,
   );
-
   final decoded = MsgPackCodableDecoder.decode(
-    bytes,
-    const TelemetryPacketCodable(),
+    msgpackBytes,
+    const TelemetryBatchCodable(),
   );
-  print('Seq ${decoded.sequence}: ${decoded.payload.length} bytes');
+
+  print(
+    'Encoded MessagePack (${msgpackBytes.length} bytes) -> '
+    'batchId=${decoded.batchId}, sample=${decoded.rawSample}',
+  );
 }
 ```

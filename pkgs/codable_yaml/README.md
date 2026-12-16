@@ -1,3 +1,9 @@
+> [!NOTE]
+>
+> `package:codable_yaml` is an in-repo exploratory proof-of-extensibility
+> prototype validating that `package:codable`'s Layer 2 contracts generalize
+> beyond JSON. It is not part of the initial Dart Labs publish scope.
+
 `SourceSpan`-preserving YAML serialization driver for `package:codable`,
 combining `checked_yaml`-grade line and column diagnostics with format-agnostic
 `@codable` models and YAML emission.
@@ -48,49 +54,71 @@ scalars automatically, while `Uint8List` binary fields default to Base64 via
 
 ## Quickstart
 
-```dart
+```dart @example example/codable_yaml_example.dart#quickstart
 import 'package:codable/codable.dart';
 import 'package:codable_yaml/codable_yaml.dart';
 
-part 'service_config.g.dart';
+part 'codable_yaml_example.g.dart';
 
 @codable
-final class ServiceConfig {
-  final String name;
+final class EndpointConfig {
+  final String host;
   final int port;
-  final Map<int, String> statusLabels;
-  final List<String> tags;
+  final bool tls;
 
-  const ServiceConfig({
-    required this.name,
+  const EndpointConfig({
+    required this.host,
     required this.port,
-    this.statusLabels = const {},
-    this.tags = const [],
+    this.tls = true,
+  });
+}
+
+@codable
+final class GatewayManifest {
+  final String service;
+  final EndpointConfig primary;
+  final EndpointConfig fallback;
+  final Map<int, String> statusRoutes;
+  final List<String> allowedOrigins;
+
+  const GatewayManifest({
+    required this.service,
+    required this.primary,
+    required this.fallback,
+    this.statusRoutes = const {},
+    this.allowedOrigins = const [],
   });
 }
 
 void main() {
-  const rawYaml = '''
-name: api-gateway
-port: 8080
-statusLabels:
+  const source = '''
+service: edge-router
+primary: &default_endpoint
+  host: edge.example.com
+  port: 443
+fallback: *default_endpoint
+statusRoutes:
   200: ok
-  503: unavailable
-tags:
-  - edge
-  - grpc
+  429: rate_limited
+allowedOrigins:
+  - https://app.example.com
 ''';
 
-  final config = YamlCodableDecoder.decode(
-    rawYaml,
-    const ServiceConfigCodable(),
-    sourceUrl: Uri.parse('config.yaml'),
+  final manifest = YamlCodableDecoder.decode(
+    source,
+    const GatewayManifestCodable(),
+    sourceUrl: Uri.parse('gateway.yaml'),
   );
 
-  final blockYaml = YamlCodableEncoder.encode(
-    config,
-    const ServiceConfigCodable(),
+  print(
+    'Loaded ${manifest.service} -> '
+    '${manifest.primary.host}:${manifest.primary.port}',
   );
-  print(blockYaml);
+
+  final emitted = YamlCodableEncoder.encode(
+    manifest,
+    const GatewayManifestCodable(),
+  );
+  print(emitted);
 }
 ```
