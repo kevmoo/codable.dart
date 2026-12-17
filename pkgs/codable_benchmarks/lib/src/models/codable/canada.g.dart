@@ -141,13 +141,12 @@ final class CanadaGeometryCodable implements KeyedCodable<CanadaGeometry> {
             final _$u = _$keyed.nestedDecoder().unkeyed();
             final _$l = <List<List<double>>>[];
             while (_$u.moveNext()) {
-              _$l.add(
-                _$u.decodeList(
-                  (Decodable.fromFunction(
-                    (_$d) => _$d.singleValue().readDouble(),
-                  )).list,
-                ),
-              );
+              final _$u1 = _$u.nestedDecoder().unkeyed();
+              final _$l1 = <List<double>>[];
+              while (_$u1.moveNext()) {
+                _$l1.add(_$u1.decodeDoubleList());
+              }
+              _$l.add(_$l1);
             }
             _$v$Coordinates = _$l;
           }

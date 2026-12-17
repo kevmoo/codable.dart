@@ -757,10 +757,11 @@ void _registerRedteamRegressionTests() {
       ..contains('JsonCodableDecoder.startChunkedConversion')
       ..contains('JsonCodableEncoder.startChunkedConversion')
       ..contains('ScratchByteAccumulator')
-      ..contains('scratch_byte_accumulator.dart:72')
       ..contains('kevmoo/bench_press#95')
       ..contains('kevmoo/bench_press#93')
       ..contains('kevmoo/bench_press#92');
+    check(report.contains('scratch_byte_accumulator.dart:72')).isFalse;
+    check(report.contains('TFA monomorphization')).isFalse;
     check(
       report.contains(
         'Codable decode benchmarks measure `JsonCodableDecoder.decodeBytes`',
@@ -821,10 +822,45 @@ void _registerRedteamRegressionTests() {
       ..contains('JS (`dart2js` / Node v24.23.0)')
       ..contains('WASM (`dart2wasm` / Node v24.23.0)')
       ..contains('aot: default, wasm: -O2, js: -O4 (bench_press#93)')
-      ..contains('10–15')
+      ..contains('at 10–15 trials (3 processes)')
       ..contains('processes: <span data-live="process_count">3</span>')
       ..contains('Multi-process launches')
       ..contains('🥇 `[ 100 / 100 / 100 ]`');
     check(report.contains('Node 24 / V8')).isFalse;
+  });
+
+  test('resolution-floor boilerplate reflects 45-trial multi-process runs', () {
+    final benchmarks = <Map<String, Object?>>[
+      _benchEntry(
+        name: 'json_serializable',
+        target: 'aot',
+        group: 'small_decode',
+        ns: 40000.0,
+        trials: 45,
+        processes: 3,
+      ),
+      _benchEntry(
+        name: 'codable',
+        target: 'aot',
+        group: 'small_decode',
+        ns: 20000.0,
+        trials: 45,
+        processes: 3,
+      ),
+    ];
+    final unified = extractUnifiedResults(benchmarks, metric: 'median');
+    final report = generateMarkdownReport(
+      unified,
+      _stockOnlyJsonRoot(benchmarks),
+      'median',
+      benchmarksList: benchmarks,
+      stockOnly: true,
+    );
+    check(report)
+      ..contains('at 45 trials (3 processes) as within measurement noise')
+      ..contains(
+        'at 45 trials (3 processes) this harness cannot reliably resolve',
+      );
+    check(report.contains('at 10–15 trials')).isFalse;
   });
 }

@@ -97,23 +97,7 @@ final class JsonCodableDecoder implements Decoder {
     Sink<T> sink,
     Decodable<T> decodable, {
     Map<Object, Object?> userInfo = const {},
-  }) {
-    return ChunkedCodableDecoderSink<T>(sink, (bytes) {
-      final tracker = StreamingPathTracker.acquire(bytes);
-      final decoder = JsonCodableDecoder._(
-        JsonTokenReader.fromBytes(bytes),
-        userInfo: userInfo,
-        pathTracker: tracker,
-      );
-      final value = runStreamingDecodeWithTracker(
-        decoder,
-        decoder._reader,
-        tracker,
-        decodable,
-      );
-      return (value, canPool: true);
-    });
-  }
+  }) => _StreamingChunkedDecoderSink<T>(sink, decodable, userInfo);
 
   JsonCodableDecoder._(
     this._reader, {
@@ -1230,5 +1214,32 @@ final class _JsonCodableChunkedEncoderSink<T>
     if (_isClosed) return;
     _isClosed = true;
     _byteSink.close();
+  }
+}
+
+final class _StreamingChunkedDecoderSink<T>
+    extends ChunkedByteAccumulatorSinkBase<T> {
+  final Decodable<T> _decodable;
+  final Map<Object, Object?> _userInfo;
+
+  _StreamingChunkedDecoderSink(super.sink, this._decodable, this._userInfo);
+
+  @override
+  void close() {
+    if (!tryMarkClosed()) return;
+    final bytes = accumulator.takeBytes();
+    var canPool = false;
+    final T decoded;
+    try {
+      decoded = JsonCodableDecoder._runDecodeBytes(
+        bytes,
+        _decodable,
+        _userInfo,
+      );
+      canPool = true;
+    } finally {
+      accumulator.release(canPool: canPool);
+    }
+    emitAndClose(decoded);
   }
 }
