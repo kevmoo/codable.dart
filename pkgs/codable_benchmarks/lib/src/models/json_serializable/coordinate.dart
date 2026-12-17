@@ -6,22 +6,17 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'coordinate.g.dart';
 
-@JsonSerializable()
+@JsonSerializable(createFactory: false)
 class Coordinate {
   final double latitude;
   final double longitude;
 
   const Coordinate({required this.latitude, required this.longitude});
 
-  factory Coordinate.fromJson(Map<String, dynamic> json) {
-    if (json.containsKey('lat') || json.containsKey('lon')) {
-      return Coordinate(
-        latitude: ((json['latitude'] ?? json['lat']) as num).toDouble(),
-        longitude: ((json['longitude'] ?? json['lon']) as num).toDouble(),
-      );
-    }
-    return _$CoordinateFromJson(json);
-  }
+  factory Coordinate.fromJson(Map<String, dynamic> json) => Coordinate(
+    latitude: ((json['latitude'] ?? json['lat']) as num).toDouble(),
+    longitude: ((json['longitude'] ?? json['lon']) as num).toDouble(),
+  );
 
   Map<String, dynamic> toJson() => _$CoordinateToJson(this);
 }

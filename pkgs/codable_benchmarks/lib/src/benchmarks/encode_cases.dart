@@ -126,41 +126,30 @@ class EncData {
 
 BenchmarkGroup createEncodeBenchmarkGroup(String dataset) {
   final d = EncData(dataset);
-  final throughput = Throughput.bytes(d.bytes.length);
+  // Measure encode throughput against actual minified UTF-8 output bytes,
+  // not the pretty-printed input fixture length.
+  final encodedThroughput = Throughput.bytes(d.codableToBytes().length);
+  final rawInputThroughput = Throughput.bytes(d.bytes.length);
   final groupName = '${d.name}_encode';
 
-  void runJsonSerializable() {
-    dynamic res;
-    switch (d.name) {
-      case 'coordinates':
-        res = (d.jsModel as List<js_coord.Coordinate>)
+  int runJsonSerializable() {
+    final res = switch (d.name) {
+      'coordinates' =>
+        (d.jsModel as List<js_coord.Coordinate>)
             .map((e) => e.toJson())
-            .toList();
-        break;
-      case 'canada':
-        res = (d.jsModel as js_canada.CanadaFeatureCollection).toJson();
-        break;
-      case 'citm_catalog':
-        res = (d.jsModel as js_citm.CitmCatalog).toJson();
-        break;
-      case 'small':
-        res = (d.jsModel as js_small.SmallDocument).toJson();
-        break;
-      case 'twitter':
-        res = (d.jsModel as js_twitter.TwitterResponse).toJson();
-        break;
-    }
-    Blackhole.consume(utf8JsonEncoder.convert(res));
+            .toList(),
+      'canada' => (d.jsModel as js_canada.CanadaFeatureCollection).toJson(),
+      'citm_catalog' => (d.jsModel as js_citm.CitmCatalog).toJson(),
+      'small' => (d.jsModel as js_small.SmallDocument).toJson(),
+      'twitter' => (d.jsModel as js_twitter.TwitterResponse).toJson(),
+      _ => throw ArgumentError.value(d.name, 'dataset', 'Unknown dataset'),
+    };
+    return utf8JsonEncoder.convert(res).length;
   }
 
-  void runCodable() {
-    final outBytes = d.codableToBytes();
-    Blackhole.consume(outBytes);
-  }
+  int runCodable() => d.codableToBytes().length;
 
-  void runUtf8EncodeControl() {
-    Blackhole.consume(utf8.encode(d.string));
-  }
+  int runUtf8EncodeControl() => utf8.encode(d.string).length;
 
   return BenchmarkGroup(groupName, [
     BenchmarkVariant(
@@ -168,21 +157,21 @@ BenchmarkGroup createEncodeBenchmarkGroup(String dataset) {
       runCodable,
       group: groupName,
       isBaseline: false,
-      throughput: throughput,
+      throughput: encodedThroughput,
     ),
     BenchmarkVariant(
       'utf8_encode_control',
       runUtf8EncodeControl,
       group: groupName,
       isBaseline: false,
-      throughput: throughput,
+      throughput: rawInputThroughput,
     ),
     BenchmarkVariant(
       'json_serializable',
       runJsonSerializable,
       group: groupName,
       isBaseline: true,
-      throughput: throughput,
+      throughput: encodedThroughput,
     ),
   ], config: const BenchmarkConfig(forceRun: true));
 }

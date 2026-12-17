@@ -92,12 +92,21 @@ class StreamDecodeData {
       decodable = _decodableForDataset(name);
 }
 
+int _decodedScalarSummary(String name, Object? model) => switch (name) {
+  'coordinates' => (model as List<Object?>).length,
+  'canada' =>
+    model is codable_canada.CanadaFeatureCollection
+        ? model.features.length
+        : (model as js_canada.CanadaFeatureCollection).features.length,
+  _ => throw ArgumentError.value(name, 'name', 'Unknown dataset'),
+};
+
 BenchmarkGroup createDecodeStreamBenchmarkGroup(String dataset) {
   final d = StreamDecodeData(dataset);
   final throughput = Throughput.bytes(d.bytes.length);
   final groupName = '${d.name}_decode_stream';
 
-  void runJsonSerializable() {
+  int runJsonSerializable() {
     Object? jsonAst;
     final resultSink = ChunkedConversionSink<Object?>.withCallback((results) {
       jsonAst = results.first;
@@ -107,10 +116,13 @@ BenchmarkGroup createDecodeStreamBenchmarkGroup(String dataset) {
       sink.add(chunk);
     }
     sink.close();
-    Blackhole.consume(_hydrateJsonSerializable(d.name, jsonAst));
+    return _decodedScalarSummary(
+      d.name,
+      _hydrateJsonSerializable(d.name, jsonAst),
+    );
   }
 
-  void runJsonSerializableLiteral() {
+  int runJsonSerializableLiteral() {
     Object? jsonAst;
     final resultSink = ChunkedConversionSink<Object?>.withCallback((results) {
       jsonAst = results.first;
@@ -120,10 +132,17 @@ BenchmarkGroup createDecodeStreamBenchmarkGroup(String dataset) {
       sink.add(chunk);
     }
     sink.close();
-    Blackhole.consume(_hydrateJsonSerializable(d.name, jsonAst));
+    return _decodedScalarSummary(
+      d.name,
+      _hydrateJsonSerializable(d.name, jsonAst),
+    );
   }
 
-  void runCodable() {
+  // Note: `JsonCodableDecoder.startChunkedConversion` currently buffers
+  // incoming 32 KB chunks in `ScratchByteAccumulator` and runs monolithic
+  // `decodeBytes` inside `close()`, unlike `dart:convert`'s genuine
+  // incremental chunked UTF-8/JSON parser.
+  int runCodable() {
     Object? hydrated;
     final resultSink = ChunkedConversionSink<Object?>.withCallback((results) {
       hydrated = results.first;
@@ -136,10 +155,10 @@ BenchmarkGroup createDecodeStreamBenchmarkGroup(String dataset) {
       sink.add(chunk);
     }
     sink.close();
-    Blackhole.consume(hydrated);
+    return _decodedScalarSummary(d.name, hydrated);
   }
 
-  void runCodableJs() {
+  int runCodableJs() {
     Object? hydrated;
     final resultSink = ChunkedConversionSink<Object?>.withCallback((results) {
       hydrated = results.first;
@@ -153,11 +172,11 @@ BenchmarkGroup createDecodeStreamBenchmarkGroup(String dataset) {
       sink.add(chunk);
     }
     sink.close();
-    Blackhole.consume(hydrated);
+    return _decodedScalarSummary(d.name, hydrated);
   }
 
-  // Order candidates so zero-copy/streaming runs on a clean heap first,
-  // followed by literal decode, and the heap-allocating DOM parser last.
+  // `bench_press` runs variants in interleaved ABBA BAAB blocks; each action
+  // returns a cheap scalar int so `Blackhole.consume` retains no object graphs.
   return BenchmarkGroup(groupName, [
     BenchmarkVariant(
       'codable',

@@ -6,52 +6,6 @@ import 'package:codable/codable.dart';
 
 part 'canada.g.dart';
 
-final class CanadaCoordinatesDecoder
-    implements Codable<List<List<List<double>>>> {
-  const CanadaCoordinatesDecoder();
-
-  @override
-  List<List<List<double>>> decode(Decoder decoder) {
-    final unkeyed = decoder.unkeyed();
-    final coords = <List<List<double>>>[];
-    while (unkeyed.moveNext()) {
-      final poly = <List<double>>[];
-      final u1 = unkeyed.decodeElement(
-        Decodable.fromFunction((d1) => d1.unkeyed()),
-      );
-      while (u1.moveNext()) {
-        poly.add(u1.decodeDoubleList());
-      }
-      coords.add(poly);
-    }
-    return coords;
-  }
-
-  @override
-  void encode(List<List<List<double>>> coordinates, Encoder encoder) {
-    final unkeyed = encoder.unkeyed();
-    for (final poly in coordinates) {
-      unkeyed.encodeElement(
-        poly,
-        Encodable.fromFunction((List<List<double>> polyList, e1) {
-          final u1 = e1.unkeyed();
-          for (final ring in polyList) {
-            u1.encodeElement(
-              ring,
-              Encodable.fromFunction((List<double> ringList, e2) {
-                final u2 = e2.unkeyed();
-                for (final pt in ringList) {
-                  u2.encodeDouble(pt);
-                }
-              }),
-            );
-          }
-        }),
-      );
-    }
-  }
-}
-
 @codable
 class CanadaProperties {
   final String name;
@@ -62,7 +16,6 @@ class CanadaProperties {
 @codable
 class CanadaGeometry {
   final String type;
-  @CodableKey(customDecoder: CanadaCoordinatesDecoder())
   final List<List<List<double>>> coordinates;
 
   const CanadaGeometry({required this.type, this.coordinates = const []});

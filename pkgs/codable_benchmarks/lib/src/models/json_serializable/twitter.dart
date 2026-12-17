@@ -6,7 +6,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'twitter.g.dart';
 
-@JsonSerializable(fieldRename: FieldRename.snake)
+@JsonSerializable(fieldRename: FieldRename.snake, includeIfNull: false)
 class TwitterMetadata {
   final String resultType;
   final String isoLanguageCode;
@@ -19,7 +19,7 @@ class TwitterMetadata {
   Map<String, dynamic> toJson() => _$TwitterMetadataToJson(this);
 }
 
-@JsonSerializable(fieldRename: FieldRename.snake)
+@JsonSerializable(fieldRename: FieldRename.snake, includeIfNull: false)
 class TwitterUserMention {
   final String screenName;
   final String name;
@@ -41,7 +41,7 @@ class TwitterUserMention {
   Map<String, dynamic> toJson() => _$TwitterUserMentionToJson(this);
 }
 
-@JsonSerializable(fieldRename: FieldRename.snake)
+@JsonSerializable(fieldRename: FieldRename.snake, includeIfNull: false)
 class TwitterUrl {
   final String url;
   final String expandedUrl;
@@ -61,7 +61,7 @@ class TwitterUrl {
   Map<String, dynamic> toJson() => _$TwitterUrlToJson(this);
 }
 
-@JsonSerializable(fieldRename: FieldRename.snake)
+@JsonSerializable(fieldRename: FieldRename.snake, includeIfNull: false)
 class TwitterEntitiesUrls {
   final List<TwitterUrl> urls;
 
@@ -73,7 +73,7 @@ class TwitterEntitiesUrls {
   Map<String, dynamic> toJson() => _$TwitterEntitiesUrlsToJson(this);
 }
 
-@JsonSerializable(fieldRename: FieldRename.snake)
+@JsonSerializable(fieldRename: FieldRename.snake, includeIfNull: false)
 class TwitterUserEntities {
   final TwitterEntitiesUrls? url;
   final TwitterEntitiesUrls? description;
@@ -86,7 +86,7 @@ class TwitterUserEntities {
   Map<String, dynamic> toJson() => _$TwitterUserEntitiesToJson(this);
 }
 
-@JsonSerializable(fieldRename: FieldRename.snake)
+@JsonSerializable(fieldRename: FieldRename.snake, includeIfNull: false)
 class TwitterEntities {
   final List<TwitterUrl> urls;
   final List<TwitterUserMention> userMentions;
@@ -99,7 +99,7 @@ class TwitterEntities {
   Map<String, dynamic> toJson() => _$TwitterEntitiesToJson(this);
 }
 
-@JsonSerializable(fieldRename: FieldRename.snake)
+@JsonSerializable(fieldRename: FieldRename.snake, includeIfNull: false)
 class TwitterUser {
   final int id;
   final String idStr;
@@ -191,7 +191,7 @@ class TwitterUser {
   Map<String, dynamic> toJson() => _$TwitterUserToJson(this);
 }
 
-@JsonSerializable(fieldRename: FieldRename.snake)
+@JsonSerializable(fieldRename: FieldRename.snake, includeIfNull: false)
 class TwitterStatus {
   final TwitterMetadata? metadata;
   final String createdAt;
@@ -245,7 +245,7 @@ class TwitterStatus {
   Map<String, dynamic> toJson() => _$TwitterStatusToJson(this);
 }
 
-@JsonSerializable(fieldRename: FieldRename.snake)
+@JsonSerializable(fieldRename: FieldRename.snake, includeIfNull: false)
 class TwitterSearchMetadata {
   final double completedIn;
   final int maxId;
@@ -275,7 +275,7 @@ class TwitterSearchMetadata {
   Map<String, dynamic> toJson() => _$TwitterSearchMetadataToJson(this);
 }
 
-@JsonSerializable(fieldRename: FieldRename.snake)
+@JsonSerializable(fieldRename: FieldRename.snake, includeIfNull: false)
 class TwitterResponse {
   final List<TwitterStatus> statuses;
   final TwitterSearchMetadata searchMetadata;

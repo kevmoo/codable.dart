@@ -132,23 +132,30 @@ Object _serializeJsonSerializable(StreamEncData d) {
 
 BenchmarkGroup createEncodeStreamBenchmarkGroup(String dataset) {
   final d = StreamEncData(dataset);
-  final throughput = Throughput.bytes(d.bytes.length);
+  // Measure encode throughput against actual minified UTF-8 output bytes,
+  // not the pretty-printed input fixture length.
+  final probeBuilder = BytesBuilder(copy: false);
+  d.codableStreamEncode(_BytesBuilderSink(probeBuilder));
+  final throughput = Throughput.bytes(probeBuilder.takeBytes().length);
   final groupName = '${d.name}_encode_stream';
 
-  void runJsonSerializable() {
+  // Both variants call `takeBytes()` so streaming encode materializes the same
+  // contiguous `Uint8List` as monolithic `encode_cases.dart`, returning a
+  // scalar byte length for `Blackhole.consume` (`no-retain` policy).
+  int runJsonSerializable() {
     final byteBuilder = BytesBuilder(copy: false);
     final byteSink = _BytesBuilderSink(byteBuilder);
     final sink = utf8JsonEncoder.startChunkedConversion(byteSink);
     sink.add(_serializeJsonSerializable(d));
     sink.close();
-    Blackhole.consume(byteBuilder.length);
+    return byteBuilder.takeBytes().length;
   }
 
-  void runCodable() {
+  int runCodable() {
     final byteBuilder = BytesBuilder(copy: false);
     final byteSink = _BytesBuilderSink(byteBuilder);
     d.codableStreamEncode(byteSink);
-    Blackhole.consume(byteBuilder.length);
+    return byteBuilder.takeBytes().length;
   }
 
   return BenchmarkGroup(groupName, [
