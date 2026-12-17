@@ -228,7 +228,7 @@
 
 - **Dart SDK**:
   `3.15.0-223.0.dev (dev) (Mon Dec 7 00:03:35 2026 -0800) on "linux_x64"`
-- **Commit**: `322ffda`
+- **Commit**: `a743f03`
 - **Platform**: `linux-x64`
 - **Measurement**: `/usr/bin/time -f %M (OS ru_maxrss)` — median of `5` isolated
   AOT process launches × `5` iterations each (`_sink = null` cleared between
@@ -245,23 +245,23 @@
 
 | Workload / Dataset                        | `read_only` Floor | Before (`json_serializable`) | After (`package:codable`) | Total Delta | Total Ratio | Net Before | Net After | Net Ratio |
 | :---------------------------------------- | ----------------: | ---------------------------: | ------------------------: | ----------: | ----------: | ---------: | --------: | --------: |
-| **10k Coordinates (414.2 KiB)**           |         10.23 MiB |                    32.80 MiB |             **14.71 MiB** |  -18.09 MiB |   **0.45x** |  22.57 MiB |  4.48 MiB | **0.20x** |
-| **canada.json (2.15 MiB)**                |         12.17 MiB |                    66.99 MiB |             **56.73 MiB** |  -10.26 MiB |   **0.85x** |  54.82 MiB | 44.56 MiB | **0.81x** |
-| **citm_catalog.json (1.65 MiB)**          |         11.50 MiB |                    35.77 MiB |             **17.84 MiB** |  -17.93 MiB |   **0.50x** |  24.26 MiB |  6.33 MiB | **0.26x** |
-| **small.json (0.5 KiB — VM floor check)** |         10.15 MiB |                    10.16 MiB |             **10.30 MiB** |   +0.14 MiB |   **1.01x** |   0.01 MiB |  0.15 MiB |         — |
-| **twitter.json (616.7 KiB)**              |         10.57 MiB |                    16.73 MiB |             **14.67 MiB** |   -2.05 MiB |   **0.88x** |   6.16 MiB |  4.11 MiB | **0.67x** |
-| **Geometric Mean (4 non-trivial)**        |                 — |                            — |                         — |      -36.2% |   **0.64x** |          — |         — | **0.41x** |
+| **10k Coordinates (414.2 KiB)**           |         10.08 MiB |                    32.74 MiB |             **14.48 MiB** |  -18.26 MiB |   **0.44x** |  22.66 MiB |  4.40 MiB | **0.19x** |
+| **canada.json (2.15 MiB)**                |         12.15 MiB |                    66.92 MiB |             **54.98 MiB** |  -11.94 MiB |   **0.82x** |  54.77 MiB | 42.83 MiB | **0.78x** |
+| **citm_catalog.json (1.65 MiB)**          |         11.54 MiB |                    35.79 MiB |             **17.84 MiB** |  -17.95 MiB |   **0.50x** |  24.25 MiB |  6.30 MiB | **0.26x** |
+| **small.json (0.5 KiB — VM floor check)** |         10.05 MiB |                    10.05 MiB |             **10.04 MiB** |   -0.02 MiB |   **1.00x** |   0.00 MiB |  0.00 MiB |         — |
+| **twitter.json (616.7 KiB)**              |         10.52 MiB |                    16.79 MiB |             **14.82 MiB** |   -1.97 MiB |   **0.88x** |   6.27 MiB |  4.30 MiB | **0.69x** |
+| **Geometric Mean (4 non-trivial)**        |                 — |                            — |                         — |      -36.8% |   **0.63x** |          — |         — | **0.41x** |
 
 #### 📤 Encode Peak RSS
 
 | Workload / Dataset                        | `read_only` Floor | Before (`json_serializable`) | After (`package:codable`) | Total Delta | Total Ratio | Net Before | Net After | Net Ratio |
 | :---------------------------------------- | ----------------: | ---------------------------: | ------------------------: | ----------: | ----------: | ---------: | --------: | --------: |
-| **10k Coordinates (414.2 KiB)**           |         10.23 MiB |                    30.61 MiB |             **18.77 MiB** |  -11.83 MiB |   **0.61x** |  20.38 MiB |  8.54 MiB | **0.42x** |
-| **canada.json (2.15 MiB)**                |         12.17 MiB |                    62.30 MiB |             **62.43 MiB** |   +0.13 MiB |   **1.00x** |  50.13 MiB | 50.26 MiB | **1.00x** |
-| **citm_catalog.json (1.65 MiB)**          |         11.50 MiB |                    31.63 MiB |             **19.85 MiB** |  -11.78 MiB |   **0.63x** |  20.13 MiB |  8.35 MiB | **0.41x** |
-| **small.json (0.5 KiB — VM floor check)** |         10.15 MiB |                    10.21 MiB |             **10.04 MiB** |   -0.18 MiB |   **0.98x** |   0.06 MiB |  0.00 MiB |         — |
-| **twitter.json (616.7 KiB)**              |         10.57 MiB |                    18.46 MiB |             **16.71 MiB** |   -1.75 MiB |   **0.91x** |   7.89 MiB |  6.14 MiB | **0.78x** |
-| **Geometric Mean (4 non-trivial)**        |                 — |                            — |                         — |      -23.1% |   **0.77x** |          — |         — | **0.61x** |
+| **10k Coordinates (414.2 KiB)**           |         10.08 MiB |                    30.24 MiB |             **18.56 MiB** |  -11.68 MiB |   **0.61x** |  20.16 MiB |  8.48 MiB | **0.42x** |
+| **canada.json (2.15 MiB)**                |         12.15 MiB |                    62.16 MiB |             **60.28 MiB** |   -1.88 MiB |   **0.97x** |  50.00 MiB | 48.13 MiB | **0.96x** |
+| **citm_catalog.json (1.65 MiB)**          |         11.54 MiB |                    31.80 MiB |             **19.96 MiB** |  -11.84 MiB |   **0.63x** |  20.26 MiB |  8.42 MiB | **0.42x** |
+| **small.json (0.5 KiB — VM floor check)** |         10.05 MiB |                     9.99 MiB |             **10.17 MiB** |   +0.18 MiB |   **1.02x** |   0.00 MiB |  0.12 MiB |         — |
+| **twitter.json (616.7 KiB)**              |         10.52 MiB |                    18.38 MiB |             **16.71 MiB** |   -1.67 MiB |   **0.91x** |   7.87 MiB |  6.20 MiB | **0.79x** |
+| **Geometric Mean (4 non-trivial)**        |                 — |                            — |                         — |      -23.7% |   **0.76x** |          — |         — | **0.60x** |
 
 > **Reading this table**: Lower RSS is better (`Ratio < 1.00x` and negative
 > delta mean `package:codable` uses less peak resident memory than
@@ -274,7 +274,7 @@
 ### 📦 Compiled Binary Size Highlights
 
 Full per-model measurements and root-cause analysis live in
-[`BINARY_SIZE_REPORT.md`](BINARY_SIZE_REPORT.md) (commit `322ffda`, `linux-x64`,
+[`BINARY_SIZE_REPORT.md`](BINARY_SIZE_REPORT.md) (commit `a743f03`, `linux-x64`,
 Stock Dart `3.15.0-223.0.dev`, mock substrate, deterministic
 `GZipCodec(level: 9)`; reproduce with
 `dart run tool/measure_binary_size.dart --require-clean --write`):
@@ -283,41 +283,41 @@ Stock Dart `3.15.0-223.0.dev`, mock substrate, deterministic
   - **Real App (`dart:convert` already present via `utf8`/`json`)**: every model
     is larger with `package:codable` — `coordinate` `22,328 B -> 26,010 B` gz9
     (`+3,682 B` / `+16.5%` / `1.16x`; **`5.74x`** net above `empty_convert`) up
-    to `all_5_models` `28,148 B -> 36,735 B` gz9 (`+8,587 B` / `+30.5%` /
-    `1.31x`; **`2.30x`** net above `empty_convert`). `-O4` follows the same
-    pattern (`+16.9%` on `coordinate`, `+29.5%` on `all_5_models`).
+    to `all_5_models` `28,148 B -> 36,301 B` gz9 (`+8,153 B` / `+29.0%` /
+    `1.29x`; **`2.24x`** net above `empty_convert`). `-O4` follows the same
+    pattern (`+16.9%` on `coordinate`, `+28.3%` on `all_5_models`).
   - **Standalone (toy-app baseline: zero other `dart:convert` in app)**:
-    `coordinate` `-1,159 B` (`-5.2%` / `0.95x`) and `small` `-514 B` (`-2.2%` /
-    `0.98x`) appear smaller only because `dart2js` tree-shakes `dart:convert`
-    (`6.9 KiB` gz9 floor); `all_5_models` is `+4,069 B` (`+14.5%` / `1.14x`).
+    `coordinate` `-1,159 B` (`-5.2%` / `0.95x`), `small` `-514 B` (`-2.2%` /
+    `0.98x`), and `canada` `-208 B` (`-0.9%` / `0.99x`) appear smaller only
+    because `dart2js` tree-shakes `dart:convert` (`6.9 KiB` gz9 floor);
+    `all_5_models` is `+3,620 B` (`+12.9%` / `1.13x`).
 - **`dart compile wasm -O2` total web transfer (`.wasm` gz9 + `.mjs` gz9)**:
-  - **Real App (`+dart:convert`)**: `coordinate` `23,240 B -> 65,516 B`
-    (`+42,276 B` / `+181.9%` / **`2.82x`**); `all_5_models`
-    `30,003 B -> 83,439 B` (`+53,436 B` / `+178.1%` / **`2.78x`**).
-  - **Standalone**: `coordinate` `23,240 B -> 57,186 B` (`+33,946 B` / `+146.1%`
-    / **`2.46x`**: `+33,075 B` `.wasm` gz9 + `+871 B` `.mjs` gz9);
-    `all_5_models` `30,003 B -> 75,217 B` (`+45,214 B` / `+150.7%` /
-    **`2.51x`**).
-  - **Root cause (`wasm-tools objdump` on standalone `coordinate`)**: ~49% of
-    the `.wasm` gz9 floor (`36,227 B` / `35.4 KiB` raw, `+16,080 B` /
-    `+15.7 KiB` gz9) comes from `eisel_lemire.dart`'s 3 `const List<int>` tables
-    (`3,255` entries emitting `3,164` WasmGC `struct.new $BoxedInt` global-init
-    ops), followed by pure-Dart mock substrate (`~23.0 KiB` raw / `~6.3 KiB`
-    gz9), `StreamingPathTracker` + cold error-rescanning diagnostics (`19.8 KiB`
-    raw / `+3.0 KiB` gz9), streaming cursors/encoders (`9.3 KiB` raw /
-    `+2.8 KiB` gz9), `#forceJsDom` fallback (`~9.4 KiB` raw / `~3.4–3.9 KiB`
+  - **Real App (`+dart:convert`)**: `coordinate` `23,240 B -> 48,846 B`
+    (`+25,606 B` / `+110.2%` / **`2.10x`**); `all_5_models`
+    `30,003 B -> 65,947 B` (`+35,944 B` / `+119.8%` / **`2.20x`**).
+  - **Standalone**: `coordinate` `23,240 B -> 40,891 B` (`+17,651 B` / `+76.0%`
+    / **`1.76x`**: `+16,780 B` `.wasm` gz9 + `+871 B` `.mjs` gz9);
+    `all_5_models` `30,003 B -> 57,980 B` (`+27,977 B` / `+93.2%` /
+    **`1.93x`**).
+  - **Root cause (`wasm-tools objdump` on standalone `coordinate`)**:
+    `eisel_lemire.dart` synthesizes its unboxed `Int64List` power-of-10 table
+    lazily in code with zero boxed WasmGC globals, leaving the remaining fixed
+    `.wasm` floor driven by pure-Dart mock substrate (`~23.0 KiB` raw /
+    `~6.3 KiB` gz9), `StreamingPathTracker` + cold error-rescanning diagnostics
+    (`19.8 KiB` raw / `+3.0 KiB` gz9), streaming cursors/encoders (`9.3 KiB` raw
+    / `+2.8 KiB` gz9), `#forceJsDom` fallback (`~9.4 KiB` raw / `~3.4–3.9 KiB`
     gz9 + 100% of `.mjs` delta), and `DartObjectDecoder` (`1.0 KiB` raw /
     `0.5 KiB` gz9).
 - **`dart compile exe` AOT (marginal above empty VM: `6.47 MiB` raw / `6.19 MiB`
   stripped `-S`)**:
-  - `coordinate`: `+45,424 B` vs. `+221,000 B` raw (**`4.87x`** marginal);
-    `+32,768 B` vs. `+163,840 B` stripped `-S` (**`5.00x`** marginal).
-  - `all_5_models`: `+136,392 B` vs. `+476,008 B` raw (**`3.49x`** marginal);
-    `+81,920 B` vs. `+327,680 B` stripped `-S` (**`4.00x`** marginal).
+  - `coordinate`: `+45,424 B` vs. `+204,344 B` raw (**`4.50x`** marginal);
+    `+32,768 B` vs. `+147,456 B` stripped `-S` (**`4.50x`** marginal).
+  - `all_5_models`: `+136,392 B` vs. `+441,200 B` raw (**`3.23x`** marginal);
+    `+81,920 B` vs. `+311,296 B` stripped `-S` (**`3.80x`** marginal).
 - **Per-model scaling (`coordinate -> all_5_models`, 23 added classes)**:
-  `6.62x` generated `.g.dart` LOC (`656 -> 4,341`) yields **`1.84x`**
-  incremental Real-App `js -O2` gz9 (`+10,725 B` vs. `+5,820 B`), **`2.65x`**
-  Real-App `wasm -O2` transfer gz9 (`+17,923 B` vs. `+6,763 B`), **`2.80x`** AOT
+  `6.62x` generated `.g.dart` LOC (`656 -> 4,340`) yields **`1.77x`**
+  incremental Real-App `js -O2` gz9 (`+10,291 B` vs. `+5,820 B`), **`2.53x`**
+  Real-App `wasm -O2` transfer gz9 (`+17,101 B` vs. `+6,763 B`), **`2.60x`** AOT
   raw, and **`3.33x`** AOT stripped (`-S`).
 
 <!-- codable-supplementary-end -->
