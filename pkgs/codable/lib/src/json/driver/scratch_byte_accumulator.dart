@@ -66,21 +66,25 @@ final class ScratchByteAccumulator {
   }
 }
 
-/// Chunked UTF-8 byte sink shared across streaming and JS JSON decoders.
-final class ChunkedCodableDecoderSink<T> extends ByteConversionSinkBase {
+/// Shared chunked UTF-8 byte-accumulation sink base.
+///
+/// Subclasses implement [close] with direct monomorphic decode dispatch rather
+/// than storing a `Function(Uint8List)` callback so `dart2wasm` TFA preserves
+/// concrete `U8List` specialization inside `JsonTokenReader`.
+abstract base class ChunkedByteAccumulatorSinkBase<T>
+    extends ByteConversionSinkBase {
   final Sink<T> _sink;
-  final (T, {bool canPool}) Function(Uint8List bytes) _decodeBytes;
-  final ScratchByteAccumulator _accumulator = ScratchByteAccumulator();
+  final ScratchByteAccumulator accumulator = ScratchByteAccumulator();
   bool _isClosed = false;
 
-  ChunkedCodableDecoderSink(this._sink, this._decodeBytes);
+  ChunkedByteAccumulatorSinkBase(this._sink);
 
   @override
   void add(List<int> chunk) {
     if (_isClosed) {
       throw StateError('Cannot add to a closed sink');
     }
-    _accumulator.add(chunk);
+    accumulator.add(chunk);
   }
 
   @override
@@ -90,18 +94,41 @@ final class ChunkedCodableDecoderSink<T> extends ByteConversionSinkBase {
     }
     RangeError.checkValidRange(start, end, chunk.length);
     if (start < end) {
-      _accumulator.addSlice(chunk, start, end);
+      accumulator.addSlice(chunk, start, end);
     }
     if (isLast) {
       close();
     }
   }
 
+  @pragma('vm:prefer-inline')
+  @pragma('wasm:prefer-inline')
+  bool tryMarkClosed() {
+    if (_isClosed) return false;
+    _isClosed = true;
+    return true;
+  }
+
+  @pragma('vm:prefer-inline')
+  @pragma('wasm:prefer-inline')
+  void emitAndClose(T decoded) {
+    _sink.add(decoded);
+    _sink.close();
+  }
+}
+
+/// Callback-based chunked UTF-8 byte sink retained for internal accumulator
+/// testing.
+final class ChunkedCodableDecoderSink<T>
+    extends ChunkedByteAccumulatorSinkBase<T> {
+  final (T, {bool canPool}) Function(Uint8List bytes) _decodeBytes;
+
+  ChunkedCodableDecoderSink(super.sink, this._decodeBytes);
+
   @override
   void close() {
-    if (_isClosed) return;
-    _isClosed = true;
-    final bytes = _accumulator.takeBytes();
+    if (!tryMarkClosed()) return;
+    final bytes = accumulator.takeBytes();
     var canPool = false;
     final T decoded;
     try {
@@ -109,9 +136,8 @@ final class ChunkedCodableDecoderSink<T> extends ByteConversionSinkBase {
       decoded = result.$1;
       canPool = result.canPool;
     } finally {
-      _accumulator.release(canPool: canPool);
+      accumulator.release(canPool: canPool);
     }
-    _sink.add(decoded);
-    _sink.close();
+    emitAndClose(decoded);
   }
 }

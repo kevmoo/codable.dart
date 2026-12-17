@@ -871,4 +871,38 @@ void _registerPrBCodegenTests(String Function(String) runGeneratorFor) {
       '_\$keyed.encodeNull(_\$IncludeIfNullGenericSchema._\$name\$Data);',
     );
   });
+
+  test('generalizes recursive fast primitive list decoding to 2D/3D/4D, nullable inner lists, and nullable leaves', () {
+    final out = runGeneratorFor('NestedPrimitiveListsModel');
+    final decodeBody = out.substring(0, out.indexOf('int encodedFieldCount'));
+
+    check(decodeBody).not(.it()..contains('Decodable.fromFunction'));
+    check(decodeBody).contains('_\$l1.add(_\$u1.decodeDoubleList());');
+    check(decodeBody).contains('_\$l.add(_\$u.decodeIntList());');
+    check(decodeBody).contains('_\$l1.add(_\$u1.decodeIntList());');
+    check(decodeBody).contains('_\$l2.add(_\$u2.decodeIntList());');
+    check(decodeBody).contains('_\$l.add(_\$u.decodeStringList());');
+    check(decodeBody).contains('_\$l1.add(_\$u1.decodeStringList());');
+    check(decodeBody).contains('_\$l.add(_\$u.decodeBoolList());');
+    check(decodeBody).contains('_\$l1.add(_\$u1.decodeBoolList());');
+    check(decodeBody).contains('if (_\$u.isNextNull()) {');
+    check(decodeBody).contains('if (_\$u1.isNextNull()) {');
+    check(decodeBody).contains('_\$l1.add(_\$u1.readNullableDouble());');
+    check(decodeBody).contains('_\$l2.add(_\$u2.readNullableString());');
+    check(decodeBody).contains('_\$l2.add(_\$u2.readNullableBool());');
+
+    // Nullable-element lists must never emit non-null bulk primitive list reads.
+    final nullableElemSection = decodeBody.substring(
+      decodeBody.indexOf('_\$key\$NullableElementDoubles'),
+      decodeBody.indexOf('_\$key\$OptionalDoubles3d'),
+    );
+    check(nullableElemSection).not(.it()..contains('decodeDoubleList'));
+    check(nullableElemSection).not(.it()..contains('decodeStringList'));
+    check(nullableElemSection).not(.it()..contains('decodeBoolList'));
+
+    // NestedCollectionMatrix upgrades 3D Float64List and Set<List<int>> too.
+    final matrix = runGeneratorFor('NestedCollectionMatrix');
+    check(matrix).contains('_\$l1.add(_\$u1.decodeFloat64List());');
+    check(matrix).contains('_\$s.add(_\$u.decodeIntList());');
+  });
 }

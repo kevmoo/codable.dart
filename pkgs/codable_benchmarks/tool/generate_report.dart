@@ -1088,11 +1088,13 @@ String generateMarkdownReport(
         ? _stockOnlyMethodologyFooter(
             metric,
             streaming: streaming,
+            trialCount: inlineValues['trial_count'] as String?,
             processCount: inlineValues['process_count'] as String?,
           )
         : _methodologyFooter(
             metric,
             streaming: streaming,
+            trialCount: inlineValues['trial_count'] as String?,
             processCount: inlineValues['process_count'] as String?,
           ),
   );
@@ -1264,6 +1266,10 @@ void _writeStockOnlyStabilitySection(
     '${inlinePrefix}unstable_pct',
     inlineValues['${inlinePrefix}unstable_pct']!,
   );
+  final trialPrefix = _resolutionTrialPrefix(
+    inlineValues['trial_count'] as String?,
+    inlineValues['process_count'] as String?,
+  );
   buf.writeln(
     '> **Same-pass comparison (no cross-SDK build drift).** Tier 0 '
     '(`Stock + json_serializable`) and Tier 2 (`Stock + Codable [Mock]`) '
@@ -1278,7 +1284,7 @@ void _writeStockOnlyStabilitySection(
     'workload in a group is unstable.\n'
     '>\n'
     '> **Resolution floor**: Treat latency ratios between `0.90x` and `1.10x` '
-    'at 10–15 trials as within measurement noise.\n',
+    '${trialPrefix}as within measurement noise.\n',
   );
 }
 
@@ -1402,11 +1408,7 @@ const String _streamingCaveatCallout =
     '`32 KB` chunks in `ScratchByteAccumulator` (reusing a pooled buffer up to '
     '`4 MB`) and runs monolithic `decodeBytes` inside `close()`, rather than '
     'performing genuine incremental chunk-by-chunk parsing like '
-    '`dart:convert`\'s `utf8.decoder.fuse(json.decoder).startChunkedConversion`. '
-    'In addition, on `dart2wasm`, `ScratchByteAccumulator`\'s closure field '
-    '(`scratch_byte_accumulator.dart:72`) prevents TFA monomorphization of the '
-    'decode callback, causing significant Wasm streaming decode regressions '
-    'relative to monolithic `decodeBytes`.\n';
+    '`dart:convert`\'s `utf8.decoder.fuse(json.decoder).startChunkedConversion`.\n';
 
 void _writeFourTierLegendSection(StringBuffer buf, {bool streaming = false}) {
   buf.writeln('### 🏛️ The 4 Dart Serialization Tiers\n');
@@ -2424,12 +2426,24 @@ const String _sharedFairnessDisclosures =
     '(`kevmoo/bench_press#93`), and Node `dart2js` timing is subject to 1 ms '
     'timer quantization (`kevmoo/bench_press#92`).';
 
+String _resolutionTrialPrefix(String? trialCount, String? processCount) {
+  if (trialCount == null || trialCount.isEmpty || trialCount == '0') {
+    return '';
+  }
+  if (processCount != null && processCount.isNotEmpty && processCount != '1') {
+    return 'at $trialCount trials ($processCount processes) ';
+  }
+  return 'at $trialCount trials ';
+}
+
 String _stockOnlyMethodologyFooter(
   String metric, {
   bool streaming = false,
+  String? trialCount,
   String? processCount,
-}) =>
-    '''
+}) {
+  final trialPrefix = _resolutionTrialPrefix(trialCount, processCount);
+  return '''
 ### 🔬 Methodology & Caveats (Stock Dart SDK)
 
 - Every cell is the **$metric** of the trial count listed in the provenance
@@ -2440,16 +2454,19 @@ ${_entrypointsBullet(streaming: streaming)}
 $_sharedFairnessDisclosures
 - **Use `median`, not `min`.** `min` reports whichever configuration drew the single luckiest trial; `--metric median` is the default.
 - **Stability gate**: cells the harness flagged `is_robust_stable: false` have their derived ratios marked ⚠️ in both summary and breakdown tables and must not be quoted as standalone measurements; Stable-Only Geometric Means are reported alongside All-Cells Geometric Means whenever any cell is flagged.
-- **Resolution limit**: at 10–15 trials this harness cannot reliably resolve latency deltas below roughly **10%**. Treat any ratio between `0.90x` and `1.10x` as *no measured difference*.
+- **Resolution limit**: ${trialPrefix}this harness cannot reliably resolve latency deltas below roughly **10%**. Treat any ratio between `0.90x` and `1.10x` as *no measured difference*.
 ${_launchScopeBullet(processCount)}
 ''';
+}
 
 String _methodologyFooter(
   String metric, {
   bool streaming = false,
+  String? trialCount,
   String? processCount,
-}) =>
-    '''
+}) {
+  final trialPrefix = _resolutionTrialPrefix(trialCount, processCount);
+  return '''
 ### 🔬 Methodology & Caveats
 
 - Every cell is the **$metric** of the trial count listed in the provenance
@@ -2477,12 +2494,13 @@ $_sharedFairnessDisclosures
 - **Dual Speedup Baselines**:
   - **Speedup vs Tier 0 (`Stock Dart + json_serializable`)**: Measures total end-to-end speedup over out-of-the-box Stock Dart.
   - **Speedup vs Tier 1 (`New Dart + json_serializable`)**: Measures the isolated streaming vs. DOM mapping speedup on the identical upgraded SDK.
-- **Resolution limit**: at 10–15 trials this harness cannot reliably resolve
+- **Resolution limit**: ${trialPrefix}this harness cannot reliably resolve
   latency deltas below roughly **10%**. Run-to-run drift is large enough to
   flip the sign of small effects. Treat any speedup between `0.90x` and
   `1.10x` as *no measured difference*.
 ${_launchScopeBullet(processCount)}
 ''';
+}
 
 String _formatNullableTime(double? us) => us == null ? 'N/A' : _formatTime(us);
 

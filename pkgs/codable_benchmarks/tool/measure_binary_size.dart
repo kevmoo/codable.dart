@@ -1469,8 +1469,9 @@ void _writeWasmAndAotDriverBullet(
       all5.codableStandalone[CompilerTarget.aotExe]!.rawBytes - emptyRaw;
   buf
     ..writeln(
-      '- **Fixed WasmGC boxing bloat, mock-substrate runtime code, and '
-      'dual-path retention drive the `dart2wasm` and marginal AOT overhead.**',
+      '- **Fixed mock-substrate runtime code, streaming diagnostics, and '
+      'dual-path retention drive the remaining `dart2wasm` and marginal AOT '
+      'overhead.**',
     )
     ..writeln(
       '  - On `dart2wasm -O2`, standalone `coordinate` adds '
@@ -1482,19 +1483,16 @@ void _writeWasmAndAotDriverBullet(
       'and Real App (`+dart:convert`) rises to '
       '${_formatMult(cBefore.totalWebGzipBytes, cReal.totalWebGzipBytes)} '
       'because `codable` cannot share `dart:convert`\'s JSON parser. '
-      '`wasm-tools objdump` + ablation on standalone `coordinate` attributes '
-      'that `.wasm` floor to: `eisel_lemire.dart`\'s 3 `const List<int>` '
-      'tables (`_power10H32`, `_power10L32`, `_power10Exp` = 3,255 entries '
-      'emitting 3,164 WasmGC `struct.new \$BoxedInt` global-init ops: '
-      '36,227 B / 35.4 KiB raw, +16,080 B / +15.7 KiB gz9, ~49% of floor); '
-      'pure-Dart mock substrate (`skipValue`, `parseDoubleUtf8`, '
-      '`JsonKeyOptions.of`: ~23.0 KiB raw / ~6.3 KiB gz9); '
-      '`StreamingPathTracker` + cold error-rescanning diagnostics (20,238 B / '
-      '19.8 KiB raw, +3,071 B / +3.0 KiB gz9); streaming cursors/encoders '
-      '(9,475 B / 9.3 KiB raw, +2,870 B / +2.8 KiB gz9); `#forceJsDom` '
-      'fallback (~9.4 KiB raw / ~3.4–3.9 KiB gz9 in `.wasm` + 100% of the '
-      '`.mjs` glue delta); and `DartObjectDecoder` (only 991 B / 1.0 KiB raw, '
-      '491 B / 0.5 KiB gz9, ~1.5%).',
+      '`eisel_lemire.dart` synthesizes its unboxed `Int64List` power-of-10 '
+      'table lazily in code with zero boxed WasmGC globals, leaving the '
+      'remaining fixed `.wasm` floor driven by: pure-Dart mock substrate '
+      '(`skipValue`, `parseDoubleUtf8`, `JsonKeyOptions.of`: ~23.0 KiB raw / '
+      '~6.3 KiB gz9); `StreamingPathTracker` + cold error-rescanning '
+      'diagnostics (20,238 B / 19.8 KiB raw, +3,071 B / +3.0 KiB gz9); '
+      'streaming cursors/encoders (9,475 B / 9.3 KiB raw, +2,870 B / +2.8 KiB '
+      'gz9); `#forceJsDom` fallback (~9.4 KiB raw / ~3.4–3.9 KiB gz9 in '
+      '`.wasm` + 100% of the `.mjs` glue delta); and `DartObjectDecoder` '
+      '(991 B / 1.0 KiB raw, 491 B / 0.5 KiB gz9).',
     )
     ..writeln(
       '  - On AOT (`dart compile exe`), marginal overhead above the empty Dart '

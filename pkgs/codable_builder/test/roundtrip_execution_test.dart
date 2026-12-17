@@ -1657,6 +1657,14 @@ void _registerPrBRoundtripTests() {
       'roundtrips MutableNullableModel with single-read hoisting & explicit null',
       _verifyMutableNullableRoundtrip,
     );
+    test(
+      'roundtrips NestedPrimitiveListsModel across 2D/3D/4D, nullable lists/elements, and empty arrays',
+      _verifyNestedPrimitiveListsRoundtrip,
+    );
+    test(
+      'reports exact nested path on malformed element inside 3D primitive list',
+      _verifyNestedPrimitiveListsErrorPath,
+    );
   });
 }
 
@@ -1890,6 +1898,152 @@ void _verifyMutableNullableRoundtrip() {
   spy2.verifyAllCountsMatch();
   check(const MutableNullableModelCodable().encodeJson(m))
       .equals('{"note":"hello","alwaysEmit":null}');
+}
+
+void _verifyNestedPrimitiveListsRoundtrip() {
+  const codec = NestedPrimitiveListsModelCodable();
+  const populated = NestedPrimitiveListsModel(
+    doubles3d: [
+      [
+        [1.5, -2.5],
+        [],
+      ],
+      [],
+      [
+        [0.0],
+      ],
+    ],
+    ints2d: [
+      [1, 2],
+      [],
+    ],
+    ints3d: [
+      [
+        [3, -4],
+      ],
+      [],
+    ],
+    ints4d: [
+      [
+        [
+          [7, 8],
+          [],
+        ],
+      ],
+    ],
+    strings2d: [
+      ['a', 'b'],
+      [],
+    ],
+    strings3d: [
+      [
+        ['x', 'y'],
+        [],
+      ],
+    ],
+    bools2d: [
+      [true, false],
+      [],
+    ],
+    bools3d: [
+      [
+        [false, true],
+      ],
+    ],
+    nullableInnerDoubles: [
+      null,
+      [1.25, 2.5],
+      [],
+      null,
+    ],
+    nullable3dInts: [
+      null,
+      [
+        null,
+        [10, 20],
+        [],
+      ],
+    ],
+    nullableElementDoubles: [
+      [1.0, null, -3.5],
+      [],
+      [null],
+    ],
+    nullable3dStrings: [
+      [
+        ['ok', null, ''],
+        [],
+      ],
+    ],
+    nullableMixedBools: [
+      [
+        null,
+        [true, null, false],
+        [],
+      ],
+    ],
+    optionalDoubles3d: [
+      [
+        [9.5],
+      ],
+    ],
+    mapOfDoubles2d: {
+      'ring': [
+        [1.0, 2.0],
+        [],
+      ],
+      'empty': [],
+    },
+  );
+
+  final spy = _StrictKnownLengthSpyEncoder();
+  codec.encode(populated, spy);
+  spy.verifyAllCountsMatch();
+
+  final bytes = codec.encodeJsonBytes(populated);
+  final fromBytes = codec.decodeJsonBytes(bytes);
+  check(codec.encodeJson(fromBytes)).equals(codec.encodeJson(populated));
+  check(fromBytes.doubles3d).deepEquals(populated.doubles3d);
+  check(fromBytes.ints2d).deepEquals(populated.ints2d);
+  check(fromBytes.ints3d).deepEquals(populated.ints3d);
+  check(fromBytes.ints4d).deepEquals(populated.ints4d);
+  check(fromBytes.strings2d).deepEquals(populated.strings2d);
+  check(fromBytes.strings3d).deepEquals(populated.strings3d);
+  check(fromBytes.bools2d).deepEquals(populated.bools2d);
+  check(fromBytes.bools3d).deepEquals(populated.bools3d);
+  check(fromBytes.nullableInnerDoubles)
+      .deepEquals(populated.nullableInnerDoubles);
+  check(fromBytes.nullable3dInts).deepEquals(populated.nullable3dInts);
+  check(fromBytes.nullableElementDoubles)
+      .deepEquals(populated.nullableElementDoubles);
+  check(fromBytes.nullable3dStrings).deepEquals(populated.nullable3dStrings);
+  check(fromBytes.nullableMixedBools).deepEquals(populated.nullableMixedBools);
+  check(fromBytes.optionalDoubles3d)
+      .isNotNull()
+      .deepEquals(populated.optionalDoubles3d!);
+  check(fromBytes.mapOfDoubles2d).deepEquals(populated.mapOfDoubles2d);
+
+  // DartObject roundtrip + all-empty / null optional case.
+  final fromObj = codec.decodeObject(codec.encodeObject(populated));
+  check(codec.encodeJson(fromObj)).equals(codec.encodeJson(populated));
+
+  const empty = NestedPrimitiveListsModel();
+  final decodedEmpty = codec.decodeJsonBytes(codec.encodeJsonBytes(empty));
+  check(decodedEmpty.doubles3d).isEmpty;
+  check(decodedEmpty.ints4d).isEmpty;
+  check(decodedEmpty.optionalDoubles3d).isNull;
+  check(decodedEmpty.mapOfDoubles2d).isEmpty;
+  final decodedNullOptional = codec.decodeJson('{"optionalDoubles3d":null}');
+  check(decodedNullOptional.optionalDoubles3d).isNull;
+}
+
+void _verifyNestedPrimitiveListsErrorPath() {
+  const codec = NestedPrimitiveListsModelCodable();
+  check(() => codec.decodeJson('{"doubles3d":[[[1.0,2.0],[3.0,4.0,"bad"]]]}'))
+      .throws<CodableException>()
+      .which(
+        .it()..has('path', (e) => e.path).deepEquals(['doubles3d', 0, 1, 2]),
+      );
 }
 
 final class _KeyedLengthSpyEncoder implements Encoder {

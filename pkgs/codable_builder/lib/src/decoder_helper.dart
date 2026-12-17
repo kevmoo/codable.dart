@@ -764,27 +764,24 @@ final class DecoderGeneratorHelper {
     required String indent,
   }) {
     final localVar = _fieldLocalVar(field);
-    final inner = elemType is InterfaceType && elemType.typeArguments.isNotEmpty
-        ? elemType.typeArguments.first
-        : null;
+    final inner = typeArgAt(elemType, 0);
     if (inner == null) {
       throw StateError(
         'Missing element type for nested List "${elemType.getDisplayString()}" '
         'in "${field.name}".',
       );
     }
-    if (!elemType.isNullableType) {
-      final fastSpec = _nestedFastListSpec(inner);
-      if (fastSpec != null) {
-        _writeUnkeyedLoopListRead(
-          buffer,
-          localVar,
-          fastSpec.$1,
-          fastSpec.$2,
-          indent: indent,
-        );
-        return;
-      }
+    if (_isRecursiveFastUnkeyedList(elemType)) {
+      _writeRecursiveFastListLoop(
+        buffer,
+        elemType,
+        decoderExpr: '_\$keyed.nestedDecoder()',
+        assignVar: localVar,
+        indent: indent,
+        depth: 0,
+        wrapInBlock: true,
+      );
+      return;
     }
     final innerExpr = _generateUnkeyedElementExpr(inner);
     final decodeExpr = elemType.isNullableType
@@ -799,12 +796,145 @@ final class DecoderGeneratorHelper {
     );
   }
 
-  (String, String)? _nestedFastListSpec(DartType inner) {
-    final fastCall = _fastPrimitiveListCall(inner);
-    if (fastCall != null) {
-      return ('List<${renderTypeSource(inner, _library)}>', '_\$u.$fastCall');
+  static bool _isRecursiveFastUnkeyedList(DartType type) {
+    var curr = type;
+    while (curr.isDartCoreList) {
+      final inner = typeArgAt(curr, 0);
+      if (inner == null) return false;
+      curr = inner;
     }
-    return null;
+    return _primitiveSingleValueReadMethod(curr) != null ||
+        classifyTypedDataKind(curr) != null;
+  }
+
+  String? _unkeyedFastListOrTypedExpr(DartType type, String uVar) {
+    final tdKind = classifyTypedDataKind(type);
+    if (tdKind != null && tdKind != TypedDataKind.uint8Bytes) {
+      return switch (tdKind) {
+        TypedDataKind.float64 => '$uVar.decodeFloat64List()',
+        TypedDataKind.float32 =>
+          '${renderStaticTargetSource(type, _library)}'
+              '.fromList($uVar.decodeDoubleList())',
+        TypedDataKind.intList =>
+          '${renderStaticTargetSource(type, _library)}'
+              '.fromList($uVar.decodeIntList())',
+        TypedDataKind.uint8Bytes => null,
+      };
+    }
+    if (!type.isDartCoreList) return null;
+    final inner = typeArgAt(type, 0);
+    final fastCall = inner != null ? _fastPrimitiveListCall(inner) : null;
+    return fastCall == null ? null : '$uVar.$fastCall';
+  }
+
+  void _writeRecursiveFastListLoop(
+    StringBuffer buffer,
+    DartType elemType, {
+    required String decoderExpr,
+    String? assignVar,
+    String? parentListVar,
+    required String indent,
+    required int depth,
+    bool wrapInBlock = false,
+  }) {
+    final sfx = depth == 0 ? '' : '$depth';
+    final uVar = '_\$u$sfx';
+    final lVar = '_\$l$sfx';
+    final innerIndent = wrapInBlock ? '$indent  ' : indent;
+    final elemTypeStr = renderTypeSource(elemType, _library);
+    if (wrapInBlock) buffer.writeln('$indent{');
+    buffer
+      ..writeln('${innerIndent}final $uVar = $decoderExpr.unkeyed();')
+      ..writeln('${innerIndent}final $lVar = <$elemTypeStr>[];')
+      ..writeln('${innerIndent}while ($uVar.moveNext()) {');
+    _writeRecursiveFastListElem(
+      buffer,
+      elemType,
+      uVar: uVar,
+      lVar: lVar,
+      indent: '$innerIndent  ',
+      depth: depth,
+    );
+    final finishLine = assignVar != null
+        ? '$assignVar = $lVar;'
+        : '$parentListVar.add($lVar);';
+    buffer
+      ..writeln('$innerIndent}')
+      ..writeln('$innerIndent$finishLine');
+    if (wrapInBlock) buffer.writeln('$indent}');
+  }
+
+  void _writeRecursiveFastListElem(
+    StringBuffer buffer,
+    DartType elemType, {
+    required String uVar,
+    required String lVar,
+    required String indent,
+    required int depth,
+  }) {
+    final scalarMethod = _primitiveSingleValueReadMethod(elemType);
+    if (scalarMethod != null) {
+      buffer.writeln('$indent$lVar.add($uVar.$scalarMethod());');
+      return;
+    }
+    if (elemType.isNullableType) {
+      final nonNull = model.element.library.typeSystem.promoteToNonNull(
+        elemType,
+      );
+      buffer
+        ..writeln('${indent}if ($uVar.isNextNull()) {')
+        ..writeln('$indent  $uVar.readNull();')
+        ..writeln('$indent  $lVar.add(null);')
+        ..writeln('$indent} else {');
+      _writeNonNullFastListElem(
+        buffer,
+        nonNull,
+        uVar: uVar,
+        lVar: lVar,
+        indent: '$indent  ',
+        depth: depth,
+      );
+      buffer.writeln('$indent}');
+      return;
+    }
+    _writeNonNullFastListElem(
+      buffer,
+      elemType,
+      uVar: uVar,
+      lVar: lVar,
+      indent: indent,
+      depth: depth,
+    );
+  }
+
+  void _writeNonNullFastListElem(
+    StringBuffer buffer,
+    DartType nonNullElem, {
+    required String uVar,
+    required String lVar,
+    required String indent,
+    required int depth,
+  }) {
+    final fastExpr = _unkeyedFastListOrTypedExpr(nonNullElem, uVar);
+    if (fastExpr != null) {
+      buffer.writeln('$indent$lVar.add($fastExpr);');
+      return;
+    }
+    final inner = typeArgAt(nonNullElem, 0);
+    if (inner == null) {
+      throw StateError(
+        'Missing element type for nested List '
+        '"${nonNullElem.getDisplayString()}".',
+      );
+    }
+    _writeRecursiveFastListLoop(
+      buffer,
+      inner,
+      decoderExpr: '$uVar.nestedDecoder()',
+      parentListVar: lVar,
+      indent: indent,
+      depth: depth + 1,
+    );
   }
 
   static bool _isMapOrSetType(DartType type) =>
@@ -1634,15 +1764,12 @@ final class DecoderGeneratorHelper {
     return out.toString();
   }
 
-  static String? _unkeyedDirectReadExpr(DartType? inner, String uVar) {
-    if (inner == null || inner.isNullableType) return null;
-    if (inner.isDartCoreInt) return '$uVar.readInt()';
-    if (inner.isDartCoreDouble) return '$uVar.readDouble()';
-    if (inner.isDartCoreNum) return '$uVar.readNum()';
-    if (inner.isDartCoreString) return '$uVar.readString()';
-    if (inner.isDartCoreBool) return '$uVar.readBool()';
-    if (classifyTypedDataKind(inner) == TypedDataKind.uint8Bytes) {
-      return '$uVar.readBytes()';
+  String? _unkeyedDirectReadExpr(DartType? inner, String uVar) {
+    if (inner == null) return null;
+    final scalarMethod = _primitiveSingleValueReadMethod(inner);
+    if (scalarMethod != null) return '$uVar.$scalarMethod()';
+    if (!inner.isNullableType) {
+      return _unkeyedFastListOrTypedExpr(inner, uVar);
     }
     return null;
   }

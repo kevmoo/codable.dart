@@ -1920,3 +1920,40 @@ final class MutableNullableModel {
 
   MutableNullableModel({this.note, this.alwaysEmit});
 }
+
+@codable
+final class NestedPrimitiveListsModel {
+  final List<List<List<double>>> doubles3d;
+  final List<List<int>> ints2d;
+  final List<List<List<int>>> ints3d;
+  final List<List<List<List<int>>>> ints4d;
+  final List<List<String>> strings2d;
+  final List<List<List<String>>> strings3d;
+  final List<List<bool>> bools2d;
+  final List<List<List<bool>>> bools3d;
+  final List<List<double>?> nullableInnerDoubles;
+  final List<List<List<int>?>?> nullable3dInts;
+  final List<List<double?>> nullableElementDoubles;
+  final List<List<List<String?>>> nullable3dStrings;
+  final List<List<List<bool?>?>> nullableMixedBools;
+  final List<List<List<double>>>? optionalDoubles3d;
+  final Map<String, List<List<double>>> mapOfDoubles2d;
+
+  const NestedPrimitiveListsModel({
+    this.doubles3d = const [],
+    this.ints2d = const [],
+    this.ints3d = const [],
+    this.ints4d = const [],
+    this.strings2d = const [],
+    this.strings3d = const [],
+    this.bools2d = const [],
+    this.bools3d = const [],
+    this.nullableInnerDoubles = const [],
+    this.nullable3dInts = const [],
+    this.nullableElementDoubles = const [],
+    this.nullable3dStrings = const [],
+    this.nullableMixedBools = const [],
+    this.optionalDoubles3d,
+    this.mapOfDoubles2d = const {},
+  });
+}

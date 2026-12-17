@@ -4122,22 +4122,12 @@ final class NestedCollectionMatrixCodable
             final _$u = _$keyed.nestedDecoder().unkeyed();
             final _$l = <List<Float64List>>[];
             while (_$u.moveNext()) {
-              _$l.add(
-                _$u.decodeList(
-                  Decodable.fromFunction((_$d) {
-                    Float64List _$res;
-                    {
-                      final _$u = _$d.unkeyed();
-                      final _$l = <double>[];
-                      while (_$u.moveNext()) {
-                        _$l.add(_$u.readDouble());
-                      }
-                      _$res = Float64List.fromList(_$l);
-                    }
-                    return _$res;
-                  }),
-                ),
-              );
+              final _$u1 = _$u.nestedDecoder().unkeyed();
+              final _$l1 = <Float64List>[];
+              while (_$u1.moveNext()) {
+                _$l1.add(_$u1.decodeFloat64List());
+              }
+              _$l.add(_$l1);
             }
             _$v$Tensor3d = _$l;
           }
@@ -4158,16 +4148,7 @@ final class NestedCollectionMatrixCodable
             final _$u = _$keyed.nestedDecoder().unkeyed();
             final _$s = <List<int>>{};
             while (_$u.moveNext()) {
-              List<int> _$item;
-              {
-                final _$u1 = _$u.nestedDecoder().unkeyed();
-                final _$l1 = <int>[];
-                while (_$u1.moveNext()) {
-                  _$l1.add(_$u1.readInt());
-                }
-                _$item = _$l1;
-              }
-              _$s.add(_$item);
+              _$s.add(_$u.decodeIntList());
             }
             _$v$IntRowsSet = _$s;
           }
@@ -14599,5 +14580,638 @@ final class MutableNullableModelCodable
     } else {
       _$keyed.encodeNull(_$MutableNullableModelSchema._$name$AlwaysEmit);
     }
+  }
+}
+
+// =============================================================================
+// 1. Unified Schema Descriptor for NestedPrimitiveListsModel
+// =============================================================================
+extension type const _$NestedPrimitiveListsModelSchema(int _value) {
+  // String Name Constants
+  static const String _$name$Doubles3d = 'doubles3d';
+  static const String _$name$Ints2d = 'ints2d';
+  static const String _$name$Ints3d = 'ints3d';
+  static const String _$name$Ints4d = 'ints4d';
+  static const String _$name$Strings2d = 'strings2d';
+  static const String _$name$Strings3d = 'strings3d';
+  static const String _$name$Bools2d = 'bools2d';
+  static const String _$name$Bools3d = 'bools3d';
+  static const String _$name$NullableInnerDoubles = 'nullableInnerDoubles';
+  static const String _$name$Nullable3dInts = 'nullable3dInts';
+  static const String _$name$NullableElementDoubles = 'nullableElementDoubles';
+  static const String _$name$Nullable3dStrings = 'nullable3dStrings';
+  static const String _$name$NullableMixedBools = 'nullableMixedBools';
+  static const String _$name$OptionalDoubles3d = 'optionalDoubles3d';
+  static const String _$name$MapOfDoubles2d = 'mapOfDoubles2d';
+
+  // Key Indices for selectKeyIndex()
+  static const int _$key$Doubles3d = 0;
+  static const int _$key$Ints2d = 1;
+  static const int _$key$Ints3d = 2;
+  static const int _$key$Ints4d = 3;
+  static const int _$key$Strings2d = 4;
+  static const int _$key$Strings3d = 5;
+  static const int _$key$Bools2d = 6;
+  static const int _$key$Bools3d = 7;
+  static const int _$key$NullableInnerDoubles = 8;
+  static const int _$key$Nullable3dInts = 9;
+  static const int _$key$NullableElementDoubles = 10;
+  static const int _$key$Nullable3dStrings = 11;
+  static const int _$key$NullableMixedBools = 12;
+  static const int _$key$OptionalDoubles3d = 13;
+  static const int _$key$MapOfDoubles2d = 14;
+
+  // KeyOptions Table
+  static final KeyOptions _$keyOptions = KeyOptions(const [
+    _$NestedPrimitiveListsModelSchema._$name$Doubles3d,
+    _$NestedPrimitiveListsModelSchema._$name$Ints2d,
+    _$NestedPrimitiveListsModelSchema._$name$Ints3d,
+    _$NestedPrimitiveListsModelSchema._$name$Ints4d,
+    _$NestedPrimitiveListsModelSchema._$name$Strings2d,
+    _$NestedPrimitiveListsModelSchema._$name$Strings3d,
+    _$NestedPrimitiveListsModelSchema._$name$Bools2d,
+    _$NestedPrimitiveListsModelSchema._$name$Bools3d,
+    _$NestedPrimitiveListsModelSchema._$name$NullableInnerDoubles,
+    _$NestedPrimitiveListsModelSchema._$name$Nullable3dInts,
+    _$NestedPrimitiveListsModelSchema._$name$NullableElementDoubles,
+    _$NestedPrimitiveListsModelSchema._$name$Nullable3dStrings,
+    _$NestedPrimitiveListsModelSchema._$name$NullableMixedBools,
+    _$NestedPrimitiveListsModelSchema._$name$OptionalDoubles3d,
+    _$NestedPrimitiveListsModelSchema._$name$MapOfDoubles2d,
+  ]);
+}
+
+// =============================================================================
+// 2. Companion Codable for NestedPrimitiveListsModel
+// =============================================================================
+final class NestedPrimitiveListsModelCodable
+    implements KeyedCodable<NestedPrimitiveListsModel> {
+  const NestedPrimitiveListsModelCodable();
+
+  @override
+  NestedPrimitiveListsModel decode(Decoder _$decoder) {
+    final _$keyed = _$decoder.keyed(
+      options: _$NestedPrimitiveListsModelSchema._$keyOptions,
+    );
+
+    List<List<List<double>>> _$v$Doubles3d = const [];
+    List<List<int>> _$v$Ints2d = const [];
+    List<List<List<int>>> _$v$Ints3d = const [];
+    List<List<List<List<int>>>> _$v$Ints4d = const [];
+    List<List<String>> _$v$Strings2d = const [];
+    List<List<List<String>>> _$v$Strings3d = const [];
+    List<List<bool>> _$v$Bools2d = const [];
+    List<List<List<bool>>> _$v$Bools3d = const [];
+    List<List<double>?> _$v$NullableInnerDoubles = const [];
+    List<List<List<int>?>?> _$v$Nullable3dInts = const [];
+    List<List<double?>> _$v$NullableElementDoubles = const [];
+    List<List<List<String?>>> _$v$Nullable3dStrings = const [];
+    List<List<List<bool?>?>> _$v$NullableMixedBools = const [];
+    List<List<List<double>>>? _$v$OptionalDoubles3d;
+    Map<String, List<List<double>>> _$v$MapOfDoubles2d = const {};
+    while (_$keyed.moveNextKey()) {
+      switch (_$keyed.selectKeyIndex(
+        _$NestedPrimitiveListsModelSchema._$keyOptions,
+      )) {
+        case _$NestedPrimitiveListsModelSchema._$key$Doubles3d:
+          {
+            final _$u = _$keyed.nestedDecoder().unkeyed();
+            final _$l = <List<List<double>>>[];
+            while (_$u.moveNext()) {
+              final _$u1 = _$u.nestedDecoder().unkeyed();
+              final _$l1 = <List<double>>[];
+              while (_$u1.moveNext()) {
+                _$l1.add(_$u1.decodeDoubleList());
+              }
+              _$l.add(_$l1);
+            }
+            _$v$Doubles3d = _$l;
+          }
+        case _$NestedPrimitiveListsModelSchema._$key$Ints2d:
+          {
+            final _$u = _$keyed.nestedDecoder().unkeyed();
+            final _$l = <List<int>>[];
+            while (_$u.moveNext()) {
+              _$l.add(_$u.decodeIntList());
+            }
+            _$v$Ints2d = _$l;
+          }
+        case _$NestedPrimitiveListsModelSchema._$key$Ints3d:
+          {
+            final _$u = _$keyed.nestedDecoder().unkeyed();
+            final _$l = <List<List<int>>>[];
+            while (_$u.moveNext()) {
+              final _$u1 = _$u.nestedDecoder().unkeyed();
+              final _$l1 = <List<int>>[];
+              while (_$u1.moveNext()) {
+                _$l1.add(_$u1.decodeIntList());
+              }
+              _$l.add(_$l1);
+            }
+            _$v$Ints3d = _$l;
+          }
+        case _$NestedPrimitiveListsModelSchema._$key$Ints4d:
+          {
+            final _$u = _$keyed.nestedDecoder().unkeyed();
+            final _$l = <List<List<List<int>>>>[];
+            while (_$u.moveNext()) {
+              final _$u1 = _$u.nestedDecoder().unkeyed();
+              final _$l1 = <List<List<int>>>[];
+              while (_$u1.moveNext()) {
+                final _$u2 = _$u1.nestedDecoder().unkeyed();
+                final _$l2 = <List<int>>[];
+                while (_$u2.moveNext()) {
+                  _$l2.add(_$u2.decodeIntList());
+                }
+                _$l1.add(_$l2);
+              }
+              _$l.add(_$l1);
+            }
+            _$v$Ints4d = _$l;
+          }
+        case _$NestedPrimitiveListsModelSchema._$key$Strings2d:
+          {
+            final _$u = _$keyed.nestedDecoder().unkeyed();
+            final _$l = <List<String>>[];
+            while (_$u.moveNext()) {
+              _$l.add(_$u.decodeStringList());
+            }
+            _$v$Strings2d = _$l;
+          }
+        case _$NestedPrimitiveListsModelSchema._$key$Strings3d:
+          {
+            final _$u = _$keyed.nestedDecoder().unkeyed();
+            final _$l = <List<List<String>>>[];
+            while (_$u.moveNext()) {
+              final _$u1 = _$u.nestedDecoder().unkeyed();
+              final _$l1 = <List<String>>[];
+              while (_$u1.moveNext()) {
+                _$l1.add(_$u1.decodeStringList());
+              }
+              _$l.add(_$l1);
+            }
+            _$v$Strings3d = _$l;
+          }
+        case _$NestedPrimitiveListsModelSchema._$key$Bools2d:
+          {
+            final _$u = _$keyed.nestedDecoder().unkeyed();
+            final _$l = <List<bool>>[];
+            while (_$u.moveNext()) {
+              _$l.add(_$u.decodeBoolList());
+            }
+            _$v$Bools2d = _$l;
+          }
+        case _$NestedPrimitiveListsModelSchema._$key$Bools3d:
+          {
+            final _$u = _$keyed.nestedDecoder().unkeyed();
+            final _$l = <List<List<bool>>>[];
+            while (_$u.moveNext()) {
+              final _$u1 = _$u.nestedDecoder().unkeyed();
+              final _$l1 = <List<bool>>[];
+              while (_$u1.moveNext()) {
+                _$l1.add(_$u1.decodeBoolList());
+              }
+              _$l.add(_$l1);
+            }
+            _$v$Bools3d = _$l;
+          }
+        case _$NestedPrimitiveListsModelSchema._$key$NullableInnerDoubles:
+          {
+            final _$u = _$keyed.nestedDecoder().unkeyed();
+            final _$l = <List<double>?>[];
+            while (_$u.moveNext()) {
+              if (_$u.isNextNull()) {
+                _$u.readNull();
+                _$l.add(null);
+              } else {
+                _$l.add(_$u.decodeDoubleList());
+              }
+            }
+            _$v$NullableInnerDoubles = _$l;
+          }
+        case _$NestedPrimitiveListsModelSchema._$key$Nullable3dInts:
+          {
+            final _$u = _$keyed.nestedDecoder().unkeyed();
+            final _$l = <List<List<int>?>?>[];
+            while (_$u.moveNext()) {
+              if (_$u.isNextNull()) {
+                _$u.readNull();
+                _$l.add(null);
+              } else {
+                final _$u1 = _$u.nestedDecoder().unkeyed();
+                final _$l1 = <List<int>?>[];
+                while (_$u1.moveNext()) {
+                  if (_$u1.isNextNull()) {
+                    _$u1.readNull();
+                    _$l1.add(null);
+                  } else {
+                    _$l1.add(_$u1.decodeIntList());
+                  }
+                }
+                _$l.add(_$l1);
+              }
+            }
+            _$v$Nullable3dInts = _$l;
+          }
+        case _$NestedPrimitiveListsModelSchema._$key$NullableElementDoubles:
+          {
+            final _$u = _$keyed.nestedDecoder().unkeyed();
+            final _$l = <List<double?>>[];
+            while (_$u.moveNext()) {
+              final _$u1 = _$u.nestedDecoder().unkeyed();
+              final _$l1 = <double?>[];
+              while (_$u1.moveNext()) {
+                _$l1.add(_$u1.readNullableDouble());
+              }
+              _$l.add(_$l1);
+            }
+            _$v$NullableElementDoubles = _$l;
+          }
+        case _$NestedPrimitiveListsModelSchema._$key$Nullable3dStrings:
+          {
+            final _$u = _$keyed.nestedDecoder().unkeyed();
+            final _$l = <List<List<String?>>>[];
+            while (_$u.moveNext()) {
+              final _$u1 = _$u.nestedDecoder().unkeyed();
+              final _$l1 = <List<String?>>[];
+              while (_$u1.moveNext()) {
+                final _$u2 = _$u1.nestedDecoder().unkeyed();
+                final _$l2 = <String?>[];
+                while (_$u2.moveNext()) {
+                  _$l2.add(_$u2.readNullableString());
+                }
+                _$l1.add(_$l2);
+              }
+              _$l.add(_$l1);
+            }
+            _$v$Nullable3dStrings = _$l;
+          }
+        case _$NestedPrimitiveListsModelSchema._$key$NullableMixedBools:
+          {
+            final _$u = _$keyed.nestedDecoder().unkeyed();
+            final _$l = <List<List<bool?>?>>[];
+            while (_$u.moveNext()) {
+              final _$u1 = _$u.nestedDecoder().unkeyed();
+              final _$l1 = <List<bool?>?>[];
+              while (_$u1.moveNext()) {
+                if (_$u1.isNextNull()) {
+                  _$u1.readNull();
+                  _$l1.add(null);
+                } else {
+                  final _$u2 = _$u1.nestedDecoder().unkeyed();
+                  final _$l2 = <bool?>[];
+                  while (_$u2.moveNext()) {
+                    _$l2.add(_$u2.readNullableBool());
+                  }
+                  _$l1.add(_$l2);
+                }
+              }
+              _$l.add(_$l1);
+            }
+            _$v$NullableMixedBools = _$l;
+          }
+        case _$NestedPrimitiveListsModelSchema._$key$OptionalDoubles3d:
+          if (_$keyed.isNextNull()) {
+            _$keyed.readNull();
+            _$v$OptionalDoubles3d = null;
+          } else {
+            {
+              final _$u = _$keyed.nestedDecoder().unkeyed();
+              final _$l = <List<List<double>>>[];
+              while (_$u.moveNext()) {
+                final _$u1 = _$u.nestedDecoder().unkeyed();
+                final _$l1 = <List<double>>[];
+                while (_$u1.moveNext()) {
+                  _$l1.add(_$u1.decodeDoubleList());
+                }
+                _$l.add(_$l1);
+              }
+              _$v$OptionalDoubles3d = _$l;
+            }
+          }
+        case _$NestedPrimitiveListsModelSchema._$key$MapOfDoubles2d:
+          {
+            final _$k = _$keyed.nestedDecoder().keyed();
+            final _$m = <String, List<List<double>>>{};
+            while (_$k.moveNextKey()) {
+              final _$key = _$k.nextKey();
+              {
+                final _$u1 = _$k.nestedDecoder().unkeyed();
+                final _$l1 = <List<double>>[];
+                while (_$u1.moveNext()) {
+                  _$l1.add(_$u1.decodeDoubleList());
+                }
+                _$m[_$key] = _$l1;
+              }
+            }
+            _$v$MapOfDoubles2d = _$m;
+          }
+        default:
+          _$keyed.skipValue();
+      }
+    }
+
+    return NestedPrimitiveListsModel(
+      doubles3d: _$v$Doubles3d,
+      ints2d: _$v$Ints2d,
+      ints3d: _$v$Ints3d,
+      ints4d: _$v$Ints4d,
+      strings2d: _$v$Strings2d,
+      strings3d: _$v$Strings3d,
+      bools2d: _$v$Bools2d,
+      bools3d: _$v$Bools3d,
+      nullableInnerDoubles: _$v$NullableInnerDoubles,
+      nullable3dInts: _$v$Nullable3dInts,
+      nullableElementDoubles: _$v$NullableElementDoubles,
+      nullable3dStrings: _$v$Nullable3dStrings,
+      nullableMixedBools: _$v$NullableMixedBools,
+      optionalDoubles3d: _$v$OptionalDoubles3d,
+      mapOfDoubles2d: _$v$MapOfDoubles2d,
+    );
+  }
+
+  @override
+  int encodedFieldCount(NestedPrimitiveListsModel _$instance) {
+    var _$count = 14;
+    if (_$instance.optionalDoubles3d != null) _$count++;
+    return _$count;
+  }
+
+  @override
+  void encodeFields(
+    NestedPrimitiveListsModel _$instance,
+    KeyedEncoder _$keyed,
+  ) {
+    _$keyed.encodeList(
+      _$NestedPrimitiveListsModelSchema._$name$Doubles3d,
+      _$instance.doubles3d,
+      Encodable.fromFunction((List<List<double>> _$item, _$e) {
+        {
+          final _$u = _$e.unkeyed(length: _$item.length);
+          for (final _$elem in _$item) {
+            {
+              final _$u1 = _$u.nestedEncoder().unkeyed(length: _$elem.length);
+              for (final _$elem1 in _$elem) {
+                _$u1.encodeDouble(_$elem1);
+              }
+            }
+          }
+        }
+      }),
+    );
+    _$keyed.encodeList(
+      _$NestedPrimitiveListsModelSchema._$name$Ints2d,
+      _$instance.ints2d,
+      Encodable.fromFunction((List<int> _$item, _$e) {
+        {
+          final _$u = _$e.unkeyed(length: _$item.length);
+          for (final _$elem in _$item) {
+            _$u.encodeInt(_$elem);
+          }
+        }
+      }),
+    );
+    _$keyed.encodeList(
+      _$NestedPrimitiveListsModelSchema._$name$Ints3d,
+      _$instance.ints3d,
+      Encodable.fromFunction((List<List<int>> _$item, _$e) {
+        {
+          final _$u = _$e.unkeyed(length: _$item.length);
+          for (final _$elem in _$item) {
+            {
+              final _$u1 = _$u.nestedEncoder().unkeyed(length: _$elem.length);
+              for (final _$elem1 in _$elem) {
+                _$u1.encodeInt(_$elem1);
+              }
+            }
+          }
+        }
+      }),
+    );
+    _$keyed.encodeList(
+      _$NestedPrimitiveListsModelSchema._$name$Ints4d,
+      _$instance.ints4d,
+      Encodable.fromFunction((List<List<List<int>>> _$item, _$e) {
+        {
+          final _$u = _$e.unkeyed(length: _$item.length);
+          for (final _$elem in _$item) {
+            {
+              final _$u1 = _$u.nestedEncoder().unkeyed(length: _$elem.length);
+              for (final _$elem1 in _$elem) {
+                {
+                  final _$u2 = _$u1.nestedEncoder().unkeyed(
+                    length: _$elem1.length,
+                  );
+                  for (final _$elem2 in _$elem1) {
+                    _$u2.encodeInt(_$elem2);
+                  }
+                }
+              }
+            }
+          }
+        }
+      }),
+    );
+    _$keyed.encodeList(
+      _$NestedPrimitiveListsModelSchema._$name$Strings2d,
+      _$instance.strings2d,
+      Encodable.fromFunction((List<String> _$item, _$e) {
+        {
+          final _$u = _$e.unkeyed(length: _$item.length);
+          for (final _$elem in _$item) {
+            _$u.encodeString(_$elem);
+          }
+        }
+      }),
+    );
+    _$keyed.encodeList(
+      _$NestedPrimitiveListsModelSchema._$name$Strings3d,
+      _$instance.strings3d,
+      Encodable.fromFunction((List<List<String>> _$item, _$e) {
+        {
+          final _$u = _$e.unkeyed(length: _$item.length);
+          for (final _$elem in _$item) {
+            {
+              final _$u1 = _$u.nestedEncoder().unkeyed(length: _$elem.length);
+              for (final _$elem1 in _$elem) {
+                _$u1.encodeString(_$elem1);
+              }
+            }
+          }
+        }
+      }),
+    );
+    _$keyed.encodeList(
+      _$NestedPrimitiveListsModelSchema._$name$Bools2d,
+      _$instance.bools2d,
+      Encodable.fromFunction((List<bool> _$item, _$e) {
+        {
+          final _$u = _$e.unkeyed(length: _$item.length);
+          for (final _$elem in _$item) {
+            _$u.encodeBool(_$elem);
+          }
+        }
+      }),
+    );
+    _$keyed.encodeList(
+      _$NestedPrimitiveListsModelSchema._$name$Bools3d,
+      _$instance.bools3d,
+      Encodable.fromFunction((List<List<bool>> _$item, _$e) {
+        {
+          final _$u = _$e.unkeyed(length: _$item.length);
+          for (final _$elem in _$item) {
+            {
+              final _$u1 = _$u.nestedEncoder().unkeyed(length: _$elem.length);
+              for (final _$elem1 in _$elem) {
+                _$u1.encodeBool(_$elem1);
+              }
+            }
+          }
+        }
+      }),
+    );
+    _$keyed.encodeList(
+      _$NestedPrimitiveListsModelSchema._$name$NullableInnerDoubles,
+      _$instance.nullableInnerDoubles,
+      Encodable.fromFunction((List<double>? _$item, _$e) {
+        if (_$item case final _$val0?) {
+          {
+            final _$u1 = _$e.unkeyed(length: _$val0.length);
+            for (final _$elem1 in _$val0) {
+              _$u1.encodeDouble(_$elem1);
+            }
+          }
+        } else {
+          _$e.singleValue().encodeNull();
+        }
+      }),
+    );
+    _$keyed.encodeList(
+      _$NestedPrimitiveListsModelSchema._$name$Nullable3dInts,
+      _$instance.nullable3dInts,
+      Encodable.fromFunction((List<List<int>?>? _$item, _$e) {
+        if (_$item case final _$val0?) {
+          {
+            final _$u1 = _$e.unkeyed(length: _$val0.length);
+            for (final _$elem1 in _$val0) {
+              if (_$elem1 case final _$val2?) {
+                {
+                  final _$u3 = _$u1.nestedEncoder().unkeyed(
+                    length: _$val2.length,
+                  );
+                  for (final _$elem3 in _$val2) {
+                    _$u3.encodeInt(_$elem3);
+                  }
+                }
+              } else {
+                _$u1.nestedEncoder().singleValue().encodeNull();
+              }
+            }
+          }
+        } else {
+          _$e.singleValue().encodeNull();
+        }
+      }),
+    );
+    _$keyed.encodeList(
+      _$NestedPrimitiveListsModelSchema._$name$NullableElementDoubles,
+      _$instance.nullableElementDoubles,
+      Encodable.fromFunction((List<double?> _$item, _$e) {
+        {
+          final _$u = _$e.unkeyed(length: _$item.length);
+          for (final _$elem in _$item) {
+            _$u.encodeNullableDouble(_$elem);
+          }
+        }
+      }),
+    );
+    _$keyed.encodeList(
+      _$NestedPrimitiveListsModelSchema._$name$Nullable3dStrings,
+      _$instance.nullable3dStrings,
+      Encodable.fromFunction((List<List<String?>> _$item, _$e) {
+        {
+          final _$u = _$e.unkeyed(length: _$item.length);
+          for (final _$elem in _$item) {
+            {
+              final _$u1 = _$u.nestedEncoder().unkeyed(length: _$elem.length);
+              for (final _$elem1 in _$elem) {
+                _$u1.encodeNullableString(_$elem1);
+              }
+            }
+          }
+        }
+      }),
+    );
+    _$keyed.encodeList(
+      _$NestedPrimitiveListsModelSchema._$name$NullableMixedBools,
+      _$instance.nullableMixedBools,
+      Encodable.fromFunction((List<List<bool?>?> _$item, _$e) {
+        {
+          final _$u = _$e.unkeyed(length: _$item.length);
+          for (final _$elem in _$item) {
+            if (_$elem case final _$val1?) {
+              {
+                final _$u2 = _$u.nestedEncoder().unkeyed(length: _$val1.length);
+                for (final _$elem2 in _$val1) {
+                  _$u2.encodeNullableBool(_$elem2);
+                }
+              }
+            } else {
+              _$u.nestedEncoder().singleValue().encodeNull();
+            }
+          }
+        }
+      }),
+    );
+    final _$v$OptionalDoubles3d = _$instance.optionalDoubles3d;
+    if (_$v$OptionalDoubles3d != null) {
+      _$keyed.encodeList(
+        _$NestedPrimitiveListsModelSchema._$name$OptionalDoubles3d,
+        _$v$OptionalDoubles3d,
+        Encodable.fromFunction((List<List<double>> _$item, _$e) {
+          {
+            final _$u = _$e.unkeyed(length: _$item.length);
+            for (final _$elem in _$item) {
+              {
+                final _$u1 = _$u.nestedEncoder().unkeyed(length: _$elem.length);
+                for (final _$elem1 in _$elem) {
+                  _$u1.encodeDouble(_$elem1);
+                }
+              }
+            }
+          }
+        }),
+      );
+    }
+    {
+      final _$k = _$keyed
+          .nestedEncoder(
+            _$NestedPrimitiveListsModelSchema._$name$MapOfDoubles2d,
+          )
+          .keyed(length: _$instance.mapOfDoubles2d.length);
+      for (final _$entry in _$instance.mapOfDoubles2d.entries) {
+        {
+          final _$u1 = _$k
+              .nestedEncoder(_$entry.key)
+              .unkeyed(length: _$entry.value.length);
+          for (final _$elem1 in _$entry.value) {
+            {
+              final _$u2 = _$u1.nestedEncoder().unkeyed(length: _$elem1.length);
+              for (final _$elem2 in _$elem1) {
+                _$u2.encodeDouble(_$elem2);
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  @override
+  void encode(NestedPrimitiveListsModel _$instance, Encoder _$encoder) {
+    encodeFields(
+      _$instance,
+      _$encoder.keyed(length: encodedFieldCount(_$instance)),
+    );
   }
 }

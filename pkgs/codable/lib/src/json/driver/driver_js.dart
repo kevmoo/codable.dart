@@ -660,13 +660,7 @@ final class JsonCodableDecoder implements Decoder {
     Sink<T> sink,
     Decodable<T> decodable, {
     Map<Object, Object?> userInfo = const {},
-  }) {
-    return ChunkedCodableDecoderSink<T>(sink, (bytes) {
-      final decoder = _createDecodeInstanceFromBytes(bytes, userInfo);
-      final value = _runDecode(decoder, decodable);
-      return (value, canPool: true);
-    });
-  }
+  }) => _WebChunkedDecoderSink<T>(sink, decodable, userInfo);
 
   @override
   bool get isHumanReadable => true;
@@ -2374,5 +2368,32 @@ final class _JsonCodableJsSingleValueEncoder implements SingleValueEncoder {
       encodable.encode(value, child);
       _rootEncoder._setRoot(child._root);
     }
+  }
+}
+
+final class _WebChunkedDecoderSink<T>
+    extends ChunkedByteAccumulatorSinkBase<T> {
+  final Decodable<T> _decodable;
+  final Map<Object, Object?> _userInfo;
+
+  _WebChunkedDecoderSink(super.sink, this._decodable, this._userInfo);
+
+  @override
+  void close() {
+    if (!tryMarkClosed()) return;
+    final bytes = accumulator.takeBytes();
+    var canPool = false;
+    final T decoded;
+    try {
+      decoded = JsonCodableDecoder.decodeBytes(
+        bytes,
+        _decodable,
+        userInfo: _userInfo,
+      );
+      canPool = true;
+    } finally {
+      accumulator.release(canPool: canPool);
+    }
+    emitAndClose(decoded);
   }
 }
