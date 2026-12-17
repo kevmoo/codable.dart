@@ -3,151 +3,255 @@
 Apples-to-apples compiled output sizes for single-entrypoint Dart programs
 performing UTF-8 JSON round-trip decode and encode across all five canonical
 benchmark models (`coordinate`, `small`, `canada`, `citm_catalog`, `twitter`),
-their combined `all_5_models` bundle, and a minimal empty-app baseline.
+their combined `all_5_models` bundle, an empty-app baseline (`empty`), and a
+realistic `+dart:convert` baseline (`empty_convert`). All byte summaries use
+exact bytes (`B`) and binary IEC units (`KiB` = 1,024 B, `MiB` = 1,048,576 B).
 
 ## Provenance
 
 - **Dart SDK**:
   `3.15.0-223.0.dev (dev) (Mon Dec 7 00:03:35 2026 -0800) on "linux_x64"`
-- **Commit**: `b8610e8`
+- **Commit**: `322ffda`
+- **Platform**: `linux-x64`
 - **Active substrate**: mock (pure-Dart `JsonTokenReader` / `JsonTokenWriter`)
 - **Gzip compression**: `GZipCodec(level: 9)` (deterministic, no filename/mtime
   header)
 - **Reproduce**: `dart run tool/measure_binary_size.dart --write`
+- **`twitter` on `dart2js` caveat**: `twitter.json` contains 64-bit Snowflake
+  IDs exceeding JS safe integers (`2^53 - 1`); at runtime on `dart2js`,
+  `package:codable` rejects them with `CodableException` to prevent silent
+  precision loss whereas `json_serializable` accepts the rounded double.
+  `twitter` is retained here to measure its 10-class / 88-field compiled schema
+  footprint.
 
 ## `dart compile js -O2` (Before vs. After)
 
-Minimal empty-app baseline: **46,016 B** raw / **14,446 B** gzip-9.
+Baselines: `empty` = **46,016 B** raw / **14,446 B** gz9; `empty_convert`
+(`dart:convert` UTF-8 + JSON) = **67,644 B** raw / **21,551 B** gz9 (+7,105 B
+gz9 floor for `dart:convert`).
 
-| Workload       | Before Raw (`json_serializable`) | After Raw (`codable`) | Raw Delta |  Raw % | Before Gzip-9 | After Gzip-9 | Gzip Delta | Gzip % | Gzip Mult |
-| :------------- | -------------------------------: | --------------------: | --------: | -----: | ------------: | -----------: | ---------: | -----: | --------: |
-| `coordinate`   |                         70,220 B |              67,424 B |  -2,796 B |  -4.0% |      22,388 B |     21,147 B |   -1,241 B |  -5.5% |     0.94x |
-| `small`        |                         72,172 B |              72,778 B |    +606 B |  +0.8% |      23,034 B |     22,515 B |     -519 B |  -2.3% |     0.98x |
-| `canada`       |                         71,899 B |              73,329 B |  +1,430 B |  +2.0% |      22,891 B |     22,851 B |      -40 B |  -0.2% |     1.00x |
-| `citm_catalog` |                         78,034 B |              82,025 B |  +3,991 B |  +5.1% |      24,517 B |     24,967 B |     +450 B |  +1.8% |     1.02x |
-| `twitter`      |                         79,502 B |              84,826 B |  +5,324 B |  +6.7% |      25,123 B |     25,806 B |     +683 B |  +2.7% |     1.03x |
-| `all_5_models` |                         90,635 B |             111,260 B | +20,625 B | +22.8% |      27,949 B |     31,989 B |   +4,040 B | +14.5% |     1.14x |
+### Real App (`dart:convert` Already Present via `utf8`/`json`)
+
+Measures the realistic incremental footprint when any other code or dependency
+in the app already uses `dart:convert`. Net columns subtract `empty_convert`
+(**21,551 B** gz9).
+
+| Workload       | Before Raw (`js_ser`) | After Raw (`codable + dart:convert`) | Before Gzip-9 | After Gzip-9 | Gzip Delta | Gzip % | Gzip Mult | Net Above `empty_convert` (Before vs. After) | Net Mult |
+| :------------- | --------------------: | -----------------------------------: | ------------: | -----------: | ---------: | -----: | --------: | -------------------------------------------: | -------: |
+| `coordinate`   |              69,894 B |                             82,257 B |      22,328 B |     26,010 B |   +3,682 B | +16.5% |     1.16x |                          +777 B vs. +4,459 B |    5.74x |
+| `small`        |              72,210 B |                             87,641 B |      23,043 B |     27,350 B |   +4,307 B | +18.7% |     1.19x |                        +1,492 B vs. +5,799 B |    3.89x |
+| `canada`       |              71,929 B |                             88,473 B |      22,896 B |     27,770 B |   +4,874 B | +21.3% |     1.21x |                        +1,345 B vs. +6,219 B |    4.62x |
+| `citm_catalog` |              78,280 B |                             95,482 B |      24,603 B |     29,321 B |   +4,718 B | +19.2% |     1.19x |                        +3,052 B vs. +7,770 B |    2.55x |
+| `twitter`      |              80,300 B |                             99,691 B |      25,341 B |     30,726 B |   +5,385 B | +21.3% |     1.21x |                        +3,790 B vs. +9,175 B |    2.42x |
+| `all_5_models` |              91,262 B |                            124,959 B |      28,148 B |     36,735 B |   +8,587 B | +30.5% |     1.31x |                       +6,597 B vs. +15,184 B |    2.30x |
+
+### Standalone (Toy-App Baseline: No Other `dart:convert` in App)
+
+Only applies when zero other libraries in the app import `dart:convert`, letting
+`package:codable` tree-shake `dart:convert` via browser
+`TextDecoder`/`JSON.parse`/`TextEncoder`. Net columns subtract `empty` (**14,446
+B** gz9).
+
+| Workload       | Before Raw (`js_ser`) | After Raw (`codable`) | Before Gzip-9 | After Gzip-9 | Gzip Delta | Gzip % | Gzip Mult | Net Above `empty` (Before vs. After) | Net Mult |
+| :------------- | --------------------: | --------------------: | ------------: | -----------: | ---------: | -----: | --------: | -----------------------------------: | -------: |
+| `coordinate`   |              69,894 B |              67,453 B |      22,328 B |     21,169 B |   -1,159 B |  -5.2% |     0.95x |                +7,882 B vs. +6,723 B |    0.85x |
+| `small`        |              72,210 B |              72,808 B |      23,043 B |     22,529 B |     -514 B |  -2.2% |     0.98x |                +8,597 B vs. +8,083 B |    0.94x |
+| `canada`       |              71,929 B |              73,703 B |      22,896 B |     23,067 B |     +171 B |  +0.7% |     1.01x |                +8,450 B vs. +8,621 B |    1.02x |
+| `citm_catalog` |              78,280 B |              82,063 B |      24,603 B |     24,995 B |     +392 B |  +1.6% |     1.02x |              +10,157 B vs. +10,549 B |    1.04x |
+| `twitter`      |              80,300 B |              84,864 B |      25,341 B |     25,818 B |     +477 B |  +1.9% |     1.02x |              +10,895 B vs. +11,372 B |    1.04x |
+| `all_5_models` |              91,262 B |             111,511 B |      28,148 B |     32,217 B |   +4,069 B | +14.5% |     1.14x |              +13,702 B vs. +17,771 B |    1.30x |
 
 ## `dart compile js -O4` (Before vs. After)
 
-Minimal empty-app baseline: **44,473 B** raw / **13,853 B** gzip-9.
+Baselines: `empty` = **44,473 B** raw / **13,853 B** gz9; `empty_convert`
+(`dart:convert` UTF-8 + JSON) = **65,102 B** raw / **20,719 B** gz9 (+6,866 B
+gz9 floor for `dart:convert`).
 
-| Workload       | Before Raw (`json_serializable`) | After Raw (`codable`) | Raw Delta |  Raw % | Before Gzip-9 | After Gzip-9 | Gzip Delta | Gzip % | Gzip Mult |
-| :------------- | -------------------------------: | --------------------: | --------: | -----: | ------------: | -----------: | ---------: | -----: | --------: |
-| `coordinate`   |                         67,509 B |              65,843 B |  -1,666 B |  -2.5% |      21,564 B |     20,707 B |     -857 B |  -4.0% |     0.96x |
-| `small`        |                         69,365 B |              71,017 B |  +1,652 B |  +2.4% |      22,146 B |     21,954 B |     -192 B |  -0.9% |     0.99x |
-| `canada`       |                         69,116 B |              71,025 B |  +1,909 B |  +2.8% |      21,990 B |     22,084 B |      +94 B |  +0.4% |     1.00x |
-| `citm_catalog` |                         74,984 B |              79,661 B |  +4,677 B |  +6.2% |      23,577 B |     24,329 B |     +752 B |  +3.2% |     1.03x |
-| `twitter`      |                         76,710 B |              82,649 B |  +5,939 B |  +7.7% |      24,267 B |     25,156 B |     +889 B |  +3.7% |     1.04x |
-| `all_5_models` |                         87,581 B |             106,921 B | +19,340 B | +22.1% |      27,031 B |     30,836 B |   +3,805 B | +14.1% |     1.14x |
+### Real App (`dart:convert` Already Present via `utf8`/`json`)
+
+Measures the realistic incremental footprint when any other code or dependency
+in the app already uses `dart:convert`. Net columns subtract `empty_convert`
+(**20,719 B** gz9).
+
+| Workload       | Before Raw (`js_ser`) | After Raw (`codable + dart:convert`) | Before Gzip-9 | After Gzip-9 | Gzip Delta | Gzip % | Gzip Mult | Net Above `empty_convert` (Before vs. After) | Net Mult |
+| :------------- | --------------------: | -----------------------------------: | ------------: | -----------: | ---------: | -----: | --------: | -------------------------------------------: | -------: |
+| `coordinate`   |              67,185 B |                             79,080 B |      21,464 B |     25,101 B |   +3,637 B | +16.9% |     1.17x |                          +745 B vs. +4,382 B |    5.88x |
+| `small`        |              69,403 B |                             84,277 B |      22,167 B |     26,342 B |   +4,175 B | +18.8% |     1.19x |                        +1,448 B vs. +5,623 B |    3.88x |
+| `canada`       |              69,146 B |                             84,850 B |      22,007 B |     26,680 B |   +4,673 B | +21.2% |     1.21x |                        +1,288 B vs. +5,961 B |    4.63x |
+| `citm_catalog` |              75,230 B |                             91,727 B |      23,695 B |     28,256 B |   +4,561 B | +19.2% |     1.19x |                        +2,976 B vs. +7,537 B |    2.53x |
+| `twitter`      |              77,508 B |                             95,927 B |      24,481 B |     29,618 B |   +5,137 B | +21.0% |     1.21x |                        +3,762 B vs. +8,899 B |    2.37x |
+| `all_5_models` |              88,208 B |                            119,470 B |      27,202 B |     35,223 B |   +8,021 B | +29.5% |     1.29x |                       +6,483 B vs. +14,504 B |    2.24x |
+
+### Standalone (Toy-App Baseline: No Other `dart:convert` in App)
+
+Only applies when zero other libraries in the app import `dart:convert`, letting
+`package:codable` tree-shake `dart:convert` via browser
+`TextDecoder`/`JSON.parse`/`TextEncoder`. Net columns subtract `empty` (**13,853
+B** gz9).
+
+| Workload       | Before Raw (`js_ser`) | After Raw (`codable`) | Before Gzip-9 | After Gzip-9 | Gzip Delta | Gzip % | Gzip Mult | Net Above `empty` (Before vs. After) | Net Mult |
+| :------------- | --------------------: | --------------------: | ------------: | -----------: | ---------: | -----: | --------: | -----------------------------------: | -------: |
+| `coordinate`   |              67,185 B |              65,872 B |      21,464 B |     20,724 B |     -740 B |  -3.4% |     0.97x |                +7,611 B vs. +6,871 B |    0.90x |
+| `small`        |              69,403 B |              71,047 B |      22,167 B |     21,964 B |     -203 B |  -0.9% |     0.99x |                +8,314 B vs. +8,111 B |    0.98x |
+| `canada`       |              69,146 B |              71,630 B |      22,007 B |     22,304 B |     +297 B |  +1.3% |     1.01x |                +8,154 B vs. +8,451 B |    1.04x |
+| `citm_catalog` |              75,230 B |              79,699 B |      23,695 B |     24,346 B |     +651 B |  +2.7% |     1.03x |               +9,842 B vs. +10,493 B |    1.07x |
+| `twitter`      |              77,508 B |              82,687 B |      24,481 B |     25,178 B |     +697 B |  +2.8% |     1.03x |              +10,628 B vs. +11,325 B |    1.07x |
+| `all_5_models` |              88,208 B |             107,381 B |      27,202 B |     31,115 B |   +3,913 B | +14.4% |     1.14x |              +13,349 B vs. +17,262 B |    1.29x |
 
 ## `dart compile wasm -O2` (Before vs. After)
 
-Minimal empty-app baseline: **16,240 B** `.wasm` raw / **6,209 B** `.wasm`
-gzip-9 / **5,756 B** `.mjs`.
+Baselines: `empty` = **16,240 B** `.wasm` (6,209 B gz9) + **5,756 B** `.mjs`
+(1,913 B gz9) = **8,122 B** total transfer gz9; `empty_convert` = **50,852 B**
+`.wasm` (20,320 B gz9) + **6,280 B** `.mjs` (2,133 B gz9) = **22,453 B** total
+transfer gz9.
 
-| Workload       | Before `.wasm` | After `.wasm` |  Raw Delta |   Raw % | Before Gzip-9 | After Gzip-9 | Gzip Delta |  Gzip % | Gzip Mult | Before `.mjs` | After `.mjs` | `.mjs` Delta |
-| :------------- | -------------: | ------------: | ---------: | ------: | ------------: | -----------: | ---------: | ------: | --------: | ------------: | -----------: | -----------: |
-| `coordinate`   |       51,929 B |     150,977 B |  +99,048 B | +190.7% |      20,942 B |     54,085 B |  +33,143 B | +158.3% |     2.58x |       6,280 B |      9,864 B |     +3,584 B |
-| `small`        |       55,389 B |     169,718 B | +114,329 B | +206.4% |      22,447 B |     58,866 B |  +36,419 B | +162.2% |     2.62x |       6,280 B |      9,936 B |     +3,656 B |
-| `canada`       |       55,102 B |     170,798 B | +115,696 B | +210.0% |      22,500 B |     60,186 B |  +37,686 B | +167.5% |     2.67x |       6,280 B |      9,968 B |     +3,688 B |
-| `citm_catalog` |       60,090 B |     180,314 B | +120,224 B | +200.1% |      24,099 B |     61,900 B |  +37,801 B | +156.9% |     2.57x |       6,280 B |      9,999 B |     +3,719 B |
-| `twitter`      |       62,793 B |     186,056 B | +123,263 B | +196.3% |      24,832 B |     63,638 B |  +38,806 B | +156.3% |     2.56x |       6,280 B |      9,999 B |     +3,719 B |
-| `all_5_models` |       71,041 B |     215,489 B | +144,448 B | +203.3% |      27,416 B |     71,736 B |  +44,320 B | +161.7% |     2.62x |       6,280 B |      9,999 B |     +3,719 B |
+### Real App (`dart:convert` Already Present via `utf8`/`json`)
 
-## `dart compile exe` (AOT Raw Binary, Before vs. After)
+Total transfer sums `.wasm` gzip-9 + `.mjs` gzip-9. Net columns subtract
+`empty_convert` total transfer (**22,453 B** gz9).
 
-Minimal empty-app baseline: **6,783,216 B** raw.
+| Workload       | Before `.wasm` (Raw / Gz9) | After `.wasm` (Raw / Gz9) | Before `.mjs` (Raw / Gz9) | After `.mjs` (Raw / Gz9) | Total Transfer Gz9 (Before -> After) |  Transfer Delta (%) | Transfer Mult | Net Above `empty_convert` (Before vs. After) | Net Mult |
+| :------------- | -------------------------: | ------------------------: | ------------------------: | -----------------------: | -----------------------------------: | ------------------: | ------------: | -------------------------------------------: | -------: |
+| `coordinate`   |        51,931 B / 21,107 B |      171,830 B / 62,481 B |         6,280 B / 2,133 B |        9,936 B / 3,035 B |                 23,240 B -> 65,516 B | +42,276 B (+181.9%) |         2.82x |                         +787 B vs. +43,063 B |   54.72x |
+| `small`        |        55,521 B / 22,602 B |      190,668 B / 67,349 B |         6,280 B / 2,133 B |       10,008 B / 3,063 B |                 24,735 B -> 70,412 B | +45,677 B (+184.7%) |         2.85x |                       +2,282 B vs. +47,959 B |   21.02x |
+| `canada`       |        55,139 B / 22,599 B |      185,868 B / 67,964 B |         6,280 B / 2,133 B |       10,040 B / 3,064 B |                 24,732 B -> 71,028 B | +46,296 B (+187.2%) |         2.87x |                       +2,279 B vs. +48,575 B |   21.31x |
+| `citm_catalog` |        60,415 B / 24,268 B |      200,773 B / 70,228 B |         6,280 B / 2,133 B |       10,071 B / 3,071 B |                 26,401 B -> 73,299 B | +46,898 B (+177.6%) |         2.78x |                       +3,948 B vs. +50,846 B |   12.88x |
+| `twitter`      |        63,398 B / 25,094 B |      207,106 B / 72,114 B |         6,280 B / 2,133 B |       10,071 B / 3,069 B |                 27,227 B -> 75,183 B | +47,956 B (+176.1%) |         2.76x |                       +4,774 B vs. +52,730 B |   11.05x |
+| `all_5_models` |        72,170 B / 27,870 B |      237,162 B / 80,365 B |         6,280 B / 2,133 B |       10,071 B / 3,074 B |                 30,003 B -> 83,439 B | +53,436 B (+178.1%) |         2.78x |                       +7,550 B vs. +60,986 B |    8.08x |
 
-| Workload       | Before (`json_serializable`) | After (`codable`) | Absolute Delta | Delta % | Multiplier |
-| :------------- | ---------------------------: | ----------------: | -------------: | ------: | ---------: |
-| `coordinate`   |                  6,828,880 B |       7,004,248 B |     +175,368 B |   +2.6% |      1.03x |
-| `small`        |                  6,851,560 B |       7,064,944 B |     +213,384 B |   +3.1% |      1.03x |
-| `canada`       |                  6,852,328 B |       7,066,808 B |     +214,480 B |   +3.1% |      1.03x |
-| `citm_catalog` |                  6,872,512 B |       7,090,272 B |     +217,760 B |   +3.2% |      1.03x |
-| `twitter`      |                  6,872,808 B |       7,144,816 B |     +272,008 B |   +4.0% |      1.04x |
-| `all_5_models` |                  6,919,400 B |       7,259,184 B |     +339,784 B |   +4.9% |      1.05x |
+### Standalone (Toy-App Baseline: No Other `dart:convert` in App)
 
-## Marginal Serialization Overhead Above Empty App
+Total transfer sums `.wasm` gzip-9 + `.mjs` gzip-9. Net columns subtract `empty`
+total transfer (**8,122 B** gz9).
 
-Subtracting the minimal empty-app baseline isolates the net byte cost of each
-serialization stack (runtime driver + generated codecs).
+| Workload       | Before `.wasm` (Raw / Gz9) | After `.wasm` (Raw / Gz9) | Before `.mjs` (Raw / Gz9) | After `.mjs` (Raw / Gz9) | Total Transfer Gz9 (Before -> After) |  Transfer Delta (%) | Transfer Mult | Net Above `empty` (Before vs. After) | Net Mult |
+| :------------- | -------------------------: | ------------------------: | ------------------------: | -----------------------: | -----------------------------------: | ------------------: | ------------: | -----------------------------------: | -------: |
+| `coordinate`   |        51,931 B / 21,107 B |      151,187 B / 54,182 B |         6,280 B / 2,133 B |        9,864 B / 3,004 B |                 23,240 B -> 57,186 B | +33,946 B (+146.1%) |         2.46x |              +15,118 B vs. +49,064 B |    3.25x |
+| `small`        |        55,521 B / 22,602 B |      169,783 B / 58,908 B |         6,280 B / 2,133 B |        9,936 B / 3,034 B |                 24,735 B -> 61,942 B | +37,207 B (+150.4%) |         2.50x |              +16,613 B vs. +53,820 B |    3.24x |
+| `canada`       |        55,139 B / 22,599 B |      164,921 B / 59,596 B |         6,280 B / 2,133 B |        9,968 B / 3,045 B |                 24,732 B -> 62,641 B | +37,909 B (+153.3%) |         2.53x |              +16,610 B vs. +54,519 B |    3.28x |
+| `citm_catalog` |        60,415 B / 24,268 B |      180,378 B / 61,961 B |         6,280 B / 2,133 B |        9,999 B / 3,046 B |                 26,401 B -> 65,007 B | +38,606 B (+146.2%) |         2.46x |              +18,279 B vs. +56,885 B |    3.11x |
+| `twitter`      |        63,398 B / 25,094 B |      186,121 B / 63,678 B |         6,280 B / 2,133 B |        9,999 B / 3,045 B |                 27,227 B -> 66,723 B | +39,496 B (+145.1%) |         2.45x |              +19,105 B vs. +58,601 B |    3.07x |
+| `all_5_models` |        72,170 B / 27,870 B |      216,577 B / 72,172 B |         6,280 B / 2,133 B |        9,999 B / 3,045 B |                 30,003 B -> 75,217 B | +45,214 B (+150.7%) |         2.51x |              +21,881 B vs. +67,095 B |    3.07x |
 
-| Workload       | `js -O2` Gzip (`js_ser` vs. `codable`) | `js -O4` Gzip (`js_ser` vs. `codable`) | `wasm -O2` Gzip (`js_ser` vs. `codable`) | AOT Raw (`js_ser` vs. `codable`) |
-| :------------- | -------------------------------------: | -------------------------------------: | ---------------------------------------: | -------------------------------: |
-| `coordinate`   |                  +7,942 B vs. +6,701 B |                  +7,711 B vs. +6,854 B |                  +14,733 B vs. +47,876 B |         +45,664 B vs. +221,032 B |
-| `small`        |                  +8,588 B vs. +8,069 B |                  +8,293 B vs. +8,101 B |                  +16,238 B vs. +52,657 B |         +68,344 B vs. +281,728 B |
-| `canada`       |                  +8,445 B vs. +8,405 B |                  +8,137 B vs. +8,231 B |                  +16,291 B vs. +53,977 B |         +69,112 B vs. +283,592 B |
-| `citm_catalog` |                +10,071 B vs. +10,521 B |                 +9,724 B vs. +10,476 B |                  +17,890 B vs. +55,691 B |         +89,296 B vs. +307,056 B |
-| `twitter`      |                +10,677 B vs. +11,360 B |                +10,414 B vs. +11,303 B |                  +18,623 B vs. +57,429 B |         +89,592 B vs. +361,600 B |
-| `all_5_models` |                +13,503 B vs. +17,543 B |                +13,178 B vs. +16,983 B |                  +21,207 B vs. +65,527 B |        +136,184 B vs. +475,968 B |
+## `dart compile exe` (AOT Raw & Stripped `-S`, Before vs. After)
+
+Empty Dart AOT VM baseline: **6,783,216 B** (6.47 MiB) raw / **6,489,144 B**
+(6.19 MiB) stripped (`dart compile exe -S`). Because the empty VM accounts
+for >93% of total executable size, always compare **marginal bytes and marginal
+multipliers above the empty VM** rather than raw total-binary ratios.
+
+| Workload       |  Before Raw |   After Raw | Marginal Raw (`js_ser` vs. `codable`) | Marginal Raw Mult | Before Stripped (`-S`) | After Stripped (`-S`) | Marginal Stripped (`js_ser` vs. `codable`) | Marginal Stripped Mult |
+| :------------- | ----------: | ----------: | ------------------------------------: | ----------------: | ---------------------: | --------------------: | -----------------------------------------: | ---------------------: |
+| `coordinate`   | 6,828,640 B | 7,004,216 B |              +45,424 B vs. +221,000 B |         **4.87x** |            6,521,912 B |           6,652,984 B |                   +32,768 B vs. +163,840 B |              **5.00x** |
+| `small`        | 6,851,528 B | 7,064,912 B |              +68,312 B vs. +281,696 B |         **4.12x** |            6,538,296 B |           6,685,752 B |                   +49,152 B vs. +196,608 B |              **4.00x** |
+| `canada`       | 6,852,296 B | 7,049,136 B |              +69,080 B vs. +265,920 B |         **3.85x** |            6,538,296 B |           6,669,368 B |                   +49,152 B vs. +180,224 B |              **3.67x** |
+| `citm_catalog` | 6,872,576 B | 7,090,240 B |              +89,360 B vs. +307,024 B |         **3.44x** |            6,554,680 B |           6,702,136 B |                   +65,536 B vs. +212,992 B |              **3.25x** |
+| `twitter`      | 6,873,128 B | 7,144,784 B |              +89,912 B vs. +361,568 B |         **4.02x** |            6,554,680 B |           6,751,288 B |                   +65,536 B vs. +262,144 B |              **4.00x** |
+| `all_5_models` | 6,919,608 B | 7,259,224 B |             +136,392 B vs. +476,008 B |         **3.49x** |            6,571,064 B |           6,816,824 B |                   +81,920 B vs. +327,680 B |              **4.00x** |
+
+## Incremental Per-Model Growth (`coordinate` -> `all_5_models`)
+
+Subtracting `coordinate` (1 class, 2 fields) from `all_5_models` (24 classes,
+149 fields) cancels fixed driver/runtime floors and isolates per-model scaling
+for 23 added classes.
+
+| Target                                      | `json_serializable` Growth | `package:codable` Growth | Growth Delta | Growth Mult |
+| :------------------------------------------ | -------------------------: | -----------------------: | -----------: | ----------: |
+| `dart2js -O2` Real App (gz9)                |                   +5,820 B |                +10,725 B |     +4,905 B |   **1.84x** |
+| `dart2js -O2` Standalone (gz9)              |                   +5,820 B |                +11,048 B |     +5,228 B |   **1.90x** |
+| `dart2js -O4` Real App (gz9)                |                   +5,738 B |                +10,122 B |     +4,384 B |   **1.76x** |
+| `dart2wasm -O2` Real App (`wasm+mjs` gz9)   |                   +6,763 B |                +17,923 B |    +11,160 B |   **2.65x** |
+| `dart2wasm -O2` Standalone (`wasm+mjs` gz9) |                   +6,763 B |                +18,031 B |    +11,268 B |   **2.67x** |
+| AOT `exe` Raw                               |                  +90,968 B |               +255,008 B |   +164,040 B |   **2.80x** |
+| AOT `exe -S` Stripped                       |                  +49,152 B |               +163,840 B |   +114,688 B |   **3.33x** |
 
 ## Generated `.g.dart` Source vs. Compiled Output Ratio
 
 Contrasts generated `.g.dart` source growth (including `encodeFields`
-deduplication) against the actual compiled/gzipped multipliers.
+deduplication) against Real-App web transfer ratios and marginal AOT multipliers
+above the empty Dart VM.
 
-| Workload       | Before LOC (`js_ser`) | After LOC (`codable`) | LOC Mult | Before Bytes | After Bytes | Source Bytes Mult | `js -O2` Gzip Mult | `js -O4` Gzip Mult | `wasm -O2` Gzip Mult | AOT Raw Mult |
-| :------------- | --------------------: | --------------------: | -------: | -----------: | ----------: | ----------------: | -----------------: | -----------------: | -------------------: | -----------: |
-| `coordinate`   |                    20 |                   133 |    6.65x |        715 B |     4,458 B |             6.23x |              0.94x |              0.96x |                2.58x |        1.03x |
-| `small`        |                    71 |                   610 |    8.59x |      2,443 B |    20,475 B |             8.38x |              0.98x |              0.99x |                2.62x |        1.03x |
-| `canada`       |                    68 |                   426 |    6.26x |      2,278 B |    13,909 B |             6.11x |              1.00x |              1.00x |                2.67x |        1.03x |
-| `citm_catalog` |                   186 |                 1,090 |    5.86x |      6,172 B |    37,184 B |             6.02x |              1.02x |              1.03x |                2.57x |        1.03x |
-| `twitter`      |                   316 |                 2,059 |    6.52x |     12,510 B |    73,286 B |             5.86x |              1.03x |              1.04x |                2.56x |        1.04x |
-| `all_5_models` |                   661 |                 4,318 |    6.53x |     24,118 B |   149,312 B |             6.19x |              1.14x |              1.14x |                2.62x |        1.05x |
+| Workload       | Before LOC (`js_ser`) | After LOC (`codable`) | LOC Mult | Before Bytes | After Bytes | Source Mult | Real-App `js -O2` Gz Mult | Real-App `js -O2` Net Mult | Real-App `wasm -O2` Transfer Mult | AOT Marginal Raw Mult | AOT Marginal `-S` Mult |
+| :------------- | --------------------: | --------------------: | -------: | -----------: | ----------: | ----------: | ------------------------: | -------------------------: | --------------------------------: | --------------------: | ---------------------: |
+| `coordinate`   |                    15 |                   133 |    8.87x |        535 B |     4,458 B |       8.33x |                     1.16x |                      5.74x |                             2.82x |                 4.87x |                  5.00x |
+| `small`        |                    71 |                   610 |    8.59x |      2,443 B |    20,475 B |       8.38x |                     1.19x |                      3.89x |                             2.85x |                 4.12x |                  4.00x |
+| `canada`       |                    68 |                   449 |    6.60x |      2,278 B |    14,617 B |       6.42x |                     1.21x |                      4.62x |                             2.87x |                 3.85x |                  3.67x |
+| `citm_catalog` |                   186 |                 1,090 |    5.86x |      6,178 B |    37,184 B |       6.02x |                     1.19x |                      2.55x |                             2.78x |                 3.44x |                  3.25x |
+| `twitter`      |                   316 |                 2,059 |    6.52x |     12,527 B |    73,286 B |       5.85x |                     1.21x |                      2.42x |                             2.76x |                 4.02x |                  4.00x |
+| `all_5_models` |                   656 |                 4,341 |    6.62x |     23,961 B |   150,020 B |       6.26x |                     1.31x |                      2.30x |                             2.78x |                 3.49x |                  4.00x |
 
 ## Key Drivers of the Size Delta
 
-- **Tree-shaking keeps `dart2js` competitive despite much larger generated
-  `.g.dart` files.**
-  - On JS targets, `const bool _isWasm` folds to `false`, allowing `dart2js` to
-    eliminate the streaming tokenizer, `DartObjectDecoder` handoff, and
-    `dart:convert` UTF-8/JSON runtime in favor of browser-native `TextDecoder`,
-    `JSON.parse`, `JSON.stringify`, and `TextEncoder`.
-  - On `coordinate`, `package:codable` is -1,241 B (-5.5%) gzip-9 vs.
-    `json_serializable` (6,701 B vs. 7,942 B above empty); across all 5 models
-    (`all_5_models`), the net gzip-9 delta is +4,040 B (+14.5%).
-- **Fixed runtime and dual-path weight dominates `dart2wasm` and AOT binaries.**
-  - On `dart2wasm -O2`, `coordinate` alone adds +33,143 B gzip-9 (47,876 B vs.
-    14,733 B above empty) and +3,584 B `.mjs` glue because Wasm compiles both
-    the pure-Dart mock streaming substrate (`JsonTokenReader` /
-    `JsonTokenWriter`, `eisel_lemire.dart`'s 2,604-word high-entropy power-of-10
-    double-parsing tables, `StreamingPathTracker`, and `DartObjectDecoder`
-    handoff) and the runtime `userInfo[#forceJsDom]` JS-interop DOM fallback.
-  - Scaling from `coordinate` (1 class) to `all_5_models` (24 classes) grows the
-    Wasm gzip-9 delta only from +33,143 B to +44,320 B (and AOT raw delta from
-    +175,368 B to +339,784 B), confirming that fixed one-time driver weight—not
-    per-model codegen—accounts for most of the gap; gating `#forceJsDom` behind
-    a compile-time flag and sharing double-parsing tables with the runtime would
-    directly shrink that fixed floor.
-- **Per-model generated `KeyOptions`, bitmask validation, and `switch` codegen
-  compresses tightly after minification and gzip.**
-  - Although `all_5_models` generates 6.53x more `.g.dart` lines for `codable`
-    (4,318 vs. 661 LOC), incremental gzip-9 growth from `coordinate` to
-    `all_5_models` is 10,842 B vs. 5,561 B on `dart2js -O2` and 17,651 B vs.
-    6,474 B on `dart2wasm -O2`.
+- **Standalone `dart2js` size wins disappear once an app already imports
+  `dart:convert`.**
+  - In standalone harnesses with zero other `dart:convert` usage,
+    `const bool _isWasm` folds to `false`, allowing `dart2js` to tree-shake
+    `dart:convert` UTF-8/JSON (6.9 KiB gz9 floor) in favor of browser
+    `TextDecoder`/`JSON.parse`/`TextEncoder` — making `coordinate` -1,159 B
+    (-5.2%) and `all_5_models` +4,069 B (+14.5%).
+  - In a realistic app where `dart:convert` is already present
+    (`empty_convert`), every workload is larger with `package:codable`:
+    `coordinate` flips to +3,682 B (+16.5%, 5.74x net above `empty_convert`) and
+    `all_5_models` doubles to +8,587 B (+30.5%, 2.30x net above
+    `empty_convert`).
+- **Fixed WasmGC boxing bloat, mock-substrate runtime code, and dual-path
+  retention drive the `dart2wasm` and marginal AOT overhead.**
+  - On `dart2wasm -O2`, standalone `coordinate` adds +33,075 B `.wasm` gz9 plus
+    +871 B `.mjs` gz9 (+33,946 B total transfer, 2.46x), and Real App
+    (`+dart:convert`) rises to 2.82x because `codable` cannot share
+    `dart:convert`'s JSON parser. `wasm-tools objdump` + ablation on standalone
+    `coordinate` attributes that `.wasm` floor to: `eisel_lemire.dart`'s 3
+    `const List<int>` tables (`_power10H32`, `_power10L32`, `_power10Exp` =
+    3,255 entries emitting 3,164 WasmGC `struct.new $BoxedInt` global-init ops:
+    36,227 B / 35.4 KiB raw, +16,080 B / +15.7 KiB gz9, ~49% of floor);
+    pure-Dart mock substrate (`skipValue`, `parseDoubleUtf8`,
+    `JsonKeyOptions.of`: ~23.0 KiB raw / ~6.3 KiB gz9); `StreamingPathTracker` +
+    cold error-rescanning diagnostics (20,238 B / 19.8 KiB raw, +3,071 B / +3.0
+    KiB gz9); streaming cursors/encoders (9,475 B / 9.3 KiB raw, +2,870 B / +2.8
+    KiB gz9); `#forceJsDom` fallback (~9.4 KiB raw / ~3.4–3.9 KiB gz9 in
+    `.wasm` + 100% of the `.mjs` glue delta); and `DartObjectDecoder` (only 991
+    B / 1.0 KiB raw, 491 B / 0.5 KiB gz9, ~1.5%).
+  - On AOT (`dart compile exe`), marginal overhead above the empty Dart VM is
+    **5.00x** stripped (`-S`) on `coordinate` and **4.00x** stripped (3.49x raw)
+    on `all_5_models` — hidden behind the ~6.5 MiB VM runtime if only
+    total-binary ratios are quoted.
+- **Incremental per-model compiled growth stays roughly 2–3× even when generated
+  `.g.dart` source is 6× larger.**
+  - Across the 23 added model classes from `coordinate` to `all_5_models`,
+    `.g.dart` LOC grows 6.62x (4,341 vs. 656 LOC), while incremental compiled
+    growth is 10,725 B vs. 5,820 B (**1.84x**) on Real-App `js -O2` gz9, 17,923
+    B vs. 6,763 B (**2.65x**) on Real-App `wasm -O2` transfer gz9, and 163,840 B
+    vs. 49,152 B (**3.33x**) on stripped AOT.
   - Constant `extension type` schema descriptors erase at compile time,
     `encodeFields` deduplication avoids duplicating encode bodies, and
-    repetitive `switch`/duplicate-key/missing-field checks compress heavily
-    under gzip.
+    repetitive `switch`/duplicate-key/missing-field checks compress well under
+    gzip.
 
 ## Methodology
 
 Each measurement compiles a minimal standalone entrypoint in a temporary
 directory under `Directory.systemTemp` using the workspace
 `.dart_tool/package_config.json` and deletes all temporary build artifacts
-before exit. Runtime `args` feed the input `Uint8List` and
-`print(encoded.length)` observes the round-tripped output so compilers cannot
-constant-fold or dead-code-eliminate either decode or encode.
+before exit. Runtime `args` feed the input `Uint8List`, the decoded root object
+escapes via a top-level `Object? _escapedRoot` field (preventing scalar
+replacement of top-level structs on `dart2wasm`), and
+`print('${encoded.length}:${_escapedRoot.hashCode}')` observes both decoded and
+encoded results.
 
 - **Empty baseline (`empty`)**:
   `Uint8List.fromList((args.isEmpty ? '{}' : args.first).codeUnits)` +
   `print(input.length)` with no `dart:convert` or `package:codable` imports.
+- **Convert baseline (`empty_convert`)**: Same shell plus
+  `utf8.decoder.fuse(json.decoder)` and `utf8.encode(jsonEncode(raw))` with zero
+  model classes.
 - **`json_serializable` harness**: `utf8.decoder.fuse(json.decoder)` +
   `<Model>.fromJson(...)` + `utf8.encode(jsonEncode(decoded.toJson()))`.
-- **`package:codable` harness**:
-  `JsonCodableDecoder.decodeBytes(input, const <Model>Codable())` +
-  `JsonCodableEncoder.encodeBytes(decoded, const <Model>Codable())`.
+- **`package:codable` standalone vs. Real-App (`+dart:convert`)**: Standalone
+  calls `JsonCodableDecoder.decodeBytes` + `JsonCodableEncoder.encodeBytes`
+  only; Real-App retains a runtime `args`-guarded
+  `utf8.decoder.fuse(json.decoder)` + `utf8.encode(jsonEncode(raw))` branch
+  matching `empty_convert`.
 - **Compiler flags**: `dart compile js -O2 --no-source-maps`,
   `dart compile js -O4 --no-source-maps`,
-  `dart compile wasm -O2 --no-source-maps`, and `dart compile exe`.
+  `dart compile wasm -O2 --no-source-maps`, `dart compile exe`, and
+  `dart compile exe -S <debug>` (stripped).
