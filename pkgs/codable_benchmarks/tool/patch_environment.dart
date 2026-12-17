@@ -13,6 +13,17 @@ const Map<String, String> _effectiveCompilerFlags = {
   'js': '-O4 (bench_press#93)',
 };
 
+const Set<String> _generatedOutputBasenames = {
+  'benchmark_results.json',
+  'benchmark_results_unified.json',
+  'streaming_benchmark_results.json',
+  'streaming_benchmark_results_unified.json',
+  'BENCHMARK_REPORT.md',
+  'STREAMING_BENCHMARK_REPORT.md',
+  'BENCHMARK_COMPARISON.md',
+  'BINARY_SIZE_REPORT.md',
+};
+
 void main(List<String> args) {
   final parser = ArgParser()
     ..addOption(
@@ -38,9 +49,19 @@ void main(List<String> args) {
     ..addFlag(
       'require-clean',
       negatable: false,
-      help: 'Exit non-zero if git status --porcelain reports dirty state.',
+      help:
+          'Exit non-zero if git status --porcelain reports uncommitted '
+          'non-report code changes.',
+    )
+    ..addFlag(
+      'check-only',
+      negatable: false,
+      help: 'Only validate git cleanliness (do not patch any JSON file).',
     );
   final results = parser.parse(args);
+
+  final commit = _resolveGitCommit(requireClean: results.flag('require-clean'));
+  if (results.flag('check-only')) return;
 
   final file = File(results.option('input')!);
   if (!file.existsSync()) return;
@@ -48,7 +69,6 @@ void main(List<String> args) {
   final data = jsonDecode(file.readAsStringSync());
   if (data is! Map<String, dynamic>) return;
 
-  final commit = _resolveGitCommit(requireClean: results.flag('require-clean'));
   final existingEnv = data['environment'] as Map<String, dynamic>?;
   final stockVersion =
       _readSdkVersion(results.option('stock-sdk')) ??
@@ -72,15 +92,30 @@ void main(List<String> args) {
   file.writeAsStringSync(const JsonEncoder.withIndent('  ').convert(data));
 }
 
+bool _isGeneratedOutputLine(String porcelainLine) {
+  if (porcelainLine.length < 4) return false;
+  final rawPath = porcelainLine.substring(3).trim();
+  final cleanPath = rawPath.contains(' -> ')
+      ? rawPath.split(' -> ').last
+      : rawPath;
+  final base = cleanPath.split('/').last;
+  return _generatedOutputBasenames.contains(base);
+}
+
 String _resolveGitCommit({required bool requireClean}) {
   final headRes = Process.runSync('git', ['rev-parse', 'HEAD']);
   final sha = headRes.stdout.toString().trim();
   final statusRes = Process.runSync('git', ['status', '--porcelain']);
-  final isDirty = statusRes.stdout.toString().trim().isNotEmpty;
+  final dirtyLines = statusRes.stdout
+      .toString()
+      .split('\n')
+      .where((line) => line.trim().isNotEmpty && !_isGeneratedOutputLine(line))
+      .toList();
+  final isDirty = dirtyLines.isNotEmpty;
   if (isDirty && requireClean) {
     stderr.writeln(
-      'Error: Working tree has uncommitted changes (`git status --porcelain` '
-      'is non-empty) and --require-clean was passed.\n'
+      'Error: Working tree has uncommitted code changes and --require-clean '
+      'was passed:\n  ${dirtyLines.join('\n  ')}\n'
       'Commit changes first so benchmark provenance is reproducible.',
     );
     exit(1);

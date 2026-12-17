@@ -195,6 +195,19 @@ Future<void> main(List<String> args) async {
   );
 
   final runnerDartBin = nativeSdk?.dartBin ?? stockSdk!.dartBin;
+  if (requireClean) {
+    await _runCheckedProcess(
+      runnerDartBin,
+      const [
+        'run',
+        'tool/patch_environment.dart',
+        '--require-clean',
+        '--check-only',
+      ],
+      workingDirectory: benchmarkPkgDir,
+      errorLabel: 'patch_environment.dart --require-clean',
+    );
+  }
   try {
     if (stockSdk != null) {
       await _runStockPass(
