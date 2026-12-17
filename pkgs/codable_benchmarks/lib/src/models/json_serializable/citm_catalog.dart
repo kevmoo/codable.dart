@@ -6,7 +6,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'citm_catalog.g.dart';
 
-@JsonSerializable()
+@JsonSerializable(includeIfNull: false)
 class CitmCatalog {
   final Map<String, String> areaNames;
   final Map<String, String> audienceSubCategoryNames;
@@ -40,7 +40,7 @@ class CitmCatalog {
   Map<String, dynamic> toJson() => _$CitmCatalogToJson(this);
 }
 
-@JsonSerializable()
+@JsonSerializable(includeIfNull: false)
 class CitmEvent {
   final String? description;
   final int id;
@@ -68,7 +68,7 @@ class CitmEvent {
   Map<String, dynamic> toJson() => _$CitmEventToJson(this);
 }
 
-@JsonSerializable()
+@JsonSerializable(includeIfNull: false)
 class CitmPerformance {
   final int eventId;
   final int id;
@@ -96,7 +96,7 @@ class CitmPerformance {
   Map<String, dynamic> toJson() => _$CitmPerformanceToJson(this);
 }
 
-@JsonSerializable()
+@JsonSerializable(includeIfNull: false)
 class CitmPrice {
   final int amount;
   final int audienceSubCategoryId;
@@ -114,7 +114,7 @@ class CitmPrice {
   Map<String, dynamic> toJson() => _$CitmPriceToJson(this);
 }
 
-@JsonSerializable()
+@JsonSerializable(includeIfNull: false)
 class CitmSeatCategory {
   final List<CitmArea> areas;
   final int seatCategoryId;
@@ -127,7 +127,7 @@ class CitmSeatCategory {
   Map<String, dynamic> toJson() => _$CitmSeatCategoryToJson(this);
 }
 
-@JsonSerializable()
+@JsonSerializable(includeIfNull: false)
 class CitmArea {
   final int areaId;
   final List<int> blockIds;

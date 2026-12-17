@@ -89,8 +89,8 @@ TwitterUserEntities _$TwitterUserEntitiesFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$TwitterUserEntitiesToJson(
   TwitterUserEntities instance,
 ) => <String, dynamic>{
-  'url': instance.url,
-  'description': instance.description,
+  'url': ?instance.url,
+  'description': ?instance.description,
 };
 
 TwitterEntities _$TwitterEntitiesFromJson(Map<String, dynamic> json) =>
@@ -173,16 +173,16 @@ Map<String, dynamic> _$TwitterUserToJson(
   'screen_name': instance.screenName,
   'location': instance.location,
   'description': instance.description,
-  'url': instance.url,
-  'entities': instance.entities,
+  'url': ?instance.url,
+  'entities': ?instance.entities,
   'protected': instance.protected,
   'followers_count': instance.followersCount,
   'friends_count': instance.friendsCount,
   'listed_count': instance.listedCount,
   'created_at': instance.createdAt,
   'favourites_count': instance.favouritesCount,
-  'utc_offset': instance.utcOffset,
-  'time_zone': instance.timeZone,
+  'utc_offset': ?instance.utcOffset,
+  'time_zone': ?instance.timeZone,
   'geo_enabled': instance.geoEnabled,
   'verified': instance.verified,
   'statuses_count': instance.statusesCount,
@@ -196,7 +196,7 @@ Map<String, dynamic> _$TwitterUserToJson(
   'profile_background_tile': instance.profileBackgroundTile,
   'profile_image_url': instance.profileImageUrl,
   'profile_image_url_https': instance.profileImageUrlHttps,
-  'profile_banner_url': instance.profileBannerUrl,
+  'profile_banner_url': ?instance.profileBannerUrl,
   'profile_link_color': instance.profileLinkColor,
   'profile_sidebar_border_color': instance.profileSidebarBorderColor,
   'profile_sidebar_fill_color': instance.profileSidebarFillColor,
@@ -246,27 +246,27 @@ TwitterStatus _$TwitterStatusFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$TwitterStatusToJson(TwitterStatus instance) =>
     <String, dynamic>{
-      'metadata': instance.metadata,
+      'metadata': ?instance.metadata,
       'created_at': instance.createdAt,
       'id': instance.id,
       'id_str': instance.idStr,
       'text': instance.text,
       'source': instance.source,
       'truncated': instance.truncated,
-      'in_reply_to_status_id': instance.inReplyToStatusId,
-      'in_reply_to_status_id_str': instance.inReplyToStatusIdStr,
-      'in_reply_to_user_id': instance.inReplyToUserId,
-      'in_reply_to_user_id_str': instance.inReplyToUserIdStr,
-      'in_reply_to_screen_name': instance.inReplyToScreenName,
-      'user': instance.user,
+      'in_reply_to_status_id': ?instance.inReplyToStatusId,
+      'in_reply_to_status_id_str': ?instance.inReplyToStatusIdStr,
+      'in_reply_to_user_id': ?instance.inReplyToUserId,
+      'in_reply_to_user_id_str': ?instance.inReplyToUserIdStr,
+      'in_reply_to_screen_name': ?instance.inReplyToScreenName,
+      'user': ?instance.user,
       'retweet_count': instance.retweetCount,
       'favorite_count': instance.favoriteCount,
-      'entities': instance.entities,
+      'entities': ?instance.entities,
       'favorited': instance.favorited,
       'retweeted': instance.retweeted,
-      'possibly_sensitive': instance.possiblySensitive,
+      'possibly_sensitive': ?instance.possiblySensitive,
       'lang': instance.lang,
-      'retweeted_status': instance.retweetedStatus,
+      'retweeted_status': ?instance.retweetedStatus,
     };
 
 TwitterSearchMetadata _$TwitterSearchMetadataFromJson(

@@ -18,15 +18,21 @@ const List<String> _canonicalDatasets = [
   'twitter',
 ];
 
-const Map<String, String> _datasetLabels = {
-  'coordinates': '10k Coordinates (0.39 MB)',
-  'canada': 'canada.json (2.25 MB)',
-  'citm_catalog': 'citm_catalog.json (1.73 MB)',
-  'small': 'small.json (0.55 KB)',
-  'twitter': 'twitter.json (0.62 MB)',
+const Set<String> _nonTrivialDatasets = {
+  'coordinates',
+  'canada',
+  'citm_catalog',
+  'twitter',
 };
 
 const List<String> _variants = ['json_serializable', 'codable'];
+
+const double _bytesPerKiB = 1024.0;
+const double _bytesPerMiB = 1024.0 * 1024.0;
+const int _minNetBaselineBytes = 512 * 1024; // 0.50 MiB noise floor
+
+typedef RssSample = ({int medianBytes, List<int> trialsBytes});
+typedef ModeRssMap = Map<String, Map<String, RssSample>>;
 
 ArgParser _buildParser() => ArgParser()
   ..addOption(
@@ -46,13 +52,13 @@ ArgParser _buildParser() => ArgParser()
   ..addOption(
     'iterations',
     abbr: 'n',
-    defaultsTo: '10',
+    defaultsTo: '5',
     help: 'Number of iterations per isolated AOT process.',
   )
   ..addOption(
     'trials',
     abbr: 't',
-    defaultsTo: '3',
+    defaultsTo: '5',
     help: 'Isolated OS process launches per (dataset, mode, variant) median.',
   )
   ..addOption(
@@ -63,6 +69,11 @@ ArgParser _buildParser() => ArgParser()
   ..addOption(
     'output-json',
     help: 'Optional path to write raw JSON peak RSS measurements.',
+  )
+  ..addFlag(
+    'require-clean',
+    negatable: false,
+    help: 'Exit non-zero if git working tree has uncommitted changes.',
   )
   ..addFlag('help', abbr: 'h', negatable: false, help: 'Print usage.');
 
@@ -84,15 +95,21 @@ Future<void> main(List<String> args) async {
   final trials = _parsePositiveInt(results.option('trials')!, 'trials');
 
   final scriptFile = File(Platform.script.toFilePath());
-  final pkgDir = scriptFile.parent.parent.path;
+  final pkgDir = p.normalize(scriptFile.parent.parent.path);
+  final workspaceRoot = p.normalize(p.dirname(p.dirname(pkgDir)));
   final packageConfigPath = _resolvePackageConfig(pkgDir);
+  final commitSha = _readGitSha(
+    workspaceRoot,
+    requireClean: results.flag('require-clean'),
+  );
+  final hostPlatform = _detectHostPlatform();
   final useUsrBinTime = Platform.isLinux && File('/usr/bin/time').existsSync();
 
   final tempDir = Directory.systemTemp.createTempSync('codable_rss_');
   try {
     final datasetFiles = _materializeDatasets(tempDir, datasets);
     final workerExe = await _compileWorker(tempDir, packageConfigPath);
-    final measurements = await _runMeasurements(
+    final run = await _runMeasurements(
       workerExe: workerExe,
       datasets: datasets,
       datasetFiles: datasetFiles,
@@ -103,40 +120,72 @@ Future<void> main(List<String> args) async {
     );
 
     final markdown = _renderMarkdown(
-      measurements: measurements,
+      baselines: run.baselines,
+      measurements: run.modes,
       datasets: datasets,
       modes: modes,
       iterations: iterations,
       trials: trials,
+      commitSha: commitSha,
+      hostPlatform: hostPlatform,
       useUsrBinTime: useUsrBinTime,
     );
     stdout.write(markdown);
-
-    final mdOut = results.option('output-markdown');
-    if (mdOut != null && mdOut.isNotEmpty) {
-      File(mdOut).writeAsStringSync(markdown);
-      stderr.writeln('💾 RSS Markdown report saved to $mdOut');
-    }
-
-    final jsonOut = results.option('output-json');
-    if (jsonOut != null && jsonOut.isNotEmpty) {
-      final payload = _buildJsonPayload(
-        measurements: measurements,
-        datasets: datasets,
-        modes: modes,
-        iterations: iterations,
-        trials: trials,
-        useUsrBinTime: useUsrBinTime,
-      );
-      File(jsonOut).writeAsStringSync(
-        '${const JsonEncoder.withIndent('  ').convert(payload)}\n',
-      );
-      stderr.writeln('💾 RSS JSON telemetry saved to $jsonOut');
-    }
+    _writeOptionalOutputs(
+      results: results,
+      markdown: markdown,
+      run: run,
+      datasets: datasets,
+      modes: modes,
+      iterations: iterations,
+      trials: trials,
+      commitSha: commitSha,
+      hostPlatform: hostPlatform,
+      useUsrBinTime: useUsrBinTime,
+    );
   } finally {
     if (tempDir.existsSync()) {
       tempDir.deleteSync(recursive: true);
     }
+  }
+}
+
+void _writeOptionalOutputs({
+  required ArgResults results,
+  required String markdown,
+  required ({Map<String, RssSample> baselines, Map<String, ModeRssMap> modes})
+  run,
+  required List<String> datasets,
+  required List<String> modes,
+  required int iterations,
+  required int trials,
+  required String commitSha,
+  required String hostPlatform,
+  required bool useUsrBinTime,
+}) {
+  final mdOut = results.option('output-markdown');
+  if (mdOut != null && mdOut.isNotEmpty) {
+    File(mdOut).writeAsStringSync(markdown);
+    stderr.writeln('💾 RSS Markdown report saved to $mdOut');
+  }
+
+  final jsonOut = results.option('output-json');
+  if (jsonOut != null && jsonOut.isNotEmpty) {
+    final payload = _buildJsonPayload(
+      baselines: run.baselines,
+      measurements: run.modes,
+      datasets: datasets,
+      modes: modes,
+      iterations: iterations,
+      trials: trials,
+      commitSha: commitSha,
+      hostPlatform: hostPlatform,
+      useUsrBinTime: useUsrBinTime,
+    );
+    File(jsonOut).writeAsStringSync(
+      '${const JsonEncoder.withIndent('  ').convert(payload)}\n',
+    );
+    stderr.writeln('💾 RSS JSON telemetry saved to $jsonOut');
   }
 }
 
@@ -189,6 +238,51 @@ String _resolvePackageConfig(String pkgDir) {
   exit(1);
 }
 
+String _readGitSha(String workspaceRoot, {required bool requireClean}) {
+  final rev = Process.runSync('git', [
+    'rev-parse',
+    '--short',
+    'HEAD',
+  ], workingDirectory: workspaceRoot);
+  if (rev.exitCode != 0) return 'unknown';
+  final sha = (rev.stdout as String).trim();
+  final status = Process.runSync('git', [
+    'status',
+    '--porcelain',
+  ], workingDirectory: workspaceRoot);
+  final isDirty =
+      status.exitCode == 0 && (status.stdout as String).trim().isNotEmpty;
+  if (isDirty && requireClean) {
+    stderr.writeln(
+      'Error: --require-clean passed but working tree has uncommitted changes.',
+    );
+    exit(1);
+  }
+  return isDirty ? '$sha-dirty' : sha;
+}
+
+/// Returns an unconditionally sanitized `<os>-<arch>` platform string (never
+/// emits local machine hostnames).
+String _detectHostPlatform() {
+  final match = RegExp(r'on "([^"]+)"').firstMatch(Platform.version);
+  if (match != null) {
+    return match.group(1)!.replaceAll('_', '-');
+  }
+  return '${Platform.operatingSystem}-unknown';
+}
+
+String _datasetLabel(String ds) {
+  final bytes = getDatasetBytes(ds).length;
+  final sizeStr = bytes >= _bytesPerMiB
+      ? '${(bytes / _bytesPerMiB).toStringAsFixed(2)} MiB'
+      : '${(bytes / _bytesPerKiB).toStringAsFixed(1)} KiB';
+  return switch (ds) {
+    'coordinates' => '10k Coordinates ($sizeStr)',
+    'small' => 'small.json ($sizeStr — VM floor check)',
+    _ => '$ds.json ($sizeStr)',
+  };
+}
+
 Map<String, String> _materializeDatasets(
   Directory tempDir,
   List<String> datasets,
@@ -232,12 +326,7 @@ Future<String> _compileWorker(
   return workerExe;
 }
 
-Future<
-  Map<
-    String,
-    Map<String, Map<String, ({int medianBytes, List<int> trialsBytes})>>
-  >
->
+Future<({Map<String, RssSample> baselines, Map<String, ModeRssMap> modes})>
 _runMeasurements({
   required String workerExe,
   required List<String> datasets,
@@ -247,40 +336,68 @@ _runMeasurements({
   required int trials,
   required bool useUsrBinTime,
 }) async {
-  final out =
-      <
-        String,
-        Map<String, Map<String, ({int medianBytes, List<int> trialsBytes})>>
-      >{};
+  final baselines = <String, RssSample>{};
+  for (final ds in datasets) {
+    baselines[ds] = await _measureTrials(
+      workerExe: workerExe,
+      mode: 'read_only',
+      dataset: ds,
+      variant: 'baseline',
+      inputFile: datasetFiles[ds]!,
+      iterations: 1,
+      trials: trials,
+      useUsrBinTime: useUsrBinTime,
+    );
+  }
+
+  final out = <String, ModeRssMap>{};
   for (final mode in modes) {
-    final modeMap =
-        <String, Map<String, ({int medianBytes, List<int> trialsBytes})>>{};
+    final modeMap = <String, Map<String, RssSample>>{};
     for (final ds in datasets) {
-      final dsMap = <String, ({int medianBytes, List<int> trialsBytes})>{};
+      final dsMap = <String, RssSample>{};
       for (final variant in _variants) {
-        final samples = <int>[];
-        for (var t = 0; t < trials; t++) {
-          final rssBytes = await _measureSingleProcess(
-            workerExe: workerExe,
-            mode: mode,
-            dataset: ds,
-            variant: variant,
-            inputFile: datasetFiles[ds]!,
-            iterations: iterations,
-            useUsrBinTime: useUsrBinTime,
-          );
-          samples.add(rssBytes);
-        }
-        dsMap[variant] = (
-          medianBytes: _medianInt(samples),
-          trialsBytes: samples,
+        dsMap[variant] = await _measureTrials(
+          workerExe: workerExe,
+          mode: mode,
+          dataset: ds,
+          variant: variant,
+          inputFile: datasetFiles[ds]!,
+          iterations: iterations,
+          trials: trials,
+          useUsrBinTime: useUsrBinTime,
         );
       }
       modeMap[ds] = dsMap;
     }
     out[mode] = modeMap;
   }
-  return out;
+  return (baselines: baselines, modes: out);
+}
+
+Future<RssSample> _measureTrials({
+  required String workerExe,
+  required String mode,
+  required String dataset,
+  required String variant,
+  required String inputFile,
+  required int iterations,
+  required int trials,
+  required bool useUsrBinTime,
+}) async {
+  final samples = <int>[];
+  for (var t = 0; t < trials; t++) {
+    final rssBytes = await _measureSingleProcess(
+      workerExe: workerExe,
+      mode: mode,
+      dataset: dataset,
+      variant: variant,
+      inputFile: inputFile,
+      iterations: iterations,
+      useUsrBinTime: useUsrBinTime,
+    );
+    samples.add(rssBytes);
+  }
+  return (medianBytes: _medianInt(samples), trialsBytes: samples);
 }
 
 Future<int> _measureSingleProcess({
@@ -350,15 +467,14 @@ int _medianInt(List<int> values) {
 }
 
 String _renderMarkdown({
-  required Map<
-    String,
-    Map<String, Map<String, ({int medianBytes, List<int> trialsBytes})>>
-  >
-  measurements,
+  required Map<String, RssSample> baselines,
+  required Map<String, ModeRssMap> measurements,
   required List<String> datasets,
   required List<String> modes,
   required int iterations,
   required int trials,
+  required String commitSha,
+  required String hostPlatform,
   required bool useUsrBinTime,
 }) {
   final collector = useUsrBinTime
@@ -367,14 +483,19 @@ String _renderMarkdown({
   final buf = StringBuffer()
     ..writeln('### 🧠 Peak RSS Memory Comparison (AOT Isolated Processes)\n')
     ..writeln('- **Dart SDK**: `${Platform.version}`')
+    ..writeln('- **Commit**: `$commitSha`')
+    ..writeln('- **Platform**: `$hostPlatform`')
     ..writeln(
       '- **Measurement**: `$collector` — median of `$trials` isolated AOT '
-      'process launches × `$iterations` iterations each',
+      'process launches × `$iterations` iterations each (`_sink = null` '
+      'cleared between iterations to avoid 2× concurrent graph retention)',
     )
     ..writeln(
       '- **Entrypoints**: `JsonCodableDecoder.decodeBytes` / '
       '`JsonCodableEncoder.encodeBytes` (mock substrate) vs '
-      '`dart:convert` + `json_serializable`\n',
+      '`dart:convert` + `json_serializable` (encode hydrates `json_serializable` '
+      'models by mirroring `codable`-decoded objects with zero JSON DOM '
+      'allocation and drops the raw input buffer before encoding)\n',
     );
 
   for (final mode in modes) {
@@ -382,16 +503,20 @@ String _renderMarkdown({
       buf,
       mode: mode,
       datasets: datasets,
+      baselines: baselines,
       modeMeasurements: measurements[mode]!,
     );
   }
 
   buf.writeln(
-    '> **Reading this table**: Lower RSS is better (`RSS Ratio < 1.00x` and '
+    '> **Reading this table**: Lower RSS is better (`Ratio < 1.00x` and '
     'negative delta mean `package:codable` uses less peak resident memory than '
-    '`json_serializable`). Encode peak RSS captures the full process '
-    'high-water mark, including one-time model hydration via each library\'s '
-    'decoder followed by `$iterations` encode iterations.\n',
+    '`json_serializable`). `read_only` measures the empty Dart AOT VM + '
+    'dataset file-load floor (~10–12 MiB); **Net RSS** subtracts `read_only` '
+    'to isolate serialization heap overhead. The headline Geometric Mean '
+    'aggregates the 4 non-trivial datasets (`coordinates`, `canada`, '
+    '`citm_catalog`, `twitter`); `small.json` (~0.5 KiB) is retained as a '
+    'static VM floor sanity check.\n',
   );
   return buf.toString();
 }
@@ -400,8 +525,8 @@ void _writeModeRssTable(
   StringBuffer buf, {
   required String mode,
   required List<String> datasets,
-  required Map<String, Map<String, ({int medianBytes, List<int> trialsBytes})>>
-  modeMeasurements,
+  required Map<String, RssSample> baselines,
+  required ModeRssMap modeMeasurements,
 }) {
   final modeTitle = mode == 'decode'
       ? '📥 Decode Peak RSS'
@@ -409,57 +534,79 @@ void _writeModeRssTable(
   buf
     ..writeln('#### $modeTitle\n')
     ..writeln(
-      '| Workload / Dataset | Pre-Change (`json_serializable`) | '
-      'Post-Change (`package:codable`) | Absolute Delta | Delta (%) | '
-      'RSS Ratio |',
+      '| Workload / Dataset | `read_only` Floor | '
+      'Before (`json_serializable`) | After (`package:codable`) | '
+      'Total Delta | Total Ratio | Net Before | Net After | Net Ratio |',
     )
-    ..writeln('| :--- | :---: | :---: | :---: | :---: | :---: |');
+    ..writeln(
+      '| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
+    );
 
-  final ratios = <double>[];
+  final totalRatios = <double>[];
+  final netRatios = <double>[];
   for (final ds in datasets) {
+    final base = baselines[ds]!.medianBytes;
     final before = modeMeasurements[ds]!['json_serializable']!.medianBytes;
     final after = modeMeasurements[ds]!['codable']!.medianBytes;
-    final (:line, :ratio) = _formatRssDatasetRow(ds, before, after);
-    buf.writeln(line);
-    if (ratio > 0) ratios.add(ratio);
+    final row = _formatRssDatasetRow(ds, base, before, after);
+    buf.writeln(row.line);
+    if (_nonTrivialDatasets.contains(ds)) {
+      if (row.totalRatio > 0) totalRatios.add(row.totalRatio);
+      if (row.netRatio != null) netRatios.add(row.netRatio!);
+    }
   }
 
-  if (ratios.isNotEmpty) {
-    buf.writeln(_formatRssGeoMeanRow(ratios));
+  if (totalRatios.isNotEmpty) {
+    buf.writeln(_formatRssGeoMeanRow(totalRatios, netRatios));
   }
   buf.writeln();
 }
 
-({String line, double ratio}) _formatRssDatasetRow(
+({String line, double totalRatio, double? netRatio}) _formatRssDatasetRow(
   String ds,
+  int baseBytes,
   int beforeBytes,
   int afterBytes,
 ) {
-  final beforeMiB = beforeBytes / (1024 * 1024);
-  final afterMiB = afterBytes / (1024 * 1024);
+  final baseMiB = baseBytes / _bytesPerMiB;
+  final beforeMiB = beforeBytes / _bytesPerMiB;
+  final afterMiB = afterBytes / _bytesPerMiB;
   final deltaMiB = afterMiB - beforeMiB;
-  final deltaPct = beforeBytes > 0
-      ? (afterBytes - beforeBytes) / beforeBytes * 100.0
-      : 0.0;
-  final ratio = beforeBytes > 0 ? afterBytes / beforeBytes : 0.0;
+  final totalRatio = beforeBytes > 0 ? afterBytes / beforeBytes : 0.0;
+  final netBeforeBytes = max(0, beforeBytes - baseBytes);
+  final netAfterBytes = max(0, afterBytes - baseBytes);
+  final netBeforeMiB = netBeforeBytes / _bytesPerMiB;
+  final netAfterMiB = netAfterBytes / _bytesPerMiB;
+  final isNonTrivial =
+      _nonTrivialDatasets.contains(ds) &&
+      netBeforeBytes >= _minNetBaselineBytes;
+  final netRatio = isNonTrivial ? netAfterBytes / netBeforeBytes : null;
   final sign = deltaMiB >= 0 ? '+' : '';
-  final pctSign = deltaPct >= 0 ? '+' : '';
+  final netRatioStr = netRatio == null
+      ? '—'
+      : '**${netRatio.toStringAsFixed(2)}x**';
   final line =
-      '| **${_datasetLabels[ds]}** | ${beforeMiB.toStringAsFixed(2)} MiB | '
+      '| **${_datasetLabel(ds)}** | ${baseMiB.toStringAsFixed(2)} MiB | '
+      '${beforeMiB.toStringAsFixed(2)} MiB | '
       '**${afterMiB.toStringAsFixed(2)} MiB** | '
       '$sign${deltaMiB.toStringAsFixed(2)} MiB | '
-      '$pctSign${deltaPct.toStringAsFixed(1)}% | '
-      '**${ratio.toStringAsFixed(2)}x** |';
-  return (line: line, ratio: ratio);
+      '**${totalRatio.toStringAsFixed(2)}x** | '
+      '${netBeforeMiB.toStringAsFixed(2)} MiB | '
+      '${netAfterMiB.toStringAsFixed(2)} MiB | '
+      '$netRatioStr |';
+  return (line: line, totalRatio: totalRatio, netRatio: netRatio);
 }
 
-String _formatRssGeoMeanRow(List<double> ratios) {
-  final geoRatio = _geomean(ratios);
-  final geoDeltaPct = (geoRatio - 1.0) * 100.0;
-  final pctSign = geoDeltaPct >= 0 ? '+' : '';
-  return '| **Geometric Mean** | — | — | — | '
-      '$pctSign${geoDeltaPct.toStringAsFixed(1)}% | '
-      '**${geoRatio.toStringAsFixed(2)}x** |';
+String _formatRssGeoMeanRow(List<double> totalRatios, List<double> netRatios) {
+  final geoTotal = _geomean(totalRatios);
+  final geoTotalPct = (geoTotal - 1.0) * 100.0;
+  final totalSign = geoTotalPct >= 0 ? '+' : '';
+  final netCell = netRatios.isEmpty
+      ? '—'
+      : '**${_geomean(netRatios).toStringAsFixed(2)}x**';
+  return '| **Geometric Mean (${totalRatios.length} non-trivial)** | — | — | '
+      '— | $totalSign${geoTotalPct.toStringAsFixed(1)}% | '
+      '**${geoTotal.toStringAsFixed(2)}x** | — | — | $netCell |';
 }
 
 double _geomean(List<double> values) {
@@ -467,34 +614,34 @@ double _geomean(List<double> values) {
   return pow(product, 1.0 / values.length).toDouble();
 }
 
-String _sanitizeHost(String hostname) {
-  final trimmed = hostname.trim();
-  return trimmed.isEmpty || trimmed.contains('.')
-      ? Platform.operatingSystem
-      : trimmed;
-}
-
 Map<String, Object?> _buildJsonPayload({
-  required Map<
-    String,
-    Map<String, Map<String, ({int medianBytes, List<int> trialsBytes})>>
-  >
-  measurements,
+  required Map<String, RssSample> baselines,
+  required Map<String, ModeRssMap> measurements,
   required List<String> datasets,
   required List<String> modes,
   required int iterations,
   required int trials,
+  required String commitSha,
+  required String hostPlatform,
   required bool useUsrBinTime,
 }) => {
   'timestamp': DateTime.now().toUtc().toIso8601String(),
   'environment': {
     'dart_version': Platform.version,
+    'commit': commitSha,
     'os': Platform.operatingSystem,
-    'host': _sanitizeHost(Platform.localHostname),
+    'host': hostPlatform,
     'collector': useUsrBinTime ? '/usr/bin/time -f %M' : 'ProcessInfo.maxRss',
   },
   'iterations': iterations,
   'trials': trials,
+  'read_only_baselines': {
+    for (final ds in datasets)
+      ds: {
+        'median_bytes': baselines[ds]!.medianBytes,
+        'trials_bytes': baselines[ds]!.trialsBytes,
+      },
+  },
   'results': {
     for (final mode in modes)
       mode: {
@@ -503,6 +650,11 @@ Map<String, Object?> _buildJsonPayload({
             for (final variant in _variants)
               variant: {
                 'median_bytes': measurements[mode]![ds]![variant]!.medianBytes,
+                'net_median_bytes': max(
+                  0,
+                  measurements[mode]![ds]![variant]!.medianBytes -
+                      baselines[ds]!.medianBytes,
+                ),
                 'trials_bytes': measurements[mode]![ds]![variant]!.trialsBytes,
               },
           },
@@ -555,19 +707,27 @@ void main(List<String> args) {
   final mode = args[0];
   final dataset = args[1];
   final variant = args[2];
-  final bytes = File(args[3]).readAsBytesSync();
+  final inputPath = args[3];
   final iterations = int.parse(args[4]);
 
-  if (mode == 'decode') {
-    _runDecode(dataset, variant, bytes, iterations);
-  } else if (mode == 'encode') {
-    _runEncode(dataset, variant, bytes, iterations);
-  } else {
-    throw ArgumentError.value(mode, 'mode');
+  switch (mode) {
+    case 'read_only':
+      _runReadOnly(inputPath);
+    case 'decode':
+      _runDecode(dataset, variant, inputPath, iterations);
+    case 'encode':
+      _runEncode(dataset, variant, inputPath, iterations);
+    default:
+      throw ArgumentError.value(mode, 'mode');
   }
 
   stdout.writeln('SINK_HASH=${_sink.hashCode}');
   stdout.writeln('RSS_BYTES=${ProcessInfo.maxRss}');
+}
+
+void _runReadOnly(String inputPath) {
+  final bytes = File(inputPath).readAsBytesSync();
+  _sink = bytes.length;
 }
 
 Object _decodeJs(String dataset, Uint8List bytes) {
@@ -614,17 +774,280 @@ Object _decodeCodable(String dataset, Uint8List bytes) => switch (dataset) {
   _ => throw ArgumentError.value(dataset, 'dataset'),
 };
 
-void _runDecode(String dataset, String variant, Uint8List bytes, int iters) {
+void _runDecode(String dataset, String variant, String inputPath, int iters) {
+  final bytes = File(inputPath).readAsBytesSync();
   for (var i = 0; i < iters; i++) {
+    _sink = null;
     _sink = variant == 'codable'
         ? _decodeCodable(dataset, bytes)
         : _decodeJs(dataset, bytes);
   }
 }
 
+/// Hydrates the encode target model inside its own stack frame so the raw input
+/// [Uint8List] is released before encoding starts. For `json_serializable`,
+/// mirrors the `codable`-decoded graph directly (zero `dart:convert` JSON DOM
+/// allocation) so decode pollution never inflates encode Peak RSS.
+@pragma('vm:never-inline')
+Object _hydrateEncodeModel(String dataset, String variant, String inputPath) {
+  final bytes = File(inputPath).readAsBytesSync();
+  final codableModel = _decodeCodable(dataset, bytes);
+  if (variant == 'codable') return codableModel;
+  return _mirrorToJsModel(dataset, codableModel);
+}
+
+Object _mirrorToJsModel(String dataset, Object model) => switch (dataset) {
+  'coordinates' => (model as List<codable_coord.Coordinate>)
+      .map(
+        (c) => js_coord.Coordinate(
+          latitude: c.latitude,
+          longitude: c.longitude,
+        ),
+      )
+      .toList(),
+  'canada' => _mirrorCanada(model as codable_canada.CanadaFeatureCollection),
+  'citm_catalog' => _mirrorCitm(model as codable_citm.CitmCatalog),
+  'small' => _mirrorSmall(model as codable_small.SmallDocument),
+  'twitter' => _mirrorTwitter(model as codable_twitter.TwitterResponse),
+  _ => throw ArgumentError.value(dataset, 'dataset'),
+};
+
+js_canada.CanadaFeatureCollection _mirrorCanada(
+  codable_canada.CanadaFeatureCollection src,
+) => js_canada.CanadaFeatureCollection(
+  type: src.type,
+  features: [
+    for (final f in src.features)
+      js_canada.CanadaFeature(
+        type: f.type,
+        properties: js_canada.CanadaProperties(name: f.properties.name),
+        geometry: js_canada.CanadaGeometry(
+          type: f.geometry.type,
+          coordinates: f.geometry.coordinates,
+        ),
+      ),
+  ],
+);
+
+js_small.SmallDocument _mirrorSmall(codable_small.SmallDocument src) =>
+    js_small.SmallDocument(
+      id: src.id,
+      uuid: src.uuid,
+      name: src.name,
+      email: src.email,
+      isActive: src.isActive,
+      balance: src.balance,
+      age: src.age,
+      roles: src.roles,
+      metadata: js_small.SmallMetadata(
+        loginCount: src.metadata.loginCount,
+        lastLogin: src.metadata.lastLogin,
+        location: js_small.SmallLocation(
+          latitude: src.metadata.location.latitude,
+          longitude: src.metadata.location.longitude,
+          city: src.metadata.location.city,
+          country: src.metadata.location.country,
+        ),
+      ),
+      tags: src.tags,
+    );
+
+js_citm.CitmCatalog _mirrorCitm(codable_citm.CitmCatalog src) =>
+    js_citm.CitmCatalog(
+      areaNames: src.areaNames,
+      audienceSubCategoryNames: src.audienceSubCategoryNames,
+      blockNames: src.blockNames,
+      events: {
+        for (final e in src.events.entries)
+          e.key: js_citm.CitmEvent(
+            description: e.value.description,
+            id: e.value.id,
+            logo: e.value.logo,
+            name: e.value.name,
+            subTopicIds: e.value.subTopicIds,
+            subjectCode: e.value.subjectCode,
+            subtitle: e.value.subtitle,
+            topicIds: e.value.topicIds,
+          ),
+      },
+      performances: [
+        for (final perf in src.performances)
+          js_citm.CitmPerformance(
+            eventId: perf.eventId,
+            id: perf.id,
+            logo: perf.logo,
+            name: perf.name,
+            prices: [
+              for (final pr in perf.prices)
+                js_citm.CitmPrice(
+                  amount: pr.amount,
+                  audienceSubCategoryId: pr.audienceSubCategoryId,
+                  seatCategoryId: pr.seatCategoryId,
+                ),
+            ],
+            seatCategories: [
+              for (final sc in perf.seatCategories)
+                js_citm.CitmSeatCategory(
+                  areas: [
+                    for (final a in sc.areas)
+                      js_citm.CitmArea(
+                        areaId: a.areaId,
+                        blockIds: a.blockIds,
+                      ),
+                  ],
+                  seatCategoryId: sc.seatCategoryId,
+                ),
+            ],
+            start: perf.start,
+            venueCode: perf.venueCode,
+          ),
+      ],
+      seatCategoryNames: src.seatCategoryNames,
+      subTopicNames: src.subTopicNames,
+      subjectNames: src.subjectNames,
+      topicNames: src.topicNames,
+      topicSynced: src.topicSynced,
+      venueNames: src.venueNames,
+    );
+
+js_twitter.TwitterResponse _mirrorTwitter(
+  codable_twitter.TwitterResponse src,
+) => js_twitter.TwitterResponse(
+  statuses: [for (final s in src.statuses) _mirrorTwitterStatus(s)],
+  searchMetadata: js_twitter.TwitterSearchMetadata(
+    completedIn: src.searchMetadata.completedIn,
+    maxId: src.searchMetadata.maxId,
+    maxIdStr: src.searchMetadata.maxIdStr,
+    nextResults: src.searchMetadata.nextResults,
+    query: src.searchMetadata.query,
+    refreshUrl: src.searchMetadata.refreshUrl,
+    count: src.searchMetadata.count,
+    sinceId: src.searchMetadata.sinceId,
+    sinceIdStr: src.searchMetadata.sinceIdStr,
+  ),
+);
+
+js_twitter.TwitterStatus _mirrorTwitterStatus(
+  codable_twitter.TwitterStatus s,
+) => js_twitter.TwitterStatus(
+  metadata: s.metadata == null
+      ? null
+      : js_twitter.TwitterMetadata(
+          resultType: s.metadata!.resultType,
+          isoLanguageCode: s.metadata!.isoLanguageCode,
+        ),
+  createdAt: s.createdAt,
+  id: s.id,
+  idStr: s.idStr,
+  text: s.text,
+  source: s.source,
+  truncated: s.truncated,
+  inReplyToStatusId: s.inReplyToStatusId,
+  inReplyToStatusIdStr: s.inReplyToStatusIdStr,
+  inReplyToUserId: s.inReplyToUserId,
+  inReplyToUserIdStr: s.inReplyToUserIdStr,
+  inReplyToScreenName: s.inReplyToScreenName,
+  user: s.user == null ? null : _mirrorTwitterUser(s.user!),
+  retweetCount: s.retweetCount,
+  favoriteCount: s.favoriteCount,
+  entities: s.entities == null
+      ? null
+      : js_twitter.TwitterEntities(
+          urls: [for (final u in s.entities!.urls) _mirrorTwitterUrl(u)],
+          userMentions: [
+            for (final m in s.entities!.userMentions)
+              js_twitter.TwitterUserMention(
+                screenName: m.screenName,
+                name: m.name,
+                id: m.id,
+                idStr: m.idStr,
+                indices: m.indices,
+              ),
+          ],
+        ),
+  favorited: s.favorited,
+  retweeted: s.retweeted,
+  possiblySensitive: s.possiblySensitive,
+  lang: s.lang,
+  retweetedStatus: s.retweetedStatus == null
+      ? null
+      : _mirrorTwitterStatus(s.retweetedStatus!),
+);
+
+js_twitter.TwitterUrl _mirrorTwitterUrl(codable_twitter.TwitterUrl u) =>
+    js_twitter.TwitterUrl(
+      url: u.url,
+      expandedUrl: u.expandedUrl,
+      displayUrl: u.displayUrl,
+      indices: u.indices,
+    );
+
+js_twitter.TwitterUser _mirrorTwitterUser(codable_twitter.TwitterUser u) =>
+    js_twitter.TwitterUser(
+      id: u.id,
+      idStr: u.idStr,
+      name: u.name,
+      screenName: u.screenName,
+      location: u.location,
+      description: u.description,
+      url: u.url,
+      entities: u.entities == null
+          ? null
+          : js_twitter.TwitterUserEntities(
+              url: u.entities!.url == null
+                  ? null
+                  : js_twitter.TwitterEntitiesUrls(
+                      urls: [
+                        for (final e in u.entities!.url!.urls)
+                          _mirrorTwitterUrl(e),
+                      ],
+                    ),
+              description: u.entities!.description == null
+                  ? null
+                  : js_twitter.TwitterEntitiesUrls(
+                      urls: [
+                        for (final e in u.entities!.description!.urls)
+                          _mirrorTwitterUrl(e),
+                      ],
+                    ),
+            ),
+      protected: u.protected,
+      followersCount: u.followersCount,
+      friendsCount: u.friendsCount,
+      listedCount: u.listedCount,
+      createdAt: u.createdAt,
+      favouritesCount: u.favouritesCount,
+      utcOffset: u.utcOffset,
+      timeZone: u.timeZone,
+      geoEnabled: u.geoEnabled,
+      verified: u.verified,
+      statusesCount: u.statusesCount,
+      lang: u.lang,
+      contributorsEnabled: u.contributorsEnabled,
+      isTranslator: u.isTranslator,
+      isTranslationEnabled: u.isTranslationEnabled,
+      profileBackgroundColor: u.profileBackgroundColor,
+      profileBackgroundImageUrl: u.profileBackgroundImageUrl,
+      profileBackgroundImageUrlHttps: u.profileBackgroundImageUrlHttps,
+      profileBackgroundTile: u.profileBackgroundTile,
+      profileImageUrl: u.profileImageUrl,
+      profileImageUrlHttps: u.profileImageUrlHttps,
+      profileBannerUrl: u.profileBannerUrl,
+      profileLinkColor: u.profileLinkColor,
+      profileSidebarBorderColor: u.profileSidebarBorderColor,
+      profileSidebarFillColor: u.profileSidebarFillColor,
+      profileTextColor: u.profileTextColor,
+      profileUseBackgroundImage: u.profileUseBackgroundImage,
+      defaultProfile: u.defaultProfile,
+      defaultProfileImage: u.defaultProfileImage,
+      following: u.following,
+      followRequestSent: u.followRequestSent,
+      notifications: u.notifications,
+    );
+
 List<int> _encodeJs(String dataset, Object model) => switch (dataset) {
   'coordinates' => _utf8JsonEncoder.convert(
-    (model as List<js_coord.Coordinate>).map((e) => e.toJson()).toList(),
+    model as List<js_coord.Coordinate>,
   ),
   'canada' => _utf8JsonEncoder.convert(
     (model as js_canada.CanadaFeatureCollection).toJson(),
@@ -665,11 +1088,10 @@ Uint8List _encodeCodable(String dataset, Object model) => switch (dataset) {
   _ => throw ArgumentError.value(dataset, 'dataset'),
 };
 
-void _runEncode(String dataset, String variant, Uint8List bytes, int iters) {
-  final model = variant == 'codable'
-      ? _decodeCodable(dataset, bytes)
-      : _decodeJs(dataset, bytes);
+void _runEncode(String dataset, String variant, String inputPath, int iters) {
+  final model = _hydrateEncodeModel(dataset, variant, inputPath);
   for (var i = 0; i < iters; i++) {
+    _sink = null;
     _sink = variant == 'codable'
         ? _encodeCodable(dataset, model)
         : _encodeJs(dataset, model);

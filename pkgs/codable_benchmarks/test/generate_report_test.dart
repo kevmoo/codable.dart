@@ -491,8 +491,340 @@ void _registerStockOnlyReportTests() {
     );
     check(report).contains('JS (`dart2js`) Scope (`4/5` datasets)');
     check(report).contains('**Geometric Mean (4/5)**');
-    check(report).contains('| **twitter.json (0.62 MB)** | N/A | N/A | N/A |');
+    check(report).contains('| **twitter.json (0.63 MB)** | N/A | N/A | N/A |');
     check(report.contains('0.00x')).isFalse;
     check(report.contains('NaN')).isFalse;
+  });
+
+  _registerRedteamRegressionTests();
+}
+
+Map<String, Object?> _benchEntry({
+  required String name,
+  required String target,
+  required String group,
+  required double ns,
+  String sdk = 'stock',
+  bool isRobustStable = true,
+  int trials = 15,
+  int processes = 1,
+}) => {
+  'name': name,
+  'target': target,
+  'coordinates': {'group': group, 'sdk': sdk, 'runtime': target},
+  'metrics': {
+    'min_ns': ns,
+    'median_ns': ns,
+    'is_robust_stable': isRobustStable,
+  },
+  'raw_trials_ns': List.filled(trials, ns),
+  if (processes > 1) 'processes': processes,
+};
+
+void _registerRedteamRegressionTests() {
+  test('extractUnifiedResults filters streaming vs monolithic cleanly', () {
+    final benchmarks = <Map<String, Object?>>[
+      _benchEntry(
+        name: 'json_serializable',
+        target: 'aot',
+        group: 'small_decode',
+        ns: 20000.0,
+      ),
+      _benchEntry(
+        name: 'codable',
+        target: 'aot',
+        group: 'small_decode',
+        ns: 10000.0,
+      ),
+      _benchEntry(
+        name: 'json_serializable',
+        target: 'aot',
+        group: 'coordinates_decode_stream',
+        ns: 4000000.0,
+      ),
+      _benchEntry(
+        name: 'codable',
+        target: 'aot',
+        group: 'coordinates_decode_stream',
+        ns: 2000000.0,
+      ),
+    ];
+
+    final monoOnly = extractUnifiedResults(
+      benchmarks,
+      metric: 'median',
+      streaming: false,
+    );
+    final streamOnly = extractUnifiedResults(
+      benchmarks,
+      metric: 'median',
+      streaming: true,
+    );
+    final combined = extractUnifiedResults(benchmarks, metric: 'median');
+
+    check(monoOnly['aot']!.keys).deepEquals(['small_decode']);
+    check(streamOnly['aot']!.keys).deepEquals(['coordinates_decode_stream']);
+    check(combined['aot']!.keys)
+        .deepEquals(['small_decode', 'coordinates_decode_stream']);
+  });
+
+  test('preserves warning badges and computes Stable-Only GeoMean including '
+      '0/2 stable and stream-vs-mono instability', () {
+    final benchmarks = <Map<String, Object?>>[
+      // Monolithic coordinates (stable) + canada (unstable) on wasm decode:
+      _benchEntry(
+        name: 'json_serializable',
+        target: 'wasm',
+        group: 'coordinates_decode',
+        ns: 3000000.0,
+      ),
+      _benchEntry(
+        name: 'codable',
+        target: 'wasm',
+        group: 'coordinates_decode',
+        ns: 4000000.0, // 0.75x stable
+      ),
+      _benchEntry(
+        name: 'json_serializable',
+        target: 'wasm',
+        group: 'canada_decode',
+        ns: 9000000.0,
+        isRobustStable: false, // 3.00x unstable
+      ),
+      _benchEntry(
+        name: 'codable',
+        target: 'wasm',
+        group: 'canada_decode',
+        ns: 3000000.0,
+      ),
+      // Streaming coordinates + canada on js decode_stream (0/2 stable):
+      _benchEntry(
+        name: 'json_serializable',
+        target: 'js',
+        group: 'coordinates_decode',
+        ns: 2000000.0,
+      ),
+      _benchEntry(
+        name: 'codable',
+        target: 'js',
+        group: 'coordinates_decode',
+        ns: 2000000.0,
+      ),
+      _benchEntry(
+        name: 'json_serializable',
+        target: 'js',
+        group: 'coordinates_decode_stream',
+        ns: 4000000.0,
+        isRobustStable: false,
+      ),
+      _benchEntry(
+        name: 'codable',
+        target: 'js',
+        group: 'coordinates_decode_stream',
+        ns: 2000000.0,
+      ),
+      _benchEntry(
+        name: 'json_serializable',
+        target: 'js',
+        group: 'canada_decode_stream',
+        ns: 6000000.0,
+      ),
+      _benchEntry(
+        name: 'codable',
+        target: 'js',
+        group: 'canada_decode_stream',
+        ns: 2000000.0,
+        isRobustStable: false,
+      ),
+    ];
+
+    final monoUnified = extractUnifiedResults(
+      benchmarks,
+      metric: 'median',
+      streaming: false,
+    );
+    final monoReport = generateMarkdownReport(
+      monoUnified,
+      _stockOnlyJsonRoot(benchmarks),
+      'median',
+      benchmarksList: benchmarks,
+      stockOnly: true,
+    );
+    // All-cells GeoMean = sqrt(0.75 * 3.00) = 1.50x ⚠️; stable-only = 0.75x (1/2)
+    check(monoReport)
+      ..contains('**1.50x** ⚠️ *(stable: **0.75x**, 1/2)*')
+      ..contains('**Geometric Mean (Stable Only)**')
+      ..contains('**0.75x** (1/2 stable)')
+      ..contains('10k Coordinates (0.42 MB)');
+
+    final streamCombined = extractUnifiedResults(benchmarks, metric: 'median');
+    final streamReport = generateMarkdownReport(
+      streamCombined,
+      _stockOnlyJsonRoot(benchmarks),
+      'median',
+      benchmarksList: benchmarks,
+      streaming: true,
+      stockOnly: true,
+    );
+    // 0/2 stable on js decode_stream:
+    check(streamReport)
+      ..contains('*(0/2 stable)*')
+      ..contains('N/A (0/2 stable)')
+      ..contains('⚠️');
+  });
+
+  test('stock-only stability banner counts only rendered candidate cells', () {
+    final benchmarks = <Map<String, Object?>>[
+      _benchEntry(
+        name: 'json_serializable',
+        target: 'aot',
+        group: 'small_decode',
+        ns: 20000.0,
+      ),
+      _benchEntry(
+        name: 'codable',
+        target: 'aot',
+        group: 'small_decode',
+        ns: 10000.0,
+      ),
+      // Hidden diagnostic & control candidates flagged unstable:
+      _benchEntry(
+        name: 'codable_js',
+        target: 'aot',
+        group: 'small_decode',
+        ns: 10000.0,
+        isRobustStable: false,
+      ),
+      _benchEntry(
+        name: 'json_serializable_literal',
+        target: 'aot',
+        group: 'small_decode',
+        ns: 15000.0,
+        isRobustStable: false,
+      ),
+      _benchEntry(
+        name: 'utf8_encode_control',
+        target: 'aot',
+        group: 'small_encode',
+        ns: 15000.0,
+        isRobustStable: false,
+      ),
+    ];
+
+    final unified = extractUnifiedResults(
+      benchmarks,
+      metric: 'median',
+      streaming: false,
+    );
+    final projection = buildReportMdLiveProjection(
+      unified,
+      _stockOnlyJsonRoot(benchmarks),
+      'median',
+      benchmarksList: benchmarks,
+      stockOnly: true,
+    );
+    check(projection.inlineValues['total_cells']).equals(2);
+    check(projection.inlineValues['unstable_cells']).equals(0);
+    check(projection.inlineValues['unstable_pct']).equals('0%');
+  });
+
+  test('streaming report footer cites startChunkedConversion and ScratchByte'
+      'Accumulator caveat', () {
+    final benchmarks = <Map<String, Object?>>[
+      _benchEntry(
+        name: 'json_serializable',
+        target: 'aot',
+        group: 'coordinates_decode_stream',
+        ns: 4000000.0,
+      ),
+      _benchEntry(
+        name: 'codable',
+        target: 'aot',
+        group: 'coordinates_decode_stream',
+        ns: 2000000.0,
+      ),
+    ];
+    final unified = extractUnifiedResults(benchmarks, metric: 'median');
+    final report = generateMarkdownReport(
+      unified,
+      _stockOnlyJsonRoot(benchmarks),
+      'median',
+      benchmarksList: benchmarks,
+      streaming: true,
+      stockOnly: true,
+    );
+    check(report)
+      ..contains('JsonCodableDecoder.startChunkedConversion')
+      ..contains('JsonCodableEncoder.startChunkedConversion')
+      ..contains('ScratchByteAccumulator')
+      ..contains('scratch_byte_accumulator.dart:72')
+      ..contains('kevmoo/bench_press#95')
+      ..contains('kevmoo/bench_press#93')
+      ..contains('kevmoo/bench_press#92');
+    check(
+      report.contains(
+        'Codable decode benchmarks measure `JsonCodableDecoder.decodeBytes`',
+      ),
+    ).isFalse;
+  });
+
+  test('reads node_version, compiler_flags, mixed trials, processes, and '
+      'emits gold medal badge at 100 efficiency', () {
+    final benchmarks = <Map<String, Object?>>[
+      _benchEntry(
+        name: 'json_serializable',
+        target: 'js',
+        group: 'small_decode',
+        ns: 40000.0,
+        trials: 10,
+        processes: 3,
+      ),
+      _benchEntry(
+        name: 'codable',
+        target: 'js',
+        group: 'small_decode',
+        ns: 20000.0,
+        trials: 15,
+        processes: 3,
+      ),
+    ];
+    final jsonRoot = {
+      'timestamp': '2026-12-17T00:00:00Z',
+      'environment': {
+        'dart_version': '3.15.0-223.0.dev (dev)',
+        'stock_dart_version': '3.15.0-223.0.dev (dev)',
+        'commit': 'be1fde6',
+        'os': 'linux',
+        'host': 'linux-x64',
+        'node_version': 'v24.23.0',
+        'compiler_flags': {
+          'aot': 'default',
+          'wasm': '-O2',
+          'js': '-O4 (bench_press#93)',
+        },
+      },
+      'benchmarks': benchmarks,
+    };
+    final unified = extractUnifiedResults(
+      benchmarks,
+      metric: 'median',
+      streaming: false,
+    );
+    final report = generateMarkdownReport(
+      unified,
+      jsonRoot,
+      'median',
+      benchmarksList: benchmarks,
+      stockOnly: true,
+    );
+    check(report)
+      ..contains('JS (`dart2js` / Node v24.23.0)')
+      ..contains('WASM (`dart2wasm` / Node v24.23.0)')
+      ..contains('aot: default, wasm: -O2, js: -O4 (bench_press#93)')
+      ..contains('10–15')
+      ..contains('processes: <span data-live="process_count">3</span>')
+      ..contains('Multi-process launches')
+      ..contains('🥇 `[ 100 / 100 / 100 ]`');
+    check(report.contains('Node 24 / V8')).isFalse;
   });
 }

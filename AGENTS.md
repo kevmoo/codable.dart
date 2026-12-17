@@ -85,21 +85,27 @@ dart test pkgs/codable pkgs/codable_builder pkgs/codable_benchmarks
 
 ## Benchmarking & Optimization Workflow
 
-Benchmarks: `pkgs/codable_benchmarks/tool/run_comparative_benchmarks.dart`.
-Numbers labelled "New Dart + Codable" reflect whichever substrate is active —
-state which one in any report you update.
+Benchmarks: `pkgs/codable_benchmarks/tool/run_benchmarks.dart` and
+`pkgs/codable_benchmarks/tool/generate_report.dart` (persisting raw telemetry to
+`pkgs/codable_benchmarks/benchmark_results.json`). Numbers labelled "New Dart +
+Codable" reflect whichever substrate is active — state which one in any report
+you update.
 
 When evaluating performance optimizations, PRs, or commit deltas:
 
-1. **Compare Against Baseline via Git (`--diff`)**:
+1. **Run Benchmarks (Stock-SDK or Full 4-Tier)**:
    ```bash
-   # Run benchmarks and automatically diff against main branch baseline in git:
-   dart run pkgs/codable_benchmarks/tool/run_comparative_benchmarks.dart -t all --diff main
+   # Stock Dart SDK only (Tier 0 vs Tier 2, mock substrate):
+   dart run pkgs/codable_benchmarks/tool/run_benchmarks.dart --stock-only
+
+   # Full 4-tier matrix (requires $CODABLE_NATIVE_SDK):
+   dart run pkgs/codable_benchmarks/tool/run_benchmarks.dart
    ```
-2. **Standalone Telemetry Diff (Zero-Token & Instant)**:
+2. **Regenerate Markdown Reports from Existing JSON (Zero-Token & Instant)**:
    ```bash
-   # Diff existing local JSON against main without re-running 20-min compilations:
-   dart run pkgs/codable_benchmarks/tool/run_comparative_benchmarks.dart --from-json benchmark_comparison.json --diff main
+   # Regenerate BENCHMARK_REPORT.md without re-running compilations:
+   dart run pkgs/codable_benchmarks/tool/generate_report.dart \
+     --input pkgs/codable_benchmarks/benchmark_results.json
    ```
 3. **Primary Report Invariant**:
    - ALWAYS lead with the isolated **Before vs. After Delta Table** on the

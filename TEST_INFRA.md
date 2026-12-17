@@ -82,8 +82,8 @@ persist structured JSON and markdown results to keep repository telemetry
 current:
 
 ```bash
-dart pkgs/codable_benchmarks/tool/run_comparative_benchmarks.dart \
-  -t <target> \
-  --output-json pkgs/codable_benchmarks/benchmark_comparison.json \
-  --output-md pkgs/codable_benchmarks/BENCHMARK_REPORT.md
+dart run pkgs/codable_benchmarks/tool/run_benchmarks.dart --stock-only
+dart run pkgs/codable_benchmarks/tool/generate_report.dart \
+  --input pkgs/codable_benchmarks/benchmark_results.json \
+  --output-report pkgs/codable_benchmarks/BENCHMARK_REPORT.md
 ```

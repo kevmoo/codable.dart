@@ -21,11 +21,11 @@ const List<String> canonicalDatasets = [
 ];
 
 const Map<String, String> datasetNames = {
-  'coordinates': '10k Coordinates (0.39 MB)',
+  'coordinates': '10k Coordinates (0.42 MB)',
   'canada': 'canada.json (2.25 MB)',
   'citm_catalog': 'citm_catalog.json (1.73 MB)',
   'small': 'small.json (0.55 KB)',
-  'twitter': 'twitter.json (0.62 MB)',
+  'twitter': 'twitter.json (0.63 MB)',
 };
 
 enum ReportTierMode { fourTier, stockOnly, nativeOnly }
@@ -139,18 +139,22 @@ void main(List<String> args) {
   final benchmarksList = _extractBenchmarksList(jsonRoot, inputFile.path);
   final metricFlag = argResults.option('metric')!;
 
-  final results = extractUnifiedResults(
+  final unifiedToSave = extractUnifiedResults(
     benchmarksList,
     metric: metricFlag,
+    streaming: streaming,
     existingUnifiedFile: !streaming && !stockOnly && unifiedFile.existsSync()
         ? unifiedFile
         : null,
   );
+  final reportResults = streaming
+      ? extractUnifiedResults(benchmarksList, metric: metricFlag)
+      : unifiedToSave;
 
   final report = _renderOrProjectReportFile(
     reportFile: reportFile,
     inputFile: inputFile,
-    results: results,
+    results: reportResults,
     jsonRoot: jsonRoot,
     metric: metricFlag,
     benchmarksList: benchmarksList,
@@ -163,7 +167,7 @@ void main(List<String> args) {
   print('💾 Markdown report saved to ${reportFile.path}');
 
   unifiedFile.writeAsStringSync(
-    '${const JsonEncoder.withIndent('  ').convert(results)}\n',
+    '${const JsonEncoder.withIndent('  ').convert(unifiedToSave)}\n',
   );
   print('💾 Unified telemetry saved to ${unifiedFile.path}');
 }
@@ -185,22 +189,30 @@ List<dynamic> _extractBenchmarksList(dynamic jsonRoot, String path) {
 /// Entries with `coordinates.sdk == 'stock'` are stored under
 /// `'stock_<candidate>'` (e.g. `'stock_json_serializable'`, `'stock_codable'`),
 /// while `native_kernels` entries are stored under `'<candidate>'`.
+///
+/// When [streaming] is non-null, only groups matching `*_stream` (`true`) or
+/// monolithic groups (`false`) are included.
 Map<String, Map<String, Map<String, double>>> extractUnifiedResults(
   List<dynamic> benchmarksList, {
   required String metric,
   File? existingUnifiedFile,
+  bool? streaming,
 }) {
   final rawResults = <String, Map<String, Map<String, double>>>{
     for (final target in canonicalTargets) target: {},
   };
 
   if (existingUnifiedFile != null) {
-    _preloadExistingUnified(existingUnifiedFile, rawResults);
+    _preloadExistingUnified(
+      existingUnifiedFile,
+      rawResults,
+      streaming: streaming,
+    );
   }
 
   for (final raw in benchmarksList) {
     if (raw is! Map<String, dynamic>) continue;
-    _ingestBenchmarkEntry(raw, metric, rawResults);
+    _ingestBenchmarkEntry(raw, metric, rawResults, streaming: streaming);
   }
 
   return _sortUnifiedResults(rawResults);
@@ -208,15 +220,16 @@ Map<String, Map<String, Map<String, double>>> extractUnifiedResults(
 
 void _preloadExistingUnified(
   File file,
-  Map<String, Map<String, Map<String, double>>> out,
-) {
+  Map<String, Map<String, Map<String, double>>> out, {
+  bool? streaming,
+}) {
   try {
     final decoded = jsonDecode(file.readAsStringSync());
     if (decoded is! Map<String, dynamic>) return;
     for (final target in canonicalTargets) {
       final targetMap = decoded[target];
       if (targetMap is Map<String, dynamic>) {
-        _preloadTargetGroups(targetMap, out[target]!);
+        _preloadTargetGroups(targetMap, out[target]!, streaming: streaming);
       }
     }
   } on Object {
@@ -226,9 +239,13 @@ void _preloadExistingUnified(
 
 void _preloadTargetGroups(
   Map<String, dynamic> targetMap,
-  Map<String, Map<String, double>> targetOut,
-) {
+  Map<String, Map<String, double>> targetOut, {
+  bool? streaming,
+}) {
   for (final groupEntry in targetMap.entries) {
+    if (streaming != null && groupEntry.key.endsWith('_stream') != streaming) {
+      continue;
+    }
     final candMap = groupEntry.value;
     if (candMap is! Map<String, dynamic>) continue;
     final dest = targetOut.putIfAbsent(groupEntry.key, () => {});
@@ -242,8 +259,9 @@ void _preloadTargetGroups(
 void _ingestBenchmarkEntry(
   Map<String, dynamic> entry,
   String metric,
-  Map<String, Map<String, Map<String, double>>> out,
-) {
+  Map<String, Map<String, Map<String, double>>> out, {
+  bool? streaming,
+}) {
   final target = entry['target'] as String?;
   if (target == null || !out.containsKey(target)) return;
 
@@ -253,6 +271,7 @@ void _ingestBenchmarkEntry(
   final coords = entry['coordinates'] as Map<String, dynamic>?;
   final group = coords?['group'] as String?;
   if (group == null) return;
+  if (streaming != null && group.endsWith('_stream') != streaming) return;
 
   final metrics = entry['metrics'] as Map<String, dynamic>?;
   final valNs = _extractMetricNs(metrics, metric);
@@ -565,30 +584,95 @@ List<Map<String, dynamic>> _filterActiveBenchmarks(
       raw,
 ];
 
+Set<String> _renderedCandidateKeysForMode(ReportTierMode tierMode) =>
+    switch (tierMode) {
+      ReportTierMode.fourTier => const {
+        'stock_json_serializable',
+        'json_serializable',
+        'stock_codable',
+        'codable',
+      },
+      ReportTierMode.stockOnly => const {
+        'stock_json_serializable',
+        'stock_codable',
+      },
+      ReportTierMode.nativeOnly => const {'json_serializable', 'codable'},
+    };
+
+bool _isRenderedBenchmarkEntry(
+  Map<String, dynamic> raw, {
+  required Set<String> allowedCandidates,
+  required Set<String> allowedGroups,
+}) {
+  final target = raw['target'] as String?;
+  if (target == null || !canonicalTargets.contains(target)) return false;
+  final name = raw['name'] as String?;
+  final coords = raw['coordinates'] as Map<String, dynamic>?;
+  final group = coords?['group'] as String?;
+  if (name == null || group == null || !allowedGroups.contains(group)) {
+    return false;
+  }
+  final key = _candidateKeyFor(name, coords?['sdk'] as String?);
+  return allowedCandidates.contains(key);
+}
+
+List<Map<String, dynamic>> _filterRenderedBenchmarks(
+  List<Map<String, dynamic>> activeBenchmarks, {
+  required ReportTierMode tierMode,
+  required List<String> activeDatasets,
+  required String decodeMode,
+  required String encodeMode,
+}) {
+  final allowedCandidates = _renderedCandidateKeysForMode(tierMode);
+  final allowedGroups = <String>{
+    for (final ds in activeDatasets) ...[
+      '${ds}_$decodeMode',
+      '${ds}_$encodeMode',
+    ],
+  };
+  return [
+    for (final raw in activeBenchmarks)
+      if (_isRenderedBenchmarkEntry(
+        raw,
+        allowedCandidates: allowedCandidates,
+        allowedGroups: allowedGroups,
+      ))
+        raw,
+  ];
+}
+
 List<List<String>> _buildSummaryRowsForMode(
   ReportTierMode tierMode,
   Map<String, Map<String, Map<String, double>>> results, {
   required String decodeMode,
   required String encodeMode,
   required List<String> datasets,
+  required Set<String> unstable,
+  String? nodeVersion,
 }) => switch (tierMode) {
   ReportTierMode.fourTier => _buildFourTierSummaryRows(
     results,
     decodeMode: decodeMode,
     encodeMode: encodeMode,
     datasets: datasets,
+    unstable: unstable,
+    nodeVersion: nodeVersion,
   ),
   ReportTierMode.stockOnly => _buildStockOnlySummaryRows(
     results,
     decodeMode: decodeMode,
     encodeMode: encodeMode,
     datasets: datasets,
+    unstable: unstable,
+    nodeVersion: nodeVersion,
   ),
   ReportTierMode.nativeOnly => _buildTwoTierSummaryRows(
     results,
     decodeMode: decodeMode,
     encodeMode: encodeMode,
     datasets: datasets,
+    unstable: unstable,
+    nodeVersion: nodeVersion,
   ),
 };
 
@@ -607,7 +691,7 @@ void _populateTargetModeTables(
       final tableId = '$target-${mode.replaceAll('_', '-')}';
       switch (tierMode) {
         case ReportTierMode.fourTier:
-          final (:rows, :flagged) = _buildFourTierModeTableData(
+          final (:rows, :flagged, :measuredCount) = _buildFourTierModeTableData(
             target,
             mode,
             results,
@@ -616,7 +700,9 @@ void _populateTargetModeTables(
           );
           customTableRows[tableId] = rows;
           inlineValues['$tableId-unstable'] = flagged;
-          inlineValues['$tableId-datasets'] = activeDatasets.length;
+          inlineValues['$tableId-datasets'] = measuredCount > 0
+              ? measuredCount
+              : activeDatasets.length;
         case ReportTierMode.stockOnly:
           final (
             :rows,
@@ -674,7 +760,16 @@ buildReportMdLiveProjection(
     benchmarksList,
     streaming: streaming,
   );
-  final unstable = collectUnstableCells(activeBenchmarks);
+  final renderedBenchmarks = _filterRenderedBenchmarks(
+    activeBenchmarks,
+    tierMode: tierMode,
+    activeDatasets: activeDatasets,
+    decodeMode: decodeMode,
+    encodeMode: encodeMode,
+  );
+  final unstable = collectUnstableCells(renderedBenchmarks);
+  final unstableAll = collectUnstableCells(benchmarksList);
+  final nodeVersion = _extractNodeVersion(jsonRoot);
 
   final customTableRows = <String, List<List<String>>>{
     '${prefix}runtime-summary': _buildSummaryRowsForMode(
@@ -683,6 +778,8 @@ buildReportMdLiveProjection(
       decodeMode: decodeMode,
       encodeMode: encodeMode,
       datasets: activeDatasets,
+      unstable: unstable,
+      nodeVersion: nodeVersion,
     ),
     if (tierMode != ReportTierMode.stockOnly) ...{
       '${prefix}decode-control': _buildControlRows(
@@ -700,7 +797,7 @@ buildReportMdLiveProjection(
   };
 
   final inlineValues = _extractProvenanceInlineValues(jsonRoot);
-  final totalCells = activeBenchmarks.length;
+  final totalCells = renderedBenchmarks.length;
   final pct = (unstable.length / max(1, totalCells) * 100).toStringAsFixed(0);
   inlineValues['${inlinePrefix}unstable_cells'] = unstable.length;
   inlineValues['${inlinePrefix}total_cells'] = totalCells;
@@ -719,8 +816,12 @@ buildReportMdLiveProjection(
 
   if (streaming) {
     final streamVsMono = tierMode == ReportTierMode.stockOnly
-        ? _buildStockOnlyStreamingVsMonolithicRows(results, activeDatasets)
-        : _buildStreamingVsMonolithicRows(results, activeDatasets);
+        ? _buildStockOnlyStreamingVsMonolithicRows(
+            results,
+            activeDatasets,
+            unstableAll,
+          )
+        : _buildStreamingVsMonolithicRows(results, activeDatasets, unstableAll);
     if (streamVsMono.isNotEmpty) {
       customTableRows['stream-vs-mono'] = streamVsMono;
     }
@@ -729,9 +830,31 @@ buildReportMdLiveProjection(
   return (customTableRows: customTableRows, inlineValues: inlineValues);
 }
 
+String? _extractNodeVersion(dynamic jsonRoot) {
+  if (jsonRoot is! Map<String, dynamic>) return null;
+  final env = jsonRoot['environment'] as Map<String, dynamic>?;
+  final raw = (env?['node_version'] ?? env?['node']) as String?;
+  if (raw == null || raw.trim().isEmpty) return null;
+  return raw.trim();
+}
+
+String? _formatCompilerFlags(Object? rawFlags) {
+  if (rawFlags is String) {
+    final trimmed = rawFlags.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+  if (rawFlags is Map) {
+    final entries = [for (final e in rawFlags.entries) '${e.key}: ${e.value}'];
+    return entries.isEmpty ? null : entries.join(', ');
+  }
+  return null;
+}
+
 Map<String, Object> _extractProvenanceInlineValues(dynamic jsonRoot) {
   if (jsonRoot is! Map<String, dynamic>) return <String, Object>{};
   final env = jsonRoot['environment'] as Map<String, dynamic>?;
+  final nodeVersion = _extractNodeVersion(jsonRoot);
+  final compilerFlags = _formatCompilerFlags(env?['compiler_flags']);
   return <String, Object>{
     'timestamp': jsonRoot['timestamp'] as String? ?? 'unknown',
     'dart_version': env?['dart_version'] as String? ?? 'unknown',
@@ -740,6 +863,9 @@ Map<String, Object> _extractProvenanceInlineValues(dynamic jsonRoot) {
     'host': env?['host'] as String? ?? 'unknown',
     'os': env?['os'] as String? ?? 'unknown',
     'trial_count': _extractTrialCount(jsonRoot['benchmarks']),
+    'process_count': _extractProcessCount(jsonRoot['benchmarks']),
+    'node_version': ?nodeVersion,
+    'compiler_flags': ?compilerFlags,
   };
 }
 
@@ -959,8 +1085,16 @@ String generateMarkdownReport(
 
   buf.writeln(
     tierMode == ReportTierMode.stockOnly
-        ? _stockOnlyMethodologyFooter(metric)
-        : _methodologyFooter(metric),
+        ? _stockOnlyMethodologyFooter(
+            metric,
+            streaming: streaming,
+            processCount: inlineValues['process_count'] as String?,
+          )
+        : _methodologyFooter(
+            metric,
+            streaming: streaming,
+            processCount: inlineValues['process_count'] as String?,
+          ),
   );
   return buf.toString();
 }
@@ -1093,10 +1227,10 @@ void _writeControlAndStabilitySection(
       inlineValues['${inlinePrefix}unstable_pct']!,
     );
     buf.writeln(
-      '>\n> **Sample stability**: $uSpan of $tSpan measured '
+      '>\n> **Sample stability**: $uSpan of $tSpan rendered '
       'cells ($pSpan) are flagged `is_robust_stable: false` by the harness. '
-      'Ratios involving them are marked ⚠️ in the breakdowns below and must '
-      'not be quoted as measurements.',
+      'Ratios involving them are marked ⚠️ in both summary and breakdown '
+      'tables and must not be quoted as standalone measurements.',
     );
   }
   buf.writeln();
@@ -1136,9 +1270,12 @@ void _writeStockOnlyStabilitySection(
     'compile and execute in the same unmodified Stock Dart pass. Cross-SDK '
     'Tier 1 / Tier 0 control drift tables do not apply and are omitted.\n'
     '>\n'
-    '> **Sample stability**: $uSpan of $tSpan measured cells ($pSpan) are '
+    '> **Sample stability**: $uSpan of $tSpan rendered cells ($pSpan) are '
     'flagged `is_robust_stable: false` by the harness. Ratios involving '
-    'flagged cells are marked ⚠️ in the breakdowns below.\n'
+    'flagged cells are marked ⚠️ in both summary and breakdown tables and '
+    'must not be quoted as standalone measurements; Stable-Only Geometric '
+    'Means are emitted alongside All-Cells Geometric Means whenever any '
+    'workload in a group is unstable.\n'
     '>\n'
     '> **Resolution floor**: Treat latency ratios between `0.90x` and `1.10x` '
     'at 10–15 trials as within measurement noise.\n',
@@ -1205,21 +1342,71 @@ void _writeProvenanceSection(
     '- **Host OS**: ${renderLiveSpan('os', inlineValues['os']!)}, '
     'Hostname: ${renderLiveSpan('host', inlineValues['host']!)}',
   );
+  if (inlineValues['node_version'] case final nodeVersion?) {
+    buf.writeln(
+      '- **JS/Wasm Engine**: Node '
+      '${renderLiveSpan('node_version', nodeVersion)}',
+    );
+  }
+  if (inlineValues['compiler_flags'] case final compilerFlags?) {
+    buf.writeln(
+      '- **Compiler Flags**: '
+      '${renderLiveSpan('compiler_flags', compilerFlags)}',
+    );
+  }
   buf.writeln(
     '- **Trials**: '
     '${renderLiveSpan('trial_count', inlineValues['trial_count']!)} '
-    '(reporting `$metric` latency)',
+    '(processes: '
+    '${renderLiveSpan('process_count', inlineValues['process_count']!)}, '
+    'reporting `$metric` latency)',
   );
   buf.writeln('<!-- prettier-ignore-end -->\n');
 }
 
-int _extractTrialCount(dynamic benchmarks) {
-  if (benchmarks is! List || benchmarks.isEmpty) return 0;
-  final firstBench = benchmarks.first;
-  if (firstBench is! Map<String, dynamic>) return 0;
-  final rawTrials = firstBench['raw_trials_ns'];
-  return rawTrials is List ? rawTrials.length : 0;
+String _formatPositiveIntRange(Iterable<int> values, {required String empty}) {
+  final list = values.toList();
+  if (list.isEmpty) return empty;
+  final minVal = list.reduce(min);
+  final maxVal = list.reduce(max);
+  return minVal == maxVal ? '$minVal' : '$minVal–$maxVal';
 }
+
+int? _entryTrialCount(Object? raw) {
+  if (raw is! Map<String, dynamic>) return null;
+  final rawTrials = raw['raw_trials_ns'];
+  final count = rawTrials is List
+      ? rawTrials.length
+      : (raw['samples'] as num?)?.toInt();
+  return (count != null && count > 0) ? count : null;
+}
+
+String _extractTrialCount(dynamic benchmarks) {
+  if (benchmarks is! List) return '0';
+  return _formatPositiveIntRange([
+    for (final raw in benchmarks) ?_entryTrialCount(raw),
+  ], empty: '0');
+}
+
+String _extractProcessCount(dynamic benchmarks) {
+  if (benchmarks is! List) return '1';
+  return _formatPositiveIntRange([
+    for (final raw in benchmarks)
+      if (raw is Map<String, dynamic>) (raw['processes'] as num?)?.toInt() ?? 1,
+  ], empty: '1');
+}
+
+const String _streamingCaveatCallout =
+    '> ⚠️ **Streaming Architecture Caveat**: '
+    '`JsonCodableDecoder.startChunkedConversion` currently buffers incoming '
+    '`32 KB` chunks in `ScratchByteAccumulator` (reusing a pooled buffer up to '
+    '`4 MB`) and runs monolithic `decodeBytes` inside `close()`, rather than '
+    'performing genuine incremental chunk-by-chunk parsing like '
+    '`dart:convert`\'s `utf8.decoder.fuse(json.decoder).startChunkedConversion`. '
+    'In addition, on `dart2wasm`, `ScratchByteAccumulator`\'s closure field '
+    '(`scratch_byte_accumulator.dart:72`) prevents TFA monomorphization of the '
+    'decode callback, causing significant Wasm streaming decode regressions '
+    'relative to monolithic `decodeBytes`.\n';
 
 void _writeFourTierLegendSection(StringBuffer buf, {bool streaming = false}) {
   buf.writeln('### 🏛️ The 4 Dart Serialization Tiers\n');
@@ -1235,14 +1422,14 @@ void _writeFourTierLegendSection(StringBuffer buf, {bool streaming = false}) {
       'the upgraded `dart-sdk-json-next` SDK.\n'
       '- **Tier 2 (`Stock Dart + Codable [Mock Substrate]`)**: '
       '`package:codable` running on unmodified Stock Dart '
-      '(`JsonCodableDecoder.startChunkedConversion` accumulating 32 KB chunks '
-      'into `BytesBuilder(copy: false)` for `_MockJsonTokenReader`, and '
-      '`JsonCodableEncoder.startChunkedConversion` streaming 32 KB chunks via '
-      '`JsonTokenWriter.toSink`).\n'
+      '(`JsonCodableDecoder.startChunkedConversion` buffering 32 KB chunks '
+      'in `ScratchByteAccumulator` before `decodeBytes` in `close()`, and '
+      '`JsonCodableEncoder.startChunkedConversion` streaming 32 KB chunks).\n'
       '- **Tier 3 (`New Dart + Codable [Native Substrate]`)**: Full end-to-end '
       'streaming stack (`package:codable` + `dart:convert` Layer 1 native '
       '`JsonTokenReader` / `JsonUtf8TokenWriter` chunked sink substrate).\n',
     );
+    buf.writeln(_streamingCaveatCallout);
     return;
   }
   buf.writeln(
@@ -1282,6 +1469,7 @@ void _writeStockOnlyLegendSection(StringBuffer buf, {bool streaming = false}) {
       '`dart-sdk-json-utf8-kernels` SDK fork and are not measured in '
       '`--stock-only` runs.\n',
     );
+    buf.writeln(_streamingCaveatCallout);
     return;
   }
   buf.writeln(
@@ -1299,11 +1487,11 @@ void _writeStockOnlyLegendSection(StringBuffer buf, {bool streaming = false}) {
     'omitted from Stock-SDK-only runs.\n'
     '- **Stock-SDK Trade-offs**: Even without native SDK kernels, '
     '`package:codable` avoids intermediate DOM `Map`/`List` allocations '
-    '(lower AOT peak RSS), speeds up AOT/JS encoding and Web JS decoding, and '
+    '(lower AOT peak RSS), speeds up AOT/JS/Wasm encoding, and '
     'provides a format-agnostic `Codable` abstraction across JSON, CBOR, '
-    'MessagePack, TOML, and YAML. Key-heavy flat payloads like `twitter.json` '
-    'can still incur pure-Dart pull-dispatch overhead compared to C++-backed '
-    '`dart:convert` decoding.\n',
+    'MessagePack, TOML, and YAML. Pure-Dart pull decoding on Stock Dart can '
+    'incur per-field dispatch overhead compared to C++-backed `dart:convert` '
+    'decoding on key-heavy flat payloads like `twitter.json`.\n',
   );
 }
 
@@ -1330,14 +1518,35 @@ const List<String> _stockOnlyTierKeys = [
   'stock_codable',
 ];
 
-String _formatGeoMeanSpeedupCell(double? ratio) =>
-    ratio == null ? 'N/A' : '**${ratio.toStringAsFixed(2)}x**';
+typedef _SpeedupStats = ({
+  double? allGeo,
+  double? stableGeo,
+  int totalCount,
+  int stableCount,
+});
+
+String _formatSummarySpeedup(_SpeedupStats stats) {
+  final allGeo = stats.allGeo;
+  if (allGeo == null || stats.totalCount == 0) return 'N/A';
+  if (stats.stableCount == stats.totalCount) {
+    return '**${allGeo.toStringAsFixed(2)}x**';
+  }
+  final stableGeo = stats.stableGeo;
+  if (stableGeo == null || stats.stableCount == 0) {
+    return '**${allGeo.toStringAsFixed(2)}x** ⚠️ *(0/${stats.totalCount} stable)*';
+  }
+  return '**${allGeo.toStringAsFixed(2)}x** ⚠️ '
+      '*(stable: **${stableGeo.toStringAsFixed(2)}x**, '
+      '${stats.stableCount}/${stats.totalCount})*';
+}
 
 List<List<String>> _buildStockOnlySummaryRows(
   Map<String, Map<String, Map<String, double>>> results, {
   String decodeMode = 'decode',
   String encodeMode = 'encode',
   List<String> datasets = canonicalDatasets,
+  Set<String> unstable = const {},
+  String? nodeVersion,
 }) {
   const tierSpecs = [
     (
@@ -1348,47 +1557,51 @@ List<List<String>> _buildStockOnlySummaryRows(
   ];
   final rows = <List<String>>[];
   for (final target in canonicalTargets) {
-    final targetLabel = _formatTargetLabel(target);
+    final targetLabel = _formatTargetLabel(target, nodeVersion: nodeVersion);
     for (final tier in tierSpecs) {
-      final decEff = _computeEfficiencyScores(
+      final decEff = _computeEfficiencySummary(
         results,
         target,
         decodeMode,
         tier.key,
+        unstable,
         datasets: datasets,
         tierKeys: _stockOnlyTierKeys,
       );
-      final encEff = _computeEfficiencyScores(
+      final encEff = _computeEfficiencySummary(
         results,
         target,
         encodeMode,
         tier.key,
+        unstable,
         datasets: datasets,
         tierKeys: _stockOnlyTierKeys,
       );
-      final decVsT0 = _computeModeSpeedupGeoMeanOrNull(
+      final decVsT0 = _computeModeSpeedupStats(
         results,
         target,
         decodeMode,
         'stock_json_serializable',
         tier.key,
+        unstable,
         datasets: datasets,
       );
-      final encVsT0 = _computeModeSpeedupGeoMeanOrNull(
+      final encVsT0 = _computeModeSpeedupStats(
         results,
         target,
         encodeMode,
         'stock_json_serializable',
         tier.key,
+        unstable,
         datasets: datasets,
       );
       rows.add([
         targetLabel,
         tier.label,
-        _formatEfficiencyTriplet(decEff),
-        _formatGeoMeanSpeedupCell(decVsT0),
-        _formatEfficiencyTriplet(encEff),
-        _formatGeoMeanSpeedupCell(encVsT0),
+        _formatEfficiencyTriplet(decEff.scores, unstable: decEff.hasUnstable),
+        _formatSummarySpeedup(decVsT0),
+        _formatEfficiencyTriplet(encEff.scores, unstable: encEff.hasUnstable),
+        _formatSummarySpeedup(encVsT0),
       ]);
     }
   }
@@ -1418,6 +1631,8 @@ List<List<String>> _buildFourTierSummaryRows(
   String decodeMode = 'decode',
   String encodeMode = 'encode',
   List<String> datasets = canonicalDatasets,
+  Set<String> unstable = const {},
+  String? nodeVersion,
 }) {
   const tierSpecs = [
     (
@@ -1430,63 +1645,67 @@ List<List<String>> _buildFourTierSummaryRows(
   ];
   final rows = <List<String>>[];
   for (final target in canonicalTargets) {
-    final targetLabel = _formatTargetLabel(target);
+    final targetLabel = _formatTargetLabel(target, nodeVersion: nodeVersion);
     for (final tier in tierSpecs) {
-      final decEff = _computeEfficiencyScores(
+      final decEff = _computeEfficiencySummary(
         results,
         target,
         decodeMode,
         tier.key,
+        unstable,
         datasets: datasets,
       );
-      final encEff = _computeEfficiencyScores(
+      final encEff = _computeEfficiencySummary(
         results,
         target,
         encodeMode,
         tier.key,
+        unstable,
         datasets: datasets,
       );
-      final decVsT0 = _computeModeSpeedupGeoMean(
+      final decVsT0 = _computeModeSpeedupStats(
         results,
         target,
         decodeMode,
         'stock_json_serializable',
         tier.key,
+        unstable,
         datasets: datasets,
       );
-      final decVsT1 = _computeModeSpeedupGeoMean(
+      final decVsT1 = _computeModeSpeedupStats(
         results,
         target,
         decodeMode,
         'json_serializable',
         tier.key,
+        unstable,
         datasets: datasets,
       );
-      final encVsT0 = _computeModeSpeedupGeoMean(
+      final encVsT0 = _computeModeSpeedupStats(
         results,
         target,
         encodeMode,
         'stock_json_serializable',
         tier.key,
+        unstable,
         datasets: datasets,
       );
-      final encVsT1 = _computeModeSpeedupGeoMean(
+      final encVsT1 = _computeModeSpeedupStats(
         results,
         target,
         encodeMode,
         'json_serializable',
         tier.key,
+        unstable,
         datasets: datasets,
       );
       rows.add([
         targetLabel,
         tier.label,
-        _formatEfficiencyTriplet(decEff),
-        '**${decVsT0.toStringAsFixed(2)}x** / '
-            '**${decVsT1.toStringAsFixed(2)}x**',
-        _formatEfficiencyTriplet(encEff),
-        '**${encVsT0.toStringAsFixed(2)}x** / '
-            '**${encVsT1.toStringAsFixed(2)}x**',
+        _formatEfficiencyTriplet(decEff.scores, unstable: decEff.hasUnstable),
+        '${_formatSummarySpeedup(decVsT0)} / ${_formatSummarySpeedup(decVsT1)}',
+        _formatEfficiencyTriplet(encEff.scores, unstable: encEff.hasUnstable),
+        '${_formatSummarySpeedup(encVsT0)} / ${_formatSummarySpeedup(encVsT1)}',
       ]);
     }
   }
@@ -1500,67 +1719,82 @@ const List<String> _allFourTierKeys = [
   'codable',
 ];
 
-List<double> _computeEfficiencyScores(
+({List<double> scores, bool hasUnstable}) _computeEfficiencySummary(
   Map<String, Map<String, Map<String, double>>> results,
   String target,
   String mode,
-  String tierKey, {
+  String tierKey,
+  Set<String> unstable, {
   List<String> datasets = canonicalDatasets,
   List<String> tierKeys = _allFourTierKeys,
 }) {
   final scores = <double>[];
+  var hasUnstable = false;
   for (final ds in datasets) {
-    final group = results[target]?['${ds}_$mode'];
+    final groupKey = '${ds}_$mode';
+    final group = results[target]?[groupKey];
     final val = group?[tierKey];
-    if (group == null || val == null) continue;
-    final available = [
-      for (final k in tierKeys)
-        if (group[k] != null) group[k]!,
-    ];
-    if (available.isEmpty) continue;
-    final minVal = available.reduce(min);
-    scores.add((minVal / val) * 100.0);
-  }
-  return scores;
-}
-
-double? _computeModeSpeedupGeoMeanOrNull(
-  Map<String, Map<String, Map<String, double>>> results,
-  String target,
-  String mode,
-  String baseKey,
-  String candKey, {
-  List<String> datasets = canonicalDatasets,
-}) {
-  final ratios = <double>[];
-  for (final ds in datasets) {
-    final group = results[target]?['${ds}_$mode'];
-    final baseVal = group?[baseKey];
-    final candVal = group?[candKey];
-    if (baseVal != null && candVal != null && candVal > 0) {
-      ratios.add(baseVal / candVal);
+    if (group == null || val == null || val <= 0) continue;
+    final best = _findBestTierEntry(group, tierKeys);
+    if (best == null) continue;
+    scores.add((best.value / val) * 100.0);
+    if (unstable.contains('$target|$groupKey|$tierKey') ||
+        unstable.contains('$target|$groupKey|${best.key}')) {
+      hasUnstable = true;
     }
   }
-  return ratios.isEmpty ? null : _geomean(ratios);
+  return (scores: scores, hasUnstable: hasUnstable);
 }
 
-double _computeModeSpeedupGeoMean(
+({String key, double value})? _findBestTierEntry(
+  Map<String, double> group,
+  List<String> tierKeys,
+) {
+  String? bestKey;
+  double? bestVal;
+  for (final k in tierKeys) {
+    final v = group[k];
+    if (v == null || v <= 0) continue;
+    if (bestVal == null || v < bestVal) {
+      bestVal = v;
+      bestKey = k;
+    }
+  }
+  if (bestKey == null || bestVal == null) return null;
+  return (key: bestKey, value: bestVal);
+}
+
+_SpeedupStats _computeModeSpeedupStats(
   Map<String, Map<String, Map<String, double>>> results,
   String target,
   String mode,
   String baseKey,
-  String candKey, {
+  String candKey,
+  Set<String> unstable, {
   List<String> datasets = canonicalDatasets,
-}) =>
-    _computeModeSpeedupGeoMeanOrNull(
-      results,
-      target,
-      mode,
-      baseKey,
-      candKey,
-      datasets: datasets,
-    ) ??
-    0.0;
+}) {
+  final allRatios = <double>[];
+  final stableRatios = <double>[];
+  for (final ds in datasets) {
+    final groupKey = '${ds}_$mode';
+    final group = results[target]?[groupKey];
+    final baseVal = group?[baseKey];
+    final candVal = group?[candKey];
+    if (baseVal == null || candVal == null || candVal <= 0) continue;
+    final ratio = baseVal / candVal;
+    allRatios.add(ratio);
+    final isUnstable =
+        unstable.contains('$target|$groupKey|$baseKey') ||
+        unstable.contains('$target|$groupKey|$candKey');
+    if (!isUnstable) stableRatios.add(ratio);
+  }
+  return (
+    allGeo: allRatios.isEmpty ? null : _geomean(allRatios),
+    stableGeo: stableRatios.isEmpty ? null : _geomean(stableRatios),
+    totalCount: allRatios.length,
+    stableCount: stableRatios.length,
+  );
+}
 
 const List<String> _twoTierSummaryHeaders = [
   'Target Runtime',
@@ -1581,46 +1815,58 @@ List<List<String>> _buildTwoTierSummaryRows(
   String decodeMode = 'decode',
   String encodeMode = 'encode',
   List<String> datasets = canonicalDatasets,
-}) => [
-  for (final target in canonicalTargets)
-    [
-      _formatTargetLabel(target),
+  Set<String> unstable = const {},
+  String? nodeVersion,
+}) {
+  final rows = <List<String>>[];
+  for (final target in canonicalTargets) {
+    final decEff = _computeEfficiencySummary(
+      results,
+      target,
+      decodeMode,
+      'codable',
+      unstable,
+      datasets: datasets,
+    );
+    final encEff = _computeEfficiencySummary(
+      results,
+      target,
+      encodeMode,
+      'codable',
+      unstable,
+      datasets: datasets,
+    );
+    rows.add([
+      _formatTargetLabel(target, nodeVersion: nodeVersion),
       '**`New Dart + Codable`**',
-      _formatEfficiencyTriplet(
-        _computeEfficiencyScores(
-          results,
-          target,
-          decodeMode,
-          'codable',
-          datasets: datasets,
-        ),
-      ),
-      _formatEfficiencyTriplet(
-        _computeEfficiencyScores(
-          results,
-          target,
-          encodeMode,
-          'codable',
-          datasets: datasets,
-        ),
-      ),
-    ],
-];
+      _formatEfficiencyTriplet(decEff.scores, unstable: decEff.hasUnstable),
+      _formatEfficiencyTriplet(encEff.scores, unstable: encEff.hasUnstable),
+    ]);
+  }
+  return rows;
+}
 
-String _formatTargetLabel(String target) => switch (target) {
-  'aot' => '**AOT (`dart compile exe`)**',
-  'js' => '**JS (`dart2js` / Node 24 / V8)**',
-  'wasm' => '**WASM (`dart2wasm` / Node 24 / V8)**',
-  _ => target,
-};
+String _formatTargetLabel(String target, {String? nodeVersion}) {
+  final nodeLabel = nodeVersion != null ? 'Node $nodeVersion' : 'Node';
+  return switch (target) {
+    'aot' => '**AOT (`dart compile exe`)**',
+    'js' => '**JS (`dart2js` / $nodeLabel)**',
+    'wasm' => '**WASM (`dart2wasm` / $nodeLabel)**',
+    _ => target,
+  };
+}
 
-String _formatEfficiencyTriplet(List<double> scores) {
+String _formatEfficiencyTriplet(List<double> scores, {bool unstable = false}) {
   if (scores.isEmpty) return 'N/A';
   final geo = _geomean(scores);
   final worst = scores.reduce(min);
   final best = scores.reduce(max);
-  final badge = geo >= 90.0 ? '🟢' : (geo >= 70.0 ? '🟡' : '🔴');
-  return '$badge `[ ${worst.round()} / ${geo.round()} / ${best.round()} ]`';
+  final roundedGeo = geo.round();
+  final badge = roundedGeo >= 100
+      ? '🥇'
+      : (geo >= 90.0 ? '🟢' : (geo >= 70.0 ? '🟡' : '🔴'));
+  final suffix = unstable ? ' ⚠️' : '';
+  return '$badge `[ ${worst.round()} / $roundedGeo / ${best.round()} ]`$suffix';
 }
 
 double _geomean(List<double> list) {
@@ -1756,13 +2002,27 @@ void _writeTargetSection(
   buf.writeln('${'-' * 72}\n');
 }
 
+typedef _FourTierRatioSample = ({double? ratio, bool unstable});
+
+_FourTierRatioSample _ratioSample(
+  double? baseVal,
+  double? candVal, {
+  required bool unstable,
+}) => (
+  ratio: (baseVal != null && candVal != null && candVal > 0)
+      ? baseVal / candVal
+      : null,
+  unstable: unstable,
+);
+
 ({
   List<String> row,
   bool isFlagged,
-  double? t1VsT0,
-  double? t2VsT0,
-  double? t3VsT0,
-  double? t3VsT1,
+  bool hasData,
+  _FourTierRatioSample t1VsT0,
+  _FourTierRatioSample t2VsT0,
+  _FourTierRatioSample t3VsT0,
+  _FourTierRatioSample t3VsT1,
 })
 _evaluateFourTierDatasetRow(
   String target,
@@ -1779,6 +2039,10 @@ _evaluateFourTierDatasetRow(
   final u1 = unstable.contains('$target|$groupKey|json_serializable');
   final u2 = unstable.contains('$target|$groupKey|stock_codable');
   final u3 = unstable.contains('$target|$groupKey|codable');
+  final u01 = u0 || u1;
+  final u02 = u0 || u2;
+  final u03 = u0 || u3;
+  final u13 = u1 || u3;
 
   return (
     row: [
@@ -1787,20 +2051,43 @@ _evaluateFourTierDatasetRow(
       _formatNullableTime(t1),
       _formatNullableTime(t2),
       '**${_formatNullableTime(t3)}**',
-      formatSpeedupRatio(t0, t1, unstable: u0 || u1),
-      formatSpeedupRatio(t0, t2, unstable: u0 || u2),
-      formatSpeedupRatio(t0, t3, unstable: u0 || u3),
-      formatSpeedupRatio(t1, t3, unstable: u1 || u3),
+      formatSpeedupRatio(t0, t1, unstable: u01),
+      formatSpeedupRatio(t0, t2, unstable: u02),
+      formatSpeedupRatio(t0, t3, unstable: u03),
+      formatSpeedupRatio(t1, t3, unstable: u13),
     ],
     isFlagged: u0 || u1 || u2 || u3,
-    t1VsT0: (t0 != null && t1 != null) ? t0 / t1 : null,
-    t2VsT0: (t0 != null && t2 != null) ? t0 / t2 : null,
-    t3VsT0: (t0 != null && t3 != null) ? t0 / t3 : null,
-    t3VsT1: (t1 != null && t3 != null) ? t1 / t3 : null,
+    hasData: t0 != null || t1 != null || t2 != null || t3 != null,
+    t1VsT0: _ratioSample(t0, t1, unstable: u01),
+    t2VsT0: _ratioSample(t0, t2, unstable: u02),
+    t3VsT0: _ratioSample(t0, t3, unstable: u03),
+    t3VsT1: _ratioSample(t1, t3, unstable: u13),
   );
 }
 
-({List<List<String>> rows, int flagged}) _buildFourTierModeTableData(
+final class _RatioAccumulator {
+  final List<double> all = [];
+  final List<double> stable = [];
+  bool hasUnstable = false;
+
+  void add(double? ratio, {required bool unstable}) {
+    if (ratio == null) return;
+    all.add(ratio);
+    if (unstable) {
+      hasUnstable = true;
+    } else {
+      stable.add(ratio);
+    }
+  }
+
+  String formatAll() => _formatRatioGeoMean(all, unstable: hasUnstable);
+
+  String formatStableOnly() =>
+      _formatStableOnlyRatioGeoMean(stable, all.length);
+}
+
+({List<List<String>> rows, int flagged, int measuredCount})
+_buildFourTierModeTableData(
   String target,
   String mode,
   Map<String, Map<String, Map<String, double>>> results,
@@ -1808,11 +2095,12 @@ _evaluateFourTierDatasetRow(
   List<String> datasets = canonicalDatasets,
 }) {
   final rows = <List<String>>[];
-  final t1VsT0Ratios = <double>[];
-  final t2VsT0Ratios = <double>[];
-  final t3VsT0Ratios = <double>[];
-  final t3VsT1Ratios = <double>[];
+  final t1VsT0 = _RatioAccumulator();
+  final t2VsT0 = _RatioAccumulator();
+  final t3VsT0 = _RatioAccumulator();
+  final t3VsT1 = _RatioAccumulator();
   var flagged = 0;
+  var measuredCount = 0;
 
   for (final ds in datasets) {
     final groupKey = '${ds}_$mode';
@@ -1824,25 +2112,42 @@ _evaluateFourTierDatasetRow(
       unstable,
     );
     rows.add(eval.row);
+    if (eval.hasData) measuredCount++;
     if (eval.isFlagged) flagged++;
-    if (eval.t1VsT0 case final r?) t1VsT0Ratios.add(r);
-    if (eval.t2VsT0 case final r?) t2VsT0Ratios.add(r);
-    if (eval.t3VsT0 case final r?) t3VsT0Ratios.add(r);
-    if (eval.t3VsT1 case final r?) t3VsT1Ratios.add(r);
+    t1VsT0.add(eval.t1VsT0.ratio, unstable: eval.t1VsT0.unstable);
+    t2VsT0.add(eval.t2VsT0.ratio, unstable: eval.t2VsT0.unstable);
+    t3VsT0.add(eval.t3VsT0.ratio, unstable: eval.t3VsT0.unstable);
+    t3VsT1.add(eval.t3VsT1.ratio, unstable: eval.t3VsT1.unstable);
   }
 
+  final geoLabel = measuredCount > 0 && measuredCount < datasets.length
+      ? '**Geometric Mean ($measuredCount/${datasets.length})**'
+      : '**Geometric Mean**';
   rows.add([
-    '**Geometric Mean**',
+    geoLabel,
     '—',
     '—',
     '—',
     '—',
-    _formatRatioGeoMean(t1VsT0Ratios),
-    _formatRatioGeoMean(t2VsT0Ratios),
-    _formatRatioGeoMean(t3VsT0Ratios),
-    _formatRatioGeoMean(t3VsT1Ratios),
+    t1VsT0.formatAll(),
+    t2VsT0.formatAll(),
+    t3VsT0.formatAll(),
+    t3VsT1.formatAll(),
   ]);
-  return (rows: rows, flagged: flagged);
+  if (flagged > 0) {
+    rows.add([
+      '**Geometric Mean (Stable Only)**',
+      '—',
+      '—',
+      '—',
+      '—',
+      t1VsT0.formatStableOnly(),
+      t2VsT0.formatStableOnly(),
+      t3VsT0.formatStableOnly(),
+      t3VsT1.formatStableOnly(),
+    ]);
+  }
+  return (rows: rows, flagged: flagged, measuredCount: measuredCount);
 }
 
 String _formatBoldNullableTime(double? us) =>
@@ -1857,7 +2162,7 @@ _buildStockOnlyModeTableData(
   List<String> datasets = canonicalDatasets,
 }) {
   final rows = <List<String>>[];
-  final t2VsT0Ratios = <double>[];
+  final t2VsT0 = _RatioAccumulator();
   var flagged = 0;
 
   for (final ds in datasets) {
@@ -1867,22 +2172,33 @@ _buildStockOnlyModeTableData(
     final t2 = group?['stock_codable'];
     final u0 = unstable.contains('$target|$groupKey|stock_json_serializable');
     final u2 = unstable.contains('$target|$groupKey|stock_codable');
+    final isUnstable = u0 || u2;
     rows.add([
       '**${datasetNames[ds]}**',
       _formatNullableTime(t0),
       _formatBoldNullableTime(t2),
-      formatSpeedupRatio(t0, t2, unstable: u0 || u2),
+      formatSpeedupRatio(t0, t2, unstable: isUnstable),
     ]);
-    if (u0 || u2) flagged++;
-    if (t0 != null && t2 != null && t2 > 0) t2VsT0Ratios.add(t0 / t2);
+    if (isUnstable) flagged++;
+    if (t0 != null && t2 != null && t2 > 0) {
+      t2VsT0.add(t0 / t2, unstable: isUnstable);
+    }
   }
 
-  final geoLabel =
-      t2VsT0Ratios.isNotEmpty && t2VsT0Ratios.length < datasets.length
-      ? '**Geometric Mean (${t2VsT0Ratios.length}/${datasets.length})**'
+  final measuredCount = t2VsT0.all.length;
+  final geoLabel = measuredCount > 0 && measuredCount < datasets.length
+      ? '**Geometric Mean ($measuredCount/${datasets.length})**'
       : '**Geometric Mean**';
-  rows.add([geoLabel, '—', '—', _formatRatioGeoMean(t2VsT0Ratios)]);
-  return (rows: rows, flagged: flagged, measuredCount: t2VsT0Ratios.length);
+  rows.add([geoLabel, '—', '—', t2VsT0.formatAll()]);
+  if (flagged > 0) {
+    rows.add([
+      '**Geometric Mean (Stable Only)**',
+      '—',
+      '—',
+      t2VsT0.formatStableOnly(),
+    ]);
+  }
+  return (rows: rows, flagged: flagged, measuredCount: measuredCount);
 }
 
 List<List<String>> _buildTwoTierModeRows(
@@ -1910,18 +2226,27 @@ List<List<String>> _buildTwoTierModeRows(
 String _formatStreamVsMonoRatio(
   Map<String, double> monoGroup,
   Map<String, double> streamGroup,
-  String key,
-) {
+  String key, {
+  required String target,
+  required String monoGroupKey,
+  required String streamGroupKey,
+  required Set<String> unstableAll,
+}) {
   final m = monoGroup[key];
   final s = streamGroup[key];
   if (m == null || s == null || m <= 0) return 'N/A';
+  final isUnstable =
+      unstableAll.contains('$target|$monoGroupKey|$key') ||
+      unstableAll.contains('$target|$streamGroupKey|$key');
+  final suffix = isUnstable ? ' ⚠️' : '';
   return '`${(s / m).toStringAsFixed(2)}x` '
-      '(${_formatTime(s)} vs ${_formatTime(m)})';
+      '(${_formatTime(s)} vs ${_formatTime(m)})$suffix';
 }
 
 List<List<String>> _buildStreamingVsMonolithicRows(
   Map<String, Map<String, Map<String, double>>> results,
   List<String> datasets,
+  Set<String> unstableAll,
 ) {
   final rows = <List<String>>[];
   for (final target in canonicalTargets) {
@@ -1929,8 +2254,10 @@ List<List<String>> _buildStreamingVsMonolithicRows(
     for (final baseMode in ['decode', 'encode']) {
       final modeLabel = baseMode == 'decode' ? '📥 Decode' : '📤 Encode';
       for (final ds in datasets) {
-        final monoGroup = results[target]?['${ds}_$baseMode'];
-        final streamGroup = results[target]?['${ds}_${baseMode}_stream'];
+        final monoKey = '${ds}_$baseMode';
+        final streamKey = '${ds}_${baseMode}_stream';
+        final monoGroup = results[target]?[monoKey];
+        final streamGroup = results[target]?[streamKey];
         if (monoGroup == null || streamGroup == null) continue;
         rows.add([
           '**$upper**',
@@ -1939,10 +2266,30 @@ List<List<String>> _buildStreamingVsMonolithicRows(
             monoGroup,
             streamGroup,
             'stock_json_serializable',
+            target: target,
+            monoGroupKey: monoKey,
+            streamGroupKey: streamKey,
+            unstableAll: unstableAll,
           ),
-          _formatStreamVsMonoRatio(monoGroup, streamGroup, 'json_serializable'),
-          _formatStreamVsMonoRatio(monoGroup, streamGroup, 'stock_codable'),
-          '**${_formatStreamVsMonoRatio(monoGroup, streamGroup, 'codable')}**',
+          _formatStreamVsMonoRatio(
+            monoGroup,
+            streamGroup,
+            'json_serializable',
+            target: target,
+            monoGroupKey: monoKey,
+            streamGroupKey: streamKey,
+            unstableAll: unstableAll,
+          ),
+          _formatStreamVsMonoRatio(
+            monoGroup,
+            streamGroup,
+            'stock_codable',
+            target: target,
+            monoGroupKey: monoKey,
+            streamGroupKey: streamKey,
+            unstableAll: unstableAll,
+          ),
+          '**${_formatStreamVsMonoRatio(monoGroup, streamGroup, 'codable', target: target, monoGroupKey: monoKey, streamGroupKey: streamKey, unstableAll: unstableAll)}**',
         ]);
       }
     }
@@ -1953,6 +2300,7 @@ List<List<String>> _buildStreamingVsMonolithicRows(
 List<List<String>> _buildStockOnlyStreamingVsMonolithicRows(
   Map<String, Map<String, Map<String, double>>> results,
   List<String> datasets,
+  Set<String> unstableAll,
 ) {
   final rows = <List<String>>[];
   for (final target in canonicalTargets) {
@@ -1960,8 +2308,10 @@ List<List<String>> _buildStockOnlyStreamingVsMonolithicRows(
     for (final baseMode in ['decode', 'encode']) {
       final modeLabel = baseMode == 'decode' ? '📥 Decode' : '📤 Encode';
       for (final ds in datasets) {
-        final monoGroup = results[target]?['${ds}_$baseMode'];
-        final streamGroup = results[target]?['${ds}_${baseMode}_stream'];
+        final monoKey = '${ds}_$baseMode';
+        final streamKey = '${ds}_${baseMode}_stream';
+        final monoGroup = results[target]?[monoKey];
+        final streamGroup = results[target]?[streamKey];
         if (monoGroup == null || streamGroup == null) continue;
         rows.add([
           '**$upper**',
@@ -1970,8 +2320,12 @@ List<List<String>> _buildStockOnlyStreamingVsMonolithicRows(
             monoGroup,
             streamGroup,
             'stock_json_serializable',
+            target: target,
+            monoGroupKey: monoKey,
+            streamGroupKey: streamKey,
+            unstableAll: unstableAll,
           ),
-          '**${_formatStreamVsMonoRatio(monoGroup, streamGroup, 'stock_codable')}**',
+          '**${_formatStreamVsMonoRatio(monoGroup, streamGroup, 'stock_codable', target: target, monoGroupKey: monoKey, streamGroupKey: streamKey, unstableAll: unstableAll)}**',
         ]);
       }
     }
@@ -2022,10 +2376,59 @@ void _writeStreamingVsMonolithicSection(
         : const [':---', ':---', ':---:', ':---:', ':---:', ':---:'],
     rows: rows,
   );
+  if (rows.any((r) => r.any((c) => c.contains('⚠️')))) {
+    buf.writeln(
+      '> ⚠️ Cells marked ⚠️ draw on a monolithic and/or streaming sample '
+      'flagged `is_robust_stable: false` and must not be quoted as standalone '
+      'measurements.\n',
+    );
+  }
   buf.writeln('${'-' * 72}\n');
 }
 
-String _stockOnlyMethodologyFooter(String metric) =>
+String _launchScopeBullet(String? processCount) {
+  if (processCount == null || processCount == '1') {
+    return '- **Single invocation**: every cell comes from one process launch '
+        'per target. Workloads whose launch-to-launch distribution is '
+        'multimodal need repeated process launches (`--processes N`).';
+  }
+  return '- **Multi-process launches**: aggregated across **$processCount** '
+      'independent OS process launches per target (`bench_press` `ABBA BAAB` '
+      'interleaving).';
+}
+
+String _entrypointsBullet({required bool streaming}) => streaming
+    ? '- **Canonical streaming entrypoints**: Codable streaming decode '
+          'benchmarks measure `JsonCodableDecoder.startChunkedConversion` '
+          '(buffering `32 KB` chunks in `ScratchByteAccumulator` before '
+          '`decodeBytes` in `close()`), and streaming encode benchmarks '
+          'measure `JsonCodableEncoder.startChunkedConversion` (materializing '
+          'the final `Uint8List` via `BytesBuilder.takeBytes()`).'
+    : '- **Canonical entrypoints**: Codable decode benchmarks measure '
+          '`JsonCodableDecoder.decodeBytes` (including `StreamingPathTracker` '
+          'and EOF validation), and encode benchmarks measure '
+          '`JsonCodableEncoder.encodeBytes`.';
+
+const String _sharedFairnessDisclosures =
+    '- **Workload parity & pure codegen**: All 5 canonical models compare '
+    '100% pure generated `@codable` (`codable_builder`) against 100% pure '
+    'generated `@JsonSerializable(includeIfNull: false)` (`json_serializable`) '
+    'with verified `0 B` UTF-8 encode wire-byte diff across all 5 datasets '
+    '(`test/model_parity_test.dart`).\n'
+    '- **Scalar `no-retain` sink policy (`kevmoo/bench_press#95`)**: Every '
+    'benchmark variant returns a cheap scalar `int` (element count or encoded '
+    'byte length) consumed by `Blackhole` rather than pinning full decoded '
+    'object graphs across batch iterations.\n'
+    '- **Harness & platform caveats (`bench_press 0.4.2`)**: `bench_press` '
+    'compiles `dart2js` at `-O4` and `dart2wasm` at `-O2` '
+    '(`kevmoo/bench_press#93`), and Node `dart2js` timing is subject to 1 ms '
+    'timer quantization (`kevmoo/bench_press#92`).';
+
+String _stockOnlyMethodologyFooter(
+  String metric, {
+  bool streaming = false,
+  String? processCount,
+}) =>
     '''
 ### 🔬 Methodology & Caveats (Stock Dart SDK)
 
@@ -2033,14 +2436,19 @@ String _stockOnlyMethodologyFooter(String metric) =>
   header.
   - **Tier 0 (`Stock Dart + json_serializable`)** and **Tier 2 (`Stock Dart + Codable [Mock]`)** are compiled and executed in the same unmodified Stock Dart pass with `substrate.dart` switched to `mock`.
   - **Tier 1 (`New Dart + json_serializable`)** and **Tier 3 (`New Dart + Codable [Native]`)** require the private `dart-sdk-json-utf8-kernels` fork and are omitted from Stock-SDK-only runs.
-- **Canonical entrypoints**: Codable decode benchmarks measure `JsonCodableDecoder.decodeBytes` (including `StreamingPathTracker` and EOF validation), and encode benchmarks measure `JsonCodableEncoder.encodeBytes`.
+${_entrypointsBullet(streaming: streaming)}
+$_sharedFairnessDisclosures
 - **Use `median`, not `min`.** `min` reports whichever configuration drew the single luckiest trial; `--metric median` is the default.
-- **Stability gate**: cells the harness flagged `is_robust_stable: false` have their derived ratios marked ⚠️.
+- **Stability gate**: cells the harness flagged `is_robust_stable: false` have their derived ratios marked ⚠️ in both summary and breakdown tables and must not be quoted as standalone measurements; Stable-Only Geometric Means are reported alongside All-Cells Geometric Means whenever any cell is flagged.
 - **Resolution limit**: at 10–15 trials this harness cannot reliably resolve latency deltas below roughly **10%**. Treat any ratio between `0.90x` and `1.10x` as *no measured difference*.
-- **Single invocation**: every cell comes from one process launch per target.
+${_launchScopeBullet(processCount)}
 ''';
 
-String _methodologyFooter(String metric) =>
+String _methodologyFooter(
+  String metric, {
+  bool streaming = false,
+  String? processCount,
+}) =>
     '''
 ### 🔬 Methodology & Caveats
 
@@ -2048,6 +2456,8 @@ String _methodologyFooter(String metric) =>
   header.
   - **Tier 0 (`Stock Dart + json_serializable`)** and **Tier 2 (`Stock Dart + Codable [Mock]`)** are compiled and executed in a dedicated Stock Dart pass with `substrate.dart` switched to `mock`.
   - **Tier 1 (`New Dart + json_serializable`)** and **Tier 3 (`New Dart + Codable [Native]`)** are compiled and executed in the `native_kernels` pass with `substrate.dart` switched to `native`.
+${_entrypointsBullet(streaming: streaming)}
+$_sharedFairnessDisclosures
 - **Use `median`, not `min`.** `min` reports whichever configuration drew the
   single luckiest trial. On multimodal workloads that is enough to flip the
   sign of a comparison, so `--metric median` is the default. Regenerating this
@@ -2059,7 +2469,9 @@ String _methodologyFooter(String metric) =>
   layout even for candidates that never call the substrate. Read that column as
   *SDK + build configuration*, never as an isolated SDK delta.
 - **Stability gate**: cells the harness flagged `is_robust_stable: false` have
-  their derived ratios marked ⚠️. A marked ratio is not a measurement. See the
+  their derived ratios marked ⚠️ in both summary and breakdown tables. A marked
+  ratio is not a measurement; Stable-Only Geometric Means are reported alongside
+  All-Cells Geometric Means whenever any cell is flagged. See the
   *Measurement Controls & Resolution Floor* section for the run-wide count and
   the unchanged-code control drift.
 - **Dual Speedup Baselines**:
@@ -2069,10 +2481,7 @@ String _methodologyFooter(String metric) =>
   latency deltas below roughly **10%**. Run-to-run drift is large enough to
   flip the sign of small effects. Treat any speedup between `0.90x` and
   `1.10x` as *no measured difference*.
-- **Single invocation**: every cell comes from one process launch. Workloads
-  whose launch-to-launch distribution is multimodal cannot be resolved at any
-  estimator from a single invocation; they need repeated launches with a
-  median-of-medians aggregate.
+${_launchScopeBullet(processCount)}
 ''';
 
 String _formatNullableTime(double? us) => us == null ? 'N/A' : _formatTime(us);
@@ -2084,8 +2493,20 @@ String _formatTime(double us) {
   return '${(us / 1000).toStringAsFixed(2)} ms';
 }
 
-String _formatRatioGeoMean(List<double> ratios) =>
-    ratios.isEmpty ? 'N/A' : formatSpeedupRatio(_geomean(ratios), 1);
+String _formatRatioGeoMean(List<double> ratios, {bool unstable = false}) =>
+    ratios.isEmpty
+    ? 'N/A'
+    : formatSpeedupRatio(_geomean(ratios), 1, unstable: unstable);
+
+String _formatStableOnlyRatioGeoMean(
+  List<double> stableRatios,
+  int totalMeasured,
+) {
+  if (totalMeasured == 0) return 'N/A';
+  if (stableRatios.isEmpty) return 'N/A (0/$totalMeasured stable)';
+  return '**${_geomean(stableRatios).toStringAsFixed(2)}x** '
+      '(${stableRatios.length}/$totalMeasured stable)';
+}
 
 /// Refuses to emit a report when the SDK that produced the measurements
 /// disagrees with the SDK stamped into the results.

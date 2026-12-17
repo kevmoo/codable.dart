@@ -137,9 +137,20 @@ final class CanadaGeometryCodable implements KeyedCodable<CanadaGeometry> {
           _$v$Type = _$keyed.readString();
           _$seen0 |= _$CanadaGeometrySchema._$bit$Type;
         case _$CanadaGeometrySchema._$key$Coordinates:
-          _$v$Coordinates = _$keyed.decodeValue(
-            const CanadaCoordinatesDecoder(),
-          );
+          {
+            final _$u = _$keyed.nestedDecoder().unkeyed();
+            final _$l = <List<List<double>>>[];
+            while (_$u.moveNext()) {
+              _$l.add(
+                _$u.decodeList(
+                  (Decodable.fromFunction(
+                    (_$d) => _$d.singleValue().readDouble(),
+                  )).list,
+                ),
+              );
+            }
+            _$v$Coordinates = _$l;
+          }
         default:
           _$keyed.skipValue();
       }
@@ -157,10 +168,22 @@ final class CanadaGeometryCodable implements KeyedCodable<CanadaGeometry> {
   @override
   void encodeFields(CanadaGeometry _$instance, KeyedEncoder _$keyed) {
     _$keyed.encodeString(_$CanadaGeometrySchema._$name$Type, _$instance.type);
-    _$keyed.encodeValue(
+    _$keyed.encodeList(
       _$CanadaGeometrySchema._$name$Coordinates,
       _$instance.coordinates,
-      const CanadaCoordinatesDecoder(),
+      Encodable.fromFunction((List<List<double>> _$item, _$e) {
+        {
+          final _$u = _$e.unkeyed(length: _$item.length);
+          for (final _$elem in _$item) {
+            {
+              final _$u1 = _$u.nestedEncoder().unkeyed(length: _$elem.length);
+              for (final _$elem1 in _$elem) {
+                _$u1.encodeDouble(_$elem1);
+              }
+            }
+          }
+        }
+      }),
     );
   }
 

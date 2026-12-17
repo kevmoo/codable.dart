@@ -11,8 +11,21 @@ import 'package:path/path.dart' as p;
 ArgParser _buildArgParser() => ArgParser()
   ..addOption(
     'pin-cpu',
-    defaultsTo: Platform.isLinux ? '2' : null,
-    help: 'CPU core to pin to using taskset (Linux only).',
+    help:
+        'Optional CPU core(s) to pin to using taskset (Linux only; opt-in '
+        'because pinning to a single core starves V8 concurrent GC/TurboFan).',
+  )
+  ..addOption(
+    'processes',
+    defaultsTo: '3',
+    help:
+        'Number of independent OS processes per benchmark target for '
+        'multi-process ABBA BAAB interleaving (default: 3).',
+  )
+  ..addOption(
+    'trials',
+    defaultsTo: '15',
+    help: 'Number of measurement trials per benchmark process (default: 15).',
   )
   ..addOption(
     'stock-sdk',
@@ -55,11 +68,39 @@ ArgParser _buildArgParser() => ArgParser()
     help: 'Optional path to pass to generate_report.dart --output-unified.',
   )
   ..addFlag(
+    'require-clean',
+    negatable: false,
+    help: 'Fail in patch_environment.dart if git working tree is dirty.',
+  )
+  ..addFlag(
     'dry-run',
     abbr: 'd',
     help: 'Print the command that would be run, then exit.',
   )
   ..addFlag('help', abbr: 'h', negatable: false, help: 'Print usage.');
+
+int _parsePositiveInt(String raw, String name) {
+  final value = int.tryParse(raw);
+  if (value == null || value <= 0) {
+    stderr.writeln('Error: --$name must be a positive integer (got "$raw").');
+    exit(1);
+  }
+  return value;
+}
+
+List<String> _buildPatchEnvironmentArgs({
+  required ({String sdkRoot, String dartBin})? stockSdk,
+  required String? nodePath,
+  required String? outputJsonPath,
+  required bool requireClean,
+}) => [
+  'run',
+  'tool/patch_environment.dart',
+  if (stockSdk != null) ...['--stock-sdk', stockSdk.dartBin],
+  if (nodePath != null) ...['--node-path', nodePath],
+  if (outputJsonPath != null) ...['--input', outputJsonPath],
+  if (requireClean) '--require-clean',
+];
 
 Future<void> main(List<String> args) async {
   final parser = _buildArgParser();
@@ -101,6 +142,12 @@ Future<void> main(List<String> args) async {
 
   final selection = _resolveBenchmarkSelection(results);
   final pinCpu = results.option('pin-cpu');
+  final processes = _parsePositiveInt(
+    results.option('processes')!,
+    'processes',
+  );
+  final trials = _parsePositiveInt(results.option('trials')!, 'trials');
+  final requireClean = results.flag('require-clean');
   final outputJsonArg = results.option('output-json');
   final benchJsonFile = _resolveOutputJsonFile(benchmarkPkgDir, outputJsonArg);
   final commonNonFileArgs = <String>[
@@ -122,6 +169,8 @@ Future<void> main(List<String> args) async {
       pinCpu: pinCpu,
       nodePath: nodePath,
       d8Path: d8Path,
+      processes: processes,
+      trials: trials,
       allBenchmarkArgs: allBenchmarkArgs,
     );
     exit(0);
@@ -156,6 +205,8 @@ Future<void> main(List<String> args) async {
         pinCpu: pinCpu,
         nodePath: nodePath,
         d8Path: d8Path,
+        processes: processes,
+        trials: trials,
         commonNonFileArgs: commonNonFileArgs,
         splitFiles: splitFiles,
         restoreNative: !stockOnly,
@@ -169,6 +220,8 @@ Future<void> main(List<String> args) async {
         pinCpu: pinCpu,
         nodePath: nodePath,
         d8Path: d8Path,
+        processes: processes,
+        trials: trials,
         commonNonFileArgs: commonNonFileArgs,
         splitFiles: splitFiles,
       );
@@ -177,12 +230,12 @@ Future<void> main(List<String> args) async {
     print('\n📝 Patching environment...');
     await _runCheckedProcess(
       runnerDartBin,
-      [
-        'run',
-        'tool/patch_environment.dart',
-        if (stockSdk != null) ...['--stock-sdk', stockSdk.dartBin],
-        if (outputJsonArg != null) ...['--input', benchJsonFile.path],
-      ],
+      _buildPatchEnvironmentArgs(
+        stockSdk: stockSdk,
+        nodePath: nodePath,
+        outputJsonPath: outputJsonArg == null ? null : benchJsonFile.path,
+        requireClean: requireClean,
+      ),
       workingDirectory: benchmarkPkgDir,
       errorLabel: 'patch_environment.dart',
     );
@@ -348,6 +401,8 @@ void _handleDryRun({
   required String? pinCpu,
   required String? nodePath,
   required String? d8Path,
+  required int processes,
+  required int trials,
   required List<String> allBenchmarkArgs,
 }) {
   if (stockOnly) {
@@ -361,7 +416,7 @@ void _handleDryRun({
     );
     print(
       'Dry-run (Stock-Only Mode — Tier 0 & Tier 2 in mock substrate, '
-      'cwd: $benchmarkPkgDir):',
+      'processes=$processes, trials=$trials, cwd: $benchmarkPkgDir):',
     );
     print('  1. ${stockSdk.dartBin} run tool/switch_substrate.dart mock');
     print('  2. ${stockCmd.executable} ${stockCmd.arguments.join(' ')}');
@@ -377,6 +432,8 @@ void _handleDryRun({
   final nativeConfigFile = _writeNativeConfig(
     benchmarkPkgDir: benchmarkPkgDir,
     sdkRoot: nativeSdk!.sdkRoot,
+    processes: processes,
+    trials: trials,
   );
   final nativeCmd = _buildBenchPressCommand(
     dartBin: nativeSdk.dartBin,
@@ -455,6 +512,8 @@ Future<void> _runSplitBenchPressPass({
   required String? pinCpu,
   required String? nodePath,
   required String? d8Path,
+  required int processes,
+  required int trials,
   required List<String> commonNonFileArgs,
   required ({List<String> allRuntimes, List<String> noJs}) splitFiles,
   required String errorLabel,
@@ -468,6 +527,8 @@ Future<void> _runSplitBenchPressPass({
         sdkAxisName: sdkAxisName,
         sdkRoot: sdk.sdkRoot,
         runtimes: const ['aot', 'wasm', 'js'],
+        processes: processes,
+        trials: trials,
       );
       configsToDelete.add(fullConfig);
       final cmd = _buildBenchPressCommand(
@@ -498,6 +559,8 @@ Future<void> _runSplitBenchPressPass({
         sdkAxisName: sdkAxisName,
         sdkRoot: sdk.sdkRoot,
         runtimes: const ['aot', 'wasm'],
+        processes: processes,
+        trials: trials,
       );
       configsToDelete.add(noJsConfig);
       final cmd = _buildBenchPressCommand(
@@ -528,6 +591,8 @@ Future<void> _runNativePass({
   required String? pinCpu,
   required String? nodePath,
   required String? d8Path,
+  required int processes,
+  required int trials,
   required List<String> commonNonFileArgs,
   required ({List<String> allRuntimes, List<String> noJs}) splitFiles,
 }) async {
@@ -543,6 +608,8 @@ Future<void> _runNativePass({
     pinCpu: pinCpu,
     nodePath: nodePath,
     d8Path: d8Path,
+    processes: processes,
+    trials: trials,
     commonNonFileArgs: commonNonFileArgs,
     splitFiles: splitFiles,
     errorLabel: 'Benchmark run',
@@ -642,6 +709,9 @@ List<String> _buildStreamingReportArgs({
   final reportOut = (streamingOnly && outputReport != null)
       ? outputReport
       : 'STREAMING_BENCHMARK_REPORT.md';
+  final unifiedOut = (streamingOnly && outputUnified != null)
+      ? outputUnified
+      : 'streaming_benchmark_results_unified.json';
   return [
     'run',
     'tool/generate_report.dart',
@@ -652,7 +722,7 @@ List<String> _buildStreamingReportArgs({
     '-i',
     streamInput,
     '-u',
-    outputUnified ?? 'streaming_benchmark_results_unified.json',
+    unifiedOut,
     '--output-report',
     reportOut,
   ];
@@ -666,6 +736,8 @@ File _writeBenchPressConfig({
   required String sdkAxisName,
   required String? sdkRoot,
   required List<String> runtimes,
+  required int processes,
+  required int trials,
 }) {
   final file = File(p.join(benchmarkPkgDir, '.dart_tool', fileName));
   file.parent.createSync(recursive: true);
@@ -674,7 +746,8 @@ File _writeBenchPressConfig({
 version: 1
 defaults:
   targets: [${runtimes.join(', ')}]
-  trials: 15
+  trials: $trials
+  processes: $processes
 matrix:
   baseline:
     sdk: $sdkAxisName
@@ -693,12 +766,16 @@ $runtimeYaml
 File _writeNativeConfig({
   required String benchmarkPkgDir,
   required String? sdkRoot,
+  int processes = 3,
+  int trials = 15,
 }) => _writeBenchPressConfig(
   benchmarkPkgDir: benchmarkPkgDir,
   fileName: 'bench_press_native.yaml',
   sdkAxisName: 'native_kernels',
   sdkRoot: sdkRoot,
   runtimes: const ['aot', 'wasm', 'js'],
+  processes: processes,
+  trials: trials,
 );
 
 String? _findExecutable(List<String> paths) {
@@ -855,6 +932,8 @@ Future<void> _runStockPass({
   required String? pinCpu,
   required String? nodePath,
   required String? d8Path,
+  required int processes,
+  required int trials,
   required List<String> commonNonFileArgs,
   required ({List<String> allRuntimes, List<String> noJs}) splitFiles,
   bool restoreNative = true,
@@ -888,6 +967,8 @@ Future<void> _runStockPass({
       pinCpu: pinCpu,
       nodePath: nodePath,
       d8Path: d8Path,
+      processes: processes,
+      trials: trials,
       commonNonFileArgs: commonNonFileArgs,
       splitFiles: splitFiles,
       errorLabel: 'Stock Dart benchmark run',

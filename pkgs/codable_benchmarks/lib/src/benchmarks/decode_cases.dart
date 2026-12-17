@@ -34,182 +34,83 @@ class DecodeData {
       string = utf8.decode(getDatasetBytes(name));
 }
 
+int _hydrateJsonSerializableScalar(String name, dynamic jsonAst) =>
+    switch (name) {
+      'coordinates' =>
+        (jsonAst as List<dynamic>)
+            .map((e) => js_coord.Coordinate.fromJson(e as Map<String, dynamic>))
+            .toList()
+            .length,
+      'canada' => js_canada.CanadaFeatureCollection.fromJson(
+        jsonAst as Map<String, dynamic>,
+      ).features.length,
+      'citm_catalog' => js_citm.CitmCatalog.fromJson(
+        jsonAst as Map<String, dynamic>,
+      ).performances.length,
+      'small' => js_small.SmallDocument.fromJson(
+        jsonAst as Map<String, dynamic>,
+      ).roles.length,
+      'twitter' => js_twitter.TwitterResponse.fromJson(
+        jsonAst as Map<String, dynamic>,
+      ).statuses.length,
+      _ => throw ArgumentError.value(name, 'name', 'Unknown dataset'),
+    };
+
+int _decodeCodableScalar(
+  String name,
+  Uint8List bytes, {
+  Map<Object, Object?> userInfo = const {},
+}) => switch (name) {
+  'coordinates' => JsonCodableDecoder.decodeBytes(
+    bytes,
+    const codable_coord.CoordinateCodable().list,
+    userInfo: userInfo,
+  ).length,
+  'canada' => JsonCodableDecoder.decodeBytes(
+    bytes,
+    const codable_canada.CanadaFeatureCollectionCodable(),
+    userInfo: userInfo,
+  ).features.length,
+  'citm_catalog' => JsonCodableDecoder.decodeBytes(
+    bytes,
+    const codable_citm.CitmCatalogCodable(),
+    userInfo: userInfo,
+  ).performances.length,
+  'small' => JsonCodableDecoder.decodeBytes(
+    bytes,
+    const codable_small.SmallDocumentCodable(),
+    userInfo: userInfo,
+  ).roles.length,
+  'twitter' => JsonCodableDecoder.decodeBytes(
+    bytes,
+    const codable_twitter.TwitterResponseCodable(),
+    userInfo: userInfo,
+  ).statuses.length,
+  _ => throw ArgumentError.value(name, 'name', 'Unknown dataset'),
+};
+
 BenchmarkGroup createDecodeBenchmarkGroup(String dataset) {
   final d = DecodeData(dataset);
   final throughput = Throughput.bytes(d.bytes.length);
   final groupName = '${d.name}_decode';
 
-  void runJsonSerializable() {
-    final dynamic jsonAst = utf8JsonDecoder.convert(d.bytes);
-    switch (d.name) {
-      case 'coordinates':
-        Blackhole.consume(
-          (jsonAst as List<dynamic>)
-              .map(
-                (e) => js_coord.Coordinate.fromJson(e as Map<String, dynamic>),
-              )
-              .toList(),
-        );
-        break;
-      case 'canada':
-        Blackhole.consume(
-          js_canada.CanadaFeatureCollection.fromJson(
-            jsonAst as Map<String, dynamic>,
-          ),
-        );
-        break;
-      case 'citm_catalog':
-        Blackhole.consume(
-          js_citm.CitmCatalog.fromJson(jsonAst as Map<String, dynamic>),
-        );
-        break;
-      case 'small':
-        Blackhole.consume(
-          js_small.SmallDocument.fromJson(jsonAst as Map<String, dynamic>),
-        );
-        break;
-      case 'twitter':
-        Blackhole.consume(
-          js_twitter.TwitterResponse.fromJson(jsonAst as Map<String, dynamic>),
-        );
-        break;
-    }
-  }
+  int runJsonSerializable() =>
+      _hydrateJsonSerializableScalar(d.name, utf8JsonDecoder.convert(d.bytes));
 
-  void runJsonSerializableLiteral() {
-    final dynamic jsonAst = jsonDecode(d.string);
-    switch (d.name) {
-      case 'coordinates':
-        Blackhole.consume(
-          (jsonAst as List<dynamic>)
-              .map(
-                (e) => js_coord.Coordinate.fromJson(e as Map<String, dynamic>),
-              )
-              .toList(),
-        );
-        break;
-      case 'canada':
-        Blackhole.consume(
-          js_canada.CanadaFeatureCollection.fromJson(
-            jsonAst as Map<String, dynamic>,
-          ),
-        );
-        break;
-      case 'citm_catalog':
-        Blackhole.consume(
-          js_citm.CitmCatalog.fromJson(jsonAst as Map<String, dynamic>),
-        );
-        break;
-      case 'small':
-        Blackhole.consume(
-          js_small.SmallDocument.fromJson(jsonAst as Map<String, dynamic>),
-        );
-        break;
-      case 'twitter':
-        Blackhole.consume(
-          js_twitter.TwitterResponse.fromJson(jsonAst as Map<String, dynamic>),
-        );
-        break;
-    }
-  }
+  int runJsonSerializableLiteral() =>
+      _hydrateJsonSerializableScalar(d.name, jsonDecode(d.string));
 
-  void runCodable() {
-    switch (d.name) {
-      case 'coordinates':
-        Blackhole.consume(
-          JsonCodableDecoder.decodeBytes(
-            d.bytes,
-            const codable_coord.CoordinateCodable().list,
-          ),
-        );
-        break;
-      case 'canada':
-        Blackhole.consume(
-          JsonCodableDecoder.decodeBytes(
-            d.bytes,
-            const codable_canada.CanadaFeatureCollectionCodable(),
-          ),
-        );
-        break;
-      case 'citm_catalog':
-        Blackhole.consume(
-          JsonCodableDecoder.decodeBytes(
-            d.bytes,
-            const codable_citm.CitmCatalogCodable(),
-          ),
-        );
-        break;
-      case 'small':
-        Blackhole.consume(
-          JsonCodableDecoder.decodeBytes(
-            d.bytes,
-            const codable_small.SmallDocumentCodable(),
-          ),
-        );
-        break;
-      case 'twitter':
-        Blackhole.consume(
-          JsonCodableDecoder.decodeBytes(
-            d.bytes,
-            const codable_twitter.TwitterResponseCodable(),
-          ),
-        );
-        break;
-    }
-  }
+  int runCodable() => _decodeCodableScalar(d.name, d.bytes);
 
-  void runCodableJs() {
-    switch (d.name) {
-      case 'coordinates':
-        Blackhole.consume(
-          JsonCodableDecoder.decodeBytes(
-            d.bytes,
-            const codable_coord.CoordinateCodable().list,
-            userInfo: const {#forceJsDom: true},
-          ),
-        );
-        break;
-      case 'canada':
-        Blackhole.consume(
-          JsonCodableDecoder.decodeBytes(
-            d.bytes,
-            const codable_canada.CanadaFeatureCollectionCodable(),
-            userInfo: const {#forceJsDom: true},
-          ),
-        );
-        break;
-      case 'citm_catalog':
-        Blackhole.consume(
-          JsonCodableDecoder.decodeBytes(
-            d.bytes,
-            const codable_citm.CitmCatalogCodable(),
-            userInfo: const {#forceJsDom: true},
-          ),
-        );
-        break;
-      case 'small':
-        Blackhole.consume(
-          JsonCodableDecoder.decodeBytes(
-            d.bytes,
-            const codable_small.SmallDocumentCodable(),
-            userInfo: const {#forceJsDom: true},
-          ),
-        );
-        break;
-      case 'twitter':
-        Blackhole.consume(
-          JsonCodableDecoder.decodeBytes(
-            d.bytes,
-            const codable_twitter.TwitterResponseCodable(),
-            userInfo: const {#forceJsDom: true},
-          ),
-        );
-        break;
-    }
-  }
+  int runCodableJs() => _decodeCodableScalar(
+    d.name,
+    d.bytes,
+    userInfo: const {#forceJsDom: true},
+  );
 
-  // Order candidates so zero-copy/streaming runs on a clean heap first,
-  // followed by literal decode, and the heap-allocating DOM parser last.
+  // `bench_press` runs variants in interleaved ABBA BAAB blocks; each action
+  // returns a cheap scalar int so `Blackhole.consume` retains no decoded
+  // object graphs (`no-retain` policy).
   //
   // Omit the diagnostic `codable_js` (`#forceJsDom: true`) variant on
   // `twitter`: `twitter.json` contains 64-bit Snowflake IDs (> 2^53 - 1) that

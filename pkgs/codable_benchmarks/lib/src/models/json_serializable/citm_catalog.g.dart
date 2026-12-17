@@ -101,13 +101,13 @@ CitmEvent _$CitmEventFromJson(Map<String, dynamic> json) => CitmEvent(
 );
 
 Map<String, dynamic> _$CitmEventToJson(CitmEvent instance) => <String, dynamic>{
-  'description': instance.description,
+  'description': ?instance.description,
   'id': instance.id,
-  'logo': instance.logo,
+  'logo': ?instance.logo,
   'name': instance.name,
   'subTopicIds': instance.subTopicIds,
-  'subjectCode': instance.subjectCode,
-  'subtitle': instance.subtitle,
+  'subjectCode': ?instance.subjectCode,
+  'subtitle': ?instance.subtitle,
   'topicIds': instance.topicIds,
 };
 
@@ -135,8 +135,8 @@ Map<String, dynamic> _$CitmPerformanceToJson(CitmPerformance instance) =>
     <String, dynamic>{
       'eventId': instance.eventId,
       'id': instance.id,
-      'logo': instance.logo,
-      'name': instance.name,
+      'logo': ?instance.logo,
+      'name': ?instance.name,
       'prices': instance.prices,
       'seatCategories': instance.seatCategories,
       'start': instance.start,
