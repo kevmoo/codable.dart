@@ -1533,11 +1533,11 @@ String _formatSummarySpeedup(_SpeedupStats stats) {
   }
   final stableGeo = stats.stableGeo;
   if (stableGeo == null || stats.stableCount == 0) {
-    return '**${allGeo.toStringAsFixed(2)}x** ⚠️ *(0/${stats.totalCount} stable)*';
+    return '**${allGeo.toStringAsFixed(2)}x** ⚠️ _(0/${stats.totalCount} stable)_';
   }
   return '**${allGeo.toStringAsFixed(2)}x** ⚠️ '
-      '*(stable: **${stableGeo.toStringAsFixed(2)}x**, '
-      '${stats.stableCount}/${stats.totalCount})*';
+      '_(stable: **${stableGeo.toStringAsFixed(2)}x**, '
+      '${stats.stableCount}/${stats.totalCount})_';
 }
 
 List<List<String>> _buildStockOnlySummaryRows(

@@ -652,7 +652,7 @@ void _registerRedteamRegressionTests() {
     );
     // All-cells GeoMean = sqrt(0.75 * 3.00) = 1.50x ⚠️; stable-only = 0.75x (1/2)
     check(monoReport)
-      ..contains('**1.50x** ⚠️ *(stable: **0.75x**, 1/2)*')
+      ..contains('**1.50x** ⚠️ _(stable: **0.75x**, 1/2)_')
       ..contains('**Geometric Mean (Stable Only)**')
       ..contains('**0.75x** (1/2 stable)')
       ..contains('10k Coordinates (0.42 MB)');
@@ -668,7 +668,7 @@ void _registerRedteamRegressionTests() {
     );
     // 0/2 stable on js decode_stream:
     check(streamReport)
-      ..contains('*(0/2 stable)*')
+      ..contains('_(0/2 stable)_')
       ..contains('N/A (0/2 stable)')
       ..contains('⚠️');
   });

@@ -797,6 +797,26 @@ SourceMetrics _measureSingleGeneratedFile(
   return SourceMetrics(lines: lines, bytes: bytes.length);
 }
 
+const Set<String> _generatedOutputBasenames = {
+  'benchmark_results.json',
+  'benchmark_results_unified.json',
+  'streaming_benchmark_results.json',
+  'streaming_benchmark_results_unified.json',
+  'BENCHMARK_REPORT.md',
+  'STREAMING_BENCHMARK_REPORT.md',
+  'BENCHMARK_COMPARISON.md',
+  'BINARY_SIZE_REPORT.md',
+};
+
+bool _isGeneratedOutputLine(String porcelainLine) {
+  if (porcelainLine.length < 4) return false;
+  final rawPath = porcelainLine.substring(3).trim();
+  final cleanPath = rawPath.contains(' -> ')
+      ? rawPath.split(' -> ').last
+      : rawPath;
+  return _generatedOutputBasenames.contains(cleanPath.split('/').last);
+}
+
 String _readGitSha(String workspaceRoot, {required bool requireClean}) {
   final rev = Process.runSync('git', [
     'rev-parse',
@@ -809,11 +829,17 @@ String _readGitSha(String workspaceRoot, {required bool requireClean}) {
     'status',
     '--porcelain',
   ], workingDirectory: workspaceRoot);
-  final isDirty =
-      status.exitCode == 0 && (status.stdout as String).trim().isNotEmpty;
+  final dirtyLines = status.exitCode == 0
+      ? (status.stdout as String)
+            .split('\n')
+            .where((l) => l.trim().isNotEmpty && !_isGeneratedOutputLine(l))
+            .toList()
+      : const <String>[];
+  final isDirty = dirtyLines.isNotEmpty;
   if (isDirty && requireClean) {
     stderr.writeln(
-      'Error: --require-clean passed but working tree has uncommitted changes.',
+      'Error: --require-clean passed but working tree has uncommitted code '
+      'changes:\n  ${dirtyLines.join('\n  ')}',
     );
     exit(1);
   }
