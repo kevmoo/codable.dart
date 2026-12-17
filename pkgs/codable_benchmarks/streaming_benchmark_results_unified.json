@@ -1,68 +1,68 @@
 {
   "aot": {
     "coordinates_decode_stream": {
-      "stock_codable": 4482.157575757576,
-      "stock_codable_js": 4491.430303030303,
-      "stock_json_serializable": 3691.2452380952386,
-      "stock_json_serializable_literal": 3866.6820512820505
+      "stock_codable": 4413.333333333333,
+      "stock_codable_js": 4403.310144927536,
+      "stock_json_serializable": 3465.1517241379315,
+      "stock_json_serializable_literal": 3891.7846153846153
     },
     "canada_decode_stream": {
-      "stock_codable": 31671.488888888885,
-      "stock_codable_js": 30614.688888888893,
-      "stock_json_serializable": 31428.53333333333,
-      "stock_json_serializable_literal": 31887.444444444438
+      "stock_codable": 20651.506666666668,
+      "stock_codable_js": 20585.12,
+      "stock_json_serializable": 32387.71111111111,
+      "stock_json_serializable_literal": 32568.533333333333
     },
     "coordinates_encode_stream": {
-      "stock_codable": 2489.2633333333333,
-      "stock_json_serializable": 9835.88
+      "stock_codable": 2653.0466666666666,
+      "stock_json_serializable": 10236.106666666667
     },
     "canada_encode_stream": {
-      "stock_codable": 24281.25,
-      "stock_json_serializable": 44399.36666666666
+      "stock_codable": 24876.233333333334,
+      "stock_json_serializable": 45662.066666666666
     }
   },
   "js": {
     "coordinates_decode_stream": {
-      "stock_codable": 4784.126984126985,
-      "stock_codable_js": 4834.920634920635,
-      "stock_json_serializable": 6383.333333333333,
-      "stock_json_serializable_literal": 4146.666666666666
+      "stock_codable": 4766.666666666666,
+      "stock_codable_js": 4761.904761904762,
+      "stock_json_serializable": 6204.166666666667,
+      "stock_json_serializable_literal": 4040.0
     },
     "canada_decode_stream": {
-      "stock_codable": 31777.777777777777,
-      "stock_codable_js": 31200.0,
-      "stock_json_serializable": 47333.333333333336,
-      "stock_json_serializable_literal": 33000.0
+      "stock_codable": 15980.952380952383,
+      "stock_codable_js": 15755.555555555558,
+      "stock_json_serializable": 44566.666666666664,
+      "stock_json_serializable_literal": 31133.333333333332
     },
     "coordinates_encode_stream": {
-      "stock_codable": 4946.666666666667,
-      "stock_json_serializable": 9686.666666666666
+      "stock_codable": 4615.873015873016,
+      "stock_json_serializable": 9545.454545454548
     },
     "canada_encode_stream": {
-      "stock_codable": 37755.55555555556,
-      "stock_json_serializable": 39666.666666666664
+      "stock_codable": 37733.333333333336,
+      "stock_json_serializable": 38288.88888888888
     }
   },
   "wasm": {
     "coordinates_decode_stream": {
-      "stock_codable": 17078.233333333337,
-      "stock_codable_js": 15727.8,
-      "stock_json_serializable": 3398.611111111111,
-      "stock_json_serializable_literal": 3886.034567901235
+      "stock_codable": 5326.307407407407,
+      "stock_codable_js": 15549.790476190476,
+      "stock_json_serializable": 3380.177777777778,
+      "stock_json_serializable_literal": 3777.3948717948724
     },
     "canada_decode_stream": {
-      "stock_codable": 107409.8,
-      "stock_codable_js": 43088.066666666666,
-      "stock_json_serializable": 34188.777777777774,
-      "stock_json_serializable_literal": 33515.15555555556
+      "stock_codable": 25521.8,
+      "stock_codable_js": 30688.22222222222,
+      "stock_json_serializable": 34688.22222222222,
+      "stock_json_serializable_literal": 32954.86666666667
     },
     "coordinates_encode_stream": {
-      "stock_codable": 3361.4689655172406,
-      "stock_json_serializable": 10130.006666666666
+      "stock_codable": 3251.620689655172,
+      "stock_json_serializable": 10099.76
     },
     "canada_encode_stream": {
-      "stock_codable": 26195.38333333333,
-      "stock_json_serializable": 53750.0
+      "stock_codable": 24707.25,
+      "stock_json_serializable": 49005.1
     }
   }
 }
