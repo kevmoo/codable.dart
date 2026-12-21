@@ -1,12 +1,13 @@
-# Stock Dart SDK Benchmark Summary (`json_serializable` vs. `package:codable`)
+# `package:codable_benchmarks` — Stock Dart SDK Summary
 
-Concise summary of unmodified Stock Dart SDK (`3.15.0-223.0.dev`, pure-Dart mock
-substrate, `linux-x64`, Node `v24.23.0`) measurements comparing pure generated
+Multi-runtime (`AOT`, `JS`, `Wasm`) throughput, streaming, AOT peak RSS, and
+compiled binary-size benchmark suite comparing pure generated
 `@JsonSerializable(includeIfNull: false)` (Tier 0) against pure generated
-`@codable` (Tier 2) at verified `0 B` UTF-8 encode wire-byte parity using
-canonical `JsonCodableDecoder.decodeBytes` / `JsonCodableEncoder.encodeBytes`
-and scalar `no-retain` sinks (`3` processes × `15` trials = `45` trials,
-median).
+`@codable` (Tier 2) on unmodified Stock Dart (`3.15.0-223.0.dev`, pure-Dart mock
+substrate, `linux-x64`, Node `v24.23.0`) at verified `0 B` UTF-8 encode
+wire-byte parity using canonical `JsonCodableDecoder.decodeBytes` /
+`JsonCodableEncoder.encodeBytes` and scalar `no-retain` sinks (`3` processes ×
+`15` trials = `45` trials, median).
 
 - **Full latency & stability report (commit `fe5088c`)**:
   [`BENCHMARK_REPORT.md`](BENCHMARK_REPORT.md)
@@ -135,3 +136,48 @@ median).
 | **`dart2wasm -O2` Standalone (`wasm+mjs` gz9)**       | **1.76x (`+17.2 KiB`)** `coordinate` (`+16.4 KiB` `.wasm` + `+0.9 KiB` `.mjs`); **1.93x (`+27.3 KiB`)** `all_5_models`             |
 | **AOT `exe` Marginal Raw (above `6.47 MiB` VM)**      | **4.50x** (`+199.6 KiB` vs. `+44.4 KiB`) `coordinate`; **3.23x** (`+430.9 KiB` vs. `+133.2 KiB`) `all_5_models`                    |
 | **AOT `exe -S` Marginal Stripped (above `6.19 MiB`)** | **4.50x** (`+144.0 KiB` vs. `+32.0 KiB`) `coordinate`; **3.80x** (`+304.0 KiB` vs. `+80.0 KiB`) `all_5_models`                     |
+
+## Directory Layout & How to Reproduce
+
+- `benchmark/`: `bench_press` entrypoints for monolithic (`decode_*`,
+  `encode_*`) and 32 KiB chunked streaming (`decode_stream_*`,
+  `encode_stream_*`) workloads.
+- `lib/src/benchmarks/`: Shared decode/encode harness implementations
+  (`decode_cases.dart`, `encode_cases.dart`, `decode_stream_cases.dart`,
+  `encode_stream_cases.dart`).
+- `lib/src/data/`: Canonical JSON payloads (`canada.json`, `citm_catalog.json`,
+  `small.json`, `twitter.json`, plus generated `10k Coordinates` in
+  `embedded_datasets.dart`).
+- `lib/src/models/`: Equivalent pure-generated model pairs under `codable/`
+  (`@codable`) and `json_serializable/`
+  (`@JsonSerializable(includeIfNull: false)`).
+- `tool/`: Measurement and report scripts (`run_benchmarks.dart`,
+  `generate_report.dart`, `measure_rss.dart`, `measure_binary_size.dart`,
+  `profile_benchmark.dart`).
+- `test/`: Wire-byte parity, harness, and `md_live` report-freshness checks.
+
+Run commands from the repository root after bootstrapping dependencies and the
+Stock-SDK mock substrate:
+
+```bash
+dart pub get
+dart run tool/switch_substrate.dart mock
+
+# Verify model/wire-byte parity and md_live report freshness:
+dart test pkgs/codable_benchmarks
+
+# Stock Dart throughput (monolithic and 32 KiB streaming):
+dart run pkgs/codable_benchmarks/tool/run_benchmarks.dart --stock-only
+dart run pkgs/codable_benchmarks/tool/run_benchmarks.dart --stock-only --streaming-only
+
+# Re-render BENCHMARK_REPORT.md from saved benchmark_results.json:
+dart run pkgs/codable_benchmarks/tool/generate_report.dart \
+  --input pkgs/codable_benchmarks/benchmark_results.json \
+  --output-report pkgs/codable_benchmarks/BENCHMARK_REPORT.md \
+  --output-unified pkgs/codable_benchmarks/benchmark_results_unified.json \
+  --stock-only
+
+# Isolated AOT Peak RSS and compiled binary-size audits:
+dart run pkgs/codable_benchmarks/tool/measure_rss.dart --require-clean
+dart run pkgs/codable_benchmarks/tool/measure_binary_size.dart --write --require-clean
+```

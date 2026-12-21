@@ -15,13 +15,13 @@ These in-repo packages are proof-of-extensibility prototypes validating that
 `package:codable`'s Layer 2 contracts generalize cleanly beyond JSON. They are
 not part of the initial Labs publish scope.
 
-| Package                                                                     | Description                                                                                                                                                                                       |
-| :-------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`package:codable_yaml`](pkgs/codable_yaml/README.md)                       | `SourceSpan`-preserving YAML serialization driver (`YamlCodableDecoder`, `YamlCodableEncoder`, `YamlCodableException`) with `checked_yaml`-grade diagnostics.                                     |
-| [`package:codable_cbor`](pkgs/codable_cbor/README.md)                       | Zero-dependency definite-length RFC 8949 CBOR serialization driver (`CborCodableDecoder`, `CborCodableEncoder`) with zero-copy `Uint8List` slices and typed map keys.                             |
-| [`package:codable_msgpack`](pkgs/codable_msgpack/README.md)                 | Zero-dependency single-pass MessagePack serialization driver (`MsgPackCodableDecoder`, `MsgPackCodableEncoder`) with zero-copy `Uint8List` slices and typed map keys.                             |
-| [`package:codable_toml`](pkgs/codable_toml/README.md)                       | Zero-dependency TOML v1.0 serialization driver (`TomlCodableDecoder`, `TomlCodableEncoder`, `TomlDateTimeCodable`, `TomlCodableException`) with line-and-column diagnostics and table reordering. |
-| [`package:codable_benchmarks`](pkgs/codable_benchmarks/BENCHMARK_REPORT.md) | Multi-runtime benchmark suite (`AOT`, `JS`, `Wasm`) comparing `package:codable` and `json_serializable` across canonical JSON datasets.                                                           |
+| Package                                                           | Description                                                                                                                                                                                       |
+| :---------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`package:codable_yaml`](pkgs/codable_yaml/README.md)             | `SourceSpan`-preserving YAML serialization driver (`YamlCodableDecoder`, `YamlCodableEncoder`, `YamlCodableException`) with `checked_yaml`-grade diagnostics.                                     |
+| [`package:codable_cbor`](pkgs/codable_cbor/README.md)             | Zero-dependency definite-length RFC 8949 CBOR serialization driver (`CborCodableDecoder`, `CborCodableEncoder`) with zero-copy `Uint8List` slices and typed map keys.                             |
+| [`package:codable_msgpack`](pkgs/codable_msgpack/README.md)       | Zero-dependency single-pass MessagePack serialization driver (`MsgPackCodableDecoder`, `MsgPackCodableEncoder`) with zero-copy `Uint8List` slices and typed map keys.                             |
+| [`package:codable_toml`](pkgs/codable_toml/README.md)             | Zero-dependency TOML v1.0 serialization driver (`TomlCodableDecoder`, `TomlCodableEncoder`, `TomlDateTimeCodable`, `TomlCodableException`) with line-and-column diagnostics and table reordering. |
+| [`package:codable_benchmarks`](pkgs/codable_benchmarks/README.md) | Multi-runtime benchmark suite (`AOT`, `JS`, `Wasm`) comparing `package:codable` and `json_serializable` across canonical JSON datasets.                                                           |
 
 ## Quick Links
 
@@ -38,7 +38,7 @@ not part of the initial Labs publish scope.
 - **[Code Generation Guide (`pkgs/codable_builder/README.md`)](pkgs/codable_builder/README.md)**
 - **[Architecture Overview (`PROJECT.md`)](PROJECT.md)**
 - **[Runnable Examples (`pkgs/codable/example/`)](pkgs/codable/example/)**
-- **[Benchmark Reports (`pkgs/codable_benchmarks/BENCHMARK_REPORT.md`)](pkgs/codable_benchmarks/BENCHMARK_REPORT.md)**
+- **[Benchmarks & Size Audit (`pkgs/codable_benchmarks/README.md`)](pkgs/codable_benchmarks/README.md)**
 
 ## Quickstart
 
