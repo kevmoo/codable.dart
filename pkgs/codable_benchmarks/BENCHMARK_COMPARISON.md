@@ -17,7 +17,7 @@ median).
 
 ## 🔴 Regressions & Honest Caveats
 
-- **Stock-SDK pure-Dart pull decoding trails C++-backed `dart:convert` on AOT
+- **Stock-SDK pure-Dart pull decoding trails SDK-internal `dart:convert` on AOT
   and `dart2wasm`.**
   - AOT monolithic decode GeoMean is **0.91x** (5/5 all stable): `canada.json`
     reaches **1.55x** and `citm_catalog.json` reaches **1.04x**, while key-heavy

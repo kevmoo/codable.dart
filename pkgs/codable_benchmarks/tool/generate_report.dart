@@ -1492,8 +1492,9 @@ void _writeStockOnlyLegendSection(StringBuffer buf, {bool streaming = false}) {
     '(lower AOT peak RSS), speeds up AOT/JS/Wasm encoding, and '
     'provides a format-agnostic `Codable` abstraction across JSON, CBOR, '
     'MessagePack, TOML, and YAML. Pure-Dart pull decoding on Stock Dart can '
-    'incur per-field dispatch overhead compared to C++-backed `dart:convert` '
-    'decoding on key-heavy flat payloads like `twitter.json`.\n',
+    'incur per-field dispatch overhead compared to SDK-internal `dart:convert` '
+    '(`_ChunkedJsonParser` / `_JsonUtf8Parser`) decoding on key-heavy flat '
+    'payloads like `twitter.json`.\n',
   );
 }
 
