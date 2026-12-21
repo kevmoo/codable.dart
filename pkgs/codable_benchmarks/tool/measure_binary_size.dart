@@ -804,9 +804,10 @@ const Set<String> _generatedOutputBasenames = {
   'streaming_benchmark_results_unified.json',
   'BENCHMARK_REPORT.md',
   'STREAMING_BENCHMARK_REPORT.md',
-  'BENCHMARK_COMPARISON.md',
   'BINARY_SIZE_REPORT.md',
 };
+
+const String _benchmarkSummaryReadmePath = 'pkgs/codable_benchmarks/README.md';
 
 bool _isGeneratedOutputLine(String porcelainLine) {
   if (porcelainLine.length < 4) return false;
@@ -814,6 +815,7 @@ bool _isGeneratedOutputLine(String porcelainLine) {
   final cleanPath = rawPath.contains(' -> ')
       ? rawPath.split(' -> ').last
       : rawPath;
+  if (cleanPath == _benchmarkSummaryReadmePath) return true;
   return _generatedOutputBasenames.contains(cleanPath.split('/').last);
 }
 
